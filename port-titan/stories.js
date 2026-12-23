@@ -178,7 +178,27 @@ function checkPicture(u,name){
   if(!(at(0,0xff,0xd8,0xff)||at(0,0x89,0x50,0x4e,0x47)||at(0,0x52,0x49,0x46,0x46)&&at(8,0x57,0x45,0x42,0x50)))oops(name+' is not a picture the game can show. Use a JPEG, PNG or WebP.');
 }
 // A model is stored under a name made from its contents, so two stories with the same file share one copy.
-async function keyOf(u){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].slice(0,20).map(b=>b.toString(16).padStart(2,'0')).join('');}
+// Browsers offer crypto.subtle only on https pages, so on plain http the same SHA-256 is worked out here.
+function sha256(u){
+  const K=[],H=[],W=new Int32Array(64),root=(n,p)=>(Math.pow(n,p)%1*0x100000000)|0;
+  for(let n=2;K.length<64;n++){let prime=true;for(let d=2;d*d<=n;d++)if(n%d===0){prime=false;break;}if(prime){if(H.length<8)H.push(root(n,1/2));K.push(root(n,1/3));}}
+  const whole=u.length-u.length%64,tail=new Uint8Array(u.length%64<56?64:128),tv=new DataView(tail.buffer);
+  tail.set(u.subarray(whole));tail[u.length%64]=128;
+  tv.setUint32(tail.length-8,Math.floor(u.length/0x20000000));tv.setUint32(tail.length-4,(u.length<<3)>>>0);
+  const run=(v,len)=>{for(let at=0;at<len;at+=64){
+    for(let i=0;i<16;i++)W[i]=v.getInt32(at+i*4);
+    for(let i=16;i<64;i++){const x=W[i-15],y=W[i-2];W[i]=W[i-16]+W[i-7]+((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10);}
+    let[a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t=(h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+(e&f^~e&g)+K[i]+W[i])|0,m=(((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+(a&b^a&c^b&c))|0;
+      h=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+m)|0;
+    }
+    [a,b,c,d,e,f,g,h].forEach((x,i)=>{H[i]=(H[i]+x)|0;});
+  }};
+  run(new DataView(u.buffer,u.byteOffset,whole),whole);run(tv,tail.length);
+  const out=new DataView(new ArrayBuffer(32));H.forEach((x,i)=>out.setInt32(i*4,x));return out.buffer;
+}
+async function keyOf(u){const c=globalThis.crypto;return[...new Uint8Array(c&&c.subtle?await c.subtle.digest('SHA-256',u):sha256(u))].slice(0,20).map(b=>b.toString(16).padStart(2,'0')).join('');}
 
 // What tells one version of a story from another: its story.json, its models and its pictures. tools/library.py works it out the same way.
 const versionOf=async(json,keys)=>keyOf(new TextEncoder().encode([await keyOf(json),...keys.sort()].join(',')));
