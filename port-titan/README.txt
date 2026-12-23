@@ -280,3 +280,8 @@ Change on 2026-12-23: nobles, for people in a story.
 - A gown hides the legs, so its wearer glides more than walks, and the skirt spreads out when she falls. Seated, its hem goes through the floor.
 - The Mercurian nobles are ordinary smooth models that tools/cubes.py rebuilt out of small cubes, in the sizes and colours of the first Mercurians. Asking
   Tripo for voxels gives big square heads that do not match them. The gowned one then went through gown.py -top .62 and hair.py -clear -back -mid.
+
+Change on 2026-12-23: every Saturnian has a ring round the head.
+- The two scientists were made with one. tools/ring.py put the same ring on the other fourteen in packs/saturnians and on the Saturnian captain in packs/foes.
+- A new Saturnian needs it too: python3 tools/ring.py packs/saturnians/NAME.gltf.json as the last step, then raise the pack's revision. It makes room
+  for hair and hats by itself. -up moves the ring up or down.

@@ -6,7 +6,7 @@
  "name": "Drones, mechs, captains and animals",
  "author": "Port Titan",
  "lazy": true,
- "revision": 1,
+ "revision": 2,
  "characters": [
   {
    "id": "drone",
