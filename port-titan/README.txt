@@ -233,3 +233,12 @@ Change on 2026-12-23: ports that look different, markets, and other ships.
   with a model from SHIPS in data.js is another crew's ship, and only stands there.
 - A door with "stay": true never swings open. It is for doors whose bump event moves the crew to another floor.
 - holdPose() puts everybody's hips on the seat, whatever their size. Short legs hang, and long legs reach forward.
+
+Change on 2026-12-23: office clerks, for people in a story.
+- Every origin's pack has four more models: clerk-m and clerk-f (figure 5, waistcoat) and clerk2-m and clerk2-f (figure 6, cardigan or jacket).
+  A story names them by race, gender and figure, like any other look. The editor lists them as "5 Clerk" and "6 Clerk, second".
+- The crew screen still offers four looks (LOOK_NAMES). LAST_LOOK in index.html is the highest look a story can use. To add another: a name in
+  MARS_LOOKS, the models and pack.json lines in every pack, the limit in readCast() in stories.js, and FIGURES in editor.html.
+- They came from Tripo as rigged .glb files without animations and went through tools/tripo_unpack.mjs, turn.py and glbpack.py. The four Neptunians
+  also went through navy.py with .6, and the lime Holo through onehue.py. They borrow the shared clips named in pack.json.
+- The model needs a gap between its legs. Where the trousers touch, they stay joined and stretch when the clerk sits down.
