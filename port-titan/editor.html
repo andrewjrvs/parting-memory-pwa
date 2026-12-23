@@ -331,7 +331,9 @@ function vFloor(){
       h('div',{class:'two'},fPick(F,'on','Where it is',[['','Not on a world'],...worlds()]),fBool(F,'locked','The crew cannot leave until an event moves them')),
       fBool(F,'traffic','Other ships moored and flying past',true),
       fPick(F,'view','What is around it',[['','The usual for where it is'],...Object.entries(D.VIEWS)]),
+      fText(F,'height','Height of the ceiling: 3.5 is usual, 7 is a ballroom',{num:1}),
       h('p',{class:'hint'},'A floor on a world can be reached by landing there. Put a ship object on a floor to let the crew lift off from it.')),
+    wildSect(F),
     sect('Map',h('p',{class:'hint'},'Pick a brush, then tap tiles to paint. Painted: '+describe(F.legend[brush])+(brush==='#'?' (wall)':brush==='.'?' (open floor)':brush===','?' (floor with a roof)':brush==='~'?' (open edge: no floor, no wall, a railing and the view)':'')+'.'),brushes,h('div',{class:'gridwrap'},grid),
       h('div',{class:'row'},h('div',{style:'width:110px'},fText(size,'w','Width',{num:1})),h('div',{style:'width:110px'},fText(size,'h','Height',{num:1})),
         btn('Resize',()=>{const w=Math.min(40,Math.max(3,size.w|0)),hh=Math.min(40,Math.max(3,size.h|0));F.grid=Array.from({length:hh},(_,z)=>(F.grid[z]||'').slice(0,w).padEnd(w,'#'));dirty();render();},'alt'))),
@@ -348,7 +350,7 @@ function vFloor(){
         :L.kind==='terminal'?[h('div',{class:'two'},fText(L,'name','Name'),fText(L,'action','Label of its own action',{ph:'for example: Open the locker'})),fText(L,'rating','Lock on its own action: Hacking needed, 0 for none',{num:1}),h('p',{class:'hint'},'A wall terminal is a wall tile with a screen: paint it where a wall faces open floor. The crew walks into it to read messages and use the bank. To make it do something of its own, add an event that runs when the crew uses this terminal\'s action; the button only shows while such an event can run.')]
         :L.kind==='door'?[fText(L,'name','Name'),h('div',{class:'two'},fBool(L,'locked','Starts locked'),fText(L,'flag','Unlocks by itself when this flag is on')),fBool(L,'stay','Never opens by itself: an event takes the crew through'),fText(L,'rating','Hacking needed to open it, 0 if it cannot be hacked',{num:1}),h('p',{class:'hint'},'An unlocked door opens when the crew walks into it. A locked one stays shut until its flag is on, an event unlocks it, or someone hacks it. An easy lock is 10 and a military one is 80. New crew can reach 30. Closed doors block the way in battles too.')]
         :L.kind==='foes'?[fText(L,'title','Title shown before the fight'),fChips(L,'group','Enemies',D.FOES),fBool(L,'boss','Boss'),fBool(L,'fists','Fist fight: nobody uses weapons or grenades'),fAllies(L,'Characters who fight beside the crew')]
-        :fText(L,'note','Note to yourself'));}),
+        :[fText(L,'note','Note to yourself'),h('div',{class:'two'},fPick(L,'place','On the ground or overhead',[['','Nothing'],...(D.OVER||[]).map(k=>[k,D.PLACES[k]||k])]),fPick(L,'dir','Faces',[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']],{num:1}))]);}),
       h('div',{class:'row'},h('div',{style:'width:90px'},fPick(add,'c','Letter',free.map(c=>[c,c]))),h('div',{style:'width:170px'},fPick(add,'kind','What it is',Object.entries(D.KINDS))),
         btn('Add to legend',()=>{if(!add.c)return;F.legend[add.c]=add.kind==='start'?{kind:'start',dir:1}:add.kind==='prop'?{kind:'prop',look:'crate',name:'',loot:{potions:1}}:add.kind==='foes'?{kind:'foes',title:'',group:['drone']}:add.kind==='door'?{kind:'door',name:'',locked:false,flag:''}:add.kind==='terminal'?{kind:'terminal',name:'',action:''}:{kind:'mark',note:''};brush=add.c;dirty();render();},'alt'))));
 }
@@ -388,6 +390,16 @@ function vEvent(){
 }
 
 /* ---------- checks ---------- */
+/* Surprise fights as the crew walks across a floor. */
+function wildSect(F){
+  const w=F.wild;if(!w)return sect('Surprise fights',h('p',{class:'hint'},'Animals and the like can find the crew as they walk, so that the map does not show where.'),h('div',{class:'row'},btn('Add surprise fights',()=>{F.wild={every:[12,18],max:3,groups:[{title:'',group:[]}]};dirty();render();},'alt')));
+  w.every=Array.isArray(w.every)?w.every:[12,18];w.groups=Array.isArray(w.groups)?w.groups:[];
+  return sect('Surprise fights',h('p',{class:'hint'},'The groups come in this order. After the last one the first comes again, until the crew has met as many as you allow.'),
+    h('div',{class:'three'},fText(w.every,0,'Fewest steps between two',{num:1}),fText(w.every,1,'Most steps between two',{num:1}),fText(w,'max','How many in all',{num:1})),
+    h('div',{class:'two'},fText(w,'ifFlag','Only if this flag is on'),fText(w,'ifNot','Only if this flag is off')),
+    w.groups.map((g,i)=>h('div',{class:'sub'},h('div',{class:'row'},h('b',{},'Group '+(i+1)),sure('Delete',()=>{w.groups.splice(i,1);dirty();render();})),fText(g,'title','Title shown before the fight'),fChips(g,'group','Enemies',D.FOES))),
+    h('div',{class:'row'},btn('Add a group',()=>{w.groups.push({title:'',group:[]});dirty();render();},'alt'),sure('Remove surprise fights',()=>{delete F.wild;dirty();render();})));
+}
 function check(st){
   const out=[],chIds=st.chapters.map(c=>c.id),wIds=worlds().map(w=>w[0]),sIds=systems().map(y=>y.id);
   if(!st.chapters.length)out.push('The story has no acts.');
@@ -404,6 +416,7 @@ function check(st){
       for(const ch in used)if(!f.legend[ch])out.push(fn+' uses the letter '+ch+' on the map but it is not in the legend.');
       for(const ch in f.legend){all[ch]=1;const L=f.legend[ch];if(!used[ch])out.push(fn+': the legend letter '+ch+' is not painted anywhere on the map.');if(L.kind==='foes'&&!(L.group||[]).length)out.push(fn+': enemies '+ch+' have nobody in the group.');}
       if(!Object.keys(f.legend).some(ch=>f.legend[ch].kind==='start'&&used[ch]))out.push(fn+' has no start tile, so the crew will appear in the top-left corner.');
+      if(f.wild){const ws=f.wild.groups||[];if(!ws.length)out.push(fn+' has surprise fights turned on, but no groups.');ws.forEach((g,i)=>{if(!(g.group||[]).length)out.push(fn+': surprise group '+(i+1)+' has no enemies.');});}
       if(f.on&&!wIds.includes(f.on))out.push(fn+' is on a world that does not exist.');}
     (c.events||[]).forEach((e,i)=>{const en=name+', event '+(i+1);
       if(e.when==='land'){if(!wIds.includes(e.key))out.push(en+' points at a world that does not exist.');}

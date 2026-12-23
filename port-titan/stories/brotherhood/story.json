@@ -255,18 +255,11 @@
    "figure": 2
   },
   {
-   "id": "founder",
-   "name": "The gentleman in the library",
-   "race": "holo",
-   "gender": "m",
-   "figure": 3
-  },
-  {
    "id": "windownine",
    "name": "Window Nine",
-   "race": "terran",
+   "race": "mercurian",
    "gender": "f",
-   "figure": 3
+   "figure": 6
   },
   {
    "id": "archivist",
@@ -281,6 +274,13 @@
    "race": "martian",
    "gender": "f",
    "figure": 1
+  },
+  {
+   "id": "ringclerk",
+   "name": "The clerk at the ropes",
+   "race": "martian",
+   "gender": "m",
+   "figure": 5
   },
   {
    "id": "sponsor",
@@ -2731,7 +2731,11 @@
     },
     {
      "id": "mercury",
-     "text": "Take a rover from the garage and reach Crawler Nine before sunrise"
+     "text": "Take a rover from the garage and reach Shaft Nine before sunrise"
+    },
+    {
+     "id": "oldworks",
+     "text": "The main tunnel is blocked. Go round through the old workings, to the north"
     },
     {
      "id": "invite",
@@ -2742,12 +2746,12 @@
      "text": "Go up to the gala and meet Madam Vane"
     },
     {
-     "id": "secret",
-     "text": "Find out something Madam Vane doesn't think anybody knows"
+     "id": "nest",
+     "text": "Clear the horned rabbits out of the rose garden, through the winter garden"
     },
     {
      "id": "trade",
-     "text": "Take what you learned to Madam Vane"
+     "text": "Tell Madam Vane that her roses are safe"
     },
     {
      "id": "permit",
@@ -2762,12 +2766,32 @@
      "text": "Ask for Ilex in the reading room"
     },
     {
+     "id": "stacks",
+     "text": "Go down to the old archive and find drawer 909"
+    },
+    {
+     "id": "box",
+     "text": "Take the sealed box back up to Ilex"
+    },
+    {
      "id": "sponsor",
      "text": "Find a sponsor. Old Marrow sits at a table near the ring"
     },
     {
      "id": "contest",
-     "text": "Step into the middle of the ring"
+     "text": "Show your name to the clerk at the ring"
+    },
+    {
+     "id": "round1",
+     "text": "Step into the middle of the ring for round one"
+    },
+    {
+     "id": "round2",
+     "text": "Round two: step into the middle when you are ready"
+    },
+    {
+     "id": "round3",
+     "text": "Round three: Rusk Calder is waiting in the middle"
     },
     {
      "id": "customs",
@@ -3377,17 +3401,27 @@
     },
     {
      "id": "nine",
-     "name": "Crawler Nine",
+     "name": "Shaft Nine",
      "grid": [
-      "###############################",
-      "########g,,,,,,+###############",
-      "########,,,,,,,,#####,,,v,,,###",
-      "#,,,,###,,,,,,,,#####,,,,,,,###",
-      "OS,,,,z,,,,E,,,,,,,,,,,,,B,,###",
-      "#,,,,###,,,,,,,,#####,,,,,,,###",
-      "########,,,,,,,,#####o,,,,,,###",
-      "########,l,,,,,,###############",
-      "###########t###################"
+      "###################################",
+      "########y,,,c,,##g,,,,########,,y##",
+      "#######,,,,,,,,,,,,,,,,,,,,,,,,,,##",
+      "#######,,,,,,,###,,,,,,######,,,,##",
+      "#########,########,c,q,######,,,,##",
+      "#########,###################,,,###",
+      "#########,#####################,###",
+      "###t###,,,,##########,,,v,,####,###",
+      "#l,,,,#,,,,,#########,,,,,,,###,###",
+      "OS,,,,z,,,,,,,,,K,,,,,,,,,B,###,###",
+      "#,,,,,#,,,,,#########,,,,,,o###,###",
+      "##,,,,##,,E,############,######,###",
+      "########################,######,###",
+      "###############,,,,,,,,,,###q,,,,##",
+      "##############,,,,,,,,######,,,,,,#",
+      "##############,,,,,,,,,,,,,,,,,,,+#",
+      "##############,,,,,,,,######,,,,,,#",
+      "###############y,,,,,q#######,,c,y#",
+      "###################################"
      ],
      "legend": {
       "S": {
@@ -3404,6 +3438,13 @@
        "place": "desk",
        "dir": 2,
        "name": "RECORD VAULT"
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 1,
+       "name": "The rockfall"
       },
       "B": {
        "kind": "prop",
@@ -3433,13 +3474,13 @@
        "kind": "prop",
        "look": "scenery",
        "place": "crates",
-       "dir": 0,
+       "dir": 1,
        "name": "Ore samples"
       },
       "g": {
        "kind": "prop",
        "look": "crate",
-       "name": "Emergency locker",
+       "name": "A miner's lunch box",
        "loot": {
         "potions": 2
        }
@@ -3458,23 +3499,73 @@
        "kind": "prop",
        "look": "scenery",
        "place": "cones",
-       "dir": 1,
-       "name": "A hole in the deck"
+       "dir": 3,
+       "name": "A hole in the floor"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cart",
+       "dir": 1
+      },
+      "y": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crystals",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2
       },
       "E": {
        "kind": "prop",
        "look": "scenery",
        "place": "engine",
-       "dir": 3,
-       "name": "ENGINE"
+       "dir": 0,
+       "name": "AIR PUMP"
       },
       "O": {
        "kind": "door",
-       "name": "Back to the rover",
+       "name": "Up to the rover",
        "stay": true
       }
      },
-     "view": "mercury",
+     "wild": {
+      "every": [
+       13,
+       18
+      ],
+      "max": 3,
+      "ifNot": "leavingNine",
+      "groups": [
+       {
+        "title": "Horned rabbits",
+        "group": [
+         "rabbit",
+         "rabbit",
+         "rabbit"
+        ]
+       },
+       {
+        "title": "Mine dogs",
+        "group": [
+         "dog",
+         "dog"
+        ]
+       },
+       {
+        "title": "Something under the floor",
+        "group": [
+         "mole"
+        ]
+       }
+      ]
+     },
+     "traffic": false,
+     "view": "mine",
      "locked": true
     },
     {
@@ -3680,18 +3771,19 @@
      "id": "gala",
      "name": "The Vane gala",
      "grid": [
-      "######################################",
-      "#####f,,e,,,####.r...M...r.#####s,p,##",
-      "#,,,#,,,,,,,####...........#####,,,,##",
-      "O,S,,,,,,,,,,,,,..x.....x..#####,,,,##",
-      "#,,,#,,,,,,,####...........,,,,,K,,E##",
-      "#####,,,,,,,####.....c.....#####,,,,##",
-      "########,#######...........#####,,,g##",
-      "########,#######~~~~~~~~~~~###########",
-      "####,,,,,,,,,###~~~~~~~~~~~###########",
-      "####,,a,,,b,,###~~~~~~~~~~~###########",
-      "####,,,,,,,,,###~~~~~~~~~~~###########",
-      "################~~~~~~~~~~~###########"
+      "#######################################",
+      "#####f,,e,,,###,T,T,rMr,T,T,,##P,,w,,P#",
+      "#,,,#,,,,,,,###,,,,,,,,,,,,p,##,,,,,,,#",
+      "O,Skkkkkkkkk,kk,,,,h,,,,h,,,,,,kkkkkkkN",
+      "#,,,#,,,,,,,###T,,c,x,,u,c,,T##,,,,,,,#",
+      "#####,,,,,,,###,,,,,,,,,,,,,,##w,,,,,w#",
+      "########,######T,,x,u,,c,x,,T##P,,g,,P#",
+      "########,######,,,,h,,,,h,,,,##########",
+      "####,,,,,,,,,##T,,u,c,,x,u,,T##########",
+      "####,,a,,,b,,##,,,T,T,,T,T,,,##########",
+      "####,,,,,,,,,##~~~~~~~~~~~~~~##########",
+      "###############~~~~~~~~~~~~~~##########",
+      "###############~~~~~~~~~~~~~~##########"
      ],
      "legend": {
       "S": {
@@ -3766,12 +3858,22 @@
        "look": "person",
        "race": "venusian",
        "gender": "m",
-       "figure": 4,
+       "figure": 1,
        "place": "dance",
        "dir": 2,
        "with": [
         {
          "race": "martian",
+         "gender": "f",
+         "figure": 1
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 3
+        },
+        {
+         "race": "venusian",
          "gender": "f",
          "figure": 1
         }
@@ -3782,18 +3884,83 @@
        "kind": "prop",
        "look": "person",
        "race": "venusian",
-       "gender": "f",
-       "figure": 1,
+       "gender": "m",
+       "figure": 3,
        "place": "dance",
        "dir": 1,
        "with": [
         {
          "race": "venusian",
+         "gender": "f",
+         "figure": 2
+        },
+        {
+         "race": "terran",
          "gender": "m",
-         "figure": 3
+         "figure": 1
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 1
         }
        ],
        "name": "Dancers"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "m",
+       "figure": 1,
+       "place": "dance",
+       "dir": 0,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 1
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 2
+        }
+       ],
+       "name": "Dancers"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banquet",
+       "dir": 2,
+       "name": "An empty table"
+      },
+      "h": {
+       "kind": "mark",
+       "name": "Under a chandelier",
+       "place": "chandelier"
+      },
+      "k": {
+       "kind": "mark",
+       "name": "The red carpet",
+       "place": "carpet",
+       "dir": 1
+      },
+      "p": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 2,
+       "place": "piano",
+       "dir": 3,
+       "name": "The pianist"
       },
       "e": {
        "kind": "prop",
@@ -3814,17 +3981,18 @@
        "place": "plant",
        "dir": 2
       },
-      "K": {
-       "kind": "door",
-       "name": "The library"
-      },
-      "E": {
+      "P": {
        "kind": "prop",
-       "look": "person",
-       "who": "founder",
-       "place": "exhibit",
+       "look": "scenery",
+       "place": "tree",
+       "dir": 2
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "roses",
        "dir": 2,
-       "sign": "Do not touch"
+       "name": "Roses in a bed"
       },
       "g": {
        "kind": "prop",
@@ -3835,19 +4003,10 @@
         "potions": 1
        }
       },
-      "s": {
-       "kind": "prop",
-       "look": "scenery",
-       "place": "shelves",
-       "dir": 2,
-       "name": "Contracts"
-      },
-      "p": {
-       "kind": "prop",
-       "look": "scenery",
-       "place": "shelves",
-       "dir": 2,
-       "name": "More contracts"
+      "N": {
+       "kind": "door",
+       "name": "Out to the rose garden",
+       "stay": true
       },
       "O": {
        "kind": "door",
@@ -3855,7 +4014,106 @@
        "stay": true
       }
      },
+     "height": 7,
      "view": "venus",
+     "locked": true
+    },
+    {
+     "id": "terrace",
+     "name": "The rose garden",
+     "grid": [
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+      "~T.w.w.w.T.w.w.w.T.......T~",
+      "~..........w.....w..n.n...~",
+      "OS.G...U...1..V..2...F.n..~",
+      "~..........w.....w..n.....~",
+      "~T.w.w.w.T.w.w.w.T.......T~",
+      "~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "O": {
+       "kind": "door",
+       "name": "Back inside",
+       "stay": true
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "tree",
+       "dir": 2
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "roses",
+       "dir": 2,
+       "name": "What is left of the roses"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fountain",
+       "dir": 2
+      },
+      "U": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "statue",
+       "dir": 2
+      },
+      "G": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 2,
+       "place": "cones",
+       "dir": 3,
+       "name": "The gardener"
+      },
+      "n": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "burrow",
+       "dir": 3,
+       "name": "A burrow"
+      },
+      "1": {
+       "kind": "foes",
+       "title": "Horned rabbits",
+       "group": [
+        "rabbit",
+        "rabbit",
+        "rabbit"
+       ]
+      },
+      "2": {
+       "kind": "foes",
+       "title": "More horned rabbits",
+       "group": [
+        "rabbit",
+        "rabbit",
+        "rabbit"
+       ]
+      },
+      "F": {
+       "kind": "foes",
+       "title": "The nest",
+       "boss": true,
+       "group": [
+        "rabbit",
+        "rabbit",
+        "rabbit",
+        "rabbit",
+        "rabbit"
+       ]
+      }
+     },
+     "view": "garden",
      "locked": true
     },
     {
@@ -3863,17 +4121,17 @@
      "name": "Hall of Public Records",
      "grid": [
       "#######################################",
-      "~..YY..###T.....T##,a,#,b,#,c,#,,n#####",
-      "~......###.......##,,,#,,,#,,,#,,,#####",
-      "~HH....,,,.......###,###,###,###,######",
-      "~..S...,,,...O...,,,,,,,,,,,,,,,,,#####",
-      "~......###.......####,######,####,#####",
-      "~..ZZ..###T..h..T#,,,,,k,#,,,,###z#####",
-      "~~~~~~~###########,,,,,,,#,,,,###R#####",
-      "~~~~~~~###########,,,,,,,#,,,,#s,,,t,s#",
-      "~~~~~~~###########,p,,,q,#,,m,#,,,,,,,#",
-      "~~~~~~~########################,,,X,,,#",
-      "###############################+,,,,,,#",
+      "~..YY..###T.....T##,a23b56c8n,,########",
+      "~......###.......##,,,,,,,,,,,,########",
+      "~HH....,,,.......##,,,,,,,,,,,,########",
+      "~..S...,,,...O...,,,,,,,,,,,,,,########",
+      "~......###.......##,,,p,,q,,,,,########",
+      "~..ZZ..###T..h..T####,,#######z########",
+      "~~~~~~~############,k,,,m,####R########",
+      "~~~~~~~############,,,,,,,##,,,,sX,t,,#",
+      "~~~~~~~############,,,,,,,##,,,,,,,,,,#",
+      "~~~~~~~#####################,,,,,,,,,,V",
+      "~~~~~~~#####################+,,,,,,,,,#",
       "#######################################"
      ],
      "legend": {
@@ -3891,48 +4149,96 @@
        "look": "person",
        "race": "terran",
        "gender": "f",
-       "figure": 1,
-       "place": "desk",
+       "figure": 5,
+       "place": "window",
        "dir": 2,
        "name": "Window One",
-       "sign": "WINDOW ONE"
+       "sign": "1"
+      },
+      "2": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 5,
+       "place": "window",
+       "dir": 2,
+       "name": "Window Two",
+       "sign": "2"
+      },
+      "3": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "f",
+       "figure": 5,
+       "place": "window",
+       "dir": 2,
+       "name": "Window Three",
+       "sign": "3"
+      },
+      "5": {
+       "kind": "prop",
+       "look": "person",
+       "race": "holo",
+       "gender": "m",
+       "figure": 5,
+       "place": "window",
+       "dir": 2,
+       "name": "Window Five",
+       "sign": "5"
+      },
+      "6": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "f",
+       "figure": 5,
+       "place": "window",
+       "dir": 2,
+       "name": "Window Six",
+       "sign": "6"
+      },
+      "8": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "m",
+       "figure": 5,
+       "place": "window",
+       "dir": 2,
+       "name": "Window Eight",
+       "sign": "8"
       },
       "b": {
        "kind": "prop",
        "look": "person",
-       "race": "terran",
+       "race": "martian",
        "gender": "m",
-       "figure": 1,
-       "place": "desk",
+       "figure": 6,
+       "place": "window",
        "dir": 2,
-       "with": [
-        {
-         "race": "martian",
-         "gender": "m",
-         "figure": 1
-        }
-       ],
        "name": "Window Four",
-       "sign": "WINDOW FOUR"
+       "sign": "4"
       },
       "c": {
        "kind": "prop",
        "look": "person",
-       "race": "terran",
+       "race": "saturnian",
        "gender": "f",
-       "figure": 3,
-       "place": "desk",
+       "figure": 6,
+       "place": "window",
        "dir": 2,
        "name": "Window Seven",
-       "sign": "WINDOW SEVEN"
+       "sign": "7"
       },
       "n": {
        "kind": "prop",
        "look": "person",
        "who": "windownine",
-       "place": "desk",
+       "place": "window",
        "dir": 2,
-       "sign": "WINDOW NINE"
+       "sign": "9"
       },
       "q": {
        "kind": "prop",
@@ -4018,6 +4324,11 @@
        "name": "The reading room",
        "locked": true
       },
+      "V": {
+       "kind": "door",
+       "name": "Down to the old archive",
+       "stay": true
+      },
       "X": {
        "kind": "prop",
        "look": "person",
@@ -4078,7 +4389,7 @@
        "gender": "m",
        "figure": 4,
        "place": "racks",
-       "dir": 0,
+       "dir": 2,
        "with": [
         {
          "race": "martian",
@@ -4099,23 +4410,128 @@
      "view": "earth"
     },
     {
+     "id": "stacks",
+     "name": "The old archive",
+     "grid": [
+      "############################",
+      "##################,,V,,,s,##",
+      "#,,s,l#####,,,K,,,,,,,,,,,,#",
+      "OS,,,,,,,,,,#######,,,,,,,q#",
+      "#,,,,,#####,###########,####",
+      "#e,,,,#####,###########2####",
+      "###########,###########,####",
+      "#######g,,,,###########,####",
+      "###########,########,,s,,,+#",
+      "#########,,,s,,####,,,,,,,,#",
+      "########,,,,,,,,,1,,,,,,,,,#",
+      "########,,,,,,,####,,,,,,,,#",
+      "########,q,,,,#####,,q,,l,##",
+      "############################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "O": {
+       "kind": "door",
+       "name": "Up to the reading room",
+       "stay": true
+      },
+      "K": {
+       "kind": "door",
+       "name": "A bolted door",
+       "locked": true
+      },
+      "V": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Drawer 909"
+      },
+      "s": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Old files"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "burrow",
+       "dir": 0,
+       "name": "A mole hill"
+      },
+      "l": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 3,
+       "name": "Boxes nobody has opened"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cones",
+       "dir": 1,
+       "name": "MIND THE MOLES"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A clerk's forgotten lunch",
+       "loot": {
+        "potions": 1,
+        "credits": 35
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "1": {
+       "kind": "foes",
+       "title": "Something in the shelves",
+       "group": [
+        "mole"
+       ]
+      },
+      "2": {
+       "kind": "foes",
+       "title": "The nest in the shelves",
+       "boss": true,
+       "group": [
+        "mole",
+        "mole"
+       ]
+      }
+     },
+     "traffic": false,
+     "view": "archive",
+     "locked": true
+    },
+    {
      "id": "ring",
      "name": "The Dust Ring",
      "grid": [
       "#######################################",
-      "~..YY..###.P..K..A.####################",
-      "~......###.........######..a.b..#######",
-      "~HH....,,,.........####.r.......r.#####",
-      "~..S...,,,..###..h.###.............####",
-      "~......###..###....##.....uuu.......###",
-      "~..ZZ..###..s..O...##..............e###",
-      "~......###.........##......z........###",
-      "~~~~~~~###.........,,...............###",
-      "~~~~~~~###......+..##.....vvv...T...###",
-      "~~~~~~~#####....g####..............x###",
-      "~~~~~~~###############.............####",
-      "#######################.......y...#####",
-      "#########################..c.d..#######",
+      "~..YY..###.K...P..A...s...O...h..######",
+      "~......###.......................######",
+      "~HH....,,,.......................######",
+      "~..S...,,,.........b...c.........######",
+      "~......###.......ouuuuuuuo...T...######",
+      "~..ZZ..###.......l.......i.......######",
+      "~......###......Gl.......ie......######",
+      "~......###.......q...zf..i.......######",
+      "~~~~~~~###.......l.......ix......######",
+      "~~~~~~~###.......l.......i.......######",
+      "~~~~~~~###.......ouuuuuuuo.......######",
+      "~~~~~~~###.........a.y.d.........######",
+      "~~~~~~~###g......................######",
+      "~~~~~~~###...r..................r+#####",
       "#######################################"
      ],
      "legend": {
@@ -4187,7 +4603,7 @@
        "gender": "m",
        "figure": 1,
        "place": "stands",
-       "dir": 2,
+       "dir": 0,
        "with": [
         {
          "race": "martian",
@@ -4241,7 +4657,7 @@
        "gender": "f",
        "figure": 1,
        "place": "stands",
-       "dir": 0,
+       "dir": 2,
        "with": [
         {
          "race": "martian",
@@ -4373,18 +4789,68 @@
       "u": {
        "kind": "prop",
        "look": "scenery",
-       "place": "rail",
-       "dir": 2
+       "place": "ropes",
+       "dir": 2,
+       "name": "The ropes"
       },
-      "v": {
+      "l": {
        "kind": "prop",
        "look": "scenery",
-       "place": "rail",
-       "dir": 0
+       "place": "ropes",
+       "dir": 3,
+       "name": "The ropes"
+      },
+      "i": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "ropes",
+       "dir": 1,
+       "name": "The ropes"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "corner",
+       "dir": 2,
+       "name": "A corner post"
       },
       "z": {
        "kind": "mark",
-       "note": "The ring"
+       "note": "The middle of the ring",
+       "place": "ringmat",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "barrier",
+       "dir": 3,
+       "name": "NO NAME, NO FIGHT"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "person",
+       "who": "ringclerk",
+       "place": "desk",
+       "dir": 3,
+       "sign": "RING PASSES"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "person",
+       "race": "martian",
+       "gender": "m",
+       "figure": 2,
+       "place": "spar",
+       "dir": 1,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 3
+        }
+       ],
+       "name": "Two fighters"
       },
       "y": {
        "kind": "prop",
@@ -4742,11 +5208,16 @@
       "##############################",
       "#########a,,b,,g####+,,,,i####",
       "#########,,,,,,,####,,,,,,####",
-      "#,,,,####,,,,,,,,,,,,,,,,,####",
-      "OS,,,,,,z,,,E,,,####,,,V,,####",
+      "#,,,,####,,,,,,,,1,,,,,,,,####",
+      "OS,,,2,,z,,,E,,,####,,,V,,####",
       "#,,,,####,,,,,,,####,,,,,,####",
-      "#########,,,,,,,####,,,,,,####",
-      "#########d,,,,c,####,,c,,,####",
+      "##,######,,,,,,,####,,,,,,####",
+      "##,######d,,,,c,####,,c,,,####",
+      "##,####################p######",
+      "##,,,,,####a,,b########,,,####",
+      "###f##,####,,,,,,,,,###,,l####",
+      "######,,,,,,,,c####,,,,,,,####",
+      "###########,,,,####f,,########",
       "##############################"
      ],
      "legend": {
@@ -4785,6 +5256,32 @@
        "place": "desk",
        "dir": 0,
        "name": "DEPOT NINE"
+      },
+      "1": {
+       "kind": "mark",
+       "note": "Guard dogs, once the crew has the crate"
+      },
+      "2": {
+       "kind": "mark",
+       "note": "More guard dogs"
+      },
+      "p": {
+       "kind": "door",
+       "name": "Behind the racks",
+       "locked": true
+      },
+      "l": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cones",
+       "dir": 3,
+       "name": "Mind your head"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2
       },
       "V": {
        "kind": "prop",
@@ -4827,6 +5324,23 @@
        "dir": 3,
        "name": "FREIGHT"
       }
+     },
+     "wild": {
+      "every": [
+       9,
+       14
+      ],
+      "max": 1,
+      "ifFlag": "quietWay",
+      "groups": [
+       {
+        "title": "Two dogs that were not fooled",
+        "group": [
+         "dog",
+         "dog"
+        ]
+       }
+      ]
      },
      "view": "jupiter",
      "locked": true
@@ -6044,7 +6558,7 @@
       {
        "t": "say",
        "title": "The dispatcher",
-       "text": "\"Not now,\" says the dispatcher. On the wall behind her is a map with one red light on it, and the red light isn't moving. \"Crawler Nine threw a leg, forty kilometres back. Eleven people. The sun gets to them in an hour.\"\n\n\"The gel? Yes, I signed for it. I'll tell you all about it. I'll tell you anything you like, when I have eleven people at that table.\""
+       "text": "\"Not now,\" says the dispatcher. On the wall behind her is a map with one red light on it, and the red light isn't moving. \"The roof came down in Shaft Nine, forty kilometres back. Eleven people are under it. The sun gets to them in an hour.\"\n\n\"The gel? Yes, I signed for it. I'll tell you all about it. I'll tell you anything you like, when I have eleven people at that table.\""
       },
       {
        "t": "say",
@@ -6055,7 +6569,7 @@
       {
        "t": "say",
        "title": "The dispatcher",
-       "text": "Then she hears an accent, and really looks at you for the first time. \"One of you is from the Kettle,\" she says. \"You grew up on this ground. Do you still know the Seam?\"\n\nYou never forget the Seam. It is a crack in the crust that stays in shadow for an hour longer than anywhere else, and it goes straight to where Nine is lying.",
+       "text": "Then she hears an accent, and really looks at you for the first time. \"One of you is from the Kettle,\" she says. \"You grew up on this ground. Do you still know the Seam?\"\n\nYou never forget the Seam. It is a crack in the crust that stays in shadow for an hour longer than anywhere else, and it comes out right beside Shaft Nine.",
        "ifCrew": "mercurian"
       },
       {
@@ -6089,7 +6603,7 @@
       {
        "t": "say",
        "title": "The dispatcher",
-       "text": "There are eleven people at the table, and three of them are bandaged to the elbows.\n\n\"They got themselves out of the front hatch,\" the dispatcher says. \"They told me where you were at the time.\" She puts out a hand for the records anyway. \"You did go. Nobody else would. So I'll keep my word, and you can work out how to feel about it.\"",
+       "text": "There are eleven people at the table, and three of them are bandaged to the elbows.\n\n\"They dug themselves out with their hands,\" the dispatcher says. \"They told me where you were at the time.\" She puts out a hand for the records anyway. \"You did go. Nobody else would. So I'll keep my word, and you can work out how to feel about it.\"",
        "ifFlag": "savedRecords"
       },
       {
@@ -6340,7 +6854,7 @@
       {
        "t": "say",
        "title": "The Seam",
-       "text": "The rover drops into the crack, and the whole sky goes away. You drive by memory, in the dark, between two walls of cold iron. Overhead, the edges of the rock have begun to glow.\n\nYou come up beside Crawler Nine with half an hour to spare.",
+       "text": "The rover drops into the crack, and the whole sky goes away. You drive by memory, in the dark, between two walls of cold iron. Overhead, the edges of the rock have begun to glow.\n\nYou come up beside the head of Shaft Nine with half an hour to spare.",
        "ifCrew": "mercurian"
       },
       {
@@ -6364,14 +6878,20 @@
       {
        "t": "say",
        "title": "Forty kilometres",
-       "text": "You find one star that you know, put the nose of the rover under it, and don't look at anything else. It works. Crawler Nine comes up out of the dark, lying on its side like a dead beetle.",
+       "text": "You find one star that you know, put the nose of the rover under it, and don't look at anything else. It works. The tower over Shaft Nine comes up out of the dark, with one lamp still burning on top.",
        "ifFlag": "readStars"
       },
       {
        "t": "say",
        "title": "Forty kilometres",
-       "text": "The biggest tracks go in a circle. By the time you notice, you've lost twenty minutes, and the white edge of the sky has become a line.\n\nCrawler Nine is hot when you reach it. Something inside is banging on the walls.",
+       "text": "The biggest tracks go in a circle. By the time you notice, you've lost twenty minutes, and the white edge of the sky has become a line.\n\nThe tower over Shaft Nine is warm to the touch when you reach it. Down in the dark, something heavy is moving about.",
        "ifFlag": "slowRoute"
+      },
+      {
+       "t": "say",
+       "title": "Shaft Nine",
+       "text": "The lift is dead, so you climb down, two hundred rungs, with the stars getting smaller above you.\n\nIt is a straight shaft. When the sun comes up, it will shine all the way to the bottom.",
+       "button": "Go down"
       },
       {
        "t": "goto",
@@ -6387,8 +6907,8 @@
      "do": [
       {
        "t": "say",
-       "title": "Crawler Nine",
-       "text": "The deck is so hot that your boots stick. Two loading machines turn towards you, with their paint bubbling and their warning lights running down their fronts like tears.\n\nThey have been told to clear the corridor. They don't seem to mind of what.",
+       "title": "Shaft Nine",
+       "text": "Two loading machines turn towards you, with their paint bubbling and their warning lights running down their fronts like tears.\n\nThey have been told to clear the tunnel. They don't seem to mind of what.",
        "button": "Fight",
        "ifFlag": "slowRoute"
       },
@@ -6403,9 +6923,38 @@
       },
       {
        "t": "say",
-       "title": "Crawler Nine",
-       "text": "Two loading machines stand in the corridor with their heads down. The heat hasn't reached them yet. You walk past on your toes.",
+       "title": "Shaft Nine",
+       "text": "Two loading machines stand against the wall with their heads down. The heat hasn't reached them yet. You walk past on your toes.",
        "ifNot": "slowRoute"
+      }
+     ],
+     "floor": "nine"
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The rockfall",
+       "text": "The main tunnel ends here, in a wall of broken rock. You knock on it with a wrench. After a moment, somebody on the other side knocks back.\n\n\"Go round!\" shouts a very small voice. \"Through the old workings! And mind the animals!\""
+      },
+      {
+       "t": "goal",
+       "id": "oldworks"
+      }
+     ],
+     "floor": "nine"
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "do": [
+      {
+       "t": "say",
+       "title": "The rockfall",
+       "text": "You can hear them digging on the other side, and counting. There is no way through from here. The old workings go round to the north."
       }
      ],
      "floor": "nine"
@@ -6424,13 +6973,37 @@
     },
     {
      "when": "bump",
+     "key": "E",
+     "do": [
+      {
+       "t": "say",
+       "title": "The air pump",
+       "text": "It is still running, more or less. Something has been chewing the hose."
+      }
+     ],
+     "floor": "nine"
+    },
+    {
+     "when": "bump",
+     "key": "l",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ore samples",
+       "text": "Each crate has a label. IRON. IRON. IRON. DO NOT FEED THE MOLES. IRON."
+      }
+     ],
+     "floor": "nine"
+    },
+    {
+     "when": "bump",
      "key": "v",
      "ifNot": "leavingNine",
      "do": [
       {
        "t": "say",
        "title": "The record vault",
-       "text": "A heavy drawer, bolted to the deck. The bolts are already too hot to touch. Through the slot you can see one data drum, turning slowly."
+       "text": "A heavy drawer, bolted to the rock. Through the slot you can see one data drum, turning slowly."
       }
      ],
      "floor": "nine"
@@ -6443,7 +7016,7 @@
       {
        "t": "choice",
        "title": "Foreman Dask",
-       "text": "\"Eleven of us,\" says the foreman. \"Two can't walk. The front hatch is jammed, and it'll take everybody pulling.\" He looks at the drawer in the corner. \"That drum has every load this company ever hauled in secret. Black sleeves, no names. I want them hanged with it. But the drawer takes ten minutes to open.\"\n\nWhite light is coming in under the hatch, and the gap is getting wider. You don't have twenty minutes. You have ten.",
+       "text": "\"You came through the old workings?\" says the foreman. \"On foot? With the dogs in there?\" He shakes your hand for rather a long time.\n\n\"Eleven of us. Two can't walk, so we go out by the main tunnel or not at all. The rockfall will move, if everybody pulls.\" He looks at the drawer by the wall. \"That drum has every load this company ever hauled in secret. Black sleeves, no names. I want them hanged with it. But the drawer takes ten minutes to open.\"\n\nWhite light is coming in under the blast door, and the gap is getting brighter. You don't have twenty minutes. You have ten.",
        "options": [
         {
          "label": "Get the miners out",
@@ -6465,21 +7038,25 @@
       },
       {
        "t": "say",
-       "title": "The front hatch",
-       "text": "Everybody pulls. The hatch gives with a scream, and the last of the crew comes out from behind it. Eleven of them. Two are being carried.\n\n\"Which way?\" says the foreman.\n\nBack the way you came, to the rover. White light is coming in through every crack in the deck.",
+       "title": "The rockfall",
+       "text": "Everybody pulls. The big stone in the middle goes over with a groan, and there is the tunnel behind it, straight and empty, all the way to the ladder.\n\n\"Which way?\" says the foreman, and then he laughs, because for once there is only one.\n\nEleven of them. Two are being carried. Behind you, the light has begun to hum.",
        "button": "Lead them out",
        "ifFlag": "savedMiners"
       },
       {
        "t": "say",
        "title": "The record vault",
-       "text": "The drawer takes nine minutes. You hear them at the hatch the whole time, pulling, and counting, and pulling.\n\nIt opens just before the light reaches you. The hatch opens too. They go past you, towards the rover, without looking at the drum.",
+       "text": "The drawer takes nine minutes. You hear them at the rockfall the whole time, pulling, and counting, and pulling.\n\nIt opens just before the light reaches you. The rocks go over in the same moment. They walk past you, towards the ladder, without looking at the drum.",
        "button": "Go after them",
        "ifFlag": "savedRecords"
       },
       {
        "t": "remove",
        "key": "B"
+      },
+      {
+       "t": "remove",
+       "key": "K"
       },
       {
        "t": "flag",
@@ -6539,7 +7116,7 @@
       {
        "t": "say",
        "title": "The last of the dark",
-       "text": "You are the last ones in. The rover jumps forward before the door is shut.\n\nBehind you the sun comes up. It isn't like a sunrise at home. It is like a door opening on a furnace. The crawler, the drawer and the drum are gone before you reach the first hill.\n\nNobody says anything until the foreman starts to laugh, and then nobody can stop.",
+       "text": "You are the last ones up the ladder. The rover jumps forward before the door is shut.\n\nBehind you the sun comes up. It isn't like a sunrise at home. It is like a door opening on a furnace. It finds the mouth of the shaft and pours down it, and the whole tower lights up from the inside like a lamp.\n\nNobody says anything until the foreman starts to laugh, and then nobody can stop.",
        "ifFlag": "savedMiners"
       },
       {
@@ -6901,12 +7478,20 @@
     {
      "when": "bump",
      "key": "M",
+     "ifNot": "nestCleared",
      "once": true,
      "do": [
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "She has a long white coat and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, darlings. One trades. Tell me something I don't know, and I'll do the same.\" She turns back to her guests. \"Take your time. Nobody has managed it since spring.\""
+       "text": "She has a long white coat and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, darlings. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see anybody sitting at them? They were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
+       "picture": "venus"
+      },
+      {
+       "t": "say",
+       "title": "Madam Oriel Vane",
+       "text": "\"Somebody gave my nephew a rabbit,\" she says. \"With a dear little horn. Then somebody gave him another one.\"\n\nShe finishes her glass, which you hadn't thought was possible. \"There is a nest now. They have eaten forty years of roses and most of a gardener's trousers. I have nine duelists here tonight, and not one will go out there in good shoes. Clear them out for me, quietly, before the last dance, and I'll tell you everything I know about your parcel.\"",
+       "button": "Look at your boots"
       },
       {
        "t": "flag",
@@ -6914,7 +7499,7 @@
       },
       {
        "t": "goal",
-       "id": "secret"
+       "id": "nest"
       }
      ],
      "floor": "gala"
@@ -6922,49 +7507,13 @@
     {
      "when": "bump",
      "key": "M",
-     "ifFlag": "foundSecret",
+     "ifFlag": "nestCleared",
      "ifNot": "doneVenus",
      "do": [
       {
-       "t": "choice",
-       "title": "Madam Oriel Vane",
-       "text": "You tell her what you found in the library. For the first time tonight, her glass stops moving.\n\n\"My grandfather built this house,\" she says quietly. \"He died nineteen years ago. I found that I couldn't run it without him, so I had him made again. He signs everything. He is the house of Vane. And if one person at this party knew that they'd been taking orders from a Holo...\"\n\nShe doesn't finish. She waits to find out who you are.",
-       "options": [
-        {
-         "label": "\"Nobody will hear it from us.\"",
-         "flag": "keptSecret",
-         "add": {
-          "reputation": 10
-         }
-        },
-        {
-         "label": "\"Then you'll tell us everything.\"",
-         "flag": "usedSecret",
-         "add": {
-          "information": 10,
-          "reputation": -10
-         }
-        }
-       ],
-       "picture": "venus"
-      },
-      {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "She looks at you for a long time. Then she laughs, and it isn't the laugh she has been using.\n\n\"Do you know that in nineteen years you're the first people to say his name to me as if he were in the next room?\" She takes your arm. \"Come away from the bankers.\"",
-       "ifFlag": "keptSecret"
-      },
-      {
-       "t": "say",
-       "title": "Madam Oriel Vane",
-       "text": "\"I see,\" she says. She smiles at somebody over your shoulder, beautifully, and speaks without moving her lips.\n\n\"Then I'll be generous, and you'll be gone by the last dance, and we shall never have met. I had hoped that you were something new.\"",
-       "ifFlag": "usedSecret"
-      },
-      {
-       "t": "say",
-       "title": "Madam Oriel Vane",
-       "text": "\"And there is a list of the other houses he visited, with dates,\" she adds, as if every word cost money. \"You'd have found it in the end. I would have liked to give it to you.\"",
-       "ifFlag": "usedSecret"
+       "text": "She takes a rose petal out of somebody's hair, and a tuft of white fur off somebody's sleeve.\n\n\"I watched from the window,\" says Madam Oriel Vane. \"So did everybody else. I told them that it was a performance. They thought the ending was very moving.\" She takes your arm. \"You've saved my party, darlings. Come away from the bankers.\""
       },
       {
        "t": "draw",
@@ -7061,20 +7610,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"Something I don't know, darlings. The cousins think that they know things. The bankers do, and won't say.\""
-      }
-     ],
-     "floor": "gala"
-    },
-    {
-     "when": "bump",
-     "key": "M",
-     "ifFlag": "keptSecret",
-     "do": [
-      {
-       "t": "say",
-       "title": "Madam Oriel Vane",
-       "text": "\"Come again,\" says Madam Oriel Vane. \"Bring Grandfather some news. He's fond of news.\""
+       "text": "\"Through the winter garden, darlings, and out of the glass door. Follow the noise of chewing.\""
       }
      ],
      "floor": "gala"
@@ -7086,7 +7622,20 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"The last dance,\" says Madam Oriel Vane pleasantly, \"is just about to start.\""
+       "text": "\"Come again,\" says Madam Oriel Vane. \"There will be roses. I had them send for some with thorns.\""
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "a",
+     "ifNot": "nestCleared",
+     "do": [
+      {
+       "t": "say",
+       "title": "A table of cousins",
+       "text": "\"I put my hat down on the terrace for one minute,\" says a cousin. \"One minute.\" He holds up what is left of it. The others laugh so much that somebody has to be patted on the back."
       }
      ],
      "floor": "gala"
@@ -7098,7 +7647,7 @@
       {
        "t": "say",
        "title": "A table of cousins",
-       "text": "\"The old man never died, you know,\" says a cousin, much too loudly. \"I had a letter from him in March. He cut my allowance.\" The others laugh. Nobody at the table seems to find it strange."
+       "text": "\"The big one nearly had you,\" says a cousin happily. \"I had ten credits on it.\" The others tell him to be quiet, and then ask who won."
       }
      ],
      "floor": "gala"
@@ -7110,7 +7659,7 @@
       {
        "t": "say",
        "title": "Three bankers",
-       "text": "\"Every contract is still signed in the founder's own hand,\" says one banker. \"She has a machine for it, I suppose,\" says another. The third looks at the library door, and then into his drink."
+       "text": "\"The roses were insured,\" says one banker. \"Against frost,\" says another. The third has a policy open on his knee, and is looking for the word rabbit."
       }
      ],
      "floor": "gala"
@@ -7122,7 +7671,7 @@
       {
        "t": "say",
        "title": "Dancers",
-       "text": "\"Don't stop us,\" says the Venusian, going round. \"We've only just worked out who is leading.\" The Martian goes round after him, looking less sure."
+       "text": "\"Don't stop us,\" says a Venusian, going round. \"We've only just worked out where to put our feet.\" The next couple goes past the other way, looking less sure."
       }
      ],
      "floor": "gala"
@@ -7134,7 +7683,43 @@
       {
        "t": "say",
        "title": "Dancers",
-       "text": "They go past you, and round, and past you again. Neither of them has looked at anything but the other since you came in."
+       "text": "They go past you, and round, and past you again. Nobody bumps into anybody. It must have taken years."
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dancers",
+       "text": "\"You dance beautifully,\" somebody says, going by. \"I'm counting,\" says somebody else. \"Please don't talk to me.\""
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "do": [
+      {
+       "t": "say",
+       "title": "An empty table",
+       "text": "Gold chairs, a white cloth and a card with a name on it, for everybody who was going to eat outside. Nobody sits down. On Venus the first one to sit has lost."
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "p",
+     "do": [
+      {
+       "t": "say",
+       "title": "The pianist",
+       "text": "\"Requests are two credits,\" says the pianist, without stopping. \"To stop is ten.\""
       }
      ],
      "floor": "gala"
@@ -7146,53 +7731,43 @@
       {
        "t": "say",
        "title": "The founder's watch",
-       "text": "A gold watch in a glass case. AUGUST VANE, WHO BUILT THIS CITY. It is wound, and it is showing the right time."
+       "text": "A gold watch in a glass case. AUGUST VANE, WHO BUILT THIS CITY. It stopped a hundred years ago. Everybody here still arrives by it."
       }
      ],
      "floor": "gala"
     },
     {
      "when": "bump",
-     "key": "s",
+     "key": "w",
      "do": [
       {
        "t": "say",
-       "title": "The library",
-       "text": "Contracts, bound in leather, a hundred years of them. The newest is from this morning. The ink on the signature is still wet."
+       "title": "Roses in a bed",
+       "text": "The last roses in the house. Somebody has put a gold rope round them, and a small sign: PLEASE DO NOT EVEN LOOK."
       }
      ],
      "floor": "gala"
     },
     {
      "when": "bump",
-     "key": "E",
-     "once": true,
+     "key": "N",
+     "ifNot": "metHost",
      "do": [
       {
-       "t": "say",
-       "title": "The gentleman in the library",
-       "text": "A gentleman stands so still beside the display that you take him for part of it. He has the founder's face, the way it is on all the coins, at thirty. Then he turns a page of a contract, and his hand goes slightly through the paper.\n\n\"She worries,\" says August Vane. \"She thinks that they would laugh. I think that they'd mind the money more.\" The edges of him flicker. \"I am not him, you know. I have only got his handwriting. But I've been fond of her for nineteen years, and I believe that part is mine.\""
-      },
-      {
-       "t": "flag",
-       "name": "foundSecret"
-      },
-      {
-       "t": "goal",
-       "id": "trade",
-       "ifFlag": "metHost"
+       "t": "toast",
+       "title": "The rose garden",
+       "text": "A footman shakes his head. Madam Vane first"
       }
      ],
      "floor": "gala"
     },
     {
      "when": "bump",
-     "key": "E",
+     "key": "N",
      "do": [
       {
-       "t": "say",
-       "title": "The gentleman in the library",
-       "text": "\"Be kind to her,\" says the gentleman, \"and check clause nine. Everybody forgets clause nine.\""
+       "t": "goto",
+       "floor": "terrace"
       }
      ],
      "floor": "gala"
@@ -7208,6 +7783,111 @@
       }
      ],
      "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "ifNot": "nestCleared",
+     "do": [
+      {
+       "t": "say",
+       "title": "The gardener",
+       "text": "\"Don't run,\" says the gardener, from behind his cones. He is holding a rake in one hand, and his trousers up with the other. \"They like it when you run.\"\n\n\"The nest is at the far end, past the fountain. The small ones only bite. It's when they put their heads down that you want to be somewhere else.\""
+      }
+     ],
+     "floor": "terrace"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "say",
+       "title": "The gardener",
+       "text": "\"Forty years,\" says the gardener, looking at the stalks. Then he takes a seed packet out of his hat. \"Forty more, then.\""
+      }
+     ],
+     "floor": "terrace"
+    },
+    {
+     "when": "bump",
+     "key": "w",
+     "do": [
+      {
+       "t": "say",
+       "title": "What is left of the roses",
+       "text": "Stalks, mostly. Something has eaten the flowers, the leaves, and the label that said what they were."
+      }
+     ],
+     "floor": "terrace"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "do": [
+      {
+       "t": "say",
+       "title": "A burrow",
+       "text": "It goes down a long way, for a garden with nothing under it but sky."
+      }
+     ],
+     "floor": "terrace"
+    },
+    {
+     "when": "meet",
+     "key": "F",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The nest",
+       "text": "The ground has been dug up from railing to railing. In the middle of it sits the biggest rabbit you've ever seen, eating a white rose, slowly, from the bottom up.\n\nIt looks at you. It puts down the rose. All round it, one after another, the ears come up.",
+       "button": "Hold your ground"
+      }
+     ],
+     "floor": "terrace"
+    },
+    {
+     "when": "win",
+     "key": "F",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The nest",
+       "text": "The last of them goes through the railing with a rude noise, and floats off into the yellow clouds on its ears. They seem to be quite good at it.\n\nBehind you there is a sound like rain. It is two hundred people at the ballroom windows, clapping with their gloves on."
+      },
+      {
+       "t": "remove",
+       "key": "n"
+      },
+      {
+       "t": "flag",
+       "name": "nestCleared"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 8
+      },
+      {
+       "t": "goal",
+       "id": "trade"
+      }
+     ],
+     "floor": "terrace"
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "gala",
+       "at": "N"
+      }
+     ],
+     "floor": "terrace"
     },
     {
      "when": "land",
@@ -7538,6 +8218,66 @@
     },
     {
      "when": "bump",
+     "key": "2",
+     "do": [
+      {
+       "t": "say",
+       "title": "Window Two",
+       "text": "\"Complaints,\" says Window Two, with a beautiful smile. \"I'm told that I'm very good at them. Nobody has ever got as far as the second page.\""
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "3",
+     "do": [
+      {
+       "t": "say",
+       "title": "Window Three",
+       "text": "\"Lost property,\" says Window Three. She has a very low voice and a very large hat, which isn't hers. \"Is it yours?\" she asks hopefully."
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "5",
+     "do": [
+      {
+       "t": "say",
+       "title": "Window Five",
+       "text": "\"Births, marriages and updates,\" says the Holo at Window Five. \"I have done all three. The updates were the most emotional.\""
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Window Six",
+       "text": "\"Fishing licences,\" says Window Six. You ask how many she has sold today. She looks up at the ceiling, where the sea isn't, and sighs."
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "8",
+     "do": [
+      {
+       "t": "say",
+       "title": "Window Eight",
+       "text": "\"Weights and measures,\" says the enormous man behind Window Eight. He looks you over. \"You're all fine,\" he says kindly."
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
      "key": "q",
      "do": [
       {
@@ -7600,12 +8340,73 @@
     {
      "when": "bump",
      "key": "X",
+     "ifFlag": "permit",
      "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Archivist Ilex",
+       "text": "The archivist is a Holo, with a brass badge that says PERSON IN CHARGE. The badge is polished every day. You can tell.\n\n\"The record exists,\" says Archivist Ilex. \"Drawer nine hundred and nine. I can tell you exactly where it is. It is in the old archive, two floors under your feet, behind the moles.\"\n\n\"The what?\"\n\n\"They came up through the floor in the spring. They nest in the shelves. They have been through the whole of the letter M.\" The archivist slides a key across the desk. \"I would go myself, but I am made of light, and it would only be embarrassing for everybody.\"",
+       "button": "Take the key"
+      },
+      {
+       "t": "flag",
+       "name": "archiveKey"
+      },
+      {
+       "t": "goal",
+       "id": "stacks"
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "ifNot": "gotBox",
+     "do": [
+      {
+       "t": "say",
+       "title": "Archivist Ilex",
+       "text": "\"Through the door behind the shelves, and down,\" says Archivist Ilex. \"Drawer nine hundred and nine. Do knock on things as you go. The moles like to be warned.\""
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "ifNot": "archiveKey",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The old archive",
+       "text": "Locked. The archivist has the key"
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "stacks"
+      }
+     ],
+     "floor": "records"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "once": true,
+     "ifFlag": "gotBox",
      "do": [
       {
        "t": "choice",
        "title": "Archivist Ilex",
-       "text": "The archivist is a Holo, with a brass badge that says PERSON IN CHARGE. The badge is polished every day. You can tell.\n\n\"The record exists,\" says Archivist Ilex. \"Somebody asked for it to be sealed on the day of the attack. The request is illegal, so it'll be thrown out, tonight, when the office closes. You could wait. Or you could file a public appeal, and I would have to read it aloud, on every screen in the building, now.\"\n\n\"I should mention,\" the archivist adds, \"that somebody has been sitting on the front steps since yesterday, watching who comes in.\"",
+       "text": "Archivist Ilex blows the dust off the box, which does nothing at all, and then lets one of you do it.\n\n\"Ah,\" says the archivist. \"Somebody asked for this to be sealed, on the day of the attack. The request is illegal, so it'll be thrown out, tonight, when the office closes. You could wait. Or you could file a public appeal, and I would have to read it aloud, on every screen in the building, now.\"\n\n\"I should mention,\" the archivist adds, \"that somebody has been sitting on the front steps since yesterday, watching who comes in.\"",
        "options": [
         {
          "label": "Wait for the official release",
@@ -7762,6 +8563,144 @@
      "floor": "records"
     },
     {
+     "when": "enter",
+     "key": "stacks",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The old archive",
+       "text": "The stairs go down past the new shelves, and the old shelves, and the shelves that were here before anybody thought of the alphabet.\n\nIt is very quiet. Then, a long way off in the dark, somebody turns a page. It sounds wet."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mind the moles",
+       "text": "Somebody has put out cones. Something has eaten one of them."
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "s",
+     "do": [
+      {
+       "t": "say",
+       "title": "Old files",
+       "text": "Tax returns of the dead, A to C. Something has gone through them with its teeth, and has been quite thorough."
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "l",
+     "do": [
+      {
+       "t": "say",
+       "title": "Boxes nobody has opened",
+       "text": "URGENT, says the label. It is two hundred years old."
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "say",
+       "title": "A mole hill",
+       "text": "It is made entirely of parking fines. You have never liked an animal more."
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "ifNot": "gotBox",
+     "do": [
+      {
+       "t": "toast",
+       "title": "A bolted door",
+       "text": "The bolt is on the other side"
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "meet",
+     "key": "2",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The nest in the shelves",
+       "text": "They have built it out of the whole of the letter M: marriages, mortgages, murders. Two moles the size of sofas look up from the middle of it, blinking.\n\nOne of them is wearing a rubber stamp on its nose. It says REFUSED.",
+       "button": "Push past them"
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Drawer 909",
+       "text": "It sticks, and then it doesn't. Inside is a flat grey box, sealed with wax, and the wax is a good deal newer than the box.\n\nThere is a door at the end of this row, with a bolt on your side. It must come out near the stairs. You wish that somebody had mentioned it.",
+       "button": "Take the box"
+      },
+      {
+       "t": "flag",
+       "name": "gotBox"
+      },
+      {
+       "t": "lock",
+       "key": "K",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "id": "box"
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "say",
+       "title": "Drawer 909",
+       "text": "Empty now, except for one very small mole. It looks at you. You close the drawer again, gently."
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "records",
+       "at": "V"
+      }
+     ],
+     "floor": "stacks"
+    },
+    {
      "when": "land",
      "key": "mars",
      "once": true,
@@ -7777,7 +8716,7 @@
       {
        "t": "say",
        "title": "Mars",
-       "text": "Red dust, a glass roof, and nine thousand people shouting.\n\nOn Mars, if you have an argument with your neighbour, you have it in public. There's a ring for it. Afterwards the loser buys dinner. They haven't had a war here in two hundred years."
+       "text": "Red dust, a glass roof, and nine thousand people shouting. The whole city is built round one square of canvas.\n\nOn Mars, if you have an argument with your neighbour, you have it in public. There's a ring for it. Afterwards the loser buys dinner. They haven't had a war here in two hundred years."
       },
       {
        "t": "goto",
@@ -7857,7 +8796,7 @@
       {
        "t": "say",
        "title": "The keeper of the lists",
-       "text": "Then she stops, and looks at the hands of one of you. \"Canyon-born,\" she says. \"You don't need a sponsor. You were on the lists the day you learned to walk.\" She writes it down without asking how to spell it. \"The ring's yours whenever you step in.\"",
+       "text": "Then she stops, and looks at the hands of one of you. \"Canyon-born,\" she says. \"You don't need a sponsor. You were on the lists the day you learned to walk.\" She writes it down without asking how to spell it. \"Tell the clerk at the ropes. And stretch first.\"",
        "ifCrew": "martian"
       },
       {
@@ -7897,7 +8836,7 @@
       {
        "t": "say",
        "title": "The keeper of the lists",
-       "text": "\"Step into the middle whenever you're ready,\" says the keeper. \"Nobody ever is.\""
+       "text": "\"The clerk at the ropes will let you in,\" says the keeper. \"Three rounds. Rusk is the third. Nobody has ever minded waiting for him.\""
       }
      ],
      "floor": "ring"
@@ -8075,6 +9014,125 @@
     },
     {
      "when": "bump",
+     "key": "G",
+     "ifFlag": "entered",
+     "ifNot": "ringOpen",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk at the ropes",
+       "text": "A clerk in a waistcoat runs one finger down a very long list. Behind him, in the ring, somebody is kicked in the ribs.\n\n\"Here you are,\" he says. \"Three rounds. No weapons. No biting, which I'll be saying to the dogs as well.\" He blows a whistle. The two in the ring stop at once, bow, and go off arm in arm to find a bun. He lifts the barrier.\n\n\"Next!\"",
+       "button": "Go in"
+      },
+      {
+       "t": "remove",
+       "key": "f"
+      },
+      {
+       "t": "remove",
+       "key": "q"
+      },
+      {
+       "t": "flag",
+       "name": "ringOpen"
+      },
+      {
+       "t": "goal",
+       "id": "round1"
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "ifNot": "ringOpen",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk at the ropes",
+       "text": "\"No name, no fight,\" says the clerk, without looking up. \"The lists are over by the wall. People have tried climbing in. We have a form for that, and a stretcher.\""
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "ifNot": "doneMars",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk at the ropes",
+       "text": "\"Straight to the middle,\" says the clerk. \"I only do the going in. The coming out is another department.\""
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk at the ropes",
+       "text": "\"Three rounds, no complaints,\" says the clerk, and stamps something, with feeling."
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "say",
+       "title": "The barrier",
+       "text": "A red and white pole, polished by nine thousand elbows. NO NAME, NO FIGHT."
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "f",
+     "do": [
+      {
+       "t": "say",
+       "title": "Two fighters",
+       "text": "\"Is it your go?\" pants one of them, and gets punched. \"Ask the clerk,\" says the other, and gets kicked."
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "ifNot": "ringOpen",
+     "do": [
+      {
+       "t": "say",
+       "title": "The ropes",
+       "text": "You could climb through. Nine thousand people would see you do it."
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
+     "key": "l",
+     "ifNot": "ringOpen",
+     "do": [
+      {
+       "t": "say",
+       "title": "The ropes",
+       "text": "The way in is at the barrier, where the clerk is."
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "bump",
      "key": "T",
      "ifFlag": "wonGracefully",
      "do": [
@@ -8209,19 +9267,105 @@
     {
      "when": "step",
      "key": "z",
-     "ifFlag": "entered",
+     "ifFlag": "ringOpen",
+     "ifNot": "roundOne",
+     "do": [
+      {
+       "t": "say",
+       "title": "Round one",
+       "text": "The noise stops all at once.\n\n\"No weapons, no grudges, and the loser buys!\" bellows the announcer. \"Round one! They came down from the canyon last winter, and nobody has been able to tell them to go home!\"\n\nA gate goes up on the far side. It isn't people who come out.",
+       "button": "Hands up"
+      },
+      {
+       "t": "fight",
+       "title": "Round one: canyon dogs",
+       "group": [
+        "dog",
+        "dog",
+        "dog"
+       ],
+       "fists": true,
+       "allies": []
+      },
+      {
+       "t": "say",
+       "title": "Between rounds",
+       "text": "The dogs sit down, all three together, and hold up their paws. The crowd goes mad. It turns out that they do it every week.\n\nOld Marrow climbs through the ropes with a bucket and a sponge. He doesn't say anything. He doesn't need to. The sponge says it.",
+       "button": "Breathe"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "roundOne"
+      },
+      {
+       "t": "goal",
+       "id": "round2"
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "step",
+     "key": "z",
+     "ifFlag": "roundOne",
+     "ifNot": "roundTwo",
+     "do": [
+      {
+       "t": "say",
+       "title": "Round two",
+       "text": "\"Round two!\" bellows the announcer. \"You know them! You can't tell them apart! Neither can their mother! The Calder triplets!\"\n\nThree very large cousins come through the ropes, one after another. It is like watching the same man arrive three times.",
+       "button": "Hands up"
+      },
+      {
+       "t": "fight",
+       "title": "Round two: the Calder triplets",
+       "group": [
+        "brawler",
+        "brawler",
+        "brawler"
+       ],
+       "fists": true,
+       "allies": []
+      },
+      {
+       "t": "say",
+       "title": "Between rounds",
+       "text": "One triplet is asleep. One is looking for a tooth. The third helps you to your corner, and says that it was lovely to meet you.\n\nOld Marrow looks into your eyes, one after another, and holds up some fingers. \"Three,\" you say. He nods. He puts down the bucket, and for the first time he grins.",
+       "button": "Once more"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "roundTwo"
+      },
+      {
+       "t": "goal",
+       "id": "round3"
+      }
+     ],
+     "floor": "ring"
+    },
+    {
+     "when": "step",
+     "key": "z",
+     "ifFlag": "roundTwo",
      "ifNot": "doneMars",
      "do": [
       {
        "t": "say",
-       "title": "The Dust Ring",
-       "text": "The noise stops all at once. Rusk Calder is already in the middle, and his cousin with him, because the rules allow a cousin.\n\n\"No weapons, no grudges, and the loser buys!\" bellows the announcer. \"In this corner, the pride of the canyon! And in this corner, some people off a ship!\"",
+       "title": "Round three",
+       "text": "Nobody shouts this time. Rusk Calder ducks under the ropes, taking his time, and one of the triplets comes with him, because the rules allow a cousin and this one has woken up.\n\n\"You wanted to talk,\" says Rusk Calder, and puts up his hands. \"So talk.\"",
        "button": "Hands up",
        "picture": "mars"
       },
       {
        "t": "fight",
-       "title": "The Dust Ring",
+       "title": "Round three: Rusk Calder",
        "group": [
         "captain-martian",
         "brawler"
@@ -8259,8 +9403,32 @@
       },
       {
        "t": "say",
+       "title": "Old Marrow",
+       "text": "Old Marrow has come through the ropes as well. He puts one hand on Rusk's shoulder, and the other on the nearest one of you, and both of you get a little shorter.\n\n\"The men who used him,\" he says. \"When you go for them. You call.\" It takes him some time to get to the next word. \"Us.\"\n\n\"He means both of us,\" says Rusk Calder. \"He's very excited.\"",
+       "button": "Shake on it",
+       "ifFlag": "wonGracefully"
+      },
+      {
+       "t": "flag",
+       "name": "marsAllies",
+       "ifFlag": "wonGracefully"
+      },
+      {
+       "t": "say",
        "title": "The Dust Ring",
        "text": "The silence is the worst sound you've ever heard nine thousand people make.\n\n\"I didn't know,\" says Rusk Calder. \"I needed the money. I didn't know.\" He talks fast after that, on his knees, with his cousin standing in front of him so that people can't see his face. He tells you more than you asked for. Dates. Ships. Who carried what.",
+       "ifFlag": "shamedRusk"
+      },
+      {
+       "t": "say",
+       "title": "The couriers",
+       "text": "He gives you names. There are three of them, people who carry parcels for the Brotherhood and never ask why.\n\nPell Tarrow, who works the Jupiter lifts. Sister Ansa, who isn't anybody's sister, out of Neptune. And a man called Dunnock, who takes the last leg, to the place that nobody will name.\n\nYou write them down. Nobody in the crowd will look at you while you do it.",
+       "button": "Keep the list",
+       "ifFlag": "shamedRusk"
+      },
+      {
+       "t": "flag",
+       "name": "courierNames",
        "ifFlag": "shamedRusk"
       },
       {
@@ -8339,19 +9507,6 @@
        "ifValue": {
         "clues": "all"
        }
-      }
-     ],
-     "floor": "ring"
-    },
-    {
-     "when": "step",
-     "key": "z",
-     "ifNot": "doneMars",
-     "do": [
-      {
-       "t": "toast",
-       "title": "The Dust Ring",
-       "text": "Your name has to be on the lists first"
       }
      ],
      "floor": "ring"
@@ -8756,7 +9911,31 @@
       {
        "t": "say",
        "title": "Grandmother Brandt",
-       "text": "The lid comes off. A Holo sits up, blinking, with a spoon in his hand, in front of nine servants and two guests.\n\nIt's very quiet. \"He was going to Earth,\" says Grandmother Brandt. \"Where he'd have been a person. There have been forty of them. There won't be any more after today.\" She doesn't shout. You'd prefer it if she shouted.\n\nThe Holo climbs out. \"I kept the depot's books,\" he says to you. \"I may as well tell you what was in them. It can't hurt me now.\" He tells you a great deal.",
+       "text": "\"Forty people I have moved, in crates, past every guard in the system,\" says Grandmother Brandt. \"Nobody looks at a crate. Nobody has ever looked at a crate.\"\n\nShe puts a kitchen spoon on the table in front of you. There is a number scratched on the back. \"One day you'll need to get in somewhere, and there will be a guard on the door. Show that to any driver of mine. You'll be a little uncomfortable, and you'll be inside.\"",
+       "button": "Take the spoon",
+       "ifFlag": "noQuestions"
+      },
+      {
+       "t": "flag",
+       "name": "smugglersHelp",
+       "ifFlag": "noQuestions"
+      },
+      {
+       "t": "say",
+       "title": "Grandmother Brandt",
+       "text": "The lid comes off. A Holo sits up, blinking, with a spoon in his hand, in front of nine servants and two guests.\n\nIt's very quiet. \"He was going to Earth,\" says Grandmother Brandt. \"Where he'd have been a person. There have been forty of them. There won't be any more after today.\" She doesn't shout. You'd prefer it if she shouted.\n\nThe Holo climbs out. \"I kept the depot's books,\" he says to you. \"I may as well tell you what was in them. It can't hurt me now.\"",
+       "ifFlag": "openedCrate"
+      },
+      {
+       "t": "say",
+       "title": "The bookkeeper",
+       "text": "\"Three ships, all paid for by the same people,\" says the Holo. \"The Candlewick takes fuel. The Mother's Regret takes ammunition, and comes back empty. And the Latchkey takes the food and the water, every ninth day, for three hundred.\"\n\n\"Where to?\"\n\n\"They left that column blank,\" he says. \"I asked about it. The next morning I had a price tag on.\"",
+       "button": "Write them down",
+       "ifFlag": "openedCrate"
+      },
+      {
+       "t": "flag",
+       "name": "supplyShips",
        "ifFlag": "openedCrate"
       },
       {
@@ -9001,6 +10180,61 @@
        "text": "KITCHEN SPOONS, says the label. HOUSE OF BRANDT. THIS WAY UP.\n\nYou lift it between you. It weighs less than it should. Halfway to the lift something inside knocks, three times, politely.\n\nYou look at each other. Then you carry it more carefully."
       },
       {
+       "t": "choice",
+       "title": "A chain coming off",
+       "text": "You have gone about four steps when a bell rings. One of the men on the floor has reached a button.\n\nSomewhere behind the bricks a chain comes off a hook, and then another. Claws on metal. A good many claws.\n\nThere is the way you came in, straight down the middle, and nothing to hide behind. Or there is a little door behind the racks, for the people who sweep.",
+       "options": [
+        {
+         "label": "Straight down the middle, fast",
+         "flag": "fastWay"
+        },
+        {
+         "label": "The long way round, quietly",
+         "flag": "quietWay"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Straight down the middle",
+       "text": "You pick up the crate and go. \"Excuse me,\" says a voice from inside it. \"Is it dogs?\"",
+       "button": "It's dogs",
+       "ifFlag": "fastWay"
+      },
+      {
+       "t": "say",
+       "title": "Behind the racks",
+       "text": "You lift the latch with one finger. It is dark in there, and it smells of mops. You take your boots off, and carry the crate between you like a sleeping child.\n\nBehind you, the dogs go the other way. Most of them.",
+       "button": "Not a sound",
+       "ifFlag": "quietWay"
+      },
+      {
+       "t": "lock",
+       "key": "p",
+       "value": false,
+       "ifFlag": "quietWay"
+      },
+      {
+       "t": "spawn",
+       "at": "1",
+       "title": "Guard dogs",
+       "group": [
+        "dog",
+        "dog",
+        "dog"
+       ]
+      },
+      {
+       "t": "spawn",
+       "at": "2",
+       "title": "The rest of the pack",
+       "group": [
+        "dog",
+        "dog",
+        "dog"
+       ]
+      },
+      {
        "t": "remove",
        "key": "V"
       },
@@ -9011,6 +10245,44 @@
       {
        "t": "goal",
        "id": "spoonsback"
+      }
+     ],
+     "floor": "depot"
+    },
+    {
+     "when": "bump",
+     "key": "p",
+     "ifNot": "quietWay",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Behind the racks",
+       "text": "A small door, bolted on the other side"
+      }
+     ],
+     "floor": "depot"
+    },
+    {
+     "when": "bump",
+     "key": "f",
+     "do": [
+      {
+       "t": "say",
+       "title": "A plant",
+       "text": "Somebody has been watering it, down here, in the dark. It is doing its best."
+      }
+     ],
+     "floor": "depot"
+    },
+    {
+     "when": "win",
+     "key": "2",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Depot Nine",
+       "text": "The last dog looks at the crate, and then at you. It lies down. \"Good boy,\" says the crate."
       }
      ],
      "floor": "depot"
@@ -9768,12 +11040,12 @@
   {
    "id": "mercury",
    "file": "pictures/mercury.jpg",
-   "alt": "White light breaks through the hatch of a crawler onto the trapped miners"
+   "alt": "White light breaks in under a steel door onto the trapped miners"
   },
   {
    "id": "venus",
    "file": "pictures/venus.jpg",
-   "alt": "A Venusian host in a ballroom, with an old Holo behind her in the library door"
+   "alt": "A Venusian host with a raised glass, in a ballroom full of guests"
   },
   {
    "id": "earth",

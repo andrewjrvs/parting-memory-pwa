@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. Acts One and Two.",
    "folder": "brotherhood",
-   "version": "8993d0e38f44277986318b66011e1eb4a562373a",
-   "bytes": 265657,
+   "version": "28aa70fdf83dff999f1df2229f8ec89a26d21865",
+   "bytes": 297471,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -76,8 +76,8 @@
     },
     {
      "file": "pictures/venus.jpg",
-     "key": "42e700993df45178eb3679f4b790cb2cdb099ec3",
-     "bytes": 167483
+     "key": "8e00d9ce0ca9d5dd19fad9ba4bec66c145aa5a1d",
+     "bytes": 174887
     },
     {
      "file": "pictures/earth.jpg",
