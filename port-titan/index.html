@@ -1657,28 +1657,37 @@ function holdPose(b,doing,inner,seat){
 }
 /* The waltz. Where a dancer's body is depends only on the time, so where each foot has to land can be worked out ahead: on the spot the
    body will be over halfway through the time it stands on that foot. A foot stays where it landed until it is its turn again, and the leg
-   is bent to reach it. The two partners step at the same moment with opposite feet. */
+   is bent to reach it. The two partners step at the same moment with opposite feet. The rest is sway: the hips settle over the foot that
+   carries the weight, the couple leans into every bar and out of it again, and the heads stay a little behind. Partners face each other,
+   so one leans left when the other leans right, and their hands stay together. */
 const BEAT=.64,waltz=t=>t+.32*(3*BEAT/TAU)*Math.sin(TAU*t/(3*BEAT));
 function danceRig(root){
   root.updateWorldMatrix(true,true);const inv=root.parent.matrixWorld.clone().invert(),M=new THREE.Matrix4(),sc=new THREE.Vector3(),legs=[];
   const at=o=>{const p=new THREE.Vector3(),q=new THREE.Quaternion();M.multiplyMatrices(inv,o.matrixWorld).decompose(p,q,sc);return{o,p,q};};
   for(const[k,side]of[['ll',1],['rl',-1]]){const T=findBone(root,LIMB[k]),K=T&&T.children.find(x=>x.isBone),F=K&&K.children.find(x=>x.isBone);if(!F)return null;const h=at(T),n=at(K),f=at(F);
-    legs.push({side,T,K,F,h,n,f,up:at(T.parent).q.invert(),l1:h.p.distanceTo(n.p),l2:n.p.distanceTo(f.p),d1:n.p.clone().sub(h.p).normalize(),d2:f.p.clone().sub(n.p).normalize()});}
+    legs.push({side,at:h.p.clone(),T,K,F,h,n,f,up:at(T.parent).q.invert(),l1:h.p.distanceTo(n.p),l2:n.p.distanceTo(f.p),d1:n.p.clone().sub(h.p).normalize(),d2:f.p.clone().sub(n.p).normalize()});}
   const hips=legs[0].T.parent,hp=hips.position.clone(),hq=hips.quaternion.clone(),y0=root.position.y,wide=Math.min(.16,Math.max(.09,Math.abs(legs[0].h.p.x-legs[1].h.p.x)/2)),UP=new THREE.Vector3(0,1,0);
-  const v=new THREE.Vector3(),knee=new THREE.Vector3(),pole=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion(),qt=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0);
-  const keep=()=>{hips.position.copy(hp);hips.quaternion.copy(hq);for(const l of legs)for(const[o,r]of[[l.T,l.rt],[l.K,l.rk],[l.F,l.rf]])if(r)o.quaternion.copy(r);};
-  // path(t): [x, z, the way they face] at that time. lead: 0 or 1, which foot goes first
-  const pose=(path,t,lead)=>{const n=Math.floor(t/BEAT),u=t/BEAT-n,here=path(t),cs=Math.cos(here[2]),sn=Math.sin(here[2]);
+  const P1=new THREE.Vector3(),v=new THREE.Vector3(),knee=new THREE.Vector3(),pole=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion(),qt=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0);
+  // the back, the neck and the head keep breathing, and sway on top of that
+  const back=[],P0=new THREE.Vector3(),inP=new THREE.Matrix3(),hipAt=at(hips),hipUp=at(hips.parent).q.invert(),hipNow=hq.clone(),hipPos=hp.clone(),Rh=new THREE.Quaternion(),E1=new THREE.Euler();
+  inP.setFromMatrix4(M.multiplyMatrices(inv,hips.parent.matrixWorld)).invert();
+  for(const[re,k]of[[/spine$/i,.3],[/spine0?1$/i,.35],[/spine0?2$/i,.35],[/neck$/i,-.35],[/head$/i,-.35]]){const o=findBone(root,re);if(o)back.push({o,k,up:at(o.parent).q,rest:o.quaternion.clone(),set:new THREE.Quaternion(9,9,9,9),d:new THREE.Quaternion(),head:k<0});}
+  const keep=()=>{hips.position.copy(hipPos);hips.quaternion.copy(hipNow);for(const b of back){if(!b.o.quaternion.equals(b.set))b.rest.copy(b.o.quaternion);b.o.quaternion.copy(b.d).multiply(b.rest);b.set.copy(b.o.quaternion);}for(const l of legs)for(const[o,r]of[[l.T,l.rt],[l.K,l.rk],[l.F,l.rf]])if(r)o.quaternion.copy(r);};
+  // path(t): [x, z, the way they face] at that time. lead: 0 or 1, which foot goes first. much: how freely this couple moves
+  const pose=(path,t,lead,much=1)=>{const way=lead?1:-1,bar=TAU*t/(3*BEAT),over=way*Math.cos(Math.PI*(t/BEAT-.5)),lean=way*(Math.sin(bar/2+.5)+.25*Math.sin(bar))*much,turn=Math.sin(bar/2-.4)*much;
+    P0.set(over*.034*much,0,0).applyMatrix3(inP);hipPos.copy(hp).add(P0);Rh.setFromEuler(E1.set(0,turn*.07,over*.05*much));hipNow.copy(hipUp).multiply(Rh).multiply(hipAt.q);
+    for(const b of back){const late=b.head?way*Math.sin(bar/2+.05)*much:0;q1.setFromEuler(b.head?E1.set(-.05-.03*Math.sin(bar+.8),.16+.05*turn,-late*.05):E1.set(-.02,turn*.05,-lean*.17*b.k-over*.02));b.d.copy(b.up).invert().multiply(q1).multiply(b.up);}
+    for(const l of legs)l.at.copy(l.h.p).sub(hipAt.p).applyQuaternion(Rh).add(hipAt.p).add(P1.set(over*.034*much,0,0));const n=Math.floor(t/BEAT),u=t/BEAT-n,here=path(t),cs=Math.cos(here[2]),sn=Math.sin(here[2]);
     const land=(l,k)=>{const p=path((k+1.5)*BEAT),c=Math.cos(p[2]),s=Math.sin(p[2]);return[p[0]+c*wide*l.side,p[1]-s*wide*l.side,p[2]];};
     let low=1e9;for(const l of legs){const moves=(n+lead+(l.side>0?0:1))%2===0,a=land(l,moves?n-2:n-1),e=moves?ease(clamp((u-.08)/.8,0,1)):0,b=moves?land(l,n):a,x=a[0]+(b[0]-a[0])*e-here[0],z=a[1]+(b[1]-a[1])*e-here[1];
       const up=moves?Math.sin(Math.PI*e):0;l.tx=x*cs-z*sn;l.tz=x*sn+z*cs;l.ty=l.f.p.y+up*.075;l.yaw=a[2]+(b[2]-a[2])*e-here[2];l.pitch=up*.38;
-      const g=Math.hypot(l.tx-l.h.p.x,l.tz-l.h.p.z),r=(l.l1+l.l2)*.988;low=Math.min(low,l.ty+Math.sqrt(Math.max(.01,r*r-g*g))-l.h.p.y);}
-    const dy=Math.max(-.22,Math.min(low,-.012))-.012*(1+Math.cos(TAU*t/(3*BEAT)));root.position.y=y0+dy;
-    for(const l of legs){v.set(l.tx,l.ty-dy,l.tz).sub(l.h.p);const d=clamp(v.length(),Math.abs(l.l1-l.l2)+.01,(l.l1+l.l2)*.999);v.normalize();
+      const g=Math.hypot(l.tx-l.at.x,l.tz-l.at.z),r=(l.l1+l.l2)*.988;low=Math.min(low,l.ty+Math.sqrt(Math.max(.01,r*r-g*g))-l.at.y);}
+    const dy=Math.max(-.22,Math.min(low,-.012))-.024*(1+Math.cos(bar-.5))*much;root.position.y=y0+dy;
+    for(const l of legs){v.set(l.tx,l.ty-dy,l.tz).sub(l.at);const d=clamp(v.length(),Math.abs(l.l1-l.l2)+.01,(l.l1+l.l2)*.999);v.normalize();
       const c=clamp((l.l1*l.l1+d*d-l.l2*l.l2)/(2*l.l1*d),-1,1),y=l.yaw*.5;pole.set(Math.sin(y),0,Math.cos(y));pole.addScaledVector(v,-pole.dot(v)).normalize();
       knee.copy(v).multiplyScalar(c*l.l1).addScaledVector(pole,Math.sqrt(1-c*c)*l.l1);q1.setFromUnitVectors(l.d1,pole.copy(knee).normalize()).multiply(l.h.q);
       v.multiplyScalar(d).sub(knee).normalize();q2.setFromUnitVectors(l.d2,v).multiply(l.n.q);qf.setFromAxisAngle(UP,l.yaw).multiply(qt.setFromAxisAngle(X,l.pitch)).multiply(l.f.q);
-      l.rt=(l.rt||new THREE.Quaternion()).copy(l.up).multiply(q1);l.rk=(l.rk||new THREE.Quaternion()).copy(q1.invert()).multiply(q2);l.rf=(l.rf||new THREE.Quaternion()).copy(q2.invert()).multiply(qf);}
+      l.rt=(l.rt||new THREE.Quaternion()).copy(l.up).multiply(qt.copy(Rh).invert()).multiply(q1);l.rk=(l.rk||new THREE.Quaternion()).copy(q1.invert()).multiply(q2);l.rf=(l.rf||new THREE.Quaternion()).copy(q2.invert()).multiply(qf);}
     keep();};
   return{pose,keep};
 }
@@ -1696,8 +1705,8 @@ function placeMesh(c,p){
   if(BAKE.includes(p.place))bake(set,p.place);if(p.type!=='person')return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other
-    const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),o=k*.3+off+j*Math.PI,a=-k*.85+off+(i%2)*Math.PI,r=two?1.12:.35;return[Math.cos(o)*r+Math.sin(a)*.37,Math.sin(o)*r+Math.cos(a)*.37,a+Math.PI];},ways=[0,1,2,3].map(path);
-    turners.push(()=>{const t=time+100+(c.id%5)*BEAT*3;for(let i=0;i<crowd.length;i++){const g=crowd[i],p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2);}});}
+    const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),n=c.id*3+j*5,o=k*(.26+.02*(n%4))+off+j*Math.PI,a=-k*(.7+.05*(n%5))+.28*Math.sin(k*.35+n)+off+(i%2)*Math.PI,r=two?1.12:.35;return[Math.cos(o)*r+Math.sin(a)*.36,Math.sin(o)*r+Math.cos(a)*.36,a+Math.PI];},ways=[0,1,2,3].map(path);
+    turners.push(()=>{for(let i=0;i<crowd.length;i++){const g=crowd[i],n=c.id*3+(i>>1)*5,t=time+100+(n%7)*BEAT*3+(n%3)*.05,p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2,.85+(n%4)*.12);}});}
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
