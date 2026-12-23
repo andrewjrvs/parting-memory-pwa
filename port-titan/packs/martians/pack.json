@@ -359,6 +359,82 @@
           "bow"
         ]
       }
+    },
+    {
+      "id": "trooper-m",
+      "name": "Common soldier, male",
+      "gender": "m",
+      "model": "trooper-m.gltf.json",
+      "anims": {
+        "wait": [
+          "warm_up"
+        ],
+        "ready_gun": [
+          "fire"
+        ],
+        "ready_swing": [
+          "holding a sword at the ready"
+        ],
+        "walk": [
+          "run"
+        ],
+        "attack_shoot": [
+          "fire a gun"
+        ],
+        "attack_throw": [
+          "pitch_baseball"
+        ],
+        "attack_swing": [
+          "swing a two handed sword"
+        ],
+        "hit": [
+          "hit_to_stomach"
+        ],
+        "down": [
+          "fall"
+        ],
+        "celebrate": [
+          "cheer"
+        ]
+      }
+    },
+    {
+      "id": "trooper-f",
+      "name": "Common soldier, female",
+      "gender": "f",
+      "model": "trooper-f.gltf.json",
+      "anims": {
+        "wait": [
+          "fold_arms"
+        ],
+        "ready_gun": [
+          "fire"
+        ],
+        "ready_swing": [
+          "holding a sword at the ready"
+        ],
+        "walk": [
+          "run"
+        ],
+        "attack_shoot": [
+          "fire a gun"
+        ],
+        "attack_throw": [
+          "pitch_baseball"
+        ],
+        "attack_swing": [
+          "swing a two handed sword"
+        ],
+        "hit": [
+          "hit_to_stomach"
+        ],
+        "down": [
+          "fall"
+        ],
+        "celebrate": [
+          "cheer"
+        ]
+      }
     }
   ]
 }

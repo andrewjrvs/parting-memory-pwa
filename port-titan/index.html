@@ -639,8 +639,8 @@ const packPick=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]||null;
 const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&(PACKS[h.pack].chars[h.char].img||PACKS[h.pack].chars[h.char].gltf)?PACKS[h.pack].chars[h.char]:null;
 const firstPackChar=()=>{for(const id in PACKS)for(const c in PACKS[id].chars)if(PACKS[id].chars[c].img||PACKS[id].chars[c].gltf||PACKS[id].chars[c].lazy)return[id,c];return null;};
 // Look 1 to 4 for every origin: generic, engineer, scientist, soldier. The generic model files are named colonist.
-// Looks 5 and 6 are office clerks and 7 and 8 nobles, for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
+// Looks 5 and 6 are office clerks, 7 and 8 nobles and 9 the soldiers of a common army, for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
+const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
