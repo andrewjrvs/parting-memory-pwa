@@ -3,7 +3,7 @@
  "version": 3,
  "type": "model",
  "id": "foes",
- "name": "Drones, mechs and captains",
+ "name": "Drones, mechs, captains and animals",
  "author": "Port Titan",
  "lazy": true,
  "revision": 1,
@@ -491,6 +491,86 @@
     ],
     "celebrate": [
      "cheer"
+    ]
+   }
+  },
+  {
+   "id": "dog",
+   "name": "Mine dog",
+   "model": "dog.gltf.json",
+   "height": 1.45,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_swing": [
+     "ready_swing"
+    ],
+    "attack_swing": [
+     "attack_swing"
+    ],
+    "hit": [
+     "hit"
+    ],
+    "down": [
+     "down"
+    ],
+    "walk": [
+     "walk",
+     "run"
+    ]
+   }
+  },
+  {
+   "id": "mole",
+   "name": "Giant mole",
+   "model": "mole.gltf.json",
+   "height": 1.1,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_swing": [
+     "ready_swing"
+    ],
+    "attack_swing": [
+     "attack_swing"
+    ],
+    "hit": [
+     "hit"
+    ],
+    "down": [
+     "down"
+    ],
+    "walk": [
+     "walk"
+    ]
+   }
+  },
+  {
+   "id": "rabbit",
+   "name": "Horned rabbit",
+   "model": "rabbit.gltf.json",
+   "height": 1.2,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_swing": [
+     "ready_swing"
+    ],
+    "attack_swing": [
+     "attack_swing"
+    ],
+    "hit": [
+     "hit"
+    ],
+    "down": [
+     "down"
+    ],
+    "walk": [
+     "walk",
+     "run"
     ]
    }
   }

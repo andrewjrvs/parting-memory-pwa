@@ -233,3 +233,11 @@ Change on 2026-12-23: ports that look different, markets, and other ships.
   with a model from SHIPS in data.js is another crew's ship, and only stands there.
 - A door with "stay": true never swings open. It is for doors whose bump event moves the crew to another floor.
 - holdPose() puts everybody's hips on the seat, whatever their size. Short legs hang, and long legs reach forward.
+
+Change on 2026-12-23: animals as enemies.
+- Three new types in FOES, for any fight in any story: dog (Mine dog), mole (Giant mole) and rabbit (Horned rabbit). They have model 'beast' (isBeast()):
+  they bite, claw and gore up close, cannot be talked into leaving, are not machines, and fight as usual in a fist fight. Random fights do not use them.
+- packs/foes holds their models, generated in Tripo and rigged there as quadrupeds. They have no person's skeleton, so they bring their own clips
+  (wait, ready_swing, walk, run, attack_swing, hit, down), written by tools/beast.py from poses in that file: where the body is and where each paw stands.
+- To prepare one: node tools/foe_prep.mjs in.glb p.glb 14000 0, then tools/beast.py p.glb b.glb dog -35 (the mole needs no angle; the rabbit took 12000 triangles and
+  rabbit -30 bone_9:60:-8, which straightens its head and horn), then tools/turn.py, then tools/glbpack.py.

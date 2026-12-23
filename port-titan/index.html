@@ -510,6 +510,10 @@ const FOES={
   loader:{name:'Loader mech',model:'mech',hp:32,mov:2,rng:1,dmg:[6,10],armor:2,spd:1,xp:20,scale:.66,h:3.4,cost:3,char:'loader'},
   breaker:{name:'Breaker mech',model:'mech',hp:36,mov:2,rng:1,dmg:[8,12],armor:1,pierce:2,spd:1,xp:26,scale:.68,h:3.4,cost:4,char:'breaker'},
   welder:{name:'Welder mech',model:'mech',hp:22,mov:3,rng:2,dmg:[5,9],armor:1,spd:3,xp:18,scale:.7,h:3.4,cost:3,char:'welder'},
+  // animals: they bite, claw and gore up close, cannot be talked down, and are not machines
+  dog:{name:'Mine dog',model:'beast',hp:11,mov:6,rng:1,dmg:[3,6],armor:0,spd:8,xp:9,scale:1,h:1.45,cost:2,char:'dog'},
+  mole:{name:'Giant mole',model:'beast',hp:28,mov:2,rng:1,dmg:[6,10],armor:2,spd:1,xp:18,scale:1,h:1.5,cost:3,char:'mole'},
+  rabbit:{name:'Horned rabbit',model:'beast',hp:6,mov:5,rng:1,dmg:[2,5],crit:.15,armor:0,spd:9,xp:6,scale:1,h:1.35,cost:1,char:'rabbit'},
   // one captain for each origin; captain, without an origin, is the Saturnian who leads the Army at Port Titan
   captain:{name:'Saturnian captain',model:'soldier',hp:54,mov:3,rng:5,dmg:[7,10],armor:2,spd:5,xp:50,scale:1.35,h:1.8,cost:9,captain:'saturnian',char:'captain-saturnian'},
   'captain-mercurian':{name:'Mercurian captain',model:'soldier',hp:44,mov:5,rng:4,dmg:[6,9],armor:1,spd:8,xp:50,scale:1.35,h:1.8,cost:9,captain:'mercurian',char:'captain-mercurian'},
@@ -599,7 +603,7 @@ const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusia
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
 // Drones and mechs have models of their own, in packs/foes: char in FOES names the one in its pack.json.
-const isDrone=k=>!!FOES[k]&&FOES[k].model==='drone',isMachine=k=>!!FOES[k]&&FOES[k].model!=='soldier';
+const isDrone=k=>!!FOES[k]&&FOES[k].model==='drone',isBeast=k=>!!FOES[k]&&FOES[k].model==='beast',isMachine=k=>!!FOES[k]&&FOES[k].model!=='soldier'&&!isBeast(k);
 function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}const id=d&&MODEL_PACK[d.race];if(!id)return;const look=MARS_LOOKS[clamp(d.look|0,0,3)],g=d.gender==='m'?'m':'f',P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
 // A character of any origin can use a model the player uploaded instead: h.custom holds its id. PACKS.own lists the uploads,
 // each read from this browser's storage the first time it is drawn. If it is not there (a save moved to another device,
@@ -1330,6 +1334,11 @@ function buildFoe(kind,fists=fistFight){
     if(cap){const c=lam(0x7a1a1a);mats.push(c);add(g,G.box,c,0,.85,-.2,.62,.95,.04);}
     const ar=limb(g,m,enf?.42:.37,1.2,0,.14,.55,.14);limb(g,m,enf?-.42:-.37,1.2,0,.14,.55,.14);ar.rotation.x=-.9;arms=[ar];
     if(!isBare(kind,fists))weaponMesh(ar,kind==='marksman'?'rifle':enf?'saber':'pistol',redM);
+  }else if(F.model==='beast'){
+    // facing +Z like everyone else: length, height and width of the body, then the head and four legs
+    const[c,l,y,w]={mole:[0x4a4038,1.5,.75,.95],rabbit:[0xc0a070,.7,.5,.4]}[kind]||[0x3a2a22,1.05,.72,.38],m=lam(c),e=bas(0xffb03a);mats.push(m);
+    add(g,G.box,m,0,y,0,w,w*1.05,l);add(g,G.box,m,0,y+w*.45,l*.62,w*.7,w*.7,l*.38);for(const x of[-1,1]){add(g,G.ball,e,x*w*.2,y+w*.55,l*.82,.04);for(const z of[-1,1])add(g,G.box,m,x*w*.36,y*.3,z*l*.36,w*.22,y*.6,w*.24);}
+    if(kind==='rabbit'){const n=add(g,G.cone,lam(0xf0e8d0),0,y+.38,l*.85,.05,.45,.05);n.rotation.x=.7;for(const x of[-1,1])add(g,G.box,m,x*.08,y+.5,l*.5,.07,.4,.05);}
   }else{
     const m=lam(0xc8a030);mats.push(m);
     add(g,G.box,m,0,2.1,0,1.5,1.4,1);add(g,G.box,darkM,0,1.15,0,1,.6,.8);add(g,G.box,darkM,0,3,.05,.6,.5,.6);
@@ -2422,7 +2431,7 @@ async function startCombat(k){
   if(state!=='explore'||map!==m0||map.enc.get(k)!==enc){if(state==='explore'||state==='space')busy=false;return;}
   // Two masteries can settle a fight before it starts. Bosses always fight, and so do machines when you try to talk.
   const mark=site?map:run.used,slipK='slip:'+(site?'':run.chapter+':'+map.id),talkK='talk:'+(run?run.chapter:''),wins2=run&&!site&&enc.letter&&hasEvent('win',enc.letter);
-  const canSlip=!enc.boss&&!wins2&&!mark[slipK]&&anyHas('slip'),canTalk=!enc.boss&&run&&!run.used[talkK]&&enc.group.some(g=>!isMachine(g))&&anyHas('talkdown');
+  const canSlip=!enc.boss&&!wins2&&!mark[slipK]&&anyHas('slip'),canTalk=!enc.boss&&run&&!run.used[talkK]&&enc.group.some(g=>!isMachine(g)&&!isBeast(g))&&anyHas('talkdown');
   let peace='';if(canSlip||canTalk){const os=[['fight','Fight']].concat(canSlip?[['slip','Slip past them']]:[],canTalk?[['talk','Talk them down']]:[]);peace=os[await say(enc.title||'Enemies ahead',['They have not seen you yet.'],os.map(o=>o[1]))][0];}
   if(peace==='slip'){mark[slipK]=1;toast('You slip past','They never knew you were there');}
   else if(peace==='talk'){run.used[talkK]=1;toast('They stand down','Nobody has to get hurt today');}
