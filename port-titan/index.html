@@ -639,8 +639,8 @@ const packPick=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]||null;
 const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&(PACKS[h.pack].chars[h.char].img||PACKS[h.pack].chars[h.char].gltf)?PACKS[h.pack].chars[h.char]:null;
 const firstPackChar=()=>{for(const id in PACKS)for(const c in PACKS[id].chars)if(PACKS[id].chars[c].img||PACKS[id].chars[c].gltf||PACKS[id].chars[c].lazy)return[id,c];return null;};
 // Look 1 to 4 for every origin: generic, engineer, scientist, soldier. The generic model files are named colonist.
-// Looks 5 and 6 are office clerks and 7 and 8 nobles, for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
+// Looks 5 and 6 are office clerks, 7 and 8 nobles and 9 the soldiers of a common army, for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
+const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
@@ -1113,30 +1113,43 @@ function clothRig(m,kind){
   const caps=K.limbs.map(([a,b,r,q])=>({a:findBone(m,a),b:findBone(m,b),r,q,p:V(),d:V()})).filter(k=>k.a&&k.b),arms=K.sleeves.map(([a,b])=>({a:findBone(m,a),b:findBone(m,b),p:V(),d:V()})).filter(k=>k.a&&k.b),hips=findBone(m,/hips$/i),neck=findBone(m,/neck$/i),a=V(),b=V(),d=V(),e=V(),q=new THREE.Quaternion(),wq=new THREE.Quaternion(),pq=new THREE.Quaternion();
   let live=false,acc=0,size=1,floor=-1e9;const mid=V();
   // where the coat was modelled to hang, from the skin's own rest pose: how far each joint lies from each limb, as a share of size
-  let sk=null;m.traverse(o=>{if(o.isSkinnedMesh)sk=sk||o.skeleton;});const home=b=>V().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[sk.bones.indexOf(b)]).invert()),unit=hips&&neck?home(hips).distanceTo(home(neck)):1,H=bones.map(home),UPW=new THREE.Vector3(0,1,0),up=b=>{const i=sk.bones.indexOf(b);return i<0?UPW.clone():UPW.clone().transformDirection(sk.boneInverses[i]);},upL=up(cols[0][0].parent),upH=hips?up(hips):UPW,ramp=(v,lo,hi)=>Math.max(0,Math.min(1,(v-lo)/(hi-lo)));let st0=0,st1=0;
+  let sk=null;m.traverse(o=>{if(o.isSkinnedMesh)sk=sk||o.skeleton;});const home=b=>V().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[sk.bones.indexOf(b)]).invert()),unit=hips&&neck?home(hips).distanceTo(home(neck)):1,H=bones.map(home),UPW=new THREE.Vector3(0,1,0),up=b=>{const i=sk.bones.indexOf(b);return i<0?UPW.clone():UPW.clone().transformDirection(sk.boneInverses[i]);},upL=up(cols[0][0].parent),upH=hips?up(hips):UPW,ramp=(v,lo,hi)=>Math.max(0,Math.min(1,(v-lo)/(hi-lo)));let st0=0,st1=0,thin=K.give[0];
   for(const k of caps){const s=home(k.a),v=home(k.b).sub(s);k.gap=H.map(p=>{const h=Math.max(0,Math.min(1,a.subVectors(p,s).dot(v)/(v.lengthSq()||1)));return b.copy(s).addScaledVector(v,h).distanceTo(p)/unit;});}
   const push=(p,t,i)=>{
-    for(const k of arms){const h=Math.max(0,Math.min(1,a.subVectors(p,k.p).dot(k.d)/(k.d.lengthSq()||1))),R=K.arm*size;b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);if(a.lengthSq()>=R*R)continue;
+    for(const k of arms){const h=Math.max(0,Math.min(1,a.subVectors(p,k.p).dot(k.d)/(k.d.lengthSq()||1))),R=(closed?.06:K.arm)*size;b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);if(a.lengthSq()>=R*R)continue;
       e.subVectors(mid,b);e.y=0;e.normalize();const s=a.dot(e);p.addScaledVector(e,Math.sqrt(Math.max(0,s*s-a.lengthSq()+R*R))-s);}
     for(let j=0;j<caps.length;j++){const k=caps[j];const h=Math.max(0,Math.min(1,a.subVectors(p,k.p).dot(k.d)/(k.d.lengthSq()||1))),R=Math.min((k.r+(k.q-k.r)*h)*size,k.gap[i]*size);b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);let l=a.length();if(l>=R)continue;
       if(l<R*.35){a.subVectors(t,b);l=a.length();}if(l>1e-6)p.copy(b).addScaledVector(a,R/l);}
     if(p.y<floor)p.y=floor;};
   // two joints side by side: moved apart or together only when they leave the range the cloth gives
-  const tie=(i,k,len,w)=>{d.subVectors(P[k],P[i]);const l=d.length()||1e-6,t=l<len*K.give[0]?len*K.give[0]:l>len*K.give[1]?len*K.give[1]:0;if(!t)return;d.multiplyScalar((l-t)/l*w);P[i].add(d);P[k].sub(d);};
+  const tie=(i,k,len,w)=>{d.subVectors(P[k],P[i]);const l=d.length()||1e-6,t=l<len*thin?len*thin:l>len*K.give[1]?len*K.give[1]:0;if(!t)return;d.multiplyScalar((l-t)/l*w);P[i].add(d);P[k].sub(d);};
+  // The arms of someone in a gown are held out from the shoulder just far enough for the elbow, hand and fingers to clear the skirt.
+  const wide=closed?['left','right'].map(k=>({top:findBone(m,new RegExp(k+'.?arm$','i')),ends:['.?fore.?arm$','.?hand$','.?hand.?middle.?3$'].map(e=>findBone(m,new RegExp(k+e,'i'))).filter(Boolean)})).filter(k=>k.top):[],mc=V(),so=V(),v=V(),ax=V();let stand=1;
+  const clear=()=>{
+    mc.set(0,0,0);for(let c=0;c<nc;c++)mc.addScaledVector(T[at(c,0)],1/nc);
+    for(const k of wide)for(let pass=0,left=1.1;pass<3&&left>.01;pass++){let most=0;b.setFromMatrixPosition(k.top.matrixWorld);so.subVectors(b,mc).setY(0).normalize();
+      for(const end of k.ends){a.setFromMatrixPosition(end.matrixWorld);const low=ramp(mc.y-a.y,0,.15*size)*stand;if(!low)continue;
+        // how far out the skirt reaches at this height, on this side
+        d.subVectors(a,mc).setY(0);const far=d.length();if(far<1e-6)d.copy(so);else d.divideScalar(far);let R=0,sum=0;
+        for(let c=0;c<nc;c++){let r=1;while(r<nr-1&&T[at(c,r)].y>a.y)r++;const hi=T[at(c,r-1)],lo=T[at(c,r)];e.copy(hi).lerp(lo,ramp(hi.y-a.y,0,Math.max(1e-6,hi.y-lo.y))).sub(mc).setY(0);const l=e.length(),g=Math.max(1e-4,e.dot(d)/(l||1))**12;R+=l*g;sum+=g;}
+        const turn=Math.atan((R/sum*.95+.12*size-far)*low/a.distanceTo(b));if(turn>most){most=turn;v.copy(d).addScaledVector(so,.6).normalize();ax.subVectors(a,b).cross(v).normalize();}}
+      if(most<.005)break;most=Math.min(most,left);left-=most;q.setFromAxisAngle(ax,most);k.top.getWorldQuaternion(wq);k.top.parent.getWorldQuaternion(pq);k.top.quaternion.copy(pq.invert().multiply(q.multiply(wq)));k.top.updateMatrixWorld(true);}};
   return{update(dt){
     for(let i=0;i<n;i++)bones[i].quaternion.copy(rest[i]);if(!live)m.updateWorldMatrix(true,false);m.updateMatrixWorld(true);
     for(let i=0;i<n;i++)T[i].setFromMatrixPosition(bones[i].matrixWorld);
     // hang: when the bone above leans well over, as in a bow, each joint is drawn to straight below its top joint instead, and less firmly.
     // Not when the hips lie down. A gown hangs so at any lean, or its hem would swing up when the weight rests on one hip.
-    st0=K.stiff[0];st1=K.stiff[1];
+    st0=K.stiff[0];st1=K.stiff[1];thin=K.give[0];
     if(K.hang||closed){const hang=K.hang||K.stiff;d.copy(upH).transformDirection(hips.matrixWorld);let w=ramp(d.y,.2,.5);d.copy(upL).transformDirection(cols[0][0].parent.matrixWorld);if(!closed)w*=1-ramp(d.y,.78,.92);
-      st0+=(hang[0]-st0)*w;st1+=(hang[1]-st1)*w;if(w>0)q.identity().slerp(wq.setFromUnitVectors(d,UPW),w);if(w>0)for(let c=0;c<nc;c++)for(let r=1;r<nr;r++)T[at(c,r)].sub(T[at(c,0)]).applyQuaternion(q).add(T[at(c,0)]);}
+      st0+=(hang[0]-st0)*w;st1+=(hang[1]-st1)*w;if(closed){stand=w;thin*=.15+.85*w;st0*=.3+.7*w;st1*=w;}   // lying down, a gown collapses
+      if(w>0)q.identity().slerp(wq.setFromUnitVectors(d,UPW),w);if(w>0)for(let c=0;c<nc;c++)for(let r=1;r<nr;r++)T[at(c,r)].sub(T[at(c,0)]).applyQuaternion(q).add(T[at(c,0)]);}
     mid.setFromMatrixPosition(hips.matrixWorld);
-    for(const k of caps.concat(arms)){k.p.setFromMatrixPosition(k.a.matrixWorld);k.d.setFromMatrixPosition(k.b.matrixWorld).sub(k.p);}
     let far=0;for(let c=0;c<nc;c++)far=Math.max(far,P[at(c,0)].distanceToSquared(T[at(c,0)]));
     if(!live||far>size*size*4){size=hips&&neck?a.setFromMatrixPosition(hips.matrixWorld).distanceTo(b.setFromMatrixPosition(neck.matrixWorld)):.5;
       for(let i=0;i<n;i++){P[i].copy(T[i]);O[i].copy(T[i]);}
       if(!live)for(let c=0;c<nc;c++)for(let r=0;r<nr;r++){const i=at(c,r);down[i]=r?T[i].distanceTo(T[i-1]):0;across[i]=c?T[i].distanceTo(T[i-nr]):0;if(!c)seam[r]=T[i].distanceTo(T[at(nc-1,r)]);}live=true;acc=0;}
+    if(closed)clear();
+    for(const k of caps.concat(arms)){k.p.setFromMatrixPosition(k.a.matrixWorld);k.d.setFromMatrixPosition(k.b.matrixWorld).sub(k.p);}
     floor=m.parent?m.parent.getWorldPosition(a).y+.03*size:-1e9;
     acc=Math.min(acc+dt,CLOTH.step*4);
     while(acc>=CLOTH.step){acc-=CLOTH.step;const h=CLOTH.step;

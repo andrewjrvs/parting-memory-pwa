@@ -274,9 +274,25 @@ Change on 2026-12-23: nobles, for people in a story.
 - Every origin's pack has four more models: noble-m and noble-f (figure 7, court jacket and trousers), noble2-m (figure 8, dress uniform) and noble2-f
   (figure 8, a ball gown). No story uses them yet. The clerks' notes above say how to add another look.
 - They were made like the clerks. The gowns also went through tools/gown.py, which hangs the skirt on Coat_<column>_<row> bones all the way round, and,
-  except the Holo's, tools/hair.py with -clear -back (the Terran's also with -low .6). Two Holos went through onehue.py.
+  except the Holo's, tools/hair.py with -clear -back -split (the Terran's also with -low .6). Two Holos went through onehue.py.
 - "cloth": {"closed": true} in the extras of a skirt's first bone tells clothRig() in index.html to join the last column to the first and to hang the
   skirt straight down from the waist however the hips lean.
-- A gown hides the legs, so its wearer glides more than walks, and the skirt spreads out when she falls. Seated, its hem goes through the floor.
+- A gown hides the legs, so its wearer glides more than walks. The skirt collapses when she falls.
+- clear() in clothRig() turns the arms of someone in a gown out from the shoulders, in every animation, just enough to miss the skirt.
+- Seated, the hem of a gown goes through the floor.
 - The Mercurian nobles are ordinary smooth models that tools/cubes.py rebuilt out of small cubes, in the sizes and colours of the first Mercurians. Asking
-  Tripo for voxels gives big square heads that do not match them. The gowned one then went through gown.py -top .62 and hair.py -clear -back -mid.
+  Tripo for voxels gives big square heads that do not match them. The gowned one then went through gown.py -top .62 and hair.py -clear -back -split -mid.
+
+Change on 2026-12-23: soldiers of a common army, for any story.
+- Every origin's pack has two more models: trooper-m and trooper-f (figure 9), all in one uniform: crimson beret, pale gray suit, charcoal breastplate with
+  a crimson stripe. It carries no emblem, so any story can use it. An act dresses its enemies in it with
+  "foeLooks": {"trooper": {"race": "terran", "gender": "m", "figure": 9}}. The clerks' notes above say how to add another look.
+- They were made like the clerks. tools/evengray.py then took the tint out of the gray cloth, so that it is the same gray on everyone. The Neptunians also
+  went through navy.py with .42, and the Holos only through onehue.py 172 186 212.
+- The Mercurians are the two Terrans, rebuilt out of small cubes and painted by tools/cubetrooper.py. It knows only this uniform; cubes.py is the general tool.
+- tools/ring.py with -up .04 gave the two Saturnians their head ring, just under the beret, as the last step.
+
+Change on 2026-12-23: every Saturnian has a ring round the head.
+- The two scientists were made with one. tools/ring.py put the same ring on the other fourteen in packs/saturnians and on the Saturnian captain in packs/foes.
+- A new Saturnian needs it too: python3 tools/ring.py packs/saturnians/NAME.gltf.json as the last step, then raise the pack's revision. It makes room
+  for hair and hats by itself. -up moves the ring up or down.
