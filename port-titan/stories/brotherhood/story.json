@@ -4531,7 +4531,7 @@
       "~~~~~~~###.......ouuuuuuuo.......######",
       "~~~~~~~###.........a.y.d.........######",
       "~~~~~~~###g......................######",
-      "~~~~~~~###...r..................r+#####",
+      "~~~~~~~###...r.................r+######",
       "#######################################"
      ],
      "legend": {
@@ -5557,15 +5557,20 @@
      "id": "lower",
      "name": "Lower Station",
      "grid": [
-      "################################",
-      "#########g,,l,,a#######o,,,,t###",
-      "#########,,,,,,,#######,,,,,####",
-      "#,,,,####,,,,,,,#######,,,,,,,##",
-      "OS,,,,,,z,,,T,,,,,,,,,,,,,,,V,##",
-      "#,,,,####,,,,,,,#######,,,,,,,##",
-      "#~~~~####,,,,,,,#######+,,,,,,##",
-      "#~~~~####~~~~~~~#######~~~~~~~##",
-      "################################"
+      "####################################",
+      "#########g,,l,,a########o,,,,,t#####",
+      "#########,,,,,,,########,,,,,,,#####",
+      "#,,,,####,,,,,,,########,,,,,,,#####",
+      "OS,,,,,,z,,,T,,,,,1,3D,,,,,,,,V#####",
+      "#,,,,####,,,,,,,########,,,,,,,#####",
+      "###w#####,,,,,,,########+,,,,,,#####",
+      "###7#####~~~~~~~########~~~~p#######",
+      "###w########################w#######",
+      "###w############wwwfw#######5#######",
+      "###wwwwwwwwww6Ewwwwwwwwwwwwww#######",
+      "###############wwwwww###############",
+      "###############wcwww################",
+      "####################################"
      ],
      "legend": {
       "S": {
@@ -5633,6 +5638,65 @@
        "look": "med",
        "name": "First aid cabinet"
       },
+      "D": {
+       "kind": "door",
+       "name": "Flood door"
+      },
+      "p": {
+       "kind": "door",
+       "name": "Service tunnel",
+       "locked": true
+      },
+      "E": {
+       "kind": "door",
+       "name": "Flood door"
+      },
+      "1": {
+       "kind": "mark",
+       "note": "More drones, on the short way out"
+      },
+      "3": {
+       "kind": "mark",
+       "note": "Past the first flood door"
+      },
+      "w": {
+       "kind": "mark",
+       "note": "Flooded",
+       "place": "flood",
+       "roof": true
+      },
+      "5": {
+       "kind": "mark",
+       "note": "Flooded",
+       "place": "flood",
+       "roof": true
+      },
+      "6": {
+       "kind": "mark",
+       "note": "Flooded",
+       "place": "flood",
+       "roof": true
+      },
+      "7": {
+       "kind": "mark",
+       "note": "Flooded",
+       "place": "flood",
+       "roof": true
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Floating crates"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "tank",
+       "dir": 2,
+       "name": "A pump that has given up"
+      },
       "o": {
        "kind": "prop",
        "look": "scenery",
@@ -5651,6 +5715,22 @@
        "name": "Back to the diving bell",
        "stay": true
       }
+     },
+     "wild": {
+      "every": [
+       16,
+       21
+      ],
+      "max": 1,
+      "ifFlag": "longWay",
+      "groups": [
+       {
+        "title": "A drone that has lost its way",
+        "group": [
+         "shock"
+        ]
+       }
+      ]
      },
      "view": "neptune",
      "locked": true
@@ -10407,7 +10487,7 @@
       {
        "t": "say",
        "title": "Warden Sele",
-       "text": "Then she sees that one of you is a Holo, and takes one step back. Everybody in the room takes one step back.\n\n\"Thirty years ago, a Holo opened the wrong lock,\" she says. \"Sixty people. It said that it had been told to. We never found out by whom.\" She holds out a rope. \"You wear a line. I'm sorry. No, I'm not. You wear a line.\"",
+       "text": "Then she sees that one of you is a Holo, and takes one step back. Everybody in the room takes one step back.\n\n\"Thirty years ago, a Holo opened the wrong lock,\" she says. \"Sixty people. It said that it had been told to. We never found out by whom.\" She pulls out the chair beside her desk, and turns it to face the wall clock. \"One of them sits here, by me, until the rest of you are back. I'm sorry. No, I'm not. One of them sits here.\"",
        "ifCrew": "holo"
       },
       {
@@ -10653,6 +10733,18 @@
        "ifValue": {
         "clues": "all"
        }
+      },
+      {
+       "t": "say",
+       "title": "Off-duty divers",
+       "text": "The divers have been standing behind you for some time. It turns out that they've been deciding who should talk.\n\n\"Any place that people live in has a pipe going in, and a pipe going out,\" says the one who lost. \"Nobody ever guards the pipes. If there's somewhere you can't get into, you send for us.\" He thinks about it. \"Bring your own towels.\"",
+       "button": "Shake on it",
+       "ifFlag": "rescuedAll"
+      },
+      {
+       "t": "flag",
+       "name": "diversHelp",
+       "ifFlag": "rescuedAll"
       }
      ],
      "floor": "moonpool"
@@ -10813,6 +10905,27 @@
      "key": "P",
      "do": [
       {
+       "t": "stay",
+       "race": "holo",
+       "flag": "holoStayed",
+       "ifCrew": "holo"
+      },
+      {
+       "t": "say",
+       "title": "The empty chair",
+       "text": "The warden is standing by the bell. She doesn't say anything. She looks at the last Holo in your crew, and then at the chair beside her desk.\n\nIt is a long way across that room, with everybody watching. The Holo sits down, folds both hands, and looks at the clock.\n\nYou go down one short.",
+       "button": "Get in the bell",
+       "ifFlag": "holoStayed"
+      },
+      {
+       "t": "say",
+       "title": "The empty chair",
+       "text": "The warden looks at you, and at the chair beside her desk, and at you again. There is only one of you.\n\n\"Fourteen people,\" she says at last, to the wall. It takes her a long time. Then she stands aside.",
+       "button": "Get in the bell",
+       "ifCrew": "holo",
+       "ifNot": "holoStayed"
+      },
+      {
        "t": "say",
        "title": "Going down",
        "text": "You know the currents by the feel of the chain. You swing the bell wide of the wreckage and in under the old lock, where the drones don't patrol. It opens on the first try.",
@@ -10898,10 +11011,10 @@
       {
        "t": "choice",
        "title": "The air pocket",
-       "text": "\"The water's coming up a hand every minute,\" says a young diver with one bootlace. \"There's fourteen of us, and the bell takes seven. That's two trips, if you carry.\"\n\nHe looks past you, down the tunnel, at the light. \"That's the drawing man's boat. He came back for his case, and got stuck. He's been signalling for an hour. It's nearly out of power. I think he's sending what's in it.\"",
+       "text": "\"The water's coming up a hand every minute,\" says a young diver with one bootlace. \"There's fourteen of us, and the bell takes seven. That's two trips, and somebody has to lead.\"\n\nHe looks past you, down the tunnel, at the light. \"That's the drawing man's boat. He came back for his case, and got stuck. He's been signalling for an hour. It's nearly out of power. I think he's sending what's in it.\"",
        "options": [
         {
-         "label": "Take everybody up, in two trips",
+         "label": "Get everybody out, together",
          "flag": "rescuedAll",
          "add": {
           "reputation": 12
@@ -10920,16 +11033,66 @@
       },
       {
        "t": "say",
-       "title": "The air pocket",
-       "text": "\"Seven, and then seven,\" you say. The ones who can't walk go first.\n\nThey hold on to your belts, and to each other, all the way down the line. The bell is back the way you came. The water is already over your knees.",
-       "button": "Lead them back",
-       "ifFlag": "rescuedAll"
+       "title": "The light",
+       "text": "You go down the tunnel, and you write down every flash. Dates. Doors. Names. When the light goes out you've got nearly all of it. There is nobody in the boat.\n\nWhen you get back, the divers have made the first trip by themselves, and they are holding a man up between them. He was at the back of the line, where you would have been.\n\n\"The bell,\" says one of them. \"Now.\"",
+       "ifFlag": "followedSignal"
       },
       {
        "t": "say",
-       "title": "The light",
-       "text": "You go down the tunnel, and you write down every flash. Ship names. Dates. Doors, and who guards them. When the light goes out you've got nearly all of it. There is nobody in the boat.\n\nWhen you get back the water is over your heads, and the divers are holding a man up between them. They'd made the second trip by themselves. He was at the bottom of it.\n\n\"The bell,\" says one of them. \"Now.\"",
+       "title": "The guard list",
+       "text": "You hold your notes up to a lamp while the others get their boots on. It's a guard list, for a camp. Eleven doors, and who stands at each of them, and when they change.\n\nThe west door has one man on it at night. Next to his name somebody has written: SLEEPS.",
+       "button": "Put it somewhere dry",
        "ifFlag": "followedSignal"
+      },
+      {
+       "t": "flag",
+       "name": "guardList",
+       "ifFlag": "followedSignal"
+      },
+      {
+       "t": "choice",
+       "title": "The way out",
+       "text": "Something in the wall gives way, with a noise like a cough. The water is over your knees now.\n\n\"There's two ways to the bell,\" says the young diver. \"The way you came. It's short, it's nearly dry, and I can hear more of those drones in it. Or the service tunnel. No drones to speak of. But it's long, and it's filling up.\"\n\nEverybody takes hold of the belt in front of them, and looks at you.",
+       "options": [
+        {
+         "label": "The short way, past the drones",
+         "flag": "shortWay"
+        },
+        {
+         "label": "The service tunnel, through the water",
+         "flag": "longWay"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The way out",
+       "text": "\"Stay behind us,\" you tell them. \"If it's blue, duck.\"",
+       "button": "Lead on",
+       "ifFlag": "shortWay"
+      },
+      {
+       "t": "say",
+       "title": "The way out",
+       "text": "The hatch opens inwards, and a good deal of the sea comes with it. It is so cold that nobody even swears. You lift the smallest one on to your shoulders, and go in.",
+       "button": "Lead on",
+       "ifFlag": "longWay"
+      },
+      {
+       "t": "lock",
+       "key": "p",
+       "value": false,
+       "ifFlag": "longWay"
+      },
+      {
+       "t": "spawn",
+       "at": "1",
+       "title": "The rest of the patrol",
+       "group": [
+        "shock",
+        "sentry",
+        "sentry"
+       ]
       },
       {
        "t": "remove",
@@ -10942,6 +11105,105 @@
       {
        "t": "goal",
        "id": "bell"
+      }
+     ],
+     "floor": "lower"
+    },
+    {
+     "when": "bump",
+     "key": "p",
+     "ifNot": "longWay",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Service tunnel",
+       "text": "A hatch. Water is coming in round the edges"
+      }
+     ],
+     "floor": "lower"
+    },
+    {
+     "when": "step",
+     "key": "3",
+     "ifFlag": "leavingLower",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The flood door",
+       "text": "The last of the line is hardly through when the door comes down behind them, like an axe. Nobody told it to. On the other side of the glass, the room you were standing in goes slowly green.",
+       "button": "Keep going"
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": true
+      }
+     ],
+     "floor": "lower"
+    },
+    {
+     "when": "step",
+     "key": "5",
+     "ifFlag": "longWay",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The service tunnel",
+       "text": "\"Count off,\" says the diver at the back, and they do it, one after another, in the dark. It is the best sound in the world. It stops at the right number.",
+       "button": "Keep going"
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "lock",
+       "key": "p",
+       "value": true
+      }
+     ],
+     "floor": "lower"
+    },
+    {
+     "when": "step",
+     "key": "6",
+     "ifFlag": "longWay",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The flood door",
+       "text": "This one gives you a warning: a bell, twice, and a red lamp. You hold it up with your backs while they go under your arms.\n\nThen you let go, all together. It shuts so hard that the water jumps.",
+       "button": "Nearly there"
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "lock",
+       "key": "E",
+       "value": true
+      }
+     ],
+     "floor": "lower"
+    },
+    {
+     "when": "step",
+     "key": "7",
+     "ifFlag": "longWay",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The service tunnel",
+       "text": "The floor starts to climb. The water is round your waists, and then your knees. Somebody behind you begins to laugh, or cry, and then all of them are doing it."
       }
      ],
      "floor": "lower"
@@ -10967,7 +11229,7 @@
       {
        "t": "say",
        "title": "Two trips",
-       "text": "You carry. The second time, the water is up to your necks, and you have to feel for the last three with your hands.\n\nWhen the bell breaks the surface, you count. You count again. Fourteen. Below you, the little light blinks twice more and goes out.",
+       "text": "Seven, and then seven. The ones who can't walk go first. You wait for the bell to come down again with the water up to your necks, holding the last three up by their collars.\n\nWhen it breaks the surface, you count. You count again. Fourteen. Far below you, down a tunnel, a little light blinks twice more and goes out.",
        "ifFlag": "rescuedAll"
       },
       {
@@ -10984,6 +11246,16 @@
        "t": "goto",
        "floor": "moonpool",
        "at": "P"
+      },
+      {
+       "t": "rejoin"
+      },
+      {
+       "t": "say",
+       "title": "The empty chair",
+       "text": "The chair beside the warden's desk is empty. The Holo from your crew is at the edge of the pool, pulling people out of the water by the wrists, and has been since the first of them came up.\n\nNobody has asked them to. Nobody has thanked them, either. But somebody has put a blanket round those shoulders, before they remembered that a Holo doesn't get cold.",
+       "button": "Together again",
+       "ifFlag": "holoStayed"
       }
      ],
      "floor": "lower"

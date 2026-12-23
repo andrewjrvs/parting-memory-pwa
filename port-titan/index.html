@@ -511,7 +511,7 @@ const FOES={
   breaker:{name:'Breaker mech',model:'mech',hp:36,mov:2,rng:1,dmg:[8,12],armor:1,pierce:2,spd:1,xp:26,scale:.68,h:3.4,cost:4,char:'breaker'},
   welder:{name:'Welder mech',model:'mech',hp:22,mov:3,rng:2,dmg:[5,9],armor:1,spd:3,xp:18,scale:.7,h:3.4,cost:3,char:'welder'},
   // animals: they bite, claw and gore up close, cannot be talked down, and are not machines
-  dog:{name:'Mine dog',model:'beast',hp:11,mov:6,rng:1,dmg:[3,6],armor:0,spd:8,xp:9,scale:1,h:1.45,cost:2,char:'dog'},
+  dog:{name:'Wild dog',model:'beast',hp:11,mov:6,rng:1,dmg:[3,6],armor:0,spd:8,xp:9,scale:1,h:1.45,cost:2,char:'dog'},
   mole:{name:'Giant mole',model:'beast',hp:28,mov:2,rng:1,dmg:[6,10],armor:2,spd:1,xp:18,scale:1,h:1.5,cost:3,char:'mole'},
   rabbit:{name:'Horned rabbit',model:'beast',hp:6,mov:5,rng:1,dmg:[2,5],crit:.15,armor:0,spd:9,xp:6,scale:1,h:1.35,cost:1,char:'rabbit'},
   // one captain for each origin; captain, without an origin, is the Saturnian who leads the Army at Port Titan
@@ -1510,7 +1510,7 @@ function makeFloor(fl){
     g[z].push(v);}}
   // A tilde has neither floor nor wall: an edge with a railing and the view. A comma is floor with a roof over it. A letter has one too if the floor beside it does, unless something tall stands there.
   const at=(x,z)=>(rows[z]||'')[x]||'#';
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&near.includes(',')&&!near.includes('.')?1:0;}
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.kind==='mark'&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&near.includes(',')&&!near.includes('.')?1:0;}
   return m;
 }
 /* Places: a stall, a table, a work area with cones and so on, so that the people on a floor have something to do there (PT_DATA.PLACES).
@@ -1558,6 +1558,7 @@ function placeSet(g,place,name){
     for(const x of[-1.5,1.5]){b(0x7a869e,x,1.55,-1.32,.6,.78,.2);b(0x4a5670,x,1.62,-1.2,.42,.36,.1);for(const k of[-1,1])b(0x7a869e,x+k*.4,1.85,-1.32,.26,.24,.26);b(0xffb03a,x,1.42,-1.2,.3,.04,.04,'bas');}
     b(0x2b3346,.1,.5,.35,3,1,.7);b(0x8a94a8,.1,1.04,.35,3.15,.08,.85);b(0x10141e,-.7,1.14,.35,.8,.09,.14);b(0x10141e,-.98,1.12,.44,.12,.06,.24);b(0xc8452e,.9,1.2,.35,.24,.22,.24);b(0xc8452e,1.2,1.2,.35,.24,.22,.24);sign(0,3.2,-1.42,3.3,'#1a0e08','#ffb45a');const s=glow(0xffa04a,3.2,.4);s.position.set(0,2.5,-.8);g.add(s);}
   else if(place==='stands'){for(let i=0;i<3;i++){b(0x5a4436,0,.28+i*.28,-.25-i*.75,3.9,.56+i*.55,.74);b(0xb8884e,0,.58+i*.555,-.25-i*.75,3.9,.06,.74);}for(const x of[-1.9,1.9])b(0x8a94a8,x,1.3,-1.0,.07,1.5,2.1);}
+  else if(place==='flood'){const w=add(g,G.box,lam(0x1a6a7c,{transparent:true,opacity:.62,depthWrite:false,emissive:0x06303a}),0,.4,0,4,.06,4);for(const[x,z,l]of[[-.9,.6,1.3],[.8,-.9,1],[.3,1.4,.8]])b(0x8fe0ea,x,.44,z,l,.012,.04,'bas');turners.push(()=>{g.position.y=.07*Math.sin(time*1.3+(g.id%7));});}
   else if(place==='ropes'||place==='corner'){ // the edge of a fighting ring, and the post where two edges meet
     const post=(x,z)=>{y(0x8a2f1c,x,.75,z,.13,1.5);y(0xd9a441,x,1.52,z,.17,.1);y(0x3a2a22,x,.06,z,.3,.12);};
     if(place==='ropes'){for(const[h,k]of[[.5,0xe8dcc8],[.88,0xc8452e],[1.26,0xe8dcc8]])b(k,0,h,0,4.02,.07,.07);post(-2,0);b(0x6a3a26,0,.09,0,4,.18,.3);}else post(0,0);}
@@ -1606,14 +1607,25 @@ function holdPose(b,doing,inner,seat){
   b.g.position.y+=rise;b.g.position.z+=ahead;if(D.box){const o=add(inner,G.box,pm(0x7a6a54),0,1.32,.62,.62,.5,.5);o.rotation.y=.06;}
   if(doing==='dance')m.slow=3;const was=m.after;m.after=dt=>{if(was)was(dt);for(const[o,r]of fix)o.quaternion.copy(r);};
 }
+// A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
+const BAKED={},BAKE=['banquet','window','ropes','stands','burrow','rocks','barrier'];
+function bake(g,key){
+  g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
+  g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.material&&!o.material.map&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}});
+  const shapes=BAKED[key]||(BAKED[key]=[...by.values()].map(list=>{const P=[],Q=[];for(const o of list){const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld));P.push(...q.attributes.position.array);Q.push(...q.attributes.normal.array);}
+    const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));return b;}));
+  const mats=[...by.keys()];for(const o of gone)o.parent.remove(o);mats.forEach((m,i)=>g.add(new THREE.Mesh(shapes[i],m)));
+}
 function placeMesh(c,p){
-  const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);if(p.type!=='person')return;
+  const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
+  if(BAKE.includes(p.place))bake(set,p.place);if(p.type!=='person')return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other
     const two=p.with.length>1,off=(c.id*2.4)%TAU;turners.push(()=>{for(let i=0;i<crowd.length;i++){const j=i>>1,o=time*.42+off+j*Math.PI,a=time*(j?1.15:-1.05)+off+(i%2)*Math.PI,r=two?1.12:0;crowd[i].position.set(Math.cos(o)*r+Math.sin(a)*.45,0,Math.sin(o)*r+Math.cos(a)*.45);crowd[i].rotation.y=a+Math.PI;}});}
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
-  turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;});
+  turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
+    if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
     const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,3)},{unarmed:true,calm:true});
     const put=()=>{g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');holdPose(b,doing,g,up==null?.66:.56);};put();
@@ -1935,10 +1947,10 @@ async function step(f,s){
    "wild": {"groups": [{"title": "Mine dogs", "group": ["dog", "dog"]}], "every": [12, 20], "max": 3, "ifNot": "aFlag"}
    every: how many steps between two meetings, at least and at most. max: how many there can be on this floor. They come in the order they are listed. */
 async function wildHere(){
-  const w=run&&!site&&state==='explore'&&map.data&&map.data.wild;if(!w||busy||!cond(w))return;const gs=(w.groups||[]).filter(g=>g&&(g.group||[]).some(k=>FOES[k]));if(!gs.length)return;
+  const w=run&&!site&&state==='explore'&&map.data&&map.data.wild;if(!w||busy||!cond(w))return;const gs=(Array.isArray(w.groups)?w.groups:[]).filter(g=>g&&Array.isArray(g.group)&&g.group.some(k=>FOES[k]));if(!gs.length)return;
   const all=run.wild||(run.wild={}),key=run.chapter+':'+map.id,lo=Math.max(3,w.every&&w.every[0]|0||12),hi=Math.max(lo,w.every&&w.every[1]|0),c=all[key]||(all[key]={met:0,left:ri(lo,hi)});
   if(c.met>=(w.max==null?3:w.max|0)||--c.left>0)return;const g=gs[c.met%gs.length];c.met++;c.left=ri(lo,hi);
-  await withBusy(async()=>{if(await battle(g.group.filter(k=>FOES[k]),g.title||'Something comes out of the dark'))autosave();});
+  await withBusy(async()=>{if(await battle(g.group.filter(k=>FOES[k]).slice(0,12),g.title||'Something comes out of the dark'))autosave();});
 }
 async function turnBy(s){
   if(state!=='explore')return;const was=busy;busy=true;const y0=pos.yaw;await tween(.17,t=>{pos.yaw=y0-s*Math.PI/2*ease(t);});
@@ -1994,7 +2006,14 @@ async function gotoFloor(fid,at){
   if(!floorMap(fid))return toast('Story error','There is no floor called '+fid);
   await fade(true);placeFloor(fid);if(at)standBy(at);await fade(false);const fl=map.data;if(fl.desc)toast(fl.name,fl.desc,3600);autosave();await trigger('enter',fid);
 }
-async function gotoSpace(at){await fade(true);enterSpace(at||(map&&map.data&&map.data.on)||null);await fade(false);autosave();}
+// One of the crew can wait somewhere while the rest go on: the last one of an origin. A crew of one never splits up. They come back with
+// the step 'rejoin', and in any case when the crew flies off or a new act begins, with the levels the others gained meanwhile.
+function leaveBehind(race,flag){
+  if(party.length<2)return;let i=-1;party.forEach((h,j)=>{if(!race||h.race===race)i=j;});if(i<0)return;
+  const h=party[i];(run.away||(run.away=[])).push({at:i,level:plevel,who:pack(h)});party.splice(i,1);if(flag)run.flags[flag]=true;drawParty();toast(h.name+' stays behind','They will be back with you afterwards');}
+function rejoin(){
+  const l=run.away||[];if(!l.length)return;run.away=[];for(const a of l.reverse()){const h=hydrate(a.who),up=Math.max(0,plevel-(a.level|0));h.mx+=4*up;h.pts+=PTS.RULES.per*up;derive(h);h.hp=Math.min(h.max,Math.max(1,h.hp)+4*up);party.splice(Math.min(a.at|0,party.length),0,h);}drawParty();toast('Together again',l.map(a=>a.who.name).join(', ')+' is back with the crew');}
+async function gotoSpace(at){await fade(true);rejoin();enterSpace(at||(map&&map.data&&map.data.on)||null);await fade(false);autosave();}
 const hasEvent=(when,key)=>((chapterNow()||{}).events||[]).some(e=>e.when===when&&(e.key||'')===key);
 async function trigger(when,key){
   const ch=chapterNow();if(!ch)return false;const evs=ch.events||[],fid=run.loc&&run.loc.type==='floor'?run.loc.id:null;
@@ -2027,7 +2046,11 @@ async function runSteps(steps){
     else if(s.t==='flag'){if(s.name){run.flags[s.name]=s.value!==false;refreshDoors();}}
     else if(s.t==='draw'){const all=PT_STORIES.wants(s.flags||[]),left=all.filter(f=>!run.flags[f]);run.drawn=left.length?left[Math.floor(Math.random()*left.length)]:null;if(run.drawn){run.flags[run.drawn]=true;refreshDoors();}}
     else if(s.t==='value')changeValue(s.id,s.amount,s.how==='set');
-    else if(s.t==='lock'){const m=s.floor?floorMap(s.floor):map;if(m&&m.marks)for(const k of m.marks[s.key]||[]){const p=m.props.get(k);if(p&&p.type==='door')p.locked=s.value!==false;}if(m===map)refreshDoors();}
+    else if(s.t==='lock'){const m=s.floor?floorMap(s.floor):map;if(m&&m.marks)for(const k of m.marks[s.key]||[]){const p=m.props.get(k),L=((m.data||{}).legend||{})[s.key];if(p&&p.type==='door')p.locked=s.value!==false;
+      // locking a door that has been opened shuts it again, unless somebody stands in it
+      else if(!p&&s.value!==false&&L&&L.kind==='door'&&!m.enc.has(k)&&!(m===map&&kk(pos.x,pos.z)===k))m.props.set(k,{type:'door',letter:s.key,name:L.name,locked:true,stay:!!L.stay,flag:'',rating:clamp(L.rating|0,0,100)});}if(m===map)refreshDoors();}
+    else if(s.t==='stay')leaveBehind(s.race,s.flag);
+    else if(s.t==='rejoin')rejoin();
     else if(s.t==='goal'){run.goal=s.id;drawParty();const g=objective();if(g)toast('New goal',g,3000);}
     else if(s.t==='goto')await gotoFloor(s.floor,s.at);
     else if(s.t==='space')await gotoSpace(s.at);
@@ -2053,7 +2076,7 @@ async function changeLook(id,model){
 }
 async function startChapter(id){
   const ch=STORY.chapters.find(c=>c.id===id);if(!ch)return toast('Story error','There is no act called '+id);
-  busy=true;await fade(true);run.chapter=id;run.floors={};run.goal=ch.goals&&ch.goals[0]?ch.goals[0].id:null;
+  busy=true;await fade(true);rejoin();run.chapter=id;run.floors={};run.goal=ch.goals&&ch.goals[0]?ch.goals[0].id:null;
   {const want=ch.system&&systemDef(ch.system).id===ch.system?ch.system:(run.system||systemDef().id);if(want!==run.system||(!BODIES.length&&(systemDef(want).bodies||[]).length)){keepTh();loadSystem(want);}}
   for(const b of ch.bodies||[])if(b&&b.id&&!BODIES.find(x=>x.id===b.id)){run.bodies.push({sys:run.system,def:b});makeBody(b,true,run.th[run.system]);}
   const st=ch.start||{},fid=st.floor||(!st.space&&ch.floors&&ch.floors[0]&&ch.floors[0].id);
@@ -2740,6 +2763,7 @@ function hydrate(m,fresh){
   if(!WEAPONS[h.weapons[0]])h.weapons[0]='pistol';if(!WEAPONS[h.weapons[1]])h.weapons[1]=null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];
   if(typeof m.code==='string')h.code=m.code;if(typeof m.custom==='string'&&/^m[a-z0-9]+$/.test(m.custom))h.custom=m.custom;if(typeof m.pack==='string'&&m.pack){h.pack=m.pack;h.char=String(m.char||'');}h.mx=m.mx|0||m.max|0||baseMax(st,race);h.hp=1;derive(h);h.hp=fresh||m.hp==null?h.max:clamp(m.hp|0,0,h.max);return h;
 }
+const wholeCrew=()=>[...party.map(pack),...((run&&run.away)||[]).map(a=>a.who)].slice(0,4);
 const teamRecord=(members,lv,x,name)=>({kind:'team',id:'t'+Date.now(),when:Date.now(),name:name||members[0].name+"'s crew",plevel:lv||1,xp:x||0,members});
 const whenText=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});}catch(e){return'';}};
 function card(box,title,sub,btns){
@@ -2832,7 +2856,7 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
 const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+' · level '+plevel;
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
@@ -2874,10 +2898,10 @@ $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
 function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=$('mCopy').disabled=!!site;$('menuOut').hidden=true;const q=$('mQuit');q.textContent='Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
 $('menuBtn').onclick=openMenu;$('mBack').onclick=()=>{$('menu').hidden=true;};
 $('mSave').onclick=async()=>{const ok=await DB.put('saves',snapshot('g'+Date.now(),saveName()));$('menuMsg').textContent=ok?'Game saved in this browser.':'This browser would not store the save. Use Copy save as text instead.';};
-$('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(party.map(pack),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew. Use Copy crew as text instead.';};
+$('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew. Use Copy crew as text instead.';};
 function copyOut(obj,what){const t=JSON.stringify(obj),o=$('menuOut');o.value=t;o.hidden=false;const done=ok=>{$('menuMsg').textContent=ok?what+' copied. Paste it somewhere safe.':'Select the text below and copy it.';if(!ok){o.focus();o.select();}};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}}
 $('mCopy').onclick=()=>copyOut(snapshot('g'+Date.now(),saveName()),'Save');
-$('mCopyTeam').onclick=()=>copyOut(teamRecord(party.map(pack),plevel,xp),'Crew');
+$('mCopyTeam').onclick=()=>copyOut(teamRecord(wholeCrew(),plevel,xp),'Crew');
 $('mQuit').onclick=()=>{const q=$('mQuit');if(q.dataset.sure)showTitle();else{q.dataset.sure=1;q.textContent='Unsaved progress is lost. Quit?';}};
 const snd=$('sndBtn');snd.textContent=soundOn?'Sound on':'Sound off';snd.onclick=()=>{soundOn=!soundOn;store('snd',soundOn?'1':'0');snd.textContent=soundOn?'Sound on':'Sound off';initAudio();};
 const holdStops=[];

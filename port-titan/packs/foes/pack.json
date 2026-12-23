@@ -496,7 +496,7 @@
   },
   {
    "id": "dog",
-   "name": "Mine dog",
+   "name": "Wild dog",
    "model": "dog.gltf.json",
    "height": 1.45,
    "anims": {
