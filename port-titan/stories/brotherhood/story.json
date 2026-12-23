@@ -210,21 +210,21 @@
    "name": "Unmarked soldier",
    "race": "saturnian",
    "gender": "m",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "sharpshooter",
    "name": "Unmarked sharpshooter",
    "race": "martian",
    "gender": "f",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "bruiser",
    "name": "Unmarked bruiser",
    "race": "jovian",
    "gender": "m",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "bodyguard",
@@ -418,28 +418,28 @@
    "name": "The drill sergeant",
    "race": "uranian",
    "gender": "m",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "brother",
    "name": "Brotherhood soldier",
    "race": "uranian",
    "gender": "m",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "markswoman",
    "name": "Brotherhood sharpshooter",
    "race": "uranian",
    "gender": "f",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "enforcer3",
    "name": "Brotherhood enforcer",
    "race": "uranian",
    "gender": "m",
-   "figure": 4
+   "figure": 9
   },
   {
    "id": "cook",
@@ -1483,7 +1483,7 @@
       {
        "t": "choice",
        "title": "The hallway",
-       "text": "Three soldiers have a woman backed against the wall. They carry good rifles and wear no insignia at all. Somebody has cut the patches off.\n\nThe woman is a Mercurian in a lab coat, with her glasses knocked crooked. She looks past the rifles, straight at you.\n\n\"I make clean power out of magma,\" she says. \"I'm not dangerous. Please tell them I'm not dangerous.\"\n\nThe biggest soldier turns around and holds out a credit chit. \"A private matter. A hundred and fifty to find another hallway.\"",
+       "text": "Three soldiers have a woman backed against the wall. Gray suits, red berets, good rifles, and no insignia at all. Somebody has cut the patches off.\n\nThe woman is a Mercurian in a lab coat, with her glasses knocked crooked. She looks past the rifles, straight at you.\n\n\"I make clean power out of magma,\" she says. \"I'm not dangerous. Please tell them I'm not dangerous.\"\n\nThe biggest soldier turns around and holds out a credit chit. \"A private matter. A hundred and fifty to find another hallway.\"",
        "options": [
         {
          "label": "Help her",
@@ -2329,7 +2329,7 @@
       {
        "t": "say",
        "title": "Service corridor C",
-       "text": "Four people in black are waiting at the bend, checking their watches. They have good rifles and no insignia. They were expecting friends.\n\nThrough the wall you can hear the oath beginning. There is still time.",
+       "text": "Four soldiers in gray and red are waiting at the bend, checking their watches. They have good rifles and no insignia. They were expecting friends.\n\nThrough the wall you can hear the oath beginning. There is still time.",
        "button": "Stop them",
        "ifFlag": "wentAlone",
        "picture": "gunmen"
@@ -2337,7 +2337,7 @@
       {
        "t": "say",
        "title": "Service corridor C",
-       "text": "A shot cracks somewhere above the hall. A second later the whole station seems to be shouting, but under it, over the speakers, a steady voice is still saying the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four people in black land in front of you. They have good rifles, no insignia, and nowhere else to run.",
+       "text": "A shot cracks somewhere above the hall. A second later the whole station seems to be shouting, but under it, over the speakers, a steady voice is still saying the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four soldiers in gray and red land in front of you. They have good rifles, no insignia, and nowhere else to run.",
        "button": "Stop them",
        "ifFlag": "aideConvinced",
        "picture": "attempt"
@@ -2345,7 +2345,7 @@
       {
        "t": "say",
        "title": "Service corridor C",
-       "text": "A shot cracks somewhere above the hall, wild and hurried. Over the speakers a steady voice stops, clears its throat, and goes on with the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four people in black land in front of you. \"It's them,\" one says. \"The ones with the recording.\"",
+       "text": "A shot cracks somewhere above the hall, wild and hurried. Over the speakers a steady voice stops, clears its throat, and goes on with the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four soldiers in gray and red land in front of you. \"It's them,\" one says. \"The ones with the recording.\"",
        "button": "Stop them",
        "ifFlag": "aidePublic",
        "picture": "attempt"
@@ -2353,7 +2353,7 @@
       {
        "t": "say",
        "title": "Service corridor C",
-       "text": "Boots hammer down a ladder and four people in black land in front of you, still smelling of gunfire. They have good rifles and no insignia. You are standing in the middle of their way out.\n\n\"No witnesses,\" one of them says.",
+       "text": "Boots hammer down a ladder and four soldiers in gray and red land in front of you, still smelling of gunfire. They have good rifles and no insignia. You are standing in the middle of their way out.\n\n\"No witnesses,\" one of them says.",
        "button": "Fight",
        "ifNot": "triedToStop",
        "picture": "gunmen"
@@ -2673,7 +2673,7 @@
       {
        "t": "say",
        "title": "The Chairman's aide",
-       "text": "\"Those black patches were hired guns,\" she adds, lowering her voice. \"From three different worlds. Somebody with money doesn't care who gets caught, so long as it isn't one of their own.\"",
+       "text": "\"Those soldiers were hired guns,\" she adds, lowering her voice. \"From three different worlds. Somebody with money doesn't care who gets caught, so long as it isn't one of their own.\"",
        "ifFlag": "askedBack"
       },
       {
@@ -8752,7 +8752,7 @@
       {
        "t": "say",
        "title": "The front hall",
-       "text": "Three people in black are walking against the crowd. No insignia. Somebody has cut the patches off.\n\n\"That was a public reading,\" says the one in front, raising a rifle. \"This is a private one.\"",
+       "text": "Three soldiers are walking against the crowd. Gray suits, red berets, no insignia. Somebody has cut the patches off.\n\n\"That was a public reading,\" says the one in front, raising a rifle. \"This is a private one.\"",
        "button": "Fight"
       },
       {
@@ -10340,14 +10340,14 @@
       {
        "t": "say",
        "title": "Depot Nine",
-       "text": "\"It's them,\" says a man in black, and drops his cards. There's no patch on his sleeve, only the threads where one used to be. You have seen that gear before.\n\nA loading machine the size of a house turns its head.",
+       "text": "\"It's them,\" says a man in a red beret, and drops his cards. There's no patch on his sleeve, only the threads where one used to be. You have seen that gear before.\n\nA loading machine the size of a house turns its head.",
        "button": "Fight",
        "ifFlag": "loudLift"
       },
       {
        "t": "say",
        "title": "Depot Nine",
-       "text": "\"It's them,\" says a man in black, and drops his cards. There's no patch on his sleeve, only the threads where one used to be. You have seen that gear before.\n\nHe shouts for the loading machine. Nothing happens. The plug is still in your hand.",
+       "text": "\"It's them,\" says a man in a red beret, and drops his cards. There's no patch on his sleeve, only the threads where one used to be. You have seen that gear before.\n\nHe shouts for the loading machine. Nothing happens. The plug is still in your hand.",
        "button": "Fight",
        "ifNot": "loudLift"
       },
@@ -11915,7 +11915,7 @@
         {
          "race": "uranian",
          "gender": "m",
-         "figure": 4
+         "figure": 9
         }
        ]
       },
@@ -11940,12 +11940,12 @@
         {
          "race": "uranian",
          "gender": "m",
-         "figure": 4
+         "figure": 9
         },
         {
          "race": "uranian",
          "gender": "m",
-         "figure": 4
+         "figure": 9
         }
        ]
       },
@@ -12142,7 +12142,7 @@
        "look": "person",
        "race": "uranian",
        "gender": "m",
-       "figure": 4,
+       "figure": 9,
        "place": "talk",
        "dir": 3,
        "with": [
@@ -12474,13 +12474,13 @@
         {
          "race": "uranian",
          "gender": "m",
-         "figure": 4
+         "figure": 9
         },
         null,
         {
          "race": "uranian",
          "gender": "f",
-         "figure": 4
+         "figure": 9
         }
        ]
       }
@@ -13398,7 +13398,7 @@
       {
        "t": "say",
        "title": "Three hundred grey coats",
-       "text": "Three hundred coats, all the same size. The people who wear them are not. That seems to be the idea."
+       "text": "Three hundred coats, all the same size. The people who wear them are not. That seems to be the idea.\n\nAbove them, on a shelf of their own, are the red berets. You know those. The last ones you saw were in a hallway on Port Titan, with rifles underneath."
       }
      ],
      "floor": "intake"
@@ -13889,7 +13889,7 @@
       {
        "t": "say",
        "title": "The main gate",
-       "text": "The first ones out know what they're doing. They've got proper boots on, and they spread out without being told. These aren't the children. These are the men who teach them.",
+       "text": "The first ones out know what they're doing. They've got gray suits and red berets, with no insignia. You've met that uniform before, in a hallway on Port Titan, with a scientist against the wall. They spread out without being told. These aren't the children. These are the men who teach them.",
        "button": "Fight"
       },
       {
@@ -15607,7 +15607,7 @@
       {
        "t": "say",
        "title": "The launch hall",
-       "text": "You're on the floor. You can't hear anything. Through the smoke you see two men in black, dragging a third one up the ramp of the ship. His coat is on fire. His left arm isn't there, and nor is most of his left leg.\n\nHis eyes are open. He's looking back at you the whole way, and he doesn't make a sound.\n\nThen the ramp shuts, and the ship goes out through the hole in the roof, and the roof starts to follow it.",
+       "text": "You're on the floor. You can't hear anything. Through the smoke you see two men in red berets, dragging a third one up the ramp of the ship. His coat is on fire. His left arm isn't there, and nor is most of his left leg.\n\nHis eyes are open. He's looking back at you the whole way, and he doesn't make a sound.\n\nThen the ramp shuts, and the ship goes out through the hole in the roof, and the roof starts to follow it.",
        "button": "Get up"
       },
       {
@@ -16121,7 +16121,7 @@
   {
    "id": "hallway",
    "file": "pictures/hallway.jpg",
-   "alt": "Three armed soldiers have a woman in a lab coat against the wall of a station hallway"
+   "alt": "Three soldiers in gray suits and red berets have a woman in a lab coat against the wall of a station hallway"
   },
   {
    "id": "recording",
@@ -16141,7 +16141,7 @@
   {
    "id": "gunmen",
    "file": "pictures/gunmen.jpg",
-   "alt": "Gunmen in black block a service corridor"
+   "alt": "Soldiers in gray suits and red berets block a service corridor"
   },
   {
    "id": "conduit",
