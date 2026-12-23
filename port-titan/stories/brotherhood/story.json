@@ -4044,12 +4044,12 @@
         {
          "race": "venusian",
          "gender": "m",
-         "figure": 1
+         "figure": 8
         },
         {
          "race": "saturnian",
          "gender": "f",
-         "figure": 1
+         "figure": 8
         }
        ]
       },
@@ -4058,19 +4058,19 @@
        "look": "person",
        "race": "venusian",
        "gender": "m",
-       "figure": 1,
+       "figure": 7,
        "place": "cafe",
        "dir": 0,
        "with": [
         {
          "race": "venusian",
          "gender": "f",
-         "figure": 1
+         "figure": 7
         },
         {
          "race": "jovian",
          "gender": "m",
-         "figure": 1
+         "figure": 7
         }
        ],
        "name": "A table of cousins"
@@ -4080,19 +4080,19 @@
        "look": "person",
        "race": "venusian",
        "gender": "f",
-       "figure": 2,
+       "figure": 7,
        "place": "cafe",
        "dir": 0,
        "with": [
         {
          "race": "neptunian",
          "gender": "m",
-         "figure": 1
+         "figure": 7
         },
         {
          "race": "venusian",
          "gender": "m",
-         "figure": 3
+         "figure": 8
         }
        ],
        "name": "Three bankers"
@@ -4102,24 +4102,24 @@
        "look": "person",
        "race": "venusian",
        "gender": "m",
-       "figure": 1,
+       "figure": 7,
        "place": "dance",
        "dir": 2,
        "with": [
         {
          "race": "martian",
          "gender": "f",
-         "figure": 1
+         "figure": 8
         },
         {
          "race": "venusian",
          "gender": "m",
-         "figure": 3
+         "figure": 8
         },
         {
          "race": "venusian",
          "gender": "f",
-         "figure": 1
+         "figure": 8
         }
        ],
        "name": "Dancers"
@@ -4129,24 +4129,24 @@
        "look": "person",
        "race": "venusian",
        "gender": "m",
-       "figure": 3,
+       "figure": 8,
        "place": "dance",
        "dir": 1,
        "with": [
         {
          "race": "venusian",
          "gender": "f",
-         "figure": 2
+         "figure": 7
         },
         {
          "race": "terran",
          "gender": "m",
-         "figure": 1
+         "figure": 7
         },
         {
          "race": "saturnian",
          "gender": "f",
-         "figure": 1
+         "figure": 8
         }
        ],
        "name": "Dancers"
@@ -4156,24 +4156,24 @@
        "look": "person",
        "race": "terran",
        "gender": "m",
-       "figure": 1,
+       "figure": 7,
        "place": "dance",
        "dir": 0,
        "with": [
         {
          "race": "venusian",
          "gender": "f",
-         "figure": 1
+         "figure": 8
         },
         {
          "race": "venusian",
          "gender": "m",
-         "figure": 1
+         "figure": 7
         },
         {
-         "race": "venusian",
+         "race": "saturnian",
          "gender": "f",
-         "figure": 2
+         "figure": 8
         }
        ],
        "name": "Dancers"
@@ -4201,7 +4201,7 @@
        "look": "person",
        "race": "venusian",
        "gender": "m",
-       "figure": 2,
+       "figure": 7,
        "place": "piano",
        "dir": 3,
        "name": "The pianist"
