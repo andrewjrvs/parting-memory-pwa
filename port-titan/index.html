@@ -1523,7 +1523,7 @@ const SPOTS={talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'],[0,-.95,0,'stand'],[
   cafe:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[1.5,-1.35,-50,'stand']],window:[[0,-.7,0,'work']],spar:[[0,.85,180,'spar'],[0,-.85,0,'spar']],desk:[[0,-.85,0,'work'],[1.2,1.3,200,'stand'],[-1.5,-.6,40,'stand']],bench:[[-.65,-.25,0,'sit'],[.55,-.25,0,'sit'],[1.6,.5,-60,'stand']],
   cones:[[-.35,-.1,20,'work'],[.95,-.55,-60,'stand'],[-1.2,-1.1,60,'carry']],queue:[[-1.3,0,90,'stand'],[-.2,.08,90,'stand'],[.85,-.05,90,'stand'],[1.5,-1.4,-120,'stand']],crates:[[.45,.75,15,'carry'],[-1.1,.9,60,'stand']],press:[[0,-.75,0,'work'],[1.25,-.55,-30,'stand']],plant:[[.9,.8,0,'stand']],flags:[[.6,.4,0,'stand']],exhibit:[[1.35,.9,-140,'stand'],[-1.3,.95,140,'stand']],
   racks:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],stands:[[-1.15,-.05,0,'sit',.05],[.2,-.85,0,'sit',.6],[1.2,-.05,0,'sit',.05],[-.75,-1.5,0,'sit',1.15]],rail:[[-.8,-.75,180,'stand'],[.7,-.8,165,'stand'],[1.6,-.2,-120,'stand']],
-  dance:[[0,.45,180,'dance'],[0,-.45,0,'dance'],[0,.45,180,'dance'],[0,-.45,0,'dance']],banquet:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[0,1.05,180,'sit']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']]};
+  dance:[[0,.45,180,'dance'],[0,-.45,0,'follow'],[0,.45,180,'dance'],[0,-.45,0,'follow']],banquet:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[0,1.05,180,'sit']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']]};
 const facing=d=>Math.atan2(DX[(d|0)&3],DZ[(d|0)&3]);
 const PM={};const pm=(c,o)=>{const k=c+(o||'');return PM[k]||(PM[k]=o==='bas'?bas(c):lam(c));};
 // a small sign with the name of the place
@@ -1596,17 +1596,48 @@ function placeSet(g,place,name){
 }
 // What people do with their bodies: [bone, direction] in their own frame, x to their left and z forward. The rest of the skeleton keeps breathing.
 const LIMB={ra:/right.?arm$/i,rf:/right.?fore.?arm$/i,la:/left.?arm$/i,lf:/left.?fore.?arm$/i,rl:/right.?up.?leg$/i,rk:/right.?leg$/i,ll:/left.?up.?leg$/i,lk:/left.?leg$/i};
-const DO={dance:{b:[['ra',[-.75,-.1,.6]],['rf',[-.1,.25,1]],['la',[.6,-.35,.6]],['lf',[-.25,.1,1]]]},sit:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['ra',[-.18,-.9,.35]],['rf',[.18,-.12,1]],['la',[.18,-.9,.35]],['lf',[-.18,-.12,1]]]},
+// A dancer's hands have places to be instead: [upper arm, where the wrist goes, where the elbow points]. One hand holds the partner's, out to the side; the other is on the partner's back, or shoulder.
+const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24,1.2,.56],[-1,-.35,-.1]]]},follow:{dance:true,reach:[['ra',[-.56,1.38,.33],[-.5,-1,-.1]],['la',[.27,1.44,.46],[1,-.5,-.1]]]},sit:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['ra',[-.18,-.9,.35]],['rf',[.18,-.12,1]],['la',[.18,-.9,.35]],['lf',[-.18,-.12,1]]]},
   work:{b:[['ra',[-.22,-.85,.4]],['rf',[.2,-.12,1]],['la',[.22,-.85,.4]],['lf',[-.2,-.05,1]]]},carry:{box:true,b:[['ra',[-.2,-.8,.55]],['rf',[.1,.02,1]],['la',[.2,-.8,.55]],['lf',[-.1,.02,1]]]},point:{b:[['ra',[-.3,.75,.6]],['rf',[-.1,.85,.5]]]}};
 function holdPose(b,doing,inner,seat){
-  const D=DO[doing],m=D&&mixers.find(x=>x.g===b.g);if(!m)return;m.mixer.update(0);const fix=[];b.g.updateWorldMatrix(true,true);const W=b.g.getWorldQuaternion(new THREE.Quaternion()),up=o=>o.getWorldPosition(new THREE.Vector3());let bones=D.b,rise=0,ahead=0;
+  const D=DO[doing],m=D&&mixers.find(x=>x.g===b.g);if(!m)return;m.mixer.update(0);const fix=[];b.g.updateWorldMatrix(true,true);const W=b.g.getWorldQuaternion(new THREE.Quaternion()),up=o=>o.getWorldPosition(new THREE.Vector3());let bones=D.b||[],rise=0,ahead=0;
   // the seat is one height and people are many: put everybody's hips on it, whatever their legs, let short legs hang and stretch long ones forward
   if(D.sit){const T=findBone(b.g,LIMB.rl),K=T&&T.children.find(x=>x.isBone),F=K&&K.children.find(x=>x.isBone);if(F){const y0=inner.getWorldPosition(new THREE.Vector3()).y,t=up(T),k=up(K),f=up(F),thigh=t.distanceTo(k),shin=k.distanceTo(f),sole=Math.max(.04,f.y-y0),top=seat+thigh*.3;
     rise=top-(t.y-y0);ahead=Math.max(0,.4-thigh);const drop=clamp((top-thigh*.08-sole)/shin,.45,1),out=Math.sqrt(1-drop*drop);bones=D.b.map(([q,d])=>q==='rk'||q==='lk'?[q,[d[0],-drop,Math.max(.05,out)]]:[q,d]);}}
+  for(const[k,to,el]of D.reach||[]){const S=findBone(b.g,LIMB[k]),E=S&&S.children.find(x=>x.isBone),H=E&&E.children.find(x=>x.isBone);if(!H)continue;const s=b.g.worldToLocal(up(S)),e=b.g.worldToLocal(up(E)),h=b.g.worldToLocal(up(H)),l1=s.distanceTo(e),l2=e.distanceTo(h);
+    const v=new THREE.Vector3(...to).sub(s),d=Math.min(v.length(),(l1+l2)*.985);v.normalize();const c=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),q=new THREE.Vector3(...el);q.addScaledVector(v,-q.dot(v)).normalize();const u=v.clone().multiplyScalar(c*l1).addScaledVector(q,Math.sqrt(1-c*c)*l1);
+    bones.push([k,u.toArray()],[k[0]+'f',v.multiplyScalar(d).sub(u).toArray()]);}
   for(const[k,d]of bones){const bone=findBone(b.g,LIMB[k]),kid=bone&&bone.children.find(x=>x.isBone);if(!kid)continue;const a=kid.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize(),t=new THREE.Vector3(...d).normalize().applyQuaternion(W),r=new THREE.Quaternion().setFromUnitVectors(a,t),p=bone.parent.getWorldQuaternion(new THREE.Quaternion());
     bone.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p));bone.updateWorldMatrix(false,true);fix.push([bone,bone.quaternion.clone()]);}
   b.g.position.y+=rise;b.g.position.z+=ahead;if(D.box){const o=add(inner,G.box,pm(0x7a6a54),0,1.32,.62,.62,.5,.5);o.rotation.y=.06;}
-  if(doing==='dance')m.slow=3;const was=m.after;m.after=dt=>{if(was)was(dt);for(const[o,r]of fix)o.quaternion.copy(r);};
+  const rig=D.dance&&danceRig(b.g);if(rig){m.slow=3;inner.userData.rig=rig;}const was=m.after;m.after=dt=>{if(was)was(dt);for(const[o,r]of fix)o.quaternion.copy(r);if(rig)rig.keep();};
+}
+/* The waltz. Where a dancer's body is depends only on the time, so where each foot has to land can be worked out ahead: on the spot the
+   body will be over halfway through the time it stands on that foot. A foot stays where it landed until it is its turn again, and the leg
+   is bent to reach it. The two partners step at the same moment with opposite feet. */
+const BEAT=.64,waltz=t=>t+.32*(3*BEAT/TAU)*Math.sin(TAU*t/(3*BEAT));
+function danceRig(root){
+  root.updateWorldMatrix(true,true);const inv=root.parent.matrixWorld.clone().invert(),M=new THREE.Matrix4(),sc=new THREE.Vector3(),legs=[];
+  const at=o=>{const p=new THREE.Vector3(),q=new THREE.Quaternion();M.multiplyMatrices(inv,o.matrixWorld).decompose(p,q,sc);return{o,p,q};};
+  for(const[k,side]of[['ll',1],['rl',-1]]){const T=findBone(root,LIMB[k]),K=T&&T.children.find(x=>x.isBone),F=K&&K.children.find(x=>x.isBone);if(!F)return null;const h=at(T),n=at(K),f=at(F);
+    legs.push({side,T,K,F,h,n,f,up:at(T.parent).q.invert(),l1:h.p.distanceTo(n.p),l2:n.p.distanceTo(f.p),d1:n.p.clone().sub(h.p).normalize(),d2:f.p.clone().sub(n.p).normalize()});}
+  const hips=legs[0].T.parent,hp=hips.position.clone(),hq=hips.quaternion.clone(),y0=root.position.y,wide=Math.min(.16,Math.max(.09,Math.abs(legs[0].h.p.x-legs[1].h.p.x)/2)),UP=new THREE.Vector3(0,1,0);
+  const v=new THREE.Vector3(),knee=new THREE.Vector3(),pole=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),qf=new THREE.Quaternion(),qt=new THREE.Quaternion(),X=new THREE.Vector3(1,0,0);
+  const keep=()=>{hips.position.copy(hp);hips.quaternion.copy(hq);for(const l of legs)for(const[o,r]of[[l.T,l.rt],[l.K,l.rk],[l.F,l.rf]])if(r)o.quaternion.copy(r);};
+  // path(t): [x, z, the way they face] at that time. lead: 0 or 1, which foot goes first
+  const pose=(path,t,lead)=>{const n=Math.floor(t/BEAT),u=t/BEAT-n,here=path(t),cs=Math.cos(here[2]),sn=Math.sin(here[2]);
+    const land=(l,k)=>{const p=path((k+1.5)*BEAT),c=Math.cos(p[2]),s=Math.sin(p[2]);return[p[0]+c*wide*l.side,p[1]-s*wide*l.side,p[2]];};
+    let low=1e9;for(const l of legs){const moves=(n+lead+(l.side>0?0:1))%2===0,a=land(l,moves?n-2:n-1),e=moves?ease(clamp((u-.08)/.8,0,1)):0,b=moves?land(l,n):a,x=a[0]+(b[0]-a[0])*e-here[0],z=a[1]+(b[1]-a[1])*e-here[1];
+      const up=moves?Math.sin(Math.PI*e):0;l.tx=x*cs-z*sn;l.tz=x*sn+z*cs;l.ty=l.f.p.y+up*.075;l.yaw=a[2]+(b[2]-a[2])*e-here[2];l.pitch=up*.38;
+      const g=Math.hypot(l.tx-l.h.p.x,l.tz-l.h.p.z),r=(l.l1+l.l2)*.988;low=Math.min(low,l.ty+Math.sqrt(Math.max(.01,r*r-g*g))-l.h.p.y);}
+    const dy=Math.max(-.22,Math.min(low,-.012))-.012*(1+Math.cos(TAU*t/(3*BEAT)));root.position.y=y0+dy;
+    for(const l of legs){v.set(l.tx,l.ty-dy,l.tz).sub(l.h.p);const d=clamp(v.length(),Math.abs(l.l1-l.l2)+.01,(l.l1+l.l2)*.999);v.normalize();
+      const c=clamp((l.l1*l.l1+d*d-l.l2*l.l2)/(2*l.l1*d),-1,1),y=l.yaw*.5;pole.set(Math.sin(y),0,Math.cos(y));pole.addScaledVector(v,-pole.dot(v)).normalize();
+      knee.copy(v).multiplyScalar(c*l.l1).addScaledVector(pole,Math.sqrt(1-c*c)*l.l1);q1.setFromUnitVectors(l.d1,pole.copy(knee).normalize()).multiply(l.h.q);
+      v.multiplyScalar(d).sub(knee).normalize();q2.setFromUnitVectors(l.d2,v).multiply(l.n.q);qf.setFromAxisAngle(UP,l.yaw).multiply(qt.setFromAxisAngle(X,l.pitch)).multiply(l.f.q);
+      l.rt=(l.rt||new THREE.Quaternion()).copy(l.up).multiply(q1);l.rk=(l.rk||new THREE.Quaternion()).copy(q1.invert()).multiply(q2);l.rf=(l.rf||new THREE.Quaternion()).copy(q2.invert()).multiply(qf);}
+    keep();};
+  return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
 const BAKED={},BAKE=['banquet','window','ropes','stands','burrow','rocks','barrier'];
@@ -1622,7 +1653,8 @@ function placeMesh(c,p){
   if(BAKE.includes(p.place))bake(set,p.place);if(p.type!=='person')return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other
-    const two=p.with.length>1,off=(c.id*2.4)%TAU;turners.push(()=>{for(let i=0;i<crowd.length;i++){const j=i>>1,o=time*.42+off+j*Math.PI,a=time*(j?1.15:-1.05)+off+(i%2)*Math.PI,r=two?1.12:0;crowd[i].position.set(Math.cos(o)*r+Math.sin(a)*.45,0,Math.sin(o)*r+Math.cos(a)*.45);crowd[i].rotation.y=a+Math.PI;}});}
+    const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),o=k*.3+off+j*Math.PI,a=-k*.85+off+(i%2)*Math.PI,r=two?1.12:.35;return[Math.cos(o)*r+Math.sin(a)*.37,Math.sin(o)*r+Math.cos(a)*.37,a+Math.PI];},ways=[0,1,2,3].map(path);
+    turners.push(()=>{const t=time+100+(c.id%5)*BEAT*3;for(let i=0;i<crowd.length;i++){const g=crowd[i],p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2);}});}
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
