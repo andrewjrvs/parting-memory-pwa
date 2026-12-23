@@ -2809,24 +2809,25 @@
    "floors": [
     {
      "id": "chambers",
-     "name": "The Chairman's rooms",
+     "name": "The Chairman's office",
      "grid": [
       "################################",
       "################################",
-      "#####f.x.......r...r......######",
-      "#####.......A....C........######",
-      "#####.....................######",
-      "#####....#....#.....#.N...#.+..#",
-      "#####.....................#....#",
+      "################################",
+      "############f.rCr.f#############",
+      "############.......#############",
+      "############t.....N#############",
+      "############.......#############",
+      "###############D################",
+      "#####f........G.g........f######",
+      "#####...q...A.....a...b...#.+..#",
       "#.........................#....#",
       "WS.............................I",
-      "#.........................#....#",
+      "#........#...........#....#....#",
       "#####.....................#....#",
-      "#####....#....#.....#.....#....#",
-      "#####..................o..######",
-      "#####...u.......y.........######",
+      "#####x.................o..######",
+      "#####.......u.....y.......######",
       "#####....................f######",
-      "################################",
       "################################",
       "################################"
      ],
@@ -2841,7 +2842,50 @@
        "who": "chairman",
        "place": "desk",
        "dir": 2,
+       "with": [
+        {
+         "race": "saturnian",
+         "gender": "m",
+         "figure": 3
+        }
+       ],
        "sign": "THE CHAIRMAN"
+      },
+      "N": {
+       "kind": "prop",
+       "look": "person",
+       "who": "scientist"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "A table for visitors"
+      },
+      "D": {
+       "kind": "door",
+       "name": "The Chairman's door"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "person",
+       "race": "saturnian",
+       "gender": "m",
+       "figure": 4,
+       "place": "talk",
+       "dir": 2,
+       "name": "A guard"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "m",
+       "figure": 4,
+       "place": "talk",
+       "dir": 2,
+       "name": "A guard"
       },
       "A": {
        "kind": "prop",
@@ -2851,16 +2895,62 @@
        "dir": 2,
        "sign": "APPOINTMENTS"
       },
-      "N": {
+      "a": {
        "kind": "prop",
        "look": "person",
-       "who": "scientist"
+       "race": "terran",
+       "gender": "f",
+       "figure": 2,
+       "place": "desk",
+       "dir": 2,
+       "name": "A secretary",
+       "sign": "LETTERS"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "m",
+       "figure": 3,
+       "place": "desk",
+       "dir": 2,
+       "with": [
+        {
+         "race": "mercurian",
+         "gender": "f",
+         "figure": 2
+        }
+       ],
+       "name": "The travel clerk",
+       "sign": "TRAVEL"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "f",
+       "figure": 2,
+       "place": "bench",
+       "dir": 2,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 2
+        },
+        {
+         "race": "jovian",
+         "gender": "f",
+         "figure": 2
+        }
+       ],
+       "name": "People waiting"
       },
       "x": {
        "kind": "prop",
        "look": "scenery",
        "place": "exhibit",
-       "dir": 2,
+       "dir": 1,
        "name": "A hole in a wall"
       },
       "u": {
@@ -3040,7 +3130,7 @@
       },
       "B": {
        "kind": "door",
-       "name": "The Chairman's rooms"
+       "name": "The Chairman's office"
       },
       "W": {
        "kind": "door",
@@ -4932,6 +5022,79 @@
        "t": "say",
        "title": "The Chairman",
        "text": "\"Six worlds, and I trust you to choose. Come back when you know who they are. Not before, if you can help it. People count who comes through that door.\""
+      }
+     ],
+     "floor": "chambers"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "say",
+       "title": "A guard",
+       "text": "\"Go in,\" says the guard. \"He has asked for you, by name, twice. We've been told to check everybody's face against the picture.\" There is a small mirror on the wall beside the door. \"We check ours, too.\""
+      }
+     ],
+     "floor": "chambers"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "do": [
+      {
+       "t": "say",
+       "title": "A guard",
+       "text": "\"There are two of us now,\" says the big guard. \"We watch the door, and we watch each other. It was her idea.\" The aide, at her desk, doesn't look up."
+      }
+     ],
+     "floor": "chambers"
+    },
+    {
+     "when": "bump",
+     "key": "a",
+     "ifFlag": "chairmanHurt",
+     "do": [
+      {
+       "t": "say",
+       "title": "A secretary",
+       "text": "\"Four thousand letters since the ceremony,\" says the secretary. \"Most of them say get well. Nine of them say something else. I've put those in a separate box.\""
+      }
+     ],
+     "floor": "chambers"
+    },
+    {
+     "when": "bump",
+     "key": "a",
+     "do": [
+      {
+       "t": "say",
+       "title": "A secretary",
+       "text": "\"Four thousand letters since the ceremony,\" says the secretary. \"Most of them say congratulations. Nine of them say something else. I've put those in a separate box.\""
+      }
+     ],
+     "floor": "chambers"
+    },
+    {
+     "when": "bump",
+     "key": "b",
+     "do": [
+      {
+       "t": "say",
+       "title": "The travel clerk",
+       "text": "\"Eight worlds, and he wants to visit all of them by spring,\" says the travel clerk. \"I have told him that it can't be done. He asked me which one I would like to tell.\""
+      }
+     ],
+     "floor": "chambers"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "say",
+       "title": "People waiting",
+       "text": "There are three of them on the bench, and one appointment. They have worked out that it belongs to somebody else entirely, and they've become friends over it."
       }
      ],
      "floor": "chambers"
