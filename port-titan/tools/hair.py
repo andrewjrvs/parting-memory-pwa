@@ -3,6 +3,7 @@
 #   python3 hair.py in.glb out.glb       (then glbpack.py)
 # Made for upright models about 1 unit tall that face +Z, with Mixamo bone names, and hair that differs in colour from the clothes
 # on the back. Hair above the shoulders keeps the maker's weights, less any share the arms had.
+# Add -mid for a model whose hips are well in front of or behind the middle, as with a train: front and back count from the hips.
 # Add -back to take the hair's colour from the lock furthest behind the back, when a tiara or a hat covers the crown.
 # Add -clear for hair that hangs behind the back without touching it, may be wider than the shoulders and may reach the knees;
 # with it, -low .60 is the height of the tips, for clothes close to the hair in colour.
@@ -32,7 +33,8 @@ im=j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColo
 uv=rd(at['TEXCOORD_0'])%1;px=T[(uv[:,1]*(T.shape[0]-1)).astype(int),(uv[:,0]*(T.shape[1]-1)).astype(int)].astype(float);col=np.zeros((nw,3));np.add.at(col,weld,px);col/=np.bincount(weld)[:,None]
 # --- hair or not: sure examples by colour and place, the rest by which is nearest along the surface
 tint=lambda c:c/np.maximum(c.sum(-1,keepdims=True),1);x,y,z=Q[:,0]-jp[ix['Hips'],0],Q[:,1],Q[:,2]
-crown=(y>.93)&(z<jp[ix['Head'],2]-.03);
+if '-mid' in sys.argv:z=z-jp[ix['Hips'],2]
+crown=(y>.93)&(z<jp[ix['Head'],2]-.03-(jp[ix['Hips'],2] if '-mid' in sys.argv else 0));
 if '-back' in sys.argv:back=(y>.62)&(y<.85)&(np.abs(x)<.08);crown=back&(z<np.percentile(z[back],20))
 tone=np.median(tint(col[crown]),0);like=(np.linalg.norm(tint(col)-tone,axis=1)<.06)&(col.sum(1)>.45*np.median(col[crown].sum(1)))
 

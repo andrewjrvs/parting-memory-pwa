@@ -274,7 +274,9 @@ Change on 2026-12-23: nobles, for people in a story.
 - Every origin's pack has four more models: noble-m and noble-f (figure 7, court jacket and trousers), noble2-m (figure 8, dress uniform) and noble2-f
   (figure 8, a ball gown). No story uses them yet. The clerks' notes above say how to add another look.
 - They were made like the clerks. The gowns also went through tools/gown.py, which hangs the skirt on Coat_<column>_<row> bones all the way round, and,
-  except the Holo's, tools/hair.py with -clear -back (the Terran's also with -low .6; the Mercurian's skirt with -narrow .72). Two Holos went through onehue.py.
+  except the Holo's, tools/hair.py with -clear -back (the Terran's also with -low .6). Two Holos went through onehue.py.
 - "cloth": {"closed": true} in the extras of a skirt's first bone tells clothRig() in index.html to join the last column to the first and to hang the
   skirt straight down from the waist however the hips lean.
 - A gown hides the legs, so its wearer glides more than walks, and the skirt spreads out when she falls. Seated, its hem goes through the floor.
+- The Mercurian nobles are ordinary smooth models that tools/cubes.py rebuilt out of small cubes, in the sizes and colours of the first Mercurians. Asking
+  Tripo for voxels gives big square heads that do not match them. The gowned one then went through gown.py -top .62 and hair.py -clear -back -mid.
