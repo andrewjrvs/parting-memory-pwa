@@ -4,10 +4,10 @@
   {
    "id": "brotherhood",
    "title": "Brotherhood",
-   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. Acts One and Two.",
+   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. Acts One to Three.",
    "folder": "brotherhood",
-   "version": "a612656e24559a831eb0fb2ef4a7f54b8f74eff2",
-   "bytes": 305498,
+   "version": "bfe8d94bcdb5ad651d99b3a1d5ca970addcff2c9",
+   "bytes": 443531,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -18,6 +18,11 @@
      "file": "models/leader-after.glb",
      "key": "7295ea539f90a78236b0ca9a189ac2ccd91d9187",
      "bytes": 3398611
+    },
+    {
+     "file": "models/leader-cyber.glb",
+     "key": "b9ddceb02860e72bdac4102601faa92ab413ea60",
+     "bytes": 4625951
     },
     {
      "file": "models/scientist.glb",

@@ -2,7 +2,7 @@
  "kind": "story",
  "id": "brotherhood",
  "title": "Brotherhood",
- "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. Acts One and Two.",
+ "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. Acts One to Three.",
  "start": "act1",
  "values": [
   {
@@ -33,6 +33,27 @@
      "from": 4
     }
    ]
+  },
+  {
+   "id": "evidence",
+   "name": "What the crew found in the command block",
+   "min": 0,
+   "max": 3,
+   "start": 0,
+   "levels": [
+    {
+     "id": "none",
+     "from": 0
+    },
+    {
+     "id": "some",
+     "from": 1
+    },
+    {
+     "id": "all",
+     "from": 3
+    }
+   ]
   }
  ],
  "models": [
@@ -47,6 +68,13 @@
    "id": "leader-after",
    "name": "Leader, after",
    "file": "models/leader-after.glb",
+   "height": 1.95,
+   "gender": "m"
+  },
+  {
+   "id": "leader-cyber",
+   "name": "Leader, with a steel arm and leg",
+   "file": "models/leader-cyber.glb",
    "height": 1.95,
    "gender": "m"
   },
@@ -287,14 +315,27 @@
    "name": "Old Marrow",
    "race": "martian",
    "gender": "m",
-   "figure": 2
+   "figure": 2,
+   "combat": {
+    "weapon": "fists",
+    "health": 44,
+    "armor": 3,
+    "damage": 5
+   }
   },
   {
    "id": "rival",
    "name": "Rusk Calder",
    "race": "martian",
    "gender": "m",
-   "figure": 1
+   "figure": 1,
+   "combat": {
+    "weapon": "fists",
+    "health": 34,
+    "armor": 2,
+    "move": 4,
+    "damage": 4
+   }
   },
   {
    "id": "matriarch",
@@ -323,6 +364,96 @@
    "race": "neptunian",
    "gender": "m",
    "figure": 2
+  },
+  {
+   "id": "leader",
+   "name": "Councillor Rhyne",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 4,
+   "model": "leader-after"
+  },
+  {
+   "id": "lysk",
+   "name": "Harbourmaster Lysk",
+   "race": "uranian",
+   "gender": "f",
+   "figure": 6
+  },
+  {
+   "id": "perrin",
+   "name": "Perrin",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 1,
+   "combat": {
+    "weapon": "rifle",
+    "health": 20,
+    "armor": 1
+   }
+  },
+  {
+   "id": "recruiter",
+   "name": "The recruiter",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 5
+  },
+  {
+   "id": "foreman3",
+   "name": "The freight foreman",
+   "race": "uranian",
+   "gender": "f",
+   "figure": 2
+  },
+  {
+   "id": "hooded",
+   "name": "A hooded person",
+   "race": "holo",
+   "gender": "f",
+   "figure": 6
+  },
+  {
+   "id": "sergeant",
+   "name": "The drill sergeant",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "brother",
+   "name": "Brotherhood soldier",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "markswoman",
+   "name": "Brotherhood sharpshooter",
+   "race": "uranian",
+   "gender": "f",
+   "figure": 4
+  },
+  {
+   "id": "enforcer3",
+   "name": "Brotherhood enforcer",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "cook",
+   "name": "The camp cook",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 2
+  },
+  {
+   "id": "oldsergeant",
+   "name": "The man in the next cell",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 1
   }
  ],
  "chapters": [
@@ -5978,9 +6109,8 @@
        "picture": "chair"
       },
       {
-       "t": "end",
-       "title": "End of Act Two",
-       "text": "The crew of the Wren will return in Act Three."
+       "t": "chapter",
+       "id": "act3"
       }
      ],
      "floor": "chambers"
@@ -11259,6 +11389,4730 @@
       }
      ],
      "floor": "lower"
+    }
+   ]
+  },
+  {
+   "id": "act3",
+   "title": "Act Three: The Camp",
+   "system": "sol",
+   "attacks": false,
+   "intro": "Uranus lies on its side, and has done for as long as anybody can remember. The people who live there are proud of their clean streets, and their exact clocks, and the fact that nobody ever raises their voice.\n\nLately, some of them have stopped talking to each other.\n\nBeyond the station, a dark moon goes round, without a light on it. Umbriel. The Wren comes in to dock with the kettle on, like any other ship with nothing to hide.",
+   "start": {
+    "floor": "tilt"
+   },
+   "begin": {
+    "flags": [
+     "helpedScientist",
+     "triedToStop",
+     "burned",
+     "pulledHimClear",
+     "reported",
+     "gotTrail",
+     "smugglersHelp",
+     "guardList",
+     "marsAllies"
+    ],
+    "looks": {
+     "stranger": "leader-after"
+    },
+    "values": {
+     "reputation": 70,
+     "information": 65,
+     "clues": 4
+    },
+    "credits": 700,
+    "level": 5
+   },
+   "goals": [
+    {
+     "id": "lysk",
+     "text": "Talk to the harbourmaster of Tilt Station"
+    },
+    {
+     "id": "way",
+     "text": "Find a way to Umbriel: the recruiter by the statue, the Latchkey in the freight hold, or your own ship"
+    },
+    {
+     "id": "coats",
+     "text": "Give a name at the desk, and get a coat"
+    },
+    {
+     "id": "yard",
+     "text": "Go down to the yard and see the drill sergeant"
+    },
+    {
+     "id": "oath",
+     "text": "Go into the oath hall"
+    },
+    {
+     "id": "block",
+     "text": "Get into the command block, on the east side of the yard"
+    },
+    {
+     "id": "tray",
+     "text": "Take the tray to the command block, on the east side of the yard"
+    },
+    {
+     "id": "storm",
+     "text": "Fight your way across the yard to the command block"
+    },
+    {
+     "id": "door",
+     "text": "Get into the command block with the boy"
+    },
+    {
+     "id": "cell",
+     "text": "You're locked in. Bang on the cell door"
+    },
+    {
+     "id": "wait",
+     "text": "Wait by the cell door"
+    },
+    {
+     "id": "things",
+     "text": "Get your things back from the room behind the guard desk"
+    },
+    {
+     "id": "search",
+     "text": "Find out what this place is for: the office, the map room and the laboratory"
+    },
+    {
+     "id": "launch",
+     "text": "Go through to the launch hall, at the east end"
+    },
+    {
+     "id": "wake",
+     "text": "Wake the recruits in the barracks"
+    },
+    {
+     "id": "files",
+     "text": "Take the files from the strongroom"
+    },
+    {
+     "id": "out",
+     "text": "Get out, through the east door"
+    },
+    {
+     "id": "wren",
+     "text": "Talk to the harbourmaster, and board the Wren"
+    }
+   ],
+   "allies": [
+    {
+     "who": "perrin",
+     "ifFlag": "perrinAlly"
+    },
+    {
+     "who": "rival",
+     "ifFlag": "ruskHere"
+    },
+    {
+     "who": "sponsor",
+     "ifFlag": "ruskHere"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "who": "brother"
+    },
+    "marksman": {
+     "who": "markswoman"
+    },
+    "enforcer": {
+     "who": "enforcer3"
+    },
+    "brawler": {
+     "who": "sergeant"
+    },
+    "captain-uranian": {
+     "who": "leader"
+    }
+   },
+   "floors": [
+    {
+     "id": "tilt",
+     "name": "Tilt Station, Uranus",
+     "view": "uranus",
+     "locked": true,
+     "grid": [
+      "######################################",
+      "~..YY..#f,,L,,+###m,,,R,,##c,,,,,,c###",
+      "~......#,,,,,,,###,,,,,,,##,,,,F,,,###",
+      "~HH....,,,,,,,,,D,,,,,,,,,,,,,,,,,,G##",
+      "~..S...,,,,,,,,###,,,T,,,##,,,,,,,,###",
+      "~......#,,q,,,,###,,,,,,,##,,k,,,x,###",
+      "~..ZZ..##############,################",
+      "~~~~~~~##############,################",
+      "########,,A,,,##t,,,,,,,,,,w##########",
+      "########,,,,,,,,,,o,,,,,h,,,##########",
+      "########,,,,,,##,,,,,,,,,,,,##########",
+      "########g,,,,p##,,e,,,,,u,,,##########",
+      "################~~~~~~~~~~~~##########"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "H": {
+       "kind": "prop",
+       "look": "ship",
+       "name": "The Wren"
+      },
+      "Y": {
+       "kind": "prop",
+       "look": "ship",
+       "model": "raider-uranian",
+       "dir": 1,
+       "name": "A ship in dock"
+      },
+      "Z": {
+       "kind": "prop",
+       "look": "ship",
+       "model": "corvette",
+       "dir": 3,
+       "name": "A ship in dock"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2
+      },
+      "p": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "L": {
+       "kind": "prop",
+       "look": "person",
+       "who": "lysk",
+       "place": "desk",
+       "dir": 2,
+       "sign": "HARBOURMASTER"
+      },
+      "D": {
+       "kind": "door",
+       "name": "To the concourse",
+       "locked": true
+      },
+      "q": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "f",
+       "figure": 5,
+       "place": "bench",
+       "dir": 0,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "jovian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "Passengers in transit"
+      },
+      "m": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "board",
+       "dir": 2,
+       "name": "Gone to good jobs"
+      },
+      "R": {
+       "kind": "prop",
+       "look": "person",
+       "who": "recruiter",
+       "place": "stall",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "sign": "A NEW LIFE OUTDOORS"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "statue",
+       "dir": 2,
+       "name": "ORDER IS KINDNESS"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Potatoes"
+      },
+      "F": {
+       "kind": "prop",
+       "look": "person",
+       "who": "foreman3",
+       "place": "talk",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 2
+        }
+       ]
+      },
+      "k": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 2,
+       "place": "crates",
+       "dir": 0,
+       "name": "A loader"
+      },
+      "x": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A box nobody has claimed",
+       "loot": {
+        "potions": 2,
+        "grenades": 1
+       }
+      },
+      "G": {
+       "kind": "door",
+       "name": "The Latchkey",
+       "stay": true
+      },
+      "A": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "f",
+       "figure": 4,
+       "place": "racks",
+       "dir": 2,
+       "name": "The outfitter",
+       "sign": "COLD WEATHER, HOT IRON"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Returned goods",
+       "loot": {
+        "potions": 1
+       }
+      },
+      "t": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 3,
+       "place": "stall",
+       "dir": 2,
+       "name": "The tea seller",
+       "sign": "TEA, NO POLITICS"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "f",
+       "figure": 3,
+       "place": "cafe",
+       "dir": 0,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 5
+        }
+       ],
+       "name": "A married couple"
+      },
+      "h": {
+       "kind": "prop",
+       "look": "person",
+       "who": "hooded",
+       "place": "cafe",
+       "dir": 3
+      },
+      "e": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "f",
+       "figure": 1,
+       "place": "cafe",
+       "dir": 0,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 2
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "Night shift"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 1,
+       "place": "rail",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 3
+        }
+       ],
+       "name": "Two people at the window"
+      }
+     }
+    },
+    {
+     "id": "intake",
+     "name": "Brothers' Rest, reception",
+     "view": "camp",
+     "locked": true,
+     "grid": [
+      "##################################",
+      "####q,,,N,z###s,s,s####b,b,b,b####",
+      "#,,,,,,,,,,###,,,,,####,,,,,,,####",
+      "XS,,,,,,,,,,,,,,,,,,,D,,,,O,,,,E##",
+      "#,,,,,,,,,,###,,,,C####,,,,,,,####",
+      "####,,,,,,,###,,,,,####,,,,,,,####",
+      "################,#################",
+      "############t,,t...t,,t###########",
+      "############...........###########",
+      "############.....J.....###########",
+      "############...........###########",
+      "############~~~~~~~~~~~###########"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "X": {
+       "kind": "door",
+       "name": "The shuttle",
+       "stay": true
+      },
+      "q": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 1,
+       "place": "bench",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 2
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 5
+        }
+       ],
+       "name": "New arrivals"
+      },
+      "N": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 5,
+       "place": "desk",
+       "dir": 2,
+       "name": "The clerk with the book",
+       "sign": "NAMES"
+      },
+      "z": {
+       "kind": "prop",
+       "look": "person",
+       "who": "guard",
+       "place": "talk",
+       "dir": 3
+      },
+      "s": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Three hundred grey coats"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 6,
+       "place": "desk",
+       "dir": 3,
+       "name": "The coat man",
+       "sign": "COATS"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "target",
+       "dir": 2,
+       "name": "Targets"
+      },
+      "J": {
+       "kind": "prop",
+       "look": "person",
+       "who": "sergeant",
+       "place": "talk",
+       "dir": 0,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 4
+        }
+       ]
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banner",
+       "dir": 2
+      },
+      "D": {
+       "kind": "door",
+       "name": "The oath hall",
+       "locked": true
+      },
+      "O": {
+       "kind": "prop",
+       "look": "person",
+       "who": "stranger",
+       "place": "talk",
+       "dir": 3,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 4
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 4
+        }
+       ]
+      },
+      "E": {
+       "kind": "door",
+       "name": "To the camp",
+       "locked": true
+      }
+     }
+    },
+    {
+     "id": "camp",
+     "name": "Brothers' Rest",
+     "view": "camp",
+     "locked": true,
+     "grid": [
+      "######################################",
+      "###B,B,B,B###K,,,,P###s,,s,,s###r,,###",
+      "###,,,,,,,###,,,,,,###,,,,,,,###,,,###",
+      "###,e,,,,,###,x,,,,###,m,,M,,###,,,T##",
+      "###H,,,,,H###,,,,,,###,,,,,,,###,,,###",
+      "######,#######,##########,#######,####",
+      "###...1...l..b...o..2...l....b....####",
+      "###...1...o......l..2...o.........####",
+      "###...1...l......o..2...l..j......####",
+      "WS....1...o......l..2...o..........C##",
+      "###...1...l......o..2...l.........####",
+      "I...n.1...o......l..2...o.........####",
+      "###...1...l......o..2...l.........####",
+      "##################,###################",
+      "############t,,t,,,,,t,,t#############",
+      "############,,,,,,R,,,,,,#############",
+      "############g,,,,,,,,,,,+#############",
+      "######################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "W": {
+       "kind": "door",
+       "name": "The main gate",
+       "locked": true
+      },
+      "I": {
+       "kind": "door",
+       "name": "Reception",
+       "stay": true
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "A bunk"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 0,
+       "name": "A bunk"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "person",
+       "who": "perrin",
+       "place": "cafe",
+       "dir": 2,
+       "with": [
+        null,
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        }
+       ]
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Forty crates of potatoes"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "pool",
+       "dir": 2,
+       "name": "The water intake"
+      },
+      "x": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Camp stores",
+       "loot": {
+        "potions": 2,
+        "grenades": 2
+       }
+      },
+      "s": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "stove",
+       "dir": 2,
+       "name": "Stew"
+      },
+      "m": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 1,
+       "place": "banquet",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 2
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 5
+        }
+       ],
+       "name": "Recruits at supper"
+      },
+      "M": {
+       "kind": "prop",
+       "look": "person",
+       "who": "cook",
+       "place": "talk",
+       "dir": 2
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "RADIO ROOM"
+      },
+      "T": {
+       "kind": "terminal",
+       "name": "Camp radio",
+       "action": "Listen in"
+      },
+      "l": {
+       "kind": "mark",
+       "note": "Searchlight",
+       "place": "light",
+       "beat": [
+        4,
+        0,
+        1
+       ],
+       "ifFlag": "sneakRoute"
+      },
+      "o": {
+       "kind": "mark",
+       "note": "Searchlight",
+       "place": "light",
+       "beat": [
+        4,
+        2,
+        3
+       ],
+       "ifFlag": "sneakRoute"
+      },
+      "1": {
+       "kind": "mark",
+       "note": "Attack: the men at the gate"
+      },
+      "2": {
+       "kind": "mark",
+       "note": "Attack: the recruits come out"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banner",
+       "dir": 2
+      },
+      "j": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 4,
+       "place": "talk",
+       "dir": 3,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "A corporal"
+      },
+      "n": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 2,
+       "place": "cones",
+       "dir": 1,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "Men mending a lamp"
+      },
+      "C": {
+       "kind": "door",
+       "name": "The command block",
+       "stay": true
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "target",
+       "dir": 2,
+       "name": "Targets"
+      },
+      "R": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drill",
+       "dir": 1,
+       "name": "A drill as big as a bus"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Tool locker",
+       "loot": {
+        "potions": 1,
+        "grenades": 1
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      }
+     },
+     "height": 5
+    },
+    {
+     "id": "cells",
+     "name": "Brothers' Rest, the cells",
+     "view": "camp",
+     "locked": true,
+     "grid": [
+      "##############################",
+      "####b,,u####b,n,####+,,G,k####",
+      "####,,,,####,,,,####,,,,,,####",
+      "####,S,,####,,,,####,,,,,,####",
+      "#####D#a####a#d########,######",
+      "###,,,,,,,,,,,,,,,,1,,,,,,X###",
+      "###,,f,,,,,,,,,,,,,,,,,,,,####",
+      "##############################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 0
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "A cold bunk"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Scratches on the wall"
+      },
+      "D": {
+       "kind": "door",
+       "name": "The cell door",
+       "stay": true,
+       "locked": true
+      },
+      "d": {
+       "kind": "door",
+       "name": "The next cell",
+       "locked": true
+      },
+      "a": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bars",
+       "dir": 0,
+       "name": "Bars"
+      },
+      "n": {
+       "kind": "prop",
+       "look": "person",
+       "who": "oldsergeant",
+       "place": "bench",
+       "dir": 2
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "A dead plant"
+      },
+      "1": {
+       "kind": "mark",
+       "note": "Two guards"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "racks",
+       "dir": 2,
+       "name": "Your things"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Other people's things"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "X": {
+       "kind": "door",
+       "name": "A tunnel to the command block",
+       "stay": true
+      }
+     }
+    },
+    {
+     "id": "command",
+     "name": "The command block",
+     "view": "camp",
+     "locked": true,
+     "grid": [
+      "##################################",
+      "#####k,,O,,p###s,,,,,s###w,,,,v###",
+      "#####,,,,,,,###,,,G,,,###,,,,,,###",
+      "#####,,,,,,,###,,,,,,,###,,,,,q###",
+      "########,#########,#########,#####",
+      "####,,,,,,x,,,,,,,,,,x,,,,,,,,####",
+      "WS,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,L#",
+      "####+,,,,,,,,,,,,,,x,,,,,,,,x,####",
+      "############X#####################",
+      "##################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "W": {
+       "kind": "door",
+       "name": "The yard",
+       "stay": true
+      },
+      "X": {
+       "kind": "door",
+       "name": "The tunnel",
+       "stay": true
+      },
+      "L": {
+       "kind": "door",
+       "name": "The launch hall",
+       "stay": true
+      },
+      "1": {
+       "kind": "mark",
+       "note": "Attack: the last guards"
+      },
+      "x": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fire",
+       "dir": 2,
+       "name": "Fire"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "board",
+       "dir": 2,
+       "name": "Eleven photographs"
+      },
+      "O": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "THE FIRST BROTHER"
+      },
+      "p": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banner",
+       "dir": 2
+      },
+      "s": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Maps"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "globe",
+       "dir": 2,
+       "name": "A globe with a line through it"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Samples of hot rock"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "tank",
+       "dir": 2,
+       "name": "A tank full of something orange"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 3,
+       "name": "A desk with a lamp on"
+      }
+     }
+    },
+    {
+     "id": "launch",
+     "name": "The launch hall",
+     "view": "camp",
+     "locked": true,
+     "grid": [
+      "################################",
+      "#####f,f,f,,,,,,,,,,,f,f,f######",
+      "#####,,,,,,,,,,,,,,,,,,,,,######",
+      "WS,,,z,,,,,,,Q,,,,,,,,,,,,######",
+      "#####,,,,,,,,,,,,,R,,,,R,,######",
+      "#####,,,,,,,,,,,,,,,,,,,,,######",
+      "#####,,,,,,,,,VV,,,,,,,,,,######",
+      "#####~~~~~~~~~~~~~~~~~~~~~######",
+      "################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "W": {
+       "kind": "door",
+       "name": "The command block",
+       "stay": true
+      },
+      "z": {
+       "kind": "mark",
+       "note": "The confrontation"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Fuel"
+      },
+      "R": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drill",
+       "dir": 1,
+       "name": "A drill"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "ship",
+       "model": "raider-uranian",
+       "dir": 1,
+       "name": "A ship in dock"
+      },
+      "Q": {
+       "kind": "prop",
+       "look": "person",
+       "who": "stranger",
+       "place": "talk",
+       "dir": 3,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 4
+        },
+        null,
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 4
+        }
+       ]
+      }
+     },
+     "height": 7
+    },
+    {
+     "id": "ruin",
+     "name": "What is left of the launch hall",
+     "view": "camp",
+     "locked": true,
+     "grid": [
+      "##################################",
+      "######b,b,b,b##########v,,,k######",
+      "######,,,,,e,##########,,,,,######",
+      "######,,,,,,,##########,,,,,######",
+      "#########A################Z#######",
+      "###x,,,,,,,,,,x,,,,,,,,,,,,,,x####",
+      "###,,S,,,,,,,,,,,,,,,,,,,,,,,,,X##",
+      "###,,,,x,,,,,R,,,,,,x,,,,,,,,,####",
+      "###~~~~~~~~~~~~~~~~~~~~~~~~~~~####"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "x": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fire",
+       "dir": 2,
+       "name": "Fire"
+      },
+      "R": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2,
+       "name": "Most of a roof"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "Empty bunks"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "The alarm bell"
+      },
+      "A": {
+       "kind": "door",
+       "name": "The barracks",
+       "locked": true
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Files"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "STRONGROOM"
+      },
+      "Z": {
+       "kind": "door",
+       "name": "The strongroom",
+       "locked": true
+      },
+      "X": {
+       "kind": "door",
+       "name": "Outside",
+       "stay": true
+      }
+     },
+     "height": 7,
+     "quake": {
+      "ifFlag": "blown"
+     }
+    },
+    {
+     "id": "ridge",
+     "name": "The ridge above the camp",
+     "view": "umbriel",
+     "locked": true,
+     "grid": [
+      "##############################",
+      "#####...................######",
+      "#####....w....w.........######",
+      "XS.............k...HH...######",
+      "#####....w....w.........######",
+      "#####..o................######",
+      "#####~~~~~~~~~~~~~~~~~~~######",
+      "##############################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "X": {
+       "kind": "door",
+       "name": "What was the camp",
+       "stay": true
+      },
+      "H": {
+       "kind": "prop",
+       "look": "ship",
+       "name": "The Wren"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "person",
+       "who": "lysk",
+       "place": "talk",
+       "dir": 3,
+       "with": [
+        {
+         "who": "perrin"
+        }
+       ]
+      },
+      "w": {
+       "kind": "prop",
+       "look": "person",
+       "race": "uranian",
+       "gender": "m",
+       "figure": 1,
+       "place": "talk",
+       "dir": 1,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 2
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 5
+        },
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "The recruits"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "person",
+       "who": "oldsergeant",
+       "place": "talk",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "m",
+         "figure": 1
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "bump",
+     "key": "L",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "The harbourmaster of Tilt Station is an old Uranian with a straight back and a very tidy desk. There is a brass plate screwed to the front of it: HOLOS NOT ADMITTED.\n\nShe reads the Chairman's pass twice, and gives it back. \"Business or pleasure?\" she says. \"I have to ask. Nobody has ever said pleasure.\""
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "She looks at the Holo among you, and then down at the brass plate, and then at nothing in particular. \"I'm told there is a notice on this desk,\" she says. \"I've never been able to read it. My eyes.\" She stamps the card without looking, straight as a ruler. \"Welcome to Uranus.\"",
+       "ifCrew": "holo"
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "She holds on to the Uranian's card a little longer than the others. \"Home for a visit?\" she says. \"People will be pleased to see you. Do be careful which ones.\"",
+       "ifCrew": "uranian"
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "You ask about Umbriel. She gets up and shuts the door.\n\n\"A dead moon,\" she says. \"It says so on the chart. And I've signed for forty young people from this station who went there to work. A good job, with boarding. They write every month. They all have the same handwriting.\"\n\nShe turns a picture round on the desk so that you can see it: a thin boy with big ears, trying to look serious. \"Perrin. My grandson. He can't spell 'brotherhood'. In his last letter he spelled it perfectly, nine times.\"",
+       "picture": "lysk"
+      },
+      {
+       "t": "choice",
+       "title": "Harbourmaster Lysk",
+       "text": "\"I'm sixty-eight, and I have never broken a rule,\" says the harbourmaster. \"I would like to start. What do you need?\"",
+       "options": [
+        {
+         "label": "\"We'll look for him.\"",
+         "flag": "promisedLysk",
+         "add": {
+          "reputation": 5
+         }
+        },
+        {
+         "label": "\"Who runs the place?\"",
+         "flag": "askedLysk",
+         "add": {
+          "information": 5
+         }
+        },
+        {
+         "label": "\"How do we get in?\"",
+         "flag": "askedWay"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"I didn't ask you to,\" she says. She has to put the picture back twice before it stands up. \"Thank you.\"",
+       "ifFlag": "promisedLysk"
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"They call him the First Brother. Nobody has seen his face, and everybody will tell you how handsome it is. But somebody signs the papers that keep my inspectors away from that moon. It's a Council seal. It has always been the same one.\"",
+       "ifFlag": "askedLysk"
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"Three ways, as far as I can see,\" she says, and counts them on her fingers, like customs duties.\n\n\"There's a man on the concourse who signs people up. He only takes Uranians, or people who look like it. There's a supply ship in the freight hold, the Latchkey. She leaves today, and I'm not allowed to search her. Or you've got a ship of your own, and I could be looking out of the other window.\"",
+       "button": "Look around the station"
+      },
+      {
+       "t": "flag",
+       "name": "metLysk"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "id": "way"
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "do": [
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"The recruiter is on the concourse, by the statue. The Latchkey is in the freight hold, on the far side. Your own ship is where you left it.\" She straightens a pencil. \"I'm looking out of the window. It's a very interesting window.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "ifNot": "metLysk",
+     "do": [
+      {
+       "t": "toast",
+       "title": "To the concourse",
+       "text": "The harbourmaster has to stamp your cards first"
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "say",
+       "title": "Passengers in transit",
+       "text": "\"We've been here for six hours,\" says the Terran. \"It's beautifully clean. The trains run to the second. A man apologised to me because his shadow was on my bag.\"\n\nShe lowers her voice. \"And nobody has sat down next to us.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "m",
+     "do": [
+      {
+       "t": "say",
+       "title": "Gone to good jobs",
+       "text": "Forty photographs, pinned up in very straight lines. Under each one there is a name and a date, and the words: GONE TO A GOOD JOB. Somebody has drawn a small heart next to one of them, and somebody else has tried to rub it out."
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "do": [
+      {
+       "t": "say",
+       "title": "ORDER IS KINDNESS",
+       "text": "A golden planet on a post, with its rings standing up on end. It has been polished so often that the seas have worn off. ORDER IS KINDNESS, says the stone. Underneath, in very small and very neat chalk letters, it says: SO IS SOUP."
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "ifNoCrew": [
+      "uranian",
+      "holo"
+     ],
+     "do": [
+      {
+       "t": "say",
+       "title": "The recruiter",
+       "text": "A stall with a blue cloth, a book of names, and a painting of a sunrise. The young man behind it has excellent teeth.\n\nHe looks along the row of you, face by face, and his smile gets a little smaller each time. \"It's hard work, and it's outdoors,\" he says. \"I don't think that you'd fit in.\" He puts his hand flat on the book. \"Perhaps something in catering.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "do": [
+      {
+       "t": "say",
+       "title": "The recruiter",
+       "text": "A stall with a blue cloth, a book of names, and a painting of a sunrise. The young man behind it has excellent teeth, and he uses them on everybody who walks past and has the right kind of face.\n\n\"A new life outdoors,\" he is saying. \"Board and lodging. Three hundred brothers you haven't met yet.\" You watch him from behind the statue. He never once asks if anybody can do the work.",
+       "ifNot": "sawRecruiter"
+      },
+      {
+       "t": "flag",
+       "name": "sawRecruiter"
+      },
+      {
+       "t": "say",
+       "title": "The recruiter",
+       "text": "The shuttle leaves when the book is full. There are a few lines left on the page."
+      },
+      {
+       "t": "choice",
+       "title": "Join them?",
+       "text": "You could be on that moon by tonight, through the front door, with your names in the book. Not your own names.",
+       "options": [
+        {
+         "label": "Sign up",
+         "flag": "signUp"
+        },
+        {
+         "label": "Sign up, and say that Dunnock sent you",
+         "flag": "dunnock",
+         "ifFlag": "courierNames"
+        },
+        {
+         "label": "Not yet",
+         "flag": "notYet"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "joinRoute",
+       "ifFlag": "signUp"
+      },
+      {
+       "t": "flag",
+       "name": "joinRoute",
+       "ifFlag": "dunnock"
+      },
+      {
+       "t": "say",
+       "title": "The washroom",
+       "text": "The Holo among you goes first, because it's quickest. There is a pause, and a flicker. Hair, eyes, height, blue skin, all of it changed in the rendering buffer, one layer at a time.\n\n\"I've done the ears twice,\" says a very convincing Uranian. \"Don't make me laugh, I'll drop a frame.\"",
+       "ifFlag": "joinRoute",
+       "ifCrew": "holo"
+      },
+      {
+       "t": "say",
+       "title": "The washroom",
+       "text": "Then it's blue cream, two tins of it, and white wigs from the tea seller's sister, who does the station theatre. It gets in your eyebrows. It gets on the door.\n\n\"Stand up straight,\" somebody says, \"and look as if everything's a bit too warm.\" You practise in the mirror until nobody is laughing.",
+       "ifFlag": "joinRoute",
+       "ifCrew": [
+        "mercurian",
+        "venusian",
+        "terran",
+        "martian",
+        "jovian",
+        "saturnian",
+        "neptunian"
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The washroom",
+       "text": "The Uranian among you watches the whole thing from the doorway. \"No,\" is the verdict. \"No. Better. You're all somebody's cousin from the south pole. Let me do the talking.\"",
+       "ifFlag": "joinRoute",
+       "ifCrew": "uranian"
+      },
+      {
+       "t": "say",
+       "title": "The recruiter",
+       "text": "\"Dunnock?\" says the recruiter, and stops smiling, and stands up. \"I'm so sorry. You should have said. You won't want the beginners' evening, then.\" He writes something beside your names. Whatever Dunnock is, people get out of his way.",
+       "ifFlag": "dunnock"
+      },
+      {
+       "t": "say",
+       "title": "The recruiter",
+       "text": "The pen is on a chain. You write down four names that nobody has ever had.\n\n\"Welcome,\" says the young man, and shakes every hand. He holds each one a moment too long, looking for something. Then he looks at his palm. It's still clean. \"Brothers,\" he says.",
+       "button": "Get on the shuttle",
+       "ifFlag": "joinRoute"
+      },
+      {
+       "t": "goto",
+       "floor": "intake",
+       "ifFlag": "joinRoute"
+      },
+      {
+       "t": "flag",
+       "name": "notYet",
+       "value": false
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "do": [
+      {
+       "t": "say",
+       "title": "The freight foreman",
+       "text": "\"Potatoes,\" says the freight foreman. \"Forty crates. Flour, tea, soap. Three hundred pairs of socks.\" She has a pencil behind each ear. \"She's called the Latchkey, she goes every ninth day, and I'm not to ask where. So I don't ask. I just notice.\"",
+       "ifNot": "metForeman"
+      },
+      {
+       "t": "flag",
+       "name": "metForeman"
+      },
+      {
+       "t": "say",
+       "title": "The freight foreman",
+       "text": "She sees you looking at the open hatch. She turns round, very slowly, and starts to count crates with her back to you. \"I count out loud,\" she says. \"It takes me ages.\""
+      },
+      {
+       "t": "choice",
+       "title": "The Latchkey",
+       "text": "The hatch is open. It will be shut in ten minutes, and then she goes, with her lights off, and nobody will search her.",
+       "options": [
+        {
+         "label": "Show the spoon to the driver",
+         "flag": "viaCrates",
+         "ifFlag": "smugglersHelp"
+        },
+        {
+         "label": "Send word to the divers of Neptune",
+         "flag": "viaPipes",
+         "ifFlag": "diversHelp"
+        },
+        {
+         "label": "Hide where the timetable says nobody looks",
+         "flag": "viaTimetable",
+         "ifFlag": "drumLead"
+        },
+        {
+         "label": "Hide where the bookkeeper said nobody looks",
+         "flag": "viaTimetable",
+         "ifFlag": "supplyShips"
+        },
+        {
+         "label": "Carry a crate on board, and don't come back",
+         "flag": "viaLuck"
+        },
+        {
+         "label": "Not yet",
+         "flag": "notYet"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Oda Brandt's driver",
+       "text": "The driver is a Jovian the size of a wardrobe. He looks at the spoon. He turns it over, and looks at the number. Then he takes off his cap.\n\n\"Forty-one,\" he says. \"She said there wouldn't be a forty-one.\" He opens a crate marked POTATOES, and takes out exactly enough potatoes. \"Knees up. Don't sneeze. I've never lost one yet.\"",
+       "button": "Get in",
+       "ifFlag": "viaCrates"
+      },
+      {
+       "t": "say",
+       "title": "The divers of Neptune",
+       "text": "They come on the next boat: six people with wet hair, three bags of rope, and one towel each. They don't ask what it's for.\n\n\"Three hundred people drink a lot of water,\" says the young one with the bootlaces. \"It has to come from somewhere. There's an ice intake two miles from the fence, and a pipe as wide as a door.\" He throws you a mask. \"It's cold. You'll love it.\"",
+       "button": "Bring a towel",
+       "ifFlag": "viaPipes"
+      },
+      {
+       "t": "say",
+       "title": "The Latchkey",
+       "text": "You've read her timetable so often that you could fly her yourself. There is a space behind the water tanks that appears on none of her papers. You've even got a cushion.\n\nThe lights go off, all at once. Nobody says anything for four hours. Somebody's stomach does.",
+       "button": "Wait",
+       "ifFlag": "viaTimetable"
+      },
+      {
+       "t": "say",
+       "title": "The Latchkey",
+       "text": "You each pick up a crate, and walk on board as if your back hurts. People who are carrying something heavy are invisible. It's nearly as good as being a Holo.\n\nIt isn't until the hatch shuts that you find out there are two guards on board, and that they do count, at the other end.",
+       "button": "Get ready",
+       "ifFlag": "viaLuck"
+      },
+      {
+       "t": "flag",
+       "name": "sneakRoute",
+       "ifFlag": "viaCrates"
+      },
+      {
+       "t": "flag",
+       "name": "sneakRoute",
+       "ifFlag": "viaPipes"
+      },
+      {
+       "t": "flag",
+       "name": "sneakRoute",
+       "ifFlag": "viaTimetable"
+      },
+      {
+       "t": "flag",
+       "name": "sneakRoute",
+       "ifFlag": "viaLuck"
+      },
+      {
+       "t": "goto",
+       "floor": "camp",
+       "at": "P",
+       "ifFlag": "viaPipes"
+      },
+      {
+       "t": "goto",
+       "floor": "camp",
+       "at": "K",
+       "ifFlag": "viaCrates"
+      },
+      {
+       "t": "goto",
+       "floor": "camp",
+       "at": "K",
+       "ifFlag": "viaTimetable"
+      },
+      {
+       "t": "goto",
+       "floor": "camp",
+       "at": "K",
+       "ifFlag": "viaLuck"
+      },
+      {
+       "t": "flag",
+       "name": "notYet",
+       "value": false
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "say",
+       "title": "A loader",
+       "text": "\"Mind your back,\" says the loader. \"Lift with your knees. If anybody asks, I said that. There's a form.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "c",
+     "do": [
+      {
+       "t": "say",
+       "title": "Potatoes",
+       "text": "POTATOES, says the label. They are potatoes. It's almost a disappointment."
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The Latchkey",
+       "text": "The foreman is standing right in front of it. Talk to her"
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "ifNot": "metLysk",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The Wren",
+       "text": "You came to Uranus for a reason. Talk to the harbourmaster"
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The Wren",
+       "text": "You could just go. Umbriel is forty minutes away. The camp will see you coming, and there are three hundred people in it.\n\nThey'll have time to start burning things. But you'd be going in through the front, with your own faces on.",
+       "options": [
+        {
+         "label": "Attack the camp",
+         "flag": "attackRoute"
+        },
+        {
+         "label": "Not yet",
+         "flag": "notYet"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "attackRoute2",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "flag",
+       "name": "attackRoute2",
+       "value": false,
+       "ifNot": "marsAllies"
+      },
+      {
+       "t": "say",
+       "title": "The Dust Ring",
+       "text": "You make one call before you leave, to Mars. It's a bad line.\n\n\"NOW?\" shouts Rusk Calder. There is a crash, and a lot of cheering. \"WE'RE ALREADY ON THE SHIP. WE'VE BEEN ON THE SHIP SINCE TUESDAY.\" There is a long pause, and then a much deeper voice. \"Us,\" says Old Marrow.",
+       "button": "Meet them there",
+       "ifFlag": "attackRoute2"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "Behind you, the harbourmaster of Tilt Station is looking out of the other window.\n\nShe has also turned off the harbour radar, put a cloth over it, and gone to make tea. In forty-four years, it's the first time that a ship has left without a form.",
+       "button": "Go in fast",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "flag",
+       "name": "ruskHere",
+       "ifFlag": "attackRoute2"
+      },
+      {
+       "t": "goto",
+       "floor": "camp",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "flag",
+       "name": "notYet",
+       "value": false
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The outfitter",
+       "text": "\"Going outside?\" says the outfitter. \"Buy a scarf. Going outside and coming back? Buy a plate and a rifle, and wear the scarf on top. I don't take sides. I take cash.\"",
+       "button": "See the goods"
+      },
+      {
+       "t": "shop",
+       "title": "The outfitter",
+       "stock": [
+        "rifle",
+        "heavy",
+        "weave",
+        "grenade",
+        "potion"
+       ]
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "do": [
+      {
+       "t": "shop",
+       "title": "The outfitter",
+       "stock": [
+        "rifle",
+        "heavy",
+        "weave",
+        "grenade",
+        "potion"
+       ]
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "t",
+     "ifNot": "metTea",
+     "do": [
+      {
+       "t": "say",
+       "title": "The tea seller",
+       "text": "\"No politics,\" says the tea seller, and points at the sign. He pours four cups, and a fifth. The fifth one goes to a table in the corner, where a person in a hood is sitting very still.\n\n\"My sister,\" he says, to nobody. \"She feels the cold.\" The hood flickers a little at the edges. He holds your eye, and smiles, and dares you to say something."
+      },
+      {
+       "t": "flag",
+       "name": "metTea"
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "t",
+     "do": [
+      {
+       "t": "say",
+       "title": "The tea seller",
+       "text": "\"Four hundred cups a day,\" he says. \"I hear a lot. I've heard that some people are ashamed, and some are proud, and most of them would like me to put more sugar in it.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "do": [
+      {
+       "t": "say",
+       "title": "A hooded person",
+       "text": "You sit down. Under the hood there is a Holo with tired eyes.\n\n\"I was a teacher here for eleven years,\" she says. \"Then they passed the rule, and I wasn't allowed to be here any more. So I'm not. I'm not here every day from nine until four, and thirty children come and don't see me.\" She moves the cup, so that the steam goes through her fingers. \"Don't hate the place. Every cup I get is from somebody who'd be fined for it.\""
+      },
+      {
+       "t": "flag",
+       "name": "metTeacher"
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "o",
+     "do": [
+      {
+       "t": "say",
+       "title": "A married couple",
+       "text": "\"It's a good word!\" says the husband. \"My father used it. Brotherhood. You looked after the man next to you on the ice, or you both died.\"\n\n\"And if the man next to you was from Neptune?\" says his wife.\n\nHe opens his mouth, and shuts it. \"There weren't any,\" he says at last. \"They weren't allowed.\" She pushes the sugar over to him. It is clearly an old argument, and it's clearly not over."
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "say",
+       "title": "Night shift",
+       "text": "Three people in overalls, with their boots off. \"I signed the book once,\" says the youngest. \"Two years ago. I got as far as the shuttle. They gave us a song to learn, and the second verse was about who we'd be better off without.\"\n\nShe shrugs. \"I had a friend in the second verse. I got off.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "do": [
+      {
+       "t": "say",
+       "title": "Two people at the window",
+       "text": "Outside, the planet lies on its side, with its rings standing up on end. \"They say something hit it once,\" says the man. \"Long ago. It never got back up.\" \"It didn't need to,\" says the woman. \"It just rolled.\""
+      }
+     ],
+     "floor": "tilt"
+    },
+    {
+     "when": "start",
+     "key": "",
+     "once": true,
+     "do": [
+      {
+       "t": "goal",
+       "id": "lysk"
+      }
+     ]
+    },
+    {
+     "when": "enter",
+     "key": "intake",
+     "once": true,
+     "do": [
+      {
+       "t": "remove",
+       "key": "z",
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "goal",
+       "id": "coats"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "A long shed on a dark moon, with the heating turned down. There are thirty of you on the shuttle, and most of the others are about nineteen.\n\nOne of them has been sick twice, and is still smiling. \"I've never been anywhere,\" he tells you. \"They said they chose me.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The shuttle",
+       "text": "It only goes one way"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "say",
+       "title": "New arrivals",
+       "text": "\"What did you do before?\" one of them asks you.\n\nYou say that you worked on ships. He nods, with great respect. \"I stacked shelves,\" he says. \"The man said that somebody was doing my real job. Somebody from somewhere else. He couldn't tell me what my real job was. But he was angry about it for me. Nobody's ever been angry for me before.\""
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "N",
+     "ifFlag": "toldGuard",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk with the book",
+       "text": "He finds your four names, and ticks them off. Beside the desk there's another man, a Uranian with a soldier's shoulders, leaning on the wall.\n\nYou know him. The last time you saw him, he was a guard on a door in Port Titan. He took a recording out of your hands, and promised to pass it on.\n\nHe looks at the blue cream. He looks at each of you, for quite a long time. Then he smiles, and holds the door open. \"Go through,\" he says. \"He'll be so pleased you came.\"",
+       "button": "Go through"
+      },
+      {
+       "t": "flag",
+       "name": "spotted"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "N",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk with the book",
+       "text": "\"Name,\" says the clerk. \"Name. Name. Name.\" He ticks. He doesn't look up once. You could have come as four penguins."
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "z",
+     "do": [
+      {
+       "t": "say",
+       "title": "The guard at the door",
+       "text": "\"No hard feelings,\" he says softly, without moving his lips. \"I did pass it on. I just didn't say who to.\""
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "s",
+     "do": [
+      {
+       "t": "say",
+       "title": "Three hundred grey coats",
+       "text": "Three hundred coats, all the same size. The people who wear them are not. That seems to be the idea."
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The coat man",
+       "text": "\"One coat, one bunk, one spoon,\" says the coat man. He holds a coat against you, and it doesn't fit, and he nods. \"It'll fit you in a month. You'd be surprised.\"\n\nThe coats have high collars. It's the first piece of luck you've had."
+      },
+      {
+       "t": "say",
+       "title": "The coat man",
+       "text": "\"Dunnock's people?\" He looks at the note next to your names. \"Then you've done the yard before. Straight on, through the hall. Mind the First Brother, he's in one of his moods.\"",
+       "ifFlag": "dunnock"
+      },
+      {
+       "t": "say",
+       "title": "The coat man",
+       "text": "\"Yard's down there. The sergeant wants a look at you. When he's finished, you can come back up and be a brother.\"",
+       "ifNot": "dunnock"
+      },
+      {
+       "t": "flag",
+       "name": "coats"
+      },
+      {
+       "t": "goal",
+       "id": "yard",
+       "ifNot": "dunnock"
+      },
+      {
+       "t": "goal",
+       "id": "oath",
+       "ifFlag": "dunnock"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false,
+       "ifFlag": "dunnock"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "do": [
+      {
+       "t": "say",
+       "title": "The coat man",
+       "text": "\"No exchanges,\" says the coat man."
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "t",
+     "do": [
+      {
+       "t": "say",
+       "title": "Targets",
+       "text": "Paper people, with holes in them. Somebody has drawn faces on. One of them has a Holo's flicker marks round the edges, done carefully, with a ruler."
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "J",
+     "ifNot": "coats",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The drill sergeant",
+       "text": "You need a coat first"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "J",
+     "once": true,
+     "ifNot": "dunnock",
+     "do": [
+      {
+       "t": "say",
+       "title": "The drill sergeant",
+       "text": "\"Look at them,\" the drill sergeant tells the sky. \"They've sent me a brass band.\"\n\nHe walks round you, once. \"Lesson one. Nobody here is anybody. You were somebody at home, and it made you miserable. Lesson two is that you hit the man in front of you when I say so, because I say so. You don't have to be angry with him. That comes later.\"\n\nHe takes off his jacket. \"I'm the man in front of you.\""
+      },
+      {
+       "t": "fight",
+       "title": "Lesson two",
+       "group": [
+        "brawler",
+        "brawler"
+       ],
+       "fists": true,
+       "allies": []
+      },
+      {
+       "t": "say",
+       "title": "The drill sergeant",
+       "text": "He sits up in the grey dust, and feels his jaw, and laughs. \"Well, well,\" he says. \"Somebody's been outside before.\"\n\nTwo recruits are staring at you. One of them starts to clap, sees that nobody else is doing it, and puts his hands in his pockets. \"Go up and take the oath,\" says the sergeant. \"Before I start asking questions.\"",
+       "button": "Up to the hall"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "drilled"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "id": "oath"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "J",
+     "ifFlag": "drilled",
+     "do": [
+      {
+       "t": "say",
+       "title": "The drill sergeant",
+       "text": "\"I'm not going to say it was good,\" says the sergeant. \"I'm going to say I've seen worse, and I'm going to go and lie down.\""
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "J",
+     "do": [
+      {
+       "t": "say",
+       "title": "The drill sergeant",
+       "text": "\"Dunnock's lot,\" he says, and spits politely to one side. \"I've got nothing to teach you. Go on up.\""
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "ifNot": "coats",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The oath hall",
+       "text": "Singing. It stops, and starts again from the beginning"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The oath hall",
+       "text": "Thirty recruits kneel in lines on a stone floor. In front of the banners stands a man in a black coat with a red sash. The left side of his face could be on a coin. The right side is burned from the forehead to the jaw.\n\nYou last saw him in a corridor on Port Titan, holding on to a live wire.\n\n\"You were alone,\" he says to the room, very gently. \"All your lives, among people who weren't like you. That is over. Look at the man on your left. He is you.\"",
+       "picture": "oath"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "He comes along the line with the guard from the door at his shoulder. He stops in front of you.\n\nHe licks his thumb, and draws it slowly down the nearest cheek, and looks at the blue on it.\n\n\"The varied little crew,\" says the First Brother. He sounds almost fond. \"You came to be brothers. I'm touched. I really am.\" He wipes his thumb on the banner. \"Put them somewhere cold.\"",
+       "button": "Hands up",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "flag",
+       "name": "jailed",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "flag",
+       "name": "knownEarly",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "sound",
+       "name": "alarm",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "goto",
+       "floor": "cells",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "choice",
+       "title": "The oath",
+       "text": "He walks along the lines, touching each bowed head. You look at the floor, and hold on to your collars. His hand rests on your hair for a moment. He smells of smoke and antiseptic.\n\n\"I have no name but brother,\" everybody says. \"I have no home but here.\" They're waiting for you.",
+       "options": [
+        {
+         "label": "Say it",
+         "flag": "swore",
+         "add": {
+          "information": 4,
+          "reputation": -3
+         }
+        },
+        {
+         "label": "Move your lips",
+         "flag": "mumbled"
+        },
+        {
+         "label": "Say your crew's names instead, very quietly",
+         "flag": "ownNames",
+         "add": {
+          "reputation": 4
+         }
+        }
+       ],
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "say",
+       "title": "The oath",
+       "text": "It's only words. You say them, with thirty children, in the cold, and it sounds beautiful. That's the worst of it. You can feel exactly how it works.",
+       "ifFlag": "swore"
+      },
+      {
+       "t": "say",
+       "title": "The oath",
+       "text": "Your lips move. The boy next to you notices. He looks straight ahead, and after a moment his lips are moving and there isn't any sound coming out of them either.",
+       "ifFlag": "mumbled"
+      },
+      {
+       "t": "say",
+       "title": "The oath",
+       "text": "You say each other's names, under the noise, one after another, like people counting in the dark. When it's over, you know exactly who you are.",
+       "ifFlag": "ownNames"
+      },
+      {
+       "t": "say",
+       "title": "The oath hall",
+       "text": "\"Rise, brothers,\" he says, and he goes out through a side door without looking back. It says COMMAND on it.\n\nYou breathe out. He was close enough to bite.",
+       "button": "Follow the others",
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "remove",
+       "key": "O",
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "flag",
+       "name": "inCoats",
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "lock",
+       "key": "E",
+       "value": false,
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "goal",
+       "id": "block",
+       "ifNot": "toldGuard"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "E",
+     "ifFlag": "inCoats",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "camp",
+       "at": "I"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "bump",
+     "key": "E",
+     "do": [
+      {
+       "t": "toast",
+       "title": "To the camp",
+       "text": "Brothers only"
+      }
+     ],
+     "floor": "intake"
+    },
+    {
+     "when": "enter",
+     "key": "camp",
+     "once": true,
+     "do": [
+      {
+       "t": "flag",
+       "name": "listAndSneak",
+       "ifFlag": "guardList"
+      },
+      {
+       "t": "flag",
+       "name": "listAndSneak",
+       "value": false,
+       "ifNot": "sneakRoute"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "The crate opens. A Jovian hand comes in, with a potato in it, and beckons.\n\n\"All clear,\" whispers the driver. \"You breathe very loud, for potatoes.\" The store room is dark. Through the door you can see the yard, and the searchlights, going round and round.",
+       "ifFlag": "viaCrates"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "You come up through a hole in the floor of the store room, one after another, blue with cold. For once, nobody needs the cream.\n\n\"We'll keep the pipe open as long as we can,\" says the young diver. He gives you a towel. Through the door you can see the yard, and the searchlights, going round and round.",
+       "ifFlag": "viaPipes"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "The timetable is right to the minute. The hatch opens, the guards go for their tea, and you have the store room to yourselves.\n\nThrough the door you can see the yard, and the searchlights, going round and round.",
+       "ifFlag": "viaTimetable"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "\"Thirty-nine,\" says a voice outside the crate. \"Forty. Forty-one? Hang on.\"",
+       "button": "Out of the crate",
+       "ifFlag": "viaLuck"
+      },
+      {
+       "t": "fight",
+       "title": "Two men who can count",
+       "group": [
+        "trooper",
+        "enforcer"
+       ],
+       "ifFlag": "viaLuck"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "You put them in the crate, with a blanket and a potato each. Nobody seems to have heard.\n\nThrough the door you can see the yard, and the searchlights, going round and round.",
+       "ifFlag": "viaLuck"
+      },
+      {
+       "t": "say",
+       "title": "The searchlights",
+       "text": "Each light goes on and off as you walk: two steps on, two steps off. Cross a ring of light only while it's dark. If they catch you in one, it's over.",
+       "button": "Keep low",
+       "ifFlag": "sneakRoute"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "A yard of grey dust under a big green planet. Boots, all in step. Somebody is singing, and somebody is telling him to stop.\n\nIn your coats, nobody looks at you twice. At the far end there's a block with no windows, and a guard at the door. That's where the First Brother went.",
+       "ifFlag": "inCoats"
+      },
+      {
+       "t": "say",
+       "title": "Brothers' Rest",
+       "text": "The Wren comes down in front of the main gate, with every light on, and leaves two long lines in the dust.\n\nA siren starts, and then another one. At the far end of the camp, thin black smoke is coming out of a building with no windows. They're burning paper already.",
+       "button": "Go",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "Rusk Calder",
+       "text": "A second ship lands on the fence. Not near it. On it.\n\n\"SORRY WE'RE LATE!\" shouts Rusk Calder, climbing out through the window. Behind him, Old Marrow steps down, rolls up one sleeve, and thinks about it, and rolls up the other.",
+       "button": "Good to see you",
+       "ifFlag": "ruskHere"
+      },
+      {
+       "t": "remove",
+       "key": "n",
+       "ifNot": "inCoats"
+      },
+      {
+       "t": "remove",
+       "key": "j",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "remove",
+       "key": "m",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "remove",
+       "key": "e",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "remove",
+       "key": "j",
+       "ifFlag": "sneakRoute"
+      },
+      {
+       "t": "goal",
+       "id": "block",
+       "ifNot": "attackRoute"
+      },
+      {
+       "t": "goal",
+       "id": "storm",
+       "ifFlag": "attackRoute"
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "l",
+     "ifFlag": "sneakRoute",
+     "do": [
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "title": "The searchlight",
+       "text": "White. Everything is white, and somebody is shouting.\n\nYou could fight one of them. You could fight ten. There are three hundred, they are coming out of every door in their socks, and most of them are children. You put your hands up.",
+       "button": "Hands up"
+      },
+      {
+       "t": "flag",
+       "name": "jailed"
+      },
+      {
+       "t": "goto",
+       "floor": "cells"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "step",
+     "key": "o",
+     "ifFlag": "sneakRoute",
+     "do": [
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "title": "The searchlight",
+       "text": "White. Everything is white, and somebody is shouting.\n\nYou could fight one of them. You could fight ten. There are three hundred, they are coming out of every door in their socks, and most of them are children. You put your hands up.",
+       "button": "Hands up"
+      },
+      {
+       "t": "flag",
+       "name": "jailed"
+      },
+      {
+       "t": "goto",
+       "floor": "cells"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "step",
+     "key": "1",
+     "once": true,
+     "ifFlag": "attackRoute",
+     "do": [
+      {
+       "t": "say",
+       "title": "The main gate",
+       "text": "The first ones out know what they're doing. They've got proper boots on, and they spread out without being told. These aren't the children. These are the men who teach them.",
+       "button": "Fight"
+      },
+      {
+       "t": "fight",
+       "title": "The men at the gate",
+       "group": [
+        "trooper",
+        "marksman",
+        "enforcer",
+        "trooper"
+       ]
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "gateDone"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "step",
+     "key": "2",
+     "once": true,
+     "ifFlag": "attackRoute",
+     "do": [
+      {
+       "t": "say",
+       "title": "The yard",
+       "text": "The barracks doors open, and they come out in lines: sixty, eighty of them, in grey coats that don't fit. They've got rifles. Half of them are holding them the wrong way up.\n\nNobody shoots. You can hear their teeth.\n\nIn the front row there is a thin boy with big ears. He's pointing his rifle straight at you, and he's crying.",
+       "picture": "recruits"
+      },
+      {
+       "t": "choice",
+       "title": "The yard",
+       "text": "They've been told that you came here to kill them. A corporal at the back is counting down from ten.",
+       "options": [
+        {
+         "label": "Put your weapons down on the ground",
+         "flag": "laidDown",
+         "add": {
+          "reputation": 12
+         }
+        },
+        {
+         "label": "\"Perrin? Your grandmother sent us.\"",
+         "flag": "namedPerrin",
+         "add": {
+          "reputation": 8
+         }
+        },
+        {
+         "label": "Fire over their heads",
+         "flag": "firedOver",
+         "add": {
+          "reputation": -8
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The yard",
+       "text": "You put them down slowly, one after another, in the dust. Then you stand there with your hands open, and you're more frightened than they are.\n\n\"Three,\" says the corporal. \"Two.\" Nobody is listening to him. The thin boy lowers his rifle, and it's as if somebody has cut a string. All along the line, they go down.",
+       "ifFlag": "laidDown"
+      },
+      {
+       "t": "say",
+       "title": "The yard",
+       "text": "\"She... what?\" says the boy.\n\n\"She says you can't spell 'brotherhood'.\"\n\nSomebody in the second row laughs. It's a very small laugh, but it goes along the line like a dropped plate. \"He can't,\" says somebody. \"He really can't.\" The corporal gets to two, and finds that he's talking to himself.",
+       "ifFlag": "namedPerrin"
+      },
+      {
+       "t": "say",
+       "title": "The yard",
+       "text": "The noise does it. They break, and run, for the bunks, the kitchen, the fence, anywhere. Some of them drop their rifles. One of them drops a letter.\n\nThe thin boy hasn't moved. He's still pointing it at you. Then he looks down at it, as if somebody else had put it in his hands, and lets go.",
+       "ifFlag": "firedOver"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "\"I'm Perrin,\" he says, and wipes his nose on a sleeve that's much too long. \"They said that you'd eat us. I mean, not eat. They didn't say how it worked.\"\n\nHe looks back at the block with no windows. \"He's in there. I know the way. I clean his boots.\" He picks his rifle up again, and this time he holds it the right way round. \"I want to come with you. I want to ask him something.\"",
+       "button": "\"Stay close.\""
+      },
+      {
+       "t": "flag",
+       "name": "metPerrin"
+      },
+      {
+       "t": "flag",
+       "name": "perrinAlly"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goal",
+       "id": "door"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A thin boy",
+       "text": "Two recruits at a table between the bunks, with a pencil and a sheet of paper. One of them has big ears. He puts his arm round the paper when he sees you.\n\n\"It's a letter,\" he says. \"To my gran. The corporal gives us the words, and we copy them out.\" He looks at it. \"It's a good letter. It doesn't sound like me.\""
+      },
+      {
+       "t": "choice",
+       "title": "Perrin",
+       "text": "\"She's the harbourmaster,\" he says. \"On Tilt. She used to do the crossword out loud. Nobody here does the crossword.\"",
+       "options": [
+        {
+         "label": "\"She misses you. She told us so.\"",
+         "flag": "toldPerrin",
+         "add": {
+          "reputation": 5
+         }
+        },
+        {
+         "label": "\"What would you write, if it was yours?\"",
+         "flag": "askedPerrin",
+         "add": {
+          "reputation": 3,
+          "information": 2
+         }
+        },
+        {
+         "label": "Say nothing",
+         "flag": "quietPerrin"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "He goes completely still. He looks at your collar, and at a place on your neck where there isn't enough blue. \"Oh,\" says Perrin, very quietly. He looks at the door, and moves his chair, so that he's between you and it. \"I didn't see anybody,\" he says.",
+       "ifFlag": "toldPerrin"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "He thinks about it for a long time. \"I'd say that the stew's all right,\" says Perrin. \"I'd say that there was a lad called Tobin in the next bunk, who asked what the drill's for, and now there isn't. And I'd ask her if I could come home.\" He turns the paper over. The back of it is empty. He picks up the pencil.",
+       "ifFlag": "askedPerrin"
+      },
+      {
+       "t": "flag",
+       "name": "metPerrin"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "He's writing on the back of the paper now, very fast, with his tongue between his teeth. It's spelled dreadfully."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "m",
+     "ifFlag": "inCoats",
+     "do": [
+      {
+       "t": "say",
+       "title": "Recruits at supper",
+       "text": "Four of them share one lamp and a loaf. \"It's not so bad here,\" says the biggest. \"My dad never ate with us.\"\n\n\"What's it all for, though?\" says another one. \"The drills, and that.\" They all look at their stew. Nobody at the table seems to know, and it's clear that you're not supposed to wonder."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "m",
+     "do": [
+      {
+       "t": "say",
+       "title": "Recruits at supper",
+       "text": "They look up. They see four strangers in the kitchen door, in the wrong clothes. There is a very long silence. Then the biggest one looks down again. \"I'm eating,\" he says firmly, and so are all the others."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "ifFlag": "inCoats",
+     "ifNot": "hasTray",
+     "do": [
+      {
+       "t": "say",
+       "title": "The camp cook",
+       "text": "\"You four. New?\" The cook has forearms like bread, and flour in his eyebrows. \"Then you haven't had the time to spill anything on him yet.\"\n\nHe puts a tray in your hands. There's a silver cover on it, and one flower. \"The First Brother's supper. The command block, far end of the yard. Knock, put it down, don't look at the face.\" He looks at yours. He licks a finger, and rubs a bit of blue off your ear, and wipes it on his apron. \"I was never any good at noticing things,\" he says. \"Off you go.\"",
+       "button": "Take the tray"
+      },
+      {
+       "t": "flag",
+       "name": "hasTray"
+      },
+      {
+       "t": "goal",
+       "id": "tray"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "ifFlag": "inCoats",
+     "do": [
+      {
+       "t": "say",
+       "title": "The camp cook",
+       "text": "\"It's getting cold,\" says the cook. \"So is he.\""
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The camp cook",
+       "text": "The cook is standing behind the biggest pot, with a ladle. \"I only do the stew,\" he says. \"I don't do the other thing. I've got a bad knee.\" He holds out a paper bag. \"Take the rolls, at least. They're only going to waste.\""
+      },
+      {
+       "t": "give",
+       "title": "A bag of rolls",
+       "potions": 1
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "do": [
+      {
+       "t": "say",
+       "title": "The camp cook",
+       "text": "\"Bad knee,\" says the cook."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "j",
+     "do": [
+      {
+       "t": "say",
+       "title": "A corporal",
+       "text": "\"Left, right, left, right,\" says the corporal. \"It isn't about the walking. You get three hundred lads to do the same thing at the same time, and after a month they'll do the next thing too.\" He seems to think that this is a nice thing to say."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Men mending a lamp",
+       "text": "\"Everything here is made to be left behind,\" says the older one. \"Did you notice? No cellar. No garden. I put in the wiring, and I was told not to bother with the back wall. I was told to run it to the fuel tanks.\" He frowns at the wire in his hand. \"Don't know why you'd want that.\""
+      },
+      {
+       "t": "flag",
+       "name": "wiresHint"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "do": [
+      {
+       "t": "say",
+       "title": "Men mending a lamp",
+       "text": "\"Mind the wire,\" says the older one."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "do": [
+      {
+       "t": "say",
+       "title": "A bunk",
+       "text": "Somebody has written a name on the bed frame, and somebody else has painted over it. You can still read it with your thumb."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "B",
+     "do": [
+      {
+       "t": "say",
+       "title": "A bunk",
+       "text": "Three hundred beds, all made in exactly the same way. Under one pillow there's a toy dog, and somebody has made its bed as well."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Forty crates of potatoes",
+       "text": "POTATOES, says the label. Half of the crates have a second label under the first one: FORWARD TO DEPOT TWO. Nobody has mentioned a Depot Two."
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 3
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "do": [
+      {
+       "t": "say",
+       "title": "Forty crates of potatoes",
+       "text": "POTATOES. And, underneath: FORWARD TO DEPOT TWO."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "do": [
+      {
+       "t": "say",
+       "title": "The water intake",
+       "text": "Black water, with ice at the edges, going down a pipe as wide as a door. You wouldn't want to swim it without a good reason, and six Neptunians."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "t",
+     "do": [
+      {
+       "t": "say",
+       "title": "Targets",
+       "text": "Paper people in rows. Somebody has been scoring very well at this. Somebody else has been missing on purpose, by exactly the same distance, every single time."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A drill as big as a bus",
+       "text": "This is what they practise on. It's a drill, a real one, taller than you are, with a hundred teeth. It's brand new. There are hooks on the sides, so that a ship can carry it.\n\nYou don't need this on Umbriel. There's nothing under Umbriel but more Umbriel."
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 4
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "do": [
+      {
+       "t": "say",
+       "title": "A drill as big as a bus",
+       "text": "It has hooks on the sides, and grease on its teeth. It's waiting to go somewhere."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "terminal",
+     "key": "T",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Camp radio",
+       "text": "You put the headphones on. There's a voice reading out numbers, very calm, very bored.\n\n\"Depot Two to Rest. We have nine of the twelve. Repeat, nine of the twelve. When do we get the last three?\"\n\nThere is a hiss, and then somebody in this camp answers. \"Tonight. He wants to be gone by morning.\""
+      },
+      {
+       "t": "choice",
+       "title": "Camp radio",
+       "text": "The set is still warm. You could do something with it.",
+       "options": [
+        {
+         "label": "Trace where Depot Two is calling from",
+         "flag": "tracedDepot",
+         "skill": "hacking",
+         "rating": 25,
+         "add": {
+          "information": 8
+         }
+        },
+        {
+         "label": "Send word to Tilt Station",
+         "flag": "calledLysk",
+         "add": {
+          "reputation": 3
+         }
+        },
+        {
+         "label": "Leave it alone",
+         "flag": "leftRadio"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Camp radio",
+       "text": "The signal has been bounced off four moons and a weather balloon. You follow it back through three of them. It comes from the inside of Neptune's orbit, and it's moving. Depot Two isn't a place. It's a ship.",
+       "ifFlag": "tracedDepot"
+      },
+      {
+       "t": "say",
+       "title": "Camp radio",
+       "text": "\"Tilt harbour,\" says a voice, at once, as if it has been sitting on the set. You tell her. There's a pause. \"I have a pilot's licence,\" says Harbourmaster Lysk. \"It ran out thirty years ago. I think I'll break another rule.\"",
+       "ifFlag": "calledLysk"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "terminal",
+     "key": "T",
+     "do": [
+      {
+       "t": "say",
+       "title": "Camp radio",
+       "text": "Numbers, and more numbers. \"Nine of the twelve,\" says the bored voice."
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The main gate",
+       "text": "You're not finished here"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Reception",
+       "text": "Nobody goes back that way"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "hasTray",
+     "do": [
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "The guard sees the silver cover, and stands up straight. \"He won't eat it,\" he says. \"He never eats it. But he likes to be asked.\"\n\nHe opens the door for you, because your hands are full. It's astonishing what you can do with a flower and a tray.",
+       "button": "Go in"
+      },
+      {
+       "t": "goto",
+       "floor": "command"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "inCoats",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The command block",
+       "text": "The guard says that nobody goes in without a reason. The kitchen might have one"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "listAndSneak",
+     "do": [
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "West door, says the list that you copied under the sea. One man at night.\n\nThere is one man. He's sitting on a box with his chin on his chest and his mouth open. Next to his name somebody wrote SLEEPS, and somebody was right. You take the key off his belt. You put his scarf back over his knees. Nobody could say you were brought up badly.",
+       "button": "Go in"
+      },
+      {
+       "t": "goto",
+       "floor": "command"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "sneakRoute",
+     "once": true,
+     "do": [
+      {
+       "t": "choice",
+       "title": "The command block",
+       "text": "Two men at the west door, with a lamp and a pack of cards. They aren't asleep, and they aren't bad at cards.",
+       "options": [
+        {
+         "label": "Slip in while they're dealing",
+         "flag": "slippedIn",
+         "skill": "stealth",
+         "rating": 20
+        },
+        {
+         "label": "Tell them the cook has made pudding",
+         "flag": "pudding",
+         "skill": "persuasion",
+         "rating": 20
+        },
+        {
+         "label": "Knock, and stand to one side",
+         "flag": "knocked"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "You wait for an argument about a queen. It isn't a long wait. By the time it's over, there are four people in the block who weren't there before.",
+       "ifFlag": "slippedIn"
+      },
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "\"Pudding?\" says one of them. They look at each other. There has never been pudding. They go past you at a run, and one of them says thank you.",
+       "ifFlag": "pudding"
+      },
+      {
+       "t": "fight",
+       "title": "The west door",
+       "group": [
+        "trooper",
+        "enforcer",
+        "marksman"
+       ],
+       "ifFlag": "knocked"
+      },
+      {
+       "t": "goto",
+       "floor": "command"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "sneakRoute",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "command"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "attackRoute",
+     "ifNot": "perrinAlly",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The command block",
+       "text": "Not with three hundred people behind you. Deal with the yard first"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifFlag": "attackRoute",
+     "do": [
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "The door is shut, and it's steel, and there are people behind it with their backs to it. Perrin reaches past you, and presses a bell. \"It's only me,\" he calls. \"I've done the boots.\"\n\nThere's a click.",
+       "button": "Go in"
+      },
+      {
+       "t": "goto",
+       "floor": "command"
+      }
+     ],
+     "floor": "camp"
+    },
+    {
+     "when": "enter",
+     "key": "cells",
+     "once": true,
+     "do": [
+      {
+       "t": "flag",
+       "name": "knowsPerrin",
+       "ifFlag": "metPerrin"
+      },
+      {
+       "t": "say",
+       "title": "The cells",
+       "text": "They take your weapons, and your boots, and give the boots back when they see that nobody else could wear them.\n\nThen the door shuts. It's a very good door. Behind it somebody walks away, whistling the same four notes.",
+       "picture": "cell"
+      },
+      {
+       "t": "say",
+       "title": "The cells",
+       "text": "The blue cream has begun to crack. It comes off in the washbasin, and there you all are again. It's surprising how much better you feel.",
+       "ifFlag": "joinRoute",
+       "ifCrew": [
+        "mercurian",
+        "venusian",
+        "terran",
+        "martian",
+        "jovian",
+        "saturnian",
+        "neptunian"
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The cells",
+       "text": "With a flicker and a sigh, the Holo among you goes back to the right hair, and the right eyes, and the right height. \"That's better,\" comes out of the dark. \"I was starting to answer to it.\"",
+       "ifFlag": "joinRoute",
+       "ifCrew": "holo"
+      },
+      {
+       "t": "goal",
+       "id": "cell"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "b",
+     "do": [
+      {
+       "t": "say",
+       "title": "A cold bunk",
+       "text": "One blanket. Whoever folded it last was in the army for a long time."
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Scratches on the wall",
+       "text": "Names. Twenty or thirty of them, cut into the paint with a spoon. TOBIN is the last. Under it, in small letters, somebody has written: I ONLY ASKED."
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 2
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "do": [
+      {
+       "t": "say",
+       "title": "Scratches on the wall",
+       "text": "I ONLY ASKED."
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "You bang on the door. After a time, it's him.\n\nHe has brought his own chair. He sits down on the other side of the bars, crosses his legs, and puts one glove on his knee. He keeps the burned side to the light. \"Good evening,\" he says."
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"I had you brought here so that I could look at you,\" he says. \"All of you. From all over. It ought to fall apart. I've sat in a very expensive chair for eleven years, and listened to eight worlds not agree on the price of water.\"\n\n\"People don't want that. They want a wall, with a fire on this side of it. I give them the wall.\" He leans forward. \"And every wall needs somebody to be on the other side. I'm sorry. It's nothing personal.\"",
+       "picture": "rhyne"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "His hand goes to his face.\n\n\"One of you pulled me off that wire,\" he says. \"I think about it. I've been trying to work out what you wanted.\" You say that nobody wanted anything. He nods, slowly, like a man who has been told a very clever lie.",
+       "ifFlag": "pulledHimClear"
+      },
+      {
+       "t": "choice",
+       "title": "Councillor Rhyne",
+       "text": "\"So tell me. I would really like to know. What is it that holds you together?\"",
+       "options": [
+        {
+         "label": "\"Dinner, mostly.\"",
+         "flag": "saidDinner",
+         "add": {
+          "reputation": 3
+         }
+        },
+        {
+         "label": "\"Nobody's ever asked us to be the same.\"",
+         "flag": "saidDifferent",
+         "add": {
+          "reputation": 3
+         }
+        },
+        {
+         "label": "\"What's the drill for?\"",
+         "flag": "saidDrill",
+         "add": {
+          "information": 5
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"Dinner,\" he repeats. For a moment he looks quite lost. Then he laughs, on one side only, and gets up. \"Ten minutes in here with nobody to hate, and you're making jokes. You frighten me. You really do.\"",
+       "ifFlag": "saidDinner"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "He opens his mouth to answer, and he doesn't have one. It's the first time that you have seen him without a sentence ready. \"Then you're not a family,\" he says at last. \"You're an accident.\" He gets up. \"Accidents happen to people.\"",
+       "ifFlag": "saidDifferent"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"Ah,\" he says. \"You've seen it. It's to make a hole.\" He gets up. \"The Council has forgotten what it's like to be frightened together. I'm going to remind them. Everybody will be my brother then. For a little while there won't be anybody else left to be.\"",
+       "ifFlag": "saidDrill"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"We leave in the morning,\" he says from the end of the corridor. \"You don't.\" The light goes out.",
+       "button": "Sit in the dark"
+      },
+      {
+       "t": "flag",
+       "name": "visited"
+      },
+      {
+       "t": "goal",
+       "id": "wait"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "once": true,
+     "ifFlag": "visited",
+     "do": [
+      {
+       "t": "say",
+       "title": "Somebody at the door",
+       "text": "It's an hour later, or three. There are steps, and they stop. They go away, and come back again. Somebody is standing outside your door, and breathing.\n\n\"Are you awake?\" says a very young voice. \"I'm not supposed to be here. I've got the boots to do.\"",
+       "ifNot": "knowsPerrin"
+      },
+      {
+       "t": "say",
+       "title": "Somebody at the door",
+       "text": "It's an hour later, or three. There are steps, and they stop. They go away, and come back again.\n\n\"It's me,\" says a voice that you know. \"From the bunks. I've finished the letter.\"",
+       "ifFlag": "knowsPerrin"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "A thin boy with big ears, in a coat that was made for somebody else. He has a ring of keys, and he's holding it with both hands so that it won't rattle.\n\n\"They told us that brothers look after each other,\" says Perrin. \"It was the only bit I liked. Then Tobin asked a question, and they put him in here, and nobody came. I didn't come. I was in the next bunk, and I heard him shouting, and I did my boots.\"",
+       "picture": "perrin"
+      },
+      {
+       "t": "choice",
+       "title": "Perrin",
+       "text": "\"You lot came here for each other,\" he says. \"I watched you. They put one of you in first, and the rest of you just... walked in after. Is that how it's supposed to be?\"",
+       "options": [
+        {
+         "label": "\"Yes. That's all it is.\"",
+         "flag": "toldYes",
+         "add": {
+          "reputation": 5
+         }
+        },
+        {
+         "label": "\"Your grandmother sent us.\"",
+         "flag": "toldGran",
+         "add": {
+          "reputation": 5
+         }
+        },
+        {
+         "label": "\"Open the door and find out.\"",
+         "flag": "toldOpen"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "He thinks it over. You can see him turn it round, and look at the back of it, and find that there isn't anything written there. \"That's not very complicated,\" he says, and he puts the key in the lock.",
+       "ifFlag": "toldYes"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "His whole face goes. \"Is she cross?\" he says. You tell him that she has started to break rules. \"Gran has?\" says Perrin. He looks at the keys, and stands up a good deal straighter. \"Right,\" he says, and he puts one in the lock.",
+       "ifFlag": "toldGran"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "It surprises a laugh out of him. He puts a hand over his mouth, and looks up and down the corridor, and then he puts the key in the lock.",
+       "ifFlag": "toldOpen"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "\"There are two on the desk,\" he whispers. \"Your things are in the room behind them. I haven't got my rifle. I gave it back. I said that it was broken.\" He makes two rather small fists. \"I've got these.\"",
+       "button": "Out"
+      },
+      {
+       "t": "flag",
+       "name": "metPerrin"
+      },
+      {
+       "t": "flag",
+       "name": "perrinAlly"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "id": "things"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The man in the next cell",
+       "text": "An old Uranian with a sergeant's back sits on the bench in the next cell, very straight, with his hands on his knees. He doesn't look round.\n\n\"I started this,\" he says. \"Not this. The first one. Forty of us, in an ice mine, with one heater. We called it the Brotherhood. There was a Holo who ran the pumps, and he was in it.\" He's quiet for a time. \"Then a clever young man in a good coat came along, and said what a beautiful word. He asked if he could borrow it.\""
+      },
+      {
+       "t": "flag",
+       "name": "metOld"
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 4
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "do": [
+      {
+       "t": "say",
+       "title": "The man in the next cell",
+       "text": "\"Leave my door,\" he says. \"Open it, I mean. But leave me. I'll get the others out of the back when it starts. I know what he does with places when he's finished with them.\""
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "d",
+     "ifNot": "perrinAlly",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The next cell",
+       "text": "An old man is sitting in there, very straight"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "d",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The next cell",
+       "text": "The boy tries three keys, and the third one fits. The old man looks round. \"Well,\" he says. \"Somebody finally came.\""
+      },
+      {
+       "t": "lock",
+       "key": "d",
+       "value": false
+      },
+      {
+       "t": "flag",
+       "name": "freedOld"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 4
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "step",
+     "key": "1",
+     "once": true,
+     "ifFlag": "perrinAlly",
+     "do": [
+      {
+       "t": "say",
+       "title": "The guard desk",
+       "text": "Two men, a kettle, and your grenades, lined up in a row like eggs. One of them is trying on your hat.",
+       "button": "Take it back"
+      },
+      {
+       "t": "fight",
+       "title": "Two men and a kettle",
+       "group": [
+        "trooper",
+        "enforcer"
+       ],
+       "fists": true
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "deskDone"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Your things",
+       "text": "Everything is here, with labels on. Under each one somebody has written down what it weighs. You put it all back on, and you feel a good deal more like yourselves."
+      },
+      {
+       "t": "sound",
+       "name": "pick"
+      },
+      {
+       "t": "give",
+       "title": "And something from the shelf",
+       "potions": 2,
+       "grenades": 2
+      },
+      {
+       "t": "flag",
+       "name": "armed"
+      },
+      {
+       "t": "goal",
+       "id": "search"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "say",
+       "title": "Your things",
+       "text": "Only the labels are left."
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "say",
+       "title": "Other people's things",
+       "text": "A hundred small boxes. Rings, letters, a mouth organ, one shoe. Everything that somebody had when they came here, and wasn't allowed to be any more."
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "f",
+     "do": [
+      {
+       "t": "say",
+       "title": "A dead plant",
+       "text": "Somebody has watered it today."
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "ifNot": "armed",
+     "do": [
+      {
+       "t": "toast",
+       "title": "A tunnel to the command block",
+       "text": "Not without your weapons"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "command",
+       "at": "X"
+      }
+     ],
+     "floor": "cells"
+    },
+    {
+     "when": "enter",
+     "key": "command",
+     "once": true,
+     "do": [
+      {
+       "t": "remove",
+       "key": "x",
+       "ifNot": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "It's warm in here, and there's a carpet. After the bunks, it feels like an insult.\n\nThere are three doors along the corridor: an office, a map room, and somebody's laboratory. He isn't here. Through the far wall you can hear engines being tested.",
+       "ifNot": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "The command block",
+       "text": "Smoke rolls along the ceiling. They've made three fires, one for each room, and they've made them properly, with fuel.\n\nThere is an office, a map room, and somebody's laboratory. You'll have time for one of them.",
+       "button": "Choose quickly",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "goal",
+       "id": "search"
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "1",
+     "once": true,
+     "ifFlag": "attackRoute",
+     "do": [
+      {
+       "t": "say",
+       "title": "The corridor",
+       "text": "Four men in good boots come out of the smoke. They've had orders to give the fires five more minutes.",
+       "button": "Fight"
+      },
+      {
+       "t": "fight",
+       "title": "Five more minutes",
+       "group": [
+        "enforcer",
+        "trooper",
+        "marksman",
+        "drone"
+       ]
+      },
+      {
+       "t": "heal"
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "ifFlag": "savedOne",
+     "ifNot": "sawList",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ashes",
+       "text": "Too late. You save the corner of one page. It says: TWELVE."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "His desk",
+       "text": "The desk is locked. The drawer isn't. Nobody would dare.\n\nThere's a list of members, bound in blue leather. Two hundred names, on seven worlds. Judges. Harbour pilots. A woman who reads the news. The eleven from the Council are on the first page, and above them, on a line by itself, there's a twelfth."
+      },
+      {
+       "t": "say",
+       "title": "The twelfth name",
+       "text": "Councillor Evander Rhyne, for Uranus.\n\nYou know the name. Everybody does. He gives speeches about unity. He opened a hospital. When the new Chairman took the oath, there was one empty chair in the front row, with a card on it that said: COUNCILLOR RHYNE, UNWELL.",
+       "picture": "rhyne"
+      },
+      {
+       "t": "say",
+       "title": "The twelfth name",
+       "text": "The man in the corridor. The man on the wire. He never needed to get past the guards at Port Titan. He has a seat there.",
+       "button": "Take the list"
+      },
+      {
+       "t": "flag",
+       "name": "sawList"
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 6
+      },
+      {
+       "t": "value",
+       "id": "evidence",
+       "amount": 1
+      },
+      {
+       "t": "say",
+       "title": "Fire",
+       "text": "You beat the flames out with your sleeves, and hold on to what's left. Behind you, with a soft, heavy sound, the other two rooms go up.",
+       "button": "It will have to do",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "sound",
+       "name": "boom",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "flag",
+       "name": "savedOne",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "value",
+       "id": "evidence",
+       "amount": 3,
+       "how": "set",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "goal",
+       "id": "launch",
+       "ifValue": {
+        "evidence": "all"
+       }
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "ifFlag": "savedOne",
+     "ifNot": "sawGlobe",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ashes",
+       "text": "Too late. You save the corner of one page. It says: TWELVE."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The map room",
+       "text": "It's Earth. It turns slowly, blue and green, as tall as you are, and there is a red line through it.\n\nIt goes in at the bottom of an ocean. It doesn't stop. Along the line there are twelve little flags, and nine of them are green.",
+       "picture": "globe"
+      },
+      {
+       "t": "say",
+       "title": "Orders",
+       "text": "You take the papers from the table. Drills, twelve of them, each as big as a bus. Crews to go with them. Ships to carry them. Half of everything that has come to this camp went straight out again, to a place called Depot Two.\n\nThe last page isn't an order. It's a speech, in beautiful handwriting. \"My friends, on this terrible day, when we have lost so much, let us stand together.\" There's no date on it yet.",
+       "button": "Take the orders"
+      },
+      {
+       "t": "flag",
+       "name": "sawGlobe"
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 6
+      },
+      {
+       "t": "value",
+       "id": "evidence",
+       "amount": 1
+      },
+      {
+       "t": "say",
+       "title": "Fire",
+       "text": "You beat the flames out with your sleeves, and hold on to what's left. Behind you, with a soft, heavy sound, the other two rooms go up.",
+       "button": "It will have to do",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "sound",
+       "name": "boom",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "flag",
+       "name": "savedOne",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "value",
+       "id": "evidence",
+       "amount": 3,
+       "how": "set",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "goal",
+       "id": "launch",
+       "ifValue": {
+        "evidence": "all"
+       }
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "ifFlag": "savedOne",
+     "ifNot": "sawLab",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ashes",
+       "text": "Too late. You save the corner of one page. It says: TWELVE."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The laboratory",
+       "text": "There are numbers all over the walls, and rocks that are still warm. In the middle of it lies a stack of papers, in small, quick, Mercurian handwriting. You know it.\n\nThey're Kess's. All her work on magma, copied page by page before those soldiers ever found her in the hallway. \"To cool a city from below,\" she has written on the first page, \"you must first know how to let the heat out.\"\n\nSomebody has underlined the last five words, and written next to them: ALL OF IT?",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "say",
+       "title": "The laboratory",
+       "text": "There are numbers all over the walls, and rocks that are still warm. A lab coat hangs over the back of the chair. In the pocket there's a pair of glasses with one cracked lens.\n\nShe was here. Dr. Mira Kess, the woman in the hallway. Until a week ago, by the date on the cup. She has filled forty pages with sums, and every one of them is wrong, a little bit, in a different place. She was doing it on purpose. She was waiting for somebody to come.",
+       "ifNot": "helpedScientist"
+      },
+      {
+       "t": "flag",
+       "name": "kessWasHere",
+       "ifNot": "helpedScientist"
+      },
+      {
+       "t": "say",
+       "title": "The laboratory",
+       "text": "You don't understand the sums. You do understand the drawing at the end. It shows a planet, and a hole, and what comes out of the hole.",
+       "button": "Take the papers"
+      },
+      {
+       "t": "flag",
+       "name": "sawLab"
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 6
+      },
+      {
+       "t": "value",
+       "id": "evidence",
+       "amount": 1
+      },
+      {
+       "t": "say",
+       "title": "Fire",
+       "text": "You beat the flames out with your sleeves, and hold on to what's left. Behind you, with a soft, heavy sound, the other two rooms go up.",
+       "button": "It will have to do",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "sound",
+       "name": "boom",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "flag",
+       "name": "savedOne",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "value",
+       "id": "evidence",
+       "amount": 3,
+       "how": "set",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "goal",
+       "id": "launch",
+       "ifValue": {
+        "evidence": "all"
+       }
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "say",
+       "title": "Eleven photographs",
+       "text": "Eleven people in good clothes, shaking hands with somebody whose face has been cut out. There is red string, and it all goes to the middle, and there's nothing in the middle but a pin."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "s",
+     "do": [
+      {
+       "t": "say",
+       "title": "Maps",
+       "text": "Every world is here, in its own box, with its own label. Seven of the boxes say FRIENDS and OTHERS. The one for Earth just says: DAY ONE."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "w",
+     "do": [
+      {
+       "t": "say",
+       "title": "Samples of hot rock",
+       "text": "Little grey stones in little glass jars. They're still warm. You put one back quickly."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "v",
+     "do": [
+      {
+       "t": "say",
+       "title": "A tank full of something orange",
+       "text": "It glows, and it moves by itself. The glass is as thick as your arm. Somebody has stuck a note on it: DO NOT TAP. Somebody has clearly tapped it."
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The yard",
+       "text": "You've got what you came for in here. There's no going back out there"
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The tunnel",
+       "text": "You're not going back in there"
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "ifValue": {
+      "evidence": "all"
+     },
+     "do": [
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "Somebody is standing in front of the door to the launch hall: a thin boy with big ears, and a mop.\n\n\"I know who you are,\" he says. \"I know who you aren't, I mean.\" He swallows. \"They told us that brothers look after each other. Then a lad called Tobin asked what the drill was for, and they came for him in the night, and I pretended to be asleep. I've been pretending for five weeks. I'm really tired.\"\n\nHe leans the mop on the wall, very carefully. \"He's in there, and he's leaving. I'd like to not be asleep this time.\"",
+       "picture": "perrin",
+       "ifNot": "perrinAlly"
+      },
+      {
+       "t": "choice",
+       "title": "Perrin",
+       "text": "His hands are shaking. He has a rifle on his back, and he holds it as if it belongs to somebody else.",
+       "options": [
+        {
+         "label": "\"Your grandmother says hello. Stay behind us.\"",
+         "flag": "toldGran",
+         "add": {
+          "reputation": 5
+         }
+        },
+        {
+         "label": "\"Brothers do look after each other. Come on.\"",
+         "flag": "toldYes",
+         "add": {
+          "reputation": 5
+         }
+        }
+       ],
+       "ifNot": "perrinAlly"
+      },
+      {
+       "t": "flag",
+       "name": "metPerrin"
+      },
+      {
+       "t": "flag",
+       "name": "perrinAlly"
+      },
+      {
+       "t": "say",
+       "title": "The launch hall",
+       "text": "Behind the door somebody is giving a speech. You know the voice. You check your weapons, and look at each other, once, all the way round.",
+       "button": "Open the door"
+      },
+      {
+       "t": "goto",
+       "floor": "launch"
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The launch hall",
+       "text": "Find out what this place is for first: the office, the map room, the laboratory"
+      }
+     ],
+     "floor": "command"
+    },
+    {
+     "when": "step",
+     "key": "z",
+     "once": true,
+     "do": [
+      {
+       "t": "flag",
+       "name": "lateJoin",
+       "ifFlag": "joinRoute"
+      },
+      {
+       "t": "flag",
+       "name": "lateJoin",
+       "value": false,
+       "ifFlag": "jailed"
+      },
+      {
+       "t": "flag",
+       "name": "quietSneak",
+       "ifFlag": "sneakRoute"
+      },
+      {
+       "t": "flag",
+       "name": "quietSneak",
+       "value": false,
+       "ifFlag": "jailed"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "A hall as big as a cathedral, full of fuel. A ship is waiting with its engines running, and in front of it stands Councillor Rhyne, in his black coat, with his good side towards you.",
+       "picture": "launch"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "He looks at the coats. He looks at the blue on your necks. And then he sees it, and he really laughs.\n\n\"I blessed you,\" he says. \"I put my hand on your heads! Oh, that's good. That's very good.\" He stops laughing. \"You knelt beside my brothers, and you listened to all of it, and you didn't feel a thing?\"",
+       "ifFlag": "lateJoin"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"I left you behind a very good door,\" he says. Then he sees who is standing next to you. \"Perrin,\" he says softly. \"You did my boots so well.\"\n\n\"You never came for Tobin,\" says the boy. His voice goes up at the end. \"You said it was for each other.\"",
+       "ifFlag": "jailed"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"You came in with the potatoes,\" he says. He sounds as if it hurts him. \"Eleven years of work. Two hundred names. And nobody thought to look in the potatoes.\"",
+       "ifFlag": "quietSneak"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"You knocked,\" he says. \"How refreshing. I've had eleven years of people who smile, and wait until I've left the room.\" He looks past you, at the smoke. \"You've lost most of it, you know. Paper burns so well.\"",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"You could have left me on that wire,\" he says suddenly. \"I've asked everybody I know why you didn't. They all think that it was a mistake.\" He waits. He seems to want to be told. \"It has been very hard to sleep.\"",
+       "ifFlag": "pulledHimClear"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"You took a card from me, and left me on a wire,\" he says. \"I respected that. It's what I would have done.\" He seems to notice that nobody looks pleased.",
+       "ifFlag": "tookCard"
+      },
+      {
+       "t": "choice",
+       "title": "Councillor Rhyne",
+       "text": "\"I'll make you one offer, because I'm curious,\" says the Councillor. \"Come with me. All of you. I'll even let you keep the Holos, or whatever it is you're short of. You'd never be on the wrong side of a wall again.\"",
+       "options": [
+        {
+         "label": "\"You stole that word. Give it back.\"",
+         "flag": "saidWord",
+         "add": {
+          "reputation": 4
+         }
+        },
+        {
+         "label": "\"What's on the other side of the hole?\"",
+         "flag": "saidHole",
+         "add": {
+          "information": 5
+         }
+        },
+        {
+         "label": "Say nothing, and stand closer together",
+         "flag": "stoodClose",
+         "add": {
+          "reputation": 3
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"Stole it?\" he says. \"It was lying in an ice mine, with forty men and a heater. I made it mean something.\" \"It did,\" says Perrin. \"It did before.\"",
+       "ifFlag": "saidWord"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"Peace,\" he says at once. \"You've never seen anything so peaceful as people who've just lost the same thing.\" He believes it. That's the most frightening part.",
+       "ifFlag": "saidHole"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "He looks at the gap between you, and there isn't one. Something goes across the good half of his face. If you didn't know better, you'd say that it was envy.",
+       "ifFlag": "stoodClose"
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"No,\" he sighs. \"I didn't think so.\" He takes off his gloves, and gives them to the man beside him. \"Brothers?\"",
+       "button": "Fight"
+      },
+      {
+       "t": "fight",
+       "title": "The First Brother",
+       "group": [
+        "captain-uranian",
+        "enforcer",
+        "marksman",
+        "trooper"
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "He's down on one knee, with his hair in his eyes. There isn't anybody left standing on his side of the room.\n\n\"You think it's a place,\" he says. He's breathing hard, and he is smiling. \"You came all this way to find a place.\" He opens his hand. There's a switch in it, a small one, like something you'd use for a lamp. \"I never build anything I can't leave.\""
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"There are three hundred of us in here!\" shouts Perrin. \"They're asleep! They're your brothers!\"\n\nCouncillor Rhyne looks at him, honestly puzzled. \"Yes,\" he says. \"That's why nobody will ever ask what they saw.\"",
+       "button": "\"Don't!\""
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "say",
+       "title": "The launch hall",
+       "text": "It isn't like the last time. There's no flash. There's a deep, soft thump under your feet, and another, and another, coming closer, one fuel tank after the next, like somebody walking.\n\nHe turns to run for the ship. He's quick. He has done this before. But he wired the tanks himself, and he has got the last one wrong, by about four seconds.\n\nThe wall comes in on him, all of it, on his left side.",
+       "picture": "blast"
+      },
+      {
+       "t": "say",
+       "title": "The launch hall",
+       "text": "You're on the floor. You can't hear anything. Through the smoke you see two men in black, dragging a third one up the ramp of the ship. His coat is on fire. His left arm isn't there, and nor is most of his left leg.\n\nHis eyes are open. He's looking back at you the whole way, and he doesn't make a sound.\n\nThen the ramp shuts, and the ship goes out through the hole in the roof, and the roof starts to follow it.",
+       "button": "Get up"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "blown"
+      },
+      {
+       "t": "goto",
+       "floor": "ruin"
+      }
+     ],
+     "floor": "launch"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The command block",
+       "text": "It's too late to go back"
+      }
+     ],
+     "floor": "launch"
+    },
+    {
+     "when": "enter",
+     "key": "ruin",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "What is left of the launch hall",
+       "text": "The floor jumps. Far away, something else goes up, and then something not so far away. He has wired the whole camp, and it's going off room by room.\n\nPerrin is on his feet, with blood in his hair. \"The bell's cut,\" he says. \"They won't wake up. They'll think that it's a drill. We're always having drills.\"\n\nHe points left, to the barracks. And you see that on the right the strongroom door is hanging open on one hinge. There are shelves of files in there: everything that the fires didn't get."
+      },
+      {
+       "t": "choice",
+       "title": "Two doors",
+       "text": "You can hear the next one coming. There is time for one door, and then you have to run.",
+       "options": [
+        {
+         "label": "The barracks: wake them, all of them",
+         "flag": "wokeThem",
+         "add": {
+          "reputation": 20
+         }
+        },
+        {
+         "label": "The strongroom: take the files",
+         "flag": "tookFiles",
+         "add": {
+          "information": 20,
+          "reputation": -10
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "\"Come on, then!\" he shouts, and he's already running. \"They're horrible to wake up!\"",
+       "button": "Run",
+       "ifFlag": "wokeThem"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "He looks at you. Then he looks at the barracks.\n\n\"No,\" says Perrin. \"No, you do that. It's important. I know that it is.\" He's backing away from you. \"But I heard Tobin, and I did my boots.\" And he runs, by himself, into the smoke.",
+       "button": "Run",
+       "ifFlag": "tookFiles"
+      },
+      {
+       "t": "flag",
+       "name": "perrinAlly",
+       "value": false,
+       "ifFlag": "tookFiles"
+      },
+      {
+       "t": "lock",
+       "key": "A",
+       "value": false,
+       "ifFlag": "wokeThem"
+      },
+      {
+       "t": "lock",
+       "key": "Z",
+       "value": false,
+       "ifFlag": "tookFiles"
+      },
+      {
+       "t": "goal",
+       "id": "wake",
+       "ifFlag": "wokeThem"
+      },
+      {
+       "t": "goal",
+       "id": "files",
+       "ifFlag": "tookFiles"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "ifFlag": "tookFiles",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The barracks",
+       "text": "The frame has bent. You can hear the boy on the other side, shouting names"
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "Z",
+     "ifFlag": "wokeThem",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The strongroom",
+       "text": "There's no time. The barracks"
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The alarm bell",
+       "text": "The bell is dead. So you do it by hand. You bang on the bunks with a ladle, and a boot, and the butt of a rifle, and you shout.\n\nThree hundred boys sit up. They see an off-worlder in the doorway, black with smoke, waving a ladle. This is exactly what they've been warned about.\n\n\"It's not a drill!\" yells Perrin. \"He's left us! He's gone, and he's left us! Get your boots on!\""
+      },
+      {
+       "t": "say",
+       "title": "The barracks",
+       "text": "For one second, nobody moves.\n\nThen an old man's voice comes from the back door, a sergeant's voice, that hasn't been used for a long time. \"You heard the lad. In twos. Hold on to the man in front. Nobody runs, and nobody stays.\"",
+       "ifFlag": "freedOld"
+      },
+      {
+       "t": "say",
+       "title": "The barracks",
+       "text": "They go past you in twos, each with a hand on the shoulder in front. They don't let go when the floor jumps. Somebody has a toy dog under his arm. Somebody is counting out loud.\n\nSo that's what it's for, you think. They did know how to do it. It only needed somebody to mean it.",
+       "button": "See the last one out"
+      },
+      {
+       "t": "say",
+       "title": "The corridor",
+       "text": "You're almost through when four men in good boots come the other way, against the crowd, with a list. They've had orders about witnesses.",
+       "button": "Not today"
+      },
+      {
+       "t": "fight",
+       "title": "Orders about witnesses",
+       "group": [
+        "enforcer",
+        "trooper",
+        "trooper",
+        "marksman"
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "ruinDone"
+      },
+      {
+       "t": "goal",
+       "id": "out"
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "say",
+       "title": "The alarm bell",
+       "text": "The bunks are empty. Every one."
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The strongroom",
+       "text": "You sweep it into bags with both arms. Bank books. Letters with a Council seal. A photograph of a ship, with DEPOT TWO on the back. Eleven years of a careful man's secrets, and he never thought that anybody would get this far.\n\nThrough the wall you can hear them, coughing and calling to each other, and a thin, cracked voice above all the others. \"In twos! Hold on to the one in front! In TWOS!\""
+      },
+      {
+       "t": "say",
+       "title": "The strongroom",
+       "text": "Four men in good boots are waiting at the door. They've had orders about the files.",
+       "button": "Not today"
+      },
+      {
+       "t": "fight",
+       "title": "Orders about the files",
+       "group": [
+        "enforcer",
+        "trooper",
+        "trooper",
+        "marksman"
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "ruinDone"
+      },
+      {
+       "t": "goal",
+       "id": "out"
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "say",
+       "title": "The strongroom",
+       "text": "You've got everything that you can carry."
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "v",
+     "do": [
+      {
+       "t": "say",
+       "title": "Files",
+       "text": "The labels go from A to Z, and every one of them is a person."
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "b",
+     "do": [
+      {
+       "t": "say",
+       "title": "Empty bunks",
+       "text": "The beds are still warm."
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "ifNot": "ruinDone",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Outside",
+       "text": "Not yet. Finish what you chose to do"
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "do": [
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "goto",
+       "floor": "ridge"
+      }
+     ],
+     "floor": "ruin"
+    },
+    {
+     "when": "enter",
+     "key": "ridge",
+     "once": true,
+     "do": [
+      {
+       "t": "remove",
+       "key": "o",
+       "ifNot": "freedOld"
+      },
+      {
+       "t": "goal",
+       "id": "wren"
+      },
+      {
+       "t": "say",
+       "title": "The ridge",
+       "text": "Behind you the camp folds up like a paper house: the yard, the tower, the block with no windows. It makes hardly any sound. Then the last tank goes, and for a moment there are shadows on Umbriel, for the first time in four billion years.",
+       "picture": "camp"
+      },
+      {
+       "t": "say",
+       "title": "The ridge",
+       "text": "The Wren is standing on the ridge, with her ramp down. She has been landed quite badly. Beside her stands a very straight old woman in a harbourmaster's coat, holding on to a landing leg.\n\n\"I haven't flown for thirty years,\" says Harbourmaster Lysk. \"I had forgotten how much I hate it.\"",
+       "ifNot": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "The ridge",
+       "text": "The Wren is where you left her. Next to her there's a freight ship, landed quite badly, and next to that stands a very straight old woman in a harbourmaster's coat.\n\n\"I haven't flown for thirty years,\" says Harbourmaster Lysk. \"I had forgotten how much I hate it.\"",
+       "ifFlag": "attackRoute"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "She isn't looking at you. She's looking at a thin boy with big ears, who has stopped ten steps away and doesn't know what to do with his hands.\n\n\"You've lost weight,\" she says.\n\n\"Gran,\" says Perrin. \"I spelled it wrong. In the letter. The new one. I spelled everything wrong.\" He gets it out. It's rather burned. She takes it, and reads it all the way through, standing up, and she only has to stop twice.",
+       "picture": "lysk"
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"Three hundred and four,\" she says after a while. She has counted them. Of course she has. \"I came with forty beds. I'll have to be creative with the paperwork.\"\n\nShe looks at the row of you, at the soot and the last bits of blue. \"I looked for my rule book this morning,\" says the harbourmaster. \"I couldn't find it. I didn't look very hard.\"",
+       "ifFlag": "wokeThem"
+      },
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"A hundred and ninety,\" she says after a while. She has counted them. Of course she has. She doesn't ask how many there were.\n\nPerrin went back in four times. His eyebrows are gone. He doesn't say anything to you about it, and that's the hard part. He looks at the bags of files, and he nods, and goes to help with the blankets.",
+       "ifFlag": "tookFiles"
+      },
+      {
+       "t": "say",
+       "title": "Perrin",
+       "text": "\"I thought I had to find some brothers,\" says Perrin. \"I had forty lads from the same street, and a gran.\" He holds out his hand to you, palm up, and then all of you are shaking it at once. \"I think you're allowed to have more than one lot.\"",
+       "ifNot": "tookFiles"
+      },
+      {
+       "t": "flag",
+       "name": "reunited"
+      }
+     ],
+     "floor": "ridge"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "say",
+       "title": "Harbourmaster Lysk",
+       "text": "\"Go on,\" says the harbourmaster. \"Tell your Chairman. I'll see to the soup.\""
+      }
+     ],
+     "floor": "ridge"
+    },
+    {
+     "when": "bump",
+     "key": "w",
+     "do": [
+      {
+       "t": "say",
+       "title": "The recruits",
+       "text": "They're sitting in the dust with blankets round them, looking at the big green planet. \"What do we do now?\" says one of them. Nobody gives him an order. It takes them a while to notice. \"I was going to be a baker,\" says somebody at last."
+      }
+     ],
+     "floor": "ridge"
+    },
+    {
+     "when": "bump",
+     "key": "o",
+     "do": [
+      {
+       "t": "say",
+       "title": "The man in the next cell",
+       "text": "\"Forty men and a heater,\" says the old sergeant. \"That's all it ever was.\" He has put his coat round the boy next to him. \"I'll want that word back, when you've finished with him.\""
+      }
+     ],
+     "floor": "ridge"
+    },
+    {
+     "when": "bump",
+     "key": "X",
+     "do": [
+      {
+       "t": "toast",
+       "title": "What was the camp",
+       "text": "There's nothing left to go back to"
+      }
+     ],
+     "floor": "ridge"
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "ifNot": "reunited",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The Wren",
+       "text": "The harbourmaster is waiting to talk to you"
+      }
+     ],
+     "floor": "ridge"
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "do": [
+      {
+       "t": "flag",
+       "name": "kessOnScreen",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "flag",
+       "name": "kessOnScreen",
+       "value": false,
+       "ifNot": "sawLab"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "You put it all on the galley table, and nobody eats.\n\nA Councillor. Councillor Evander Rhyne, who opened a hospital. Twelve drills, and nine of them already gone. A line through the Earth.",
+       "ifNot": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "You put what's left of it on the galley table. It's black round the edges, and it smells of smoke. The man who ran that camp is somebody on the Council. The rest of it, you'll have to prove.",
+       "ifFlag": "attackRoute"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "\"It's a weapon,\" says Kess, very small, on the screen. You've sent her the pages. She has taken her glasses off. \"They've taken everything I did to keep people alive on Mercury, and they have turned it upside down. I'm going to be sick. And then I'm going to work out how to stop it.\"",
+       "ifFlag": "kessOnScreen"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "You put the cracked glasses on the table, next to the cups. Nobody says her name. They still have her, somewhere, on a ship called Depot Two, getting her sums wrong as slowly as she can.",
+       "ifFlag": "kessWasHere"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "The bags of files cover the whole floor. You'll be reading all the way back to Saturn. Every page is another name.",
+       "ifFlag": "tookFiles"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "Before you've even left orbit, there is a message from Tilt Station. It's from nobody in particular. It's three hundred and four signatures, all in different handwriting.",
+       "ifFlag": "wokeThem"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman",
+       "text": "He hears all of it without a word. The line hisses.\n\n\"I've sat next to him at dinner,\" says the Chairman. \"He asked after my knee.\" Then he says: \"Come home. We're going to have to say this out loud, to all of them, with him in the room.\"\n\nBut he won't be in the room."
+      },
+      {
+       "t": "say",
+       "title": "Somewhere warmer",
+       "text": "Three weeks later. A white room, on a ship that isn't on any list.\n\n\"Try the hand,\" says the surgeon.\n\nThe hand opens. It shuts. It's black steel, and there's a red light deep in the wrist, like something looking out of a cave. Councillor Rhyne watches it for some time. He puts his feet on the floor. One of them makes a sound like a hammer being put down.\n\n\"They could have left the boys, and stopped me,\" he says. \"They always stop for somebody.\" He stands up. \"How many of the twelve?\"\n\n\"Eleven, brother.\"\n\nHe picks up a cup with the new hand, very gently, and it breaks.",
+       "picture": "cyber",
+       "ifFlag": "wokeThem"
+      },
+      {
+       "t": "say",
+       "title": "Somewhere warmer",
+       "text": "Three weeks later. A white room, on a ship that isn't on any list.\n\n\"Try the hand,\" says the surgeon.\n\nThe hand opens. It shuts. It's black steel, and there's a red light deep in the wrist, like something looking out of a cave. Councillor Rhyne watches it for some time. He puts his feet on the floor. One of them makes a sound like a hammer being put down.\n\n\"They took the files, and left the boys,\" he says. \"Good. They're learning.\" He stands up. \"How many of the twelve?\"\n\n\"Eleven, brother.\"\n\nHe picks up a cup with the new hand, very gently, and it breaks.",
+       "picture": "cyber",
+       "ifFlag": "tookFiles"
+      },
+      {
+       "t": "look",
+       "who": "stranger",
+       "model": "leader-cyber"
+      },
+      {
+       "t": "end",
+       "title": "End of Act Three",
+       "text": "The crew of the Wren will return in Act Four."
+      }
+     ],
+     "floor": "ridge"
     }
    ]
   }
