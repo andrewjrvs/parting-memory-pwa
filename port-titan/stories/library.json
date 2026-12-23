@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. Acts One to Three.",
    "folder": "brotherhood",
-   "version": "9a0295212106b244460f79235516aed31b5a385c",
-   "bytes": 443924,
+   "version": "c49aee1b284c42e171fdc17e15d3d57a30173e83",
+   "bytes": 445327,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -31,8 +31,8 @@
     },
     {
      "file": "pictures/hallway.jpg",
-     "key": "2c1d3454d624dad80d407f637a505887c0271cbc",
-     "bytes": 157823
+     "key": "ade913f7df2ee3c881287b94efe27297b57ca151",
+     "bytes": 160471
     },
     {
      "file": "pictures/recording.jpg",
@@ -46,13 +46,13 @@
     },
     {
      "file": "pictures/attempt.jpg",
-     "key": "25bf6d2b84d89f1f92e085c5d324fd14dbcde48d",
-     "bytes": 155683
+     "key": "68739c939edb9a3d7d173a2f7f2c4f4ef51d3647",
+     "bytes": 137367
     },
     {
      "file": "pictures/gunmen.jpg",
-     "key": "534fe8e6b8b8e45f83e87434404be660753144a1",
-     "bytes": 178059
+     "key": "ee35e623b9911c5c76398a741ca8b3cc5dcd0366",
+     "bytes": 174483
     },
     {
      "file": "pictures/conduit.jpg",
@@ -113,6 +113,61 @@
      "file": "pictures/chair.jpg",
      "key": "ff6289ceac6b3754027866993e87dae191c67cc3",
      "bytes": 114843
+    },
+    {
+     "file": "pictures/lysk.jpg",
+     "key": "2f76027d77a52debff2ad29790fdb58ced26f3fb",
+     "bytes": 109159
+    },
+    {
+     "file": "pictures/oath.jpg",
+     "key": "f3761e377d7fad02f9899dae9d9b544a3b18db9e",
+     "bytes": 168723
+    },
+    {
+     "file": "pictures/recruits.jpg",
+     "key": "25166748d664d92c7ad1fcb7b859163b89a73583",
+     "bytes": 227827
+    },
+    {
+     "file": "pictures/cell.jpg",
+     "key": "280076c4ee8f4d550e38d9c88de0d8b2416bbee8",
+     "bytes": 166331
+    },
+    {
+     "file": "pictures/rhyne.jpg",
+     "key": "adad6a2ba5fedcbbece6659085bdcdbc1db1d6c1",
+     "bytes": 115055
+    },
+    {
+     "file": "pictures/perrin.jpg",
+     "key": "04b60da511322543d31f19238ee7b88301e7c5a5",
+     "bytes": 123475
+    },
+    {
+     "file": "pictures/globe.jpg",
+     "key": "2d0cc80a5f6e7329aa6afec4614b349fea6183f7",
+     "bytes": 127255
+    },
+    {
+     "file": "pictures/launch.jpg",
+     "key": "f54ee580c75c26a59ac35149ae270cf6e2ced198",
+     "bytes": 144271
+    },
+    {
+     "file": "pictures/blast.jpg",
+     "key": "2c310195ebbe662e2516c7df284e338920ef8f62",
+     "bytes": 134999
+    },
+    {
+     "file": "pictures/camp.jpg",
+     "key": "b05a2484e1616ac8fa96a92d1b9af8ad3fa5dc3c",
+     "bytes": 115199
+    },
+    {
+     "file": "pictures/cyber.jpg",
+     "key": "b0f15c8612c8469dd2ee8e6cc91af231d7236853",
+     "bytes": 144219
     }
    ]
   },

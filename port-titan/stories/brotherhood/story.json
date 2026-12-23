@@ -16202,6 +16202,61 @@
    "id": "chair",
    "file": "pictures/chair.jpg",
    "alt": "A man with a burned face in a high chair, half in shadow"
+  },
+  {
+   "id": "lysk",
+   "file": "pictures/lysk.jpg",
+   "alt": "An old harbourmaster at a tidy desk, with the picture of a boy"
+  },
+  {
+   "id": "oath",
+   "file": "pictures/oath.jpg",
+   "alt": "Recruits kneel in front of red banners and a man in a black coat"
+  },
+  {
+   "id": "recruits",
+   "file": "pictures/recruits.jpg",
+   "alt": "A line of frightened young recruits with rifles, in a grey yard"
+  },
+  {
+   "id": "cell",
+   "file": "pictures/cell.jpg",
+   "alt": "A dark cell, with light through the bars"
+  },
+  {
+   "id": "rhyne",
+   "file": "pictures/rhyne.jpg",
+   "alt": "The man with the burned face, smiling, in a good chair"
+  },
+  {
+   "id": "perrin",
+   "file": "pictures/perrin.jpg",
+   "alt": "A thin young Uranian with a ring of keys, at a cell door"
+  },
+  {
+   "id": "globe",
+   "file": "pictures/globe.jpg",
+   "alt": "A glowing globe of the Earth with a red line through it"
+  },
+  {
+   "id": "launch",
+   "file": "pictures/launch.jpg",
+   "alt": "The First Brother in front of his ship, among fuel tanks"
+  },
+  {
+   "id": "blast",
+   "file": "pictures/blast.jpg",
+   "alt": "The launch hall blows up, and the wall comes in"
+  },
+  {
+   "id": "camp",
+   "file": "pictures/camp.jpg",
+   "alt": "The camp on the dark moon in flames, under a green planet"
+  },
+  {
+   "id": "cyber",
+   "file": "pictures/cyber.jpg",
+   "alt": "The leader looks at his new black steel hand"
   }
  ]
 }
