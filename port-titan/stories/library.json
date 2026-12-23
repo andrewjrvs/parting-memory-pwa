@@ -4,10 +4,10 @@
   {
    "id": "brotherhood",
    "title": "Brotherhood",
-   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. And then somebody has to stand up in front of the Council and say it out loud. Acts One to Four.",
+   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. And then somebody has to stand up in front of the Council and say it out loud. And then there are eight days left, and a hole at the bottom of an ocean. The whole story, in five acts.",
    "folder": "brotherhood",
-   "version": "96a0f5c462959a1c643c703c0847f4b42e9e66af",
-   "bytes": 680198,
+   "version": "c825018a14cded201b5aaac7f14a7df2010ae4cc",
+   "bytes": 803244,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -218,6 +218,91 @@
      "file": "pictures/earthrise.jpg",
      "key": "d2fb639b001291bc31aef5dbef2f36e03b18a94d",
      "bytes": 115883
+    },
+    {
+     "file": "pictures/comet.jpg",
+     "key": "6db8c1567ca9a99fe5475ff2120a7ecd901760a6",
+     "bytes": 102679
+    },
+    {
+     "file": "pictures/comet-breaks.jpg",
+     "key": "fe436ea5585a2a8a77fb9ea024468af639128c06",
+     "bytes": 147963
+    },
+    {
+     "file": "pictures/tobin.jpg",
+     "key": "09b8f98570aaa329a00dfda5c47c9ac43d08ae9f",
+     "bytes": 139591
+    },
+    {
+     "file": "pictures/window.jpg",
+     "key": "082638a391f15744c2689dee5b5079eb726f11f6",
+     "bytes": 132047
+    },
+    {
+     "file": "pictures/rescue.jpg",
+     "key": "7d57ae349dd18fe4a976b70e86607b13db423c45",
+     "bytes": 139947
+    },
+    {
+     "file": "pictures/steering.jpg",
+     "key": "002255a9aeaed2b5333ebe0be4be836819a91ad0",
+     "bytes": 174303
+    },
+    {
+     "file": "pictures/order.jpg",
+     "key": "f42134c1ba6a3ec07640b66cfba2b53de4e85dc5",
+     "bytes": 102183
+    },
+    {
+     "file": "pictures/cabin.jpg",
+     "key": "6b33e7709acbc4d815a0ae5bb3517250aa258709",
+     "bytes": 127003
+    },
+    {
+     "file": "pictures/platform.jpg",
+     "key": "f7bafe6b6b9458967da9a04ac8b7f1bd71b49ef8",
+     "bytes": 129155
+    },
+    {
+     "file": "pictures/landing.jpg",
+     "key": "c9607232f5cf1111b7f6f0294c5afc9de2d7609a",
+     "bytes": 156191
+    },
+    {
+     "file": "pictures/bottom.jpg",
+     "key": "2a07779861f0edb3f74fd115c74260accf48cf9b",
+     "bytes": 148971
+    },
+    {
+     "file": "pictures/hanging.jpg",
+     "key": "2d0d7456eae20a81000d745e27d84a8cc0030fc8",
+     "bytes": 141395
+    },
+    {
+     "file": "pictures/morning.jpg",
+     "key": "c5a94ea9cac2c6316251b0acd02f3a71c95ae079",
+     "bytes": 143883
+    },
+    {
+     "file": "pictures/lost-earth.jpg",
+     "key": "7a08ca8e2c99242e7b38917f5c633f43a6bff55b",
+     "bytes": 141687
+    },
+    {
+     "file": "pictures/lost-chair.jpg",
+     "key": "d0b2c3326103256b38edf32456decff85bd7ee38",
+     "bytes": 126083
+    },
+    {
+     "file": "pictures/lunch.jpg",
+     "key": "afda59024c9587d9898a86c1ebd216e84cfe6101",
+     "bytes": 159987
+    },
+    {
+     "file": "pictures/home.jpg",
+     "key": "4d5055ce0a4ef06e78cd256bb1b391d270878eae",
+     "bytes": 104719
     }
    ]
   },

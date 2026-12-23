@@ -316,3 +316,14 @@ Change on 2026-12-23: Act 4 of Brotherhood.
 - The six ports of Act 4 are built by world() in act4.py. The player picks one of the worlds visited in Act 2. The three jobs work alike on all of them.
 - Flags kept for Act 5: allyMercury to allyNeptune, runBlockade, evacuate, holdPort, freedDelegate, and those of the earlier acts.
 - Act 3 ends with a chapter step to act4.
+
+Change on 2026-12-23: Act 5 of Brotherhood, the finale.
+- Four more views: wren (inside the ship), comet (blue ice), sea (a platform in a storm) and deep (iron over magma). One more place: borer.
+  Crystals are blue on a comet, and orange elsewhere.
+- An end step can say "lost": true, for an ending in which the crew loses.
+- The value "strengths" (0 to 3) decides the ending: one each for high reputation, high information and the scientist. Two or more save Earth.
+  It is counted when the crew lands on the platform, and again at the bottom of the hole.
+- The flags comeMercury to comeNeptune say which friends turn up: worlds treated well in Act 2, or stood beside in Act 4.
+- The first floor of an act gets no "enter" event when the act begins. Use a "start" event there. Act 4 had this wrong: two groups in the
+  Council house showed up whatever the crew had done before.
+- Act 4 ends with a chapter step to act5.
