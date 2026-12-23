@@ -1782,9 +1782,10 @@ function placeMesh(c,p){
   const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
   if(BAKE.includes(p.place))bake(set,p.place);if(p.type!=='person')return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],crowd=[];if(p.place==='dance'){
-    // each couple turns on the spot, and two couples also go round each other
-    const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),n=c.id*3+j*5,o=k*(.26+.02*(n%4))+off+j*Math.PI,a=-k*(.7+.05*(n%5))+.28*Math.sin(k*.35+n)+off+(i%2)*Math.PI,r=two?1.12:.35;return[Math.cos(o)*r+Math.sin(a)*.36,Math.sin(o)*r+Math.cos(a)*.36,a+Math.PI];},ways=[0,1,2,3].map(path);
-    turners.push(()=>{for(let i=0;i<crowd.length;i++){const g=crowd[i],n=c.id*3+(i>>1)*5,t=time+100+(n%7)*BEAT*3+(n%3)*.05,p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2,.85+(n%4)*.12);}});}
+    // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
+    // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
+    const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),n=c.id*3+j*5,o=k*(.26+.02*(c.id%4))+off+j*Math.PI,a=-k*(.7+.05*(n%5))+.28*Math.sin(k*.35+n)+off+(i%2)*Math.PI,r=two?1.5:.35;return[Math.cos(o)*r+Math.sin(a)*.36,Math.sin(o)*r+Math.cos(a)*.36,a+Math.PI];},ways=[0,1,2,3].map(path);
+    turners.push(()=>{for(let i=0;i<crowd.length;i++){const g=crowd[i],n=c.id*3+(i>>1)*5,t=time+100+(c.id%7)*BEAT*3+(c.id%3)*.05,p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2,.85+(n%4)*.12);}});}
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;

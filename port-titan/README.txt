@@ -337,3 +337,7 @@ Change on 2026-12-23: names for saves, and a refresh carries on.
   of an act, "redo" has the opening told again. dropLive() forgets the game: on the title screen, after a defeat and at the end of a story.
 - The story itself is kept once, under a key of its own. If it does not fit, resumeLive() takes it from the autosave.
 - Wrecks and ruins that the game makes up (site) are not kept. A refresh there goes back aboard the ship, as a save would.
+
+Change on 2026-12-23: dancers keep apart.
+- Two couples on one "dance" tile share one round, wide enough for two ball gowns. They reach 2.9 units from the middle of the tile, so leave a free
+  tile between two dance tiles, and do not put a table right beside one.
