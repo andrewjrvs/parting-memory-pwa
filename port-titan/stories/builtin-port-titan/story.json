@@ -2,7 +2,8 @@
  "kind": "story",
  "id": "builtin-port-titan",
  "title": "Demo world: Port Titan",
- "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system.",
+ "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system. The wall terminals also run a viewer for every model in the game.",
+ "modelViewer": true,
  "start": "ch1",
  "systems": [
   {
