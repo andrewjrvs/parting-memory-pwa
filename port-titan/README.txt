@@ -300,3 +300,10 @@ Change on 2026-12-23: every Saturnian has a ring round the head.
 - The two scientists were made with one. tools/ring.py put the same ring on the other fourteen in packs/saturnians and on the Saturnian captain in packs/foes.
 - A new Saturnian needs it too: python3 tools/ring.py packs/saturnians/NAME.gltf.json as the last step, then raise the pack's revision. It makes room
   for hair and hats by itself. -up moves the ring up or down.
+
+Change on 2026-12-23: Act 3 of Brotherhood.
+- Three views: uranus, umbriel (outside on a dark moon) and camp (rooms on it). Eleven places for a camp, in PLACES in data.js: light, bunks, bars, banner,
+  fire, fuel, target, stove, board, globe and drill.
+- run.beat counts the crew's steps. A light with "beat": [4, 0, 1] is on when beat % 4 is 0 or 1 (isLit()), and its step event runs only then.
+- "quake" on a floor makes the ground jump every few seconds while its conditions hold.
+- Act 2 ends with a chapter step to act3. The Brotherhood's soldiers in all three acts wear figure 9.

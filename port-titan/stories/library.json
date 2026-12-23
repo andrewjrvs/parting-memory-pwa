@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. Acts One to Three.",
    "folder": "brotherhood",
-   "version": "c49aee1b284c42e171fdc17e15d3d57a30173e83",
-   "bytes": 445327,
+   "version": "869599594a3a64cec48d6717bd106331f0d34c6f",
+   "bytes": 445332,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -51,8 +51,8 @@
     },
     {
      "file": "pictures/gunmen.jpg",
-     "key": "ee35e623b9911c5c76398a741ca8b3cc5dcd0366",
-     "bytes": 174483
+     "key": "8409f51b8e5d8037864a50a05a3df22d4fa6e82d",
+     "bytes": 166203
     },
     {
      "file": "pictures/conduit.jpg",
@@ -116,8 +116,8 @@
     },
     {
      "file": "pictures/lysk.jpg",
-     "key": "2f76027d77a52debff2ad29790fdb58ced26f3fb",
-     "bytes": 109159
+     "key": "08271864b5add69ff0a473f16be25ca49681199f",
+     "bytes": 116855
     },
     {
      "file": "pictures/oath.jpg",

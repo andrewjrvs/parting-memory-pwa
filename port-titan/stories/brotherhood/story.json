@@ -12422,10 +12422,10 @@
       "################################",
       "#####f,f,f,,,,,,,,,,,f,f,f######",
       "#####,,,,,,,,,,,,,,,,,,,,,######",
-      "WS,,,z,,,,,,,Q,,,,,,,,,,,,######",
+      "WS,,,z,,,Q,,,,,,,,,,,,,,,,######",
       "#####,,,,,,,,,,,,,R,,,,R,,######",
       "#####,,,,,,,,,,,,,,,,,,,,,######",
-      "#####,,,,,,,,,VV,,,,,,,,,,######",
+      "#####,,,,,,,VV,,,,,,,,,,,,######",
       "#####~~~~~~~~~~~~~~~~~~~~~######",
       "################################"
      ],
@@ -15607,7 +15607,7 @@
       {
        "t": "say",
        "title": "The launch hall",
-       "text": "You're on the floor. You can't hear anything. Through the smoke you see two men in red berets, dragging a third one up the ramp of the ship. His coat is on fire. His left arm isn't there, and nor is most of his left leg.\n\nHis eyes are open. He's looking back at you the whole way, and he doesn't make a sound.\n\nThen the ramp shuts, and the ship goes out through the hole in the roof, and the roof starts to follow it.",
+       "text": "You're on the floor. You can't hear anything. Through the smoke you see two soldiers in red berets, dragging a third one up the ramp of the ship. His coat is on fire. His left arm isn't there, and nor is most of his left leg.\n\nHis eyes are open. He's looking back at you the whole way, and he doesn't make a sound.\n\nThen the ramp shuts, and the ship goes out through the hole in the roof, and the roof starts to follow it.",
        "button": "Get up"
       },
       {
