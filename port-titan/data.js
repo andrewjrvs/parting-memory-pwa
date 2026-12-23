@@ -32,12 +32,16 @@ window.PT_DATA = {
   ]},
   BODYKINDS: {planet: 'Planet', asteroid: 'Asteroid', comet: 'Comet', gate: 'Jump gate'},
   PROPS: {crate: 'Supply crate', med: 'Med station', terminal: 'Terminal', person: 'Person', scenery: 'Furniture or scenery', ship: 'The ship'},
-  // Things that furnish a floor. On their own they are scenery. On a person (place), that person and up to three others (with) use them.
+  // ships that can stand on a floor: "model" on a ship in the legend
+  SHIPS: {corvette: 'Army corvette', gunboat: 'Army gunboat', 'raider-mercurian': 'Mercurian ship', 'raider-venusian': 'Venusian ship', 'raider-terran': 'Terran ship', 'raider-martian': 'Martian ship', 'raider-jovian': 'Jovian ship', 'raider-saturnian': 'Saturnian ship', 'raider-uranian': 'Uranian ship', 'raider-neptunian': 'Neptunian ship'},
   // what is around a floor: "view" in the floor's data. Without one, the world the floor is on decides
   VIEWS: {saturn: 'A station over Saturn', mercury: 'Mercury at sunrise', venus: 'The clouds of Venus', earth: 'A city on Earth', mars: 'The red hills of Mars', jupiter: 'The storms of Jupiter', neptune: 'The sea under Triton'},
-  PLACES: {talk: 'A chat (people only)', stall: 'Market stall', shop: 'Shop shelves and counter', cafe: 'Table and chairs', desk: 'Desk', bench: 'Bench with luggage', cones: 'Work area with cones', queue: 'Roped queue', crates: 'Stacked crates', press: 'Camera on a tripod', plant: 'Plants', flags: 'Flags on poles', exhibit: 'Display case'},
-  SIGNED: ['stall', 'shop', 'desk', 'exhibit'],
-  DOING: {stand: 'Standing', sit: 'Sitting', work: 'Busy with their hands', carry: 'Carrying a crate', point: 'Pointing up'},
+  // Things that furnish a floor. On their own they are scenery. On a person (place), that person and up to three others (with) use them.
+  PLACES: {talk: 'A chat (people only)', stall: 'Market stall', shop: 'Shop shelves and counter', cafe: 'Table and chairs', desk: 'Desk', bench: 'Bench with luggage', cones: 'Work area with cones', queue: 'Roped queue', crates: 'Stacked crates', press: 'Camera on a tripod', plant: 'Plants', flags: 'Flags on poles', exhibit: 'Display case', racks: 'Weapon shop: racks and counter', shelves: 'Book shelves', stands: 'Seats for a crowd', rail: 'Railing with a view', dance: 'Two people dancing', fountain: 'Fountain', tree: 'Tree', statue: 'Statue', elevator: 'Elevator shaft', engine: 'Engine with pistons', tank: 'Fish tank', pool: 'Diving pool'},
+  SIGNED: ['stall', 'shop', 'racks', 'desk', 'exhibit', 'statue', 'elevator', 'engine'],
+  TALL: ['elevator', 'engine', 'tree', 'tank', 'statue'], // no roof over these
+  WALLED: ['stall', 'shop', 'racks', 'shelves', 'bench', 'crates', 'flags', 'stands'], // these have a back, so they belong with a wall behind them
+  DOING: {stand: 'Standing', sit: 'Sitting', work: 'Busy with their hands', carry: 'Carrying a crate', dance: 'Dancing', point: 'Pointing up'},
   KINDS: {start: 'Start tile', prop: 'Object', door: 'Door', terminal: 'Wall terminal', foes: 'Enemies', mark: 'Marked tile'},
   SOUNDS: ['alarm', 'talk', 'pick', 'heal', 'boom', 'win', 'lose', 'fight'],
   TRIGGERS: {
@@ -57,6 +61,7 @@ window.PT_DATA = {
     choice: {label: 'Ask a choice', f: [['title', 'text', 'Title'], ['text', 'long', 'Text'], ['options', 'opts', 'Answers. Each one turns a flag on. An answer can ask for a skill, and can change global values'], ['picture', 'picture', 'Picture above the text']]},
     fight: {label: 'Start a fight', f: [['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
     give: {label: 'Give items', f: [['title', 'text', 'Title'], ['potions', 'num', 'Potions'], ['grenades', 'num', 'Grenades'], ['credits', 'num', 'Credits'], ['items', 'items', 'Gear'], ['quiet', 'bool', 'No pop-up']]},
+    shop: {label: 'Open a shop', f: [['title', 'text', 'Name of the shop'], ['stock', 'stock', 'What it sells']]},
     spawn: {label: 'Place enemies', f: [['floor', 'floor', 'On floor'], ['at', 'letter', 'On tiles lettered'], ['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['boss', 'bool', 'Boss'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
     remove: {label: 'Remove an object or enemies', f: [['floor', 'floor', 'On floor'], ['key', 'letter', 'Lettered']]},
     flag: {label: 'Set a flag', f: [['name', 'text', 'Flag name'], ['value', 'bool', 'On']]},
@@ -66,7 +71,7 @@ window.PT_DATA = {
     pay: {label: 'Pay into the bank account', f: [['amount', 'num', 'Credits (a minus number takes credits out)'], ['note', 'text', 'Note shown to the player'], ['quiet', 'bool', 'No pop-up']]},
     lock: {label: 'Lock or unlock a door', f: [['floor', 'floor', 'On floor'], ['key', 'letter', 'Door lettered'], ['value', 'bool', 'Locked']]},
     goal: {label: 'Change the goal', f: [['id', 'goal', 'New goal']]},
-    goto: {label: 'Move the crew to a floor', f: [['floor', 'floor', 'Floor']]},
+    goto: {label: 'Move the crew to a floor', f: [['floor', 'floor', 'Floor'], ['at', 'spot', 'Beside']]},
     space: {label: 'Send the crew into open space', f: [['at', 'body', 'Over world']]},
     heal: {label: 'Heal the crew', f: []},
     toast: {label: 'Show a short notice', f: [['title', 'text', 'Title'], ['text', 'text', 'Text']]},

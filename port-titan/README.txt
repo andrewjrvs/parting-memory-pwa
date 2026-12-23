@@ -221,3 +221,15 @@ Change on 2026-12-23: what Act 2 of Brotherhood needed.
 - An act with "begin" can be picked under "Start at" on the Pick a crew screen (showTeams() and startStory()).
 - Every world has its own sky, light and ground, on floors, in landings and in battles there: VIEWS and setView() in index.html, names in data.js.
   A floor without a world can name one with "view". The sky pictures are drawn in viewSky() the first time they are needed.
+
+Change on 2026-12-23: ports that look different, markets, and other ships.
+- viewPlates() in index.html draws the walls and the ground of each world. setView() puts them on, and VIEWS has the colours of the lamps.
+- Two new characters in a floor's grid: a comma is floor with a roof, a tilde has neither floor nor wall and shows the view past a railing (openEdges()).
+  A letter gets a roof if the floor beside it has one, unless its place is in TALL in data.js. WALLED lists the places that need a wall behind them.
+- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners.
+- The shop step opens the shop with its own title and stock. Prices are the game's own.
+- A goto step can say at: a letter on the new floor. The crew arrives beside it (standBy()).
+- shipTraffic() moors two ships outside the walls and flies others past, on every floor of a story unless it has "traffic": false. A ship in a legend
+  with a model from SHIPS in data.js is another crew's ship, and only stands there.
+- A door with "stay": true never swings open. It is for doors whose bump event moves the crew to another floor.
+- holdPose() puts everybody's hips on the seat, whatever their size. Short legs hang, and long legs reach forward.

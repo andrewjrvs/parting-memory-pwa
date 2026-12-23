@@ -317,21 +317,22 @@ function vSystem(){
         btn('Add a jump gate',()=>{Y.bodies.push({id:Y.id+'-gate'+Date.now().toString(36),name:'Jump gate',port:'Jump gate',kind:'gate',r:11,period:20,color:'#b07aff',desc:'',stock:[]});dirty();render();},'alt'))));
 }
 function colorField(b){const i=h('input',{type:'color',style:'width:100%;height:40px;padding:0;border:1px solid var(--line);border-radius:4px;background:none'});i.value=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#9aa4b8';i.oninput=()=>{b.color=i.value;dirty();};return h('label',{class:'f'},h('span',{},'Colour'),i);}
-const kindOf=c=>c==='#'?'wall':c==='.'?'floor':F.legend[c]?F.legend[c].kind:'none';
+const kindOf=c=>c==='#'?'wall':c==='.'||c===','?'floor':c==='~'?'open':F.legend[c]?F.legend[c].kind:'none';
 function vFloor(){
   const W=Math.max(1,...F.grid.map(r=>r.length)),H=F.grid.length,size={w:W,h:H};
   F.grid=F.grid.map(r=>r.padEnd(W,'#'));
   const grid=h('div',{class:'grid',style:'grid-template-columns:repeat('+W+',30px)'});
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=F.grid[z][x],b=h('button',{class:'cell k-'+kindOf(c),'aria-label':'Column '+(x+1)+', row '+(z+1)+': '+(c==='#'?'wall':c==='.'?'floor':c)},c==='.'?'·':c);
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=F.grid[z][x],b=h('button',{class:'cell k-'+kindOf(c),'aria-label':'Column '+(x+1)+', row '+(z+1)+': '+(c==='#'?'wall':c==='.'?'floor':c===','?'floor with a roof':c==='~'?'open edge':c)},c==='.'?'·':c);
     b.onclick=()=>{F.grid[z]=F.grid[z].slice(0,x)+brush+F.grid[z].slice(x+1);b.textContent=brush==='.'?'·':brush;b.className='cell k-'+kindOf(brush);dirty();};grid.append(b);}
-  const brushes=h('div',{class:'row'},[['#','Wall'],['.','Floor'],...Object.keys(F.legend).map(c=>[c,c])].map(([c,l])=>{const b=h('button',{class:'brush k-'+kindOf(c)+(brush===c?' on':''),title:c.length===1&&l===c?describe(F.legend[c]):l},l);b.onclick=()=>{brush=c;render();};return b;}));
+  const brushes=h('div',{class:'row'},[['#','Wall'],['.','Floor'],[',','Floor with a roof'],['~','Open edge with a railing'],...Object.keys(F.legend).map(c=>[c,c])].map(([c,l])=>{const b=h('button',{class:'brush k-'+kindOf(c)+(brush===c?' on':''),title:c.length===1&&l===c?describe(F.legend[c]):l},l);b.onclick=()=>{brush=c;render();};return b;}));
   const free=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+*@!?$%&'].filter(c=>!F.legend[c]),add={c:free[0],kind:'prop'};
   view.replaceChildren(
     sect('Floor',fText(F,'name','Name'),fText(F,'desc','Description, shown when the crew arrives'),
       h('div',{class:'two'},fPick(F,'on','Where it is',[['','Not on a world'],...worlds()]),fBool(F,'locked','The crew cannot leave until an event moves them')),
+      fBool(F,'traffic','Other ships moored and flying past',true),
       fPick(F,'view','What is around it',[['','The usual for where it is'],...Object.entries(D.VIEWS)]),
       h('p',{class:'hint'},'A floor on a world can be reached by landing there. Put a ship object on a floor to let the crew lift off from it.')),
-    sect('Map',h('p',{class:'hint'},'Pick a brush, then tap tiles to paint. Painted: '+describe(F.legend[brush])+(brush==='#'?' (wall)':brush==='.'?' (open floor)':'')+'.'),brushes,h('div',{class:'gridwrap'},grid),
+    sect('Map',h('p',{class:'hint'},'Pick a brush, then tap tiles to paint. Painted: '+describe(F.legend[brush])+(brush==='#'?' (wall)':brush==='.'?' (open floor)':brush===','?' (floor with a roof)':brush==='~'?' (open edge: no floor, no wall, a railing and the view)':'')+'.'),brushes,h('div',{class:'gridwrap'},grid),
       h('div',{class:'row'},h('div',{style:'width:110px'},fText(size,'w','Width',{num:1})),h('div',{style:'width:110px'},fText(size,'h','Height',{num:1})),
         btn('Resize',()=>{const w=Math.min(40,Math.max(3,size.w|0)),hh=Math.min(40,Math.max(3,size.h|0));F.grid=Array.from({length:hh},(_,z)=>(F.grid[z]||'').slice(0,w).padEnd(w,'#'));dirty();render();},'alt'))),
     sect('Legend',h('p',{class:'hint'},'Each letter on the map stands for something. Events point at these letters. For a full-size ship, paint its letter on two tiles side by side.'),
@@ -342,9 +343,10 @@ function vFloor(){
         :L.kind==='prop'?[h('div',{class:'two'},fPick(L,'look','Object',Object.entries(D.PROPS),{re:1}),fText(L,'name','Name')),
             L.look==='person'?[(S.characters||[]).length||L.who?fPick(L,'who','Character',[['','Nobody in particular'],...castOpts()],{re:1}):null,L.who?null:h('div',{class:'three'},fPick(L,'race','Drawn as',[['','Default (Terran scientist)'],...RACEOPTS],{re:1}),L.race?fPick(L,'gender','Gender',[['f','Female'],['m','Male']]):null,L.race?fPick(L,'figure','Look',[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier']]):null),h('p',{class:'hint'},L.who?'This is one of the characters set up on the story page, so they look the same everywhere. Leave the name empty to use theirs.':'These people use the same models as the crew: pick a gender and one of the four looks.')]:null,
             L.look==='person'||L.look==='scenery'?[h('div',{class:'two'},fPick(L,'place',L.look==='person'?'What they are at':'What it is',[['',L.look==='person'?'Nothing, they just stand':'Pick one'],...Object.entries(D.PLACES)]),fPick(L,'dir','Faces',[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']],{num:1})),L.look==='person'?h('div',{class:'two'},fPick(L,'doing','Doing',[['','Whatever suits the place'],...Object.entries(D.DOING)]),h('p',{class:'hint'},(L.with||[]).length?'With '+L.with.length+' more, set in story.json.':'In story.json, "with" puts up to three others beside them.')):null]:null,
+            L.look==='ship'?[fPick(L,'model','Whose ship',[['','The crew\'s own ship'],...Object.entries(D.SHIPS)]),fPick(L,'dir','Points',[[0,'East, or north if painted down the map'],[2,'The other way']],{num:1})]:null,
             L.look==='crate'?[h('div',{class:'three'},fText(L.loot||(L.loot={}),'potions','Potions',{num:1}),fText(L.loot,'grenades','Grenades',{num:1}),fText(L.loot,'credits','Credits',{num:1})),fChips(L.loot,'items','Gear inside',Object.fromEntries(Object.entries(D.ITEMS).filter(([k])=>!(D.NOCRATE||[]).includes(k))))]:null]
         :L.kind==='terminal'?[h('div',{class:'two'},fText(L,'name','Name'),fText(L,'action','Label of its own action',{ph:'for example: Open the locker'})),fText(L,'rating','Lock on its own action: Hacking needed, 0 for none',{num:1}),h('p',{class:'hint'},'A wall terminal is a wall tile with a screen: paint it where a wall faces open floor. The crew walks into it to read messages and use the bank. To make it do something of its own, add an event that runs when the crew uses this terminal\'s action; the button only shows while such an event can run.')]
-        :L.kind==='door'?[fText(L,'name','Name'),h('div',{class:'two'},fBool(L,'locked','Starts locked'),fText(L,'flag','Unlocks by itself when this flag is on')),fText(L,'rating','Hacking needed to open it, 0 if it cannot be hacked',{num:1}),h('p',{class:'hint'},'An unlocked door opens when the crew walks into it. A locked one stays shut until its flag is on, an event unlocks it, or someone hacks it. An easy lock is 10 and a military one is 80. New crew can reach 30. Closed doors block the way in battles too.')]
+        :L.kind==='door'?[fText(L,'name','Name'),h('div',{class:'two'},fBool(L,'locked','Starts locked'),fText(L,'flag','Unlocks by itself when this flag is on')),fBool(L,'stay','Never opens by itself: an event takes the crew through'),fText(L,'rating','Hacking needed to open it, 0 if it cannot be hacked',{num:1}),h('p',{class:'hint'},'An unlocked door opens when the crew walks into it. A locked one stays shut until its flag is on, an event unlocks it, or someone hacks it. An easy lock is 10 and a military one is 80. New crew can reach 30. Closed doors block the way in battles too.')]
         :L.kind==='foes'?[fText(L,'title','Title shown before the fight'),fChips(L,'group','Enemies',D.FOES),fBool(L,'boss','Boss'),fBool(L,'fists','Fist fight: nobody uses weapons or grenades'),fAllies(L,'Characters who fight beside the crew')]
         :fText(L,'note','Note to yourself'));}),
       h('div',{class:'row'},h('div',{style:'width:90px'},fPick(add,'c','Letter',free.map(c=>[c,c]))),h('div',{style:'width:170px'},fPick(add,'kind','What it is',Object.entries(D.KINDS))),
@@ -354,8 +356,9 @@ function stepFields(s){
   const def=D.STEPS[s.t];if(!def)return h('p',{class:'warn'},'Unknown step type: '+s.t);
   return def.f.map(([k,type,label])=>{
     if(type==='text')return fText(s,k,label);if(type==='long')return fText(s,k,label,{long:1});if(type==='num')return fText(s,k,label,{num:1});
-    if(type==='bool')return fBool(s,k,label,k==='value');if(type==='foes')return fChips(s,k,label,D.FOES);if(type==='items')return fChips(s,k,label,D.ITEMS);
+    if(type==='bool')return fBool(s,k,label,k==='value');if(type==='foes')return fChips(s,k,label,D.FOES);if(type==='items')return fChips(s,k,label,D.ITEMS);if(type==='stock')return fChips(s,k,label,D.SHOP);
     if(type==='floor')return fPick(s,k,label,(s.t==='goto'?[]:[['','The floor the crew is on']]).concat(floorOpts()),{re:1});
+    if(type==='spot')return fPick(s,k,label,[['','The start tile']].concat(letters(s.floor)));
     if(type==='letter')return fPick(s,k,label,letters(s.floor||E.floor));
     if(type==='goal')return fPick(s,k,label,C.goals.map(g=>[g.id,g.text||g.id]));
     if(type==='body')return fPick(s,k,label,(s.t==='space'?[['','The world the floor is on']]:[]).concat(worlds()));
@@ -397,7 +400,7 @@ function check(st){
     if(c.system&&!sIds.includes(c.system))out.push(name+' is set in a star system that does not exist.');
     if(!c.goals.length)out.push(name+' has no goals, so the goal line will be empty.');
     for(const f of c.floors){const fn=name+', floor "'+(f.name||f.id)+'"',used={};
-      for(const r of f.grid)for(const ch of r)if(ch!=='#'&&ch!=='.')used[ch]=1;
+      for(const r of f.grid)for(const ch of r)if(!'#.,~'.includes(ch))used[ch]=1;
       for(const ch in used)if(!f.legend[ch])out.push(fn+' uses the letter '+ch+' on the map but it is not in the legend.');
       for(const ch in f.legend){all[ch]=1;const L=f.legend[ch];if(!used[ch])out.push(fn+': the legend letter '+ch+' is not painted anywhere on the map.');if(L.kind==='foes'&&!(L.group||[]).length)out.push(fn+': enemies '+ch+' have nobody in the group.');}
       if(!Object.keys(f.legend).some(ch=>f.legend[ch].kind==='start'&&used[ch]))out.push(fn+' has no start tile, so the crew will appear in the top-left corner.');
@@ -414,6 +417,7 @@ function check(st){
         if((s.t==='fight'||s.t==='spawn')&&!(s.group||[]).length)out.push(sn+' has no enemies.');
         if((s.t==='spawn'&&!all[s.at])||(s.t==='remove'&&!all[s.key]))out.push(sn+' points at a letter that is not in any legend.');
         if(s.floor&&!fIds.includes(s.floor))out.push(sn+' points at a floor that does not exist.');
+        if(s.t==='goto'&&s.at&&!((c.floors.find(f=>f.id===s.floor)||{}).legend||{})[s.at])out.push(sn+' arrives beside a letter that is not on that floor.');
         if(s.t==='goto'&&!s.floor)out.push(sn+' does not say which floor.');
         if(s.t==='goal'&&!gIds.includes(s.id))out.push(sn+' points at a goal that does not exist.');
         if(s.t==='chapter'&&!chIds.includes(s.id))out.push(sn+' points at an act that does not exist.');

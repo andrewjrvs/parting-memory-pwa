@@ -157,6 +157,7 @@ function problems(st){
     (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>join(s,an+', event '+(i+1)+', step '+(j+1))));}
   for(const c of list(st.characters)){const w=obj(c.combat)&&c.combat.weapon;if(w&&!has(D.ALLYARMS,w))out.push('The character "'+(c.name||c.id)+'" fights with "'+w+'", which is not a weapon they can use, so they get the blaster pistol.');}
   for(const c of st.chapters)(c.events||[]).forEach((e,i)=>{const en='Act "'+(c.title||c.id)+'", event '+(i+1);need(e,en);(e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);need(s,sn);
+    if(s.t==='shop'){const no=wants(s.stock||[]).filter(x=>!has(D.SHOP,x));if(no.length||!wants(s.stock||[]).length)out.push(sn+' opens a shop that sells '+(no.length?'"'+no.join('", "')+'", which the game does not have.':'nothing.'));}
     if(s.t==='value'&&!vs.has(s.id))out.push(sn+' changes a global value that does not exist.');
     if(s.t==='choice')for(const o of list(s.options)){if(!o)continue;const an=sn+', answer "'+(o.label||'')+'"';need(o,an);for(const k in obj(o.add)?o.add:{})if(!vs.has(k))out.push(an+' changes the global value "'+k+'", which does not exist.');}});});
   return out;
