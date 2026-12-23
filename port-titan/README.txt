@@ -285,6 +285,15 @@ Change on 2026-12-23: nobles, for people in a story.
 - The four Mercurian clerks were redone the same way, from the Terran clerk-m, clerk-f and clerk2-m and the Martian clerk2-f, with -legs for the trousers and
   -dab for the glasses, eyes, ties and badges.
 
+Change on 2026-12-23: soldiers of a common army, for any story.
+- Every origin's pack has two more models: trooper-m and trooper-f (figure 9), all in one uniform: crimson beret, pale gray suit, charcoal breastplate with
+  a crimson stripe. It carries no emblem, so any story can use it. An act dresses its enemies in it with
+  "foeLooks": {"trooper": {"race": "terran", "gender": "m", "figure": 9}}. The clerks' notes above say how to add another look.
+- They were made like the clerks. tools/evengray.py then took the tint out of the gray cloth, so that it is the same gray on everyone. The Neptunians also
+  went through navy.py with .42, and the Holos only through onehue.py 172 186 212.
+- The Mercurians are the two Terrans, rebuilt out of small cubes and painted by tools/cubetrooper.py. It knows only this uniform; cubes.py is the general tool.
+- tools/ring.py with -up .04 gave the two Saturnians their head ring, just under the beret, as the last step.
+
 Change on 2026-12-23: every Saturnian has a ring round the head.
 - The two scientists were made with one. tools/ring.py put the same ring on the other fourteen in packs/saturnians and on the Saturnian captain in packs/foes.
 - A new Saturnian needs it too: python3 tools/ring.py packs/saturnians/NAME.gltf.json as the last step, then raise the pack's revision. It makes room
