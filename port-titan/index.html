@@ -598,13 +598,14 @@ const packPick=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]||null;
 const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&(PACKS[h.pack].chars[h.char].img||PACKS[h.pack].chars[h.char].gltf)?PACKS[h.pack].chars[h.char]:null;
 const firstPackChar=()=>{for(const id in PACKS)for(const c in PACKS[id].chars)if(PACKS[id].chars[c].img||PACKS[id].chars[c].gltf||PACKS[id].chars[c].lazy)return[id,c];return null;};
 // Look 1 to 4 for every origin: generic, engineer, scientist, soldier. The generic model files are named colonist.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'];
+// Looks 5 and 6 are office clerks for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
+const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
 // Drones and mechs have models of their own, in packs/foes: char in FOES names the one in its pack.json.
 const isDrone=k=>!!FOES[k]&&FOES[k].model==='drone',isBeast=k=>!!FOES[k]&&FOES[k].model==='beast',isMachine=k=>!!FOES[k]&&FOES[k].model!=='soldier'&&!isBeast(k);
-function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}const id=d&&MODEL_PACK[d.race];if(!id)return;const look=MARS_LOOKS[clamp(d.look|0,0,3)],g=d.gender==='m'?'m':'f',P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
+function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}const id=d&&MODEL_PACK[d.race];if(!id)return;const look=MARS_LOOKS[clamp(d.look|0,0,LAST_LOOK)],g=d.gender==='m'?'m':'f',P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
 // A character of any origin can use a model the player uploaded instead: h.custom holds its id. PACKS.own lists the uploads,
 // each read from this browser's storage the first time it is drawn. If it is not there (a save moved to another device,
 // or a deleted upload), the character goes back to its origin and look.
@@ -624,7 +625,7 @@ async function loadTale(c){
 function castOf(id){
   const c=id&&STORY&&Array.isArray(STORY.characters)&&STORY.characters.find(x=>x&&x.id===id);if(!c)return null;
   const now=run&&run.looks&&Object.prototype.hasOwnProperty.call(run.looks,id)?run.looks[id]:c.model,m=now&&Array.isArray(STORY.models)?STORY.models.find(x=>x&&x.id===now):null;
-  return{who:id,called:c.name||'',race:MODEL_PACK[c.race]?c.race:'terran',gender:c.gender==='m'?'m':'f',look:clamp((c.figure|0)-1,0,3),tale:m&&m.key?taleId(m):''};
+  return{who:id,called:c.name||'',race:MODEL_PACK[c.race]?c.race:'terran',gender:c.gender==='m'?'m':'f',look:clamp((c.figure|0)-1,0,LAST_LOOK),tale:m&&m.key?taleId(m):''};
 }
 const rigged=h=>!!(h&&(h.foe||storyModel(h)||ownModel(h)||MODEL_PACK[h.race]));
 function buildPack(h){
@@ -1284,7 +1285,7 @@ function buildLoading(h){
 const loadRingGeo=new THREE.TorusGeometry(.34,.014,6,40);
 function buildHero(h){
   if(rigged(h)){ensurePack(h);if(packChar(h))return PACKS[h.pack].type==='skin'?buildSkin(h):PACKS[h.pack].type==='model'?buildModel(h):buildPack(h);return buildLoading(h);}
-  const T=RACES[h.race],L=LOOKS[h.look||0],g=new THREE.Group(),mats=[];
+  const T=RACES[h.race],L=LOOKS[(h.look||0)%4],g=new THREE.Group(),mats=[];
   const mk=c=>{const m=lam(c);mats.push(m);return m;};
   const suit=mk(L.suit),skin=mk(T.skin),dark=mk(0x20242e),hair=mk(L.hair),acc=bas(L.acc);
   const fem=h.gender==='f',bulk=T.bulk||1,wide=(fem?.44:.54)*bulk,hy=.2;
@@ -1313,7 +1314,7 @@ function foeLook(kind,fists=fistFight){
   const ch=STORY&&run&&STORY.chapters.find(c=>c.id===run.chapter),F=FOES[kind];let L=ch&&ch.foeLooks&&ch.foeLooks[kind];if(!F)return null;if(F.look&&!(L&&(L.race||L.who)))L=F.look;const bare=isBare(kind,fists);
   const cast=L&&castOf(L.who);if(cast)return Object.assign(cast,{bare,weapon:kind==='marksman'?'rifle':F.rng<=1?'saber':'pistol',still:true});
   if(!L||!MODEL_PACK[L.race])return F.char?{race:F.race||'',foe:F.char,bare,unarmed:!F.captain,weapon:F.rng<=1?'saber':'pistol',still:true}:null;
-  return{bare,race:L.race,gender:L.gender==='m'?'m':'f',look:clamp((L.figure|0)-1,0,3),weapon:kind==='marksman'?'rifle':F.rng<=1?'saber':'pistol',still:true};
+  return{bare,race:L.race,gender:L.gender==='m'?'m':'f',look:clamp((L.figure|0)-1,0,LAST_LOOK),weapon:kind==='marksman'?'rifle':F.rng<=1?'saber':'pistol',still:true};
 }
 function buildFoe(kind,fists=fistFight){
   const F=FOES[kind],g=new THREE.Group(),mats=[];let arms=[];
@@ -1627,7 +1628,7 @@ function placeMesh(c,p){
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
-    const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,3)},{unarmed:true,calm:true});
+    const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true});
     const put=()=>{g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');holdPose(b,doing,g,up==null?.66:.56);};put();
     const ld=needChar(as());if(ld)ld.then(ok=>{if(ok&&c.parent)put();});if(castOf(who.who))redo.push(put);
     // someone on their feet looks up when the crew comes close
@@ -1646,7 +1647,7 @@ function propMesh(p){
   else if(p.type==='sci'||p.type==='person'){
     // A person can be drawn as one of the bundled character models: race, gender and figure (look 1 to 4) in the floor legend.
     // Or as one of the story's characters: who. That is looked up each time, since a story can change a character's look.
-    const whoNow=()=>castOf(p.who)?Object.assign(castOf(p.who),{unarmed:true}):MODEL_PACK[p.race]?{race:p.race,gender:p.gender==='m'?'m':'f',look:clamp((p.figure|0)-1,0,3),unarmed:true}:{race:'terran',gender:'f',look:2,unarmed:true};
+    const whoNow=()=>castOf(p.who)?Object.assign(castOf(p.who),{unarmed:true}):MODEL_PACK[p.race]?{race:p.race,gender:p.gender==='m'?'m':'f',look:clamp((p.figure|0)-1,0,LAST_LOOK),unarmed:true}:{race:'terran',gender:'f',look:2,unarmed:true};
     let who=whoNow();const put=()=>{c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');};put();
     const ld=needChar(who);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});c.userData.face=true;
     c.userData.recast=()=>{who=whoNow();put();};}

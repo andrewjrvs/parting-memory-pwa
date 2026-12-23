@@ -235,9 +235,29 @@ Change on 2026-12-23: ports that look different, markets, and other ships.
 - holdPose() puts everybody's hips on the seat, whatever their size. Short legs hang, and long legs reach forward.
 
 Change on 2026-12-23: animals as enemies.
-- Three new types in FOES, for any fight in any story: dog (Mine dog), mole (Giant mole) and rabbit (Horned rabbit). They have model 'beast' (isBeast()):
+- Three new types in FOES, for any fight in any story: dog (Wild dog), mole (Giant mole) and rabbit (Horned rabbit). They have model 'beast' (isBeast()):
   they bite, claw and gore up close, cannot be talked into leaving, are not machines, and fight as usual in a fist fight. Random fights do not use them.
 - packs/foes holds their models, generated in Tripo and rigged there as quadrupeds. They have no person's skeleton, so they bring their own clips
   (wait, ready_swing, walk, run, attack_swing, hit, down), written by tools/beast.py from poses in that file: where the body is and where each paw stands.
 - To prepare one: node tools/foe_prep.mjs in.glb p.glb 14000 0, then tools/beast.py p.glb b.glb dog -35 (the mole needs no angle; the rabbit took 12000 triangles and
   rabbit -30 bone_9:60:-8, which straightens its head and horn), then tools/turn.py, then tools/glbpack.py.
+
+Change on 2026-12-23: office clerks, for people in a story.
+- Every origin's pack has four more models: clerk-m and clerk-f (figure 5, waistcoat) and clerk2-m and clerk2-f (figure 6, cardigan or jacket).
+  A story names them by race, gender and figure, like any other look. The editor lists them as "5 Clerk" and "6 Clerk, second".
+- The crew screen still offers four looks (LOOK_NAMES). LAST_LOOK in index.html is the highest look a story can use. To add another: a name in
+  MARS_LOOKS, the models and pack.json lines in every pack, the limit in readCast() in stories.js, and FIGURES in editor.html.
+- They came from Tripo as rigged .glb files without animations and went through tools/tripo_unpack.mjs, turn.py and glbpack.py. The four Neptunians
+  also went through navy.py with .6, and the lime Holo through onehue.py. They borrow the shared clips named in pack.json.
+- The model needs a gap between its legs. Where the trousers touch, they stay joined and stretch when the clerk sits down.
+
+Change on 2026-12-23: every world of Act 2 of Brotherhood reworked.
+- Surprise fights: a floor's "wild" lists groups that find the crew as they walk (wildHere() in index.html). How many have been met is saved in run.wild.
+- Views for inner floors: mine, archive and garden. A view's "home" says whose ships fly past, "roof" is the colour of the ceiling, and "dark" leaves out the ceiling lights.
+- "height" on a floor raises its walls and ceiling. 7 is a ballroom.
+- New places: banquet, piano, cart, crystals, rocks, burrow, roses, window, spar, ropes, corner and barrier. Those in OVER in data.js (chandelier, carpet, ringmat, flood) go on a
+  "mark" in the legend: they are overhead or underfoot, so nobody bumps into them. A mark with "roof": true has a ceiling.
+- Windows side by side make one counter. dance takes one or two couples. In spar two people fight without end.
+- bake() draws a place made of many boxes as one shape for each colour. Only places that stand still, and have no moving part, may be in BAKE.
+- The step stay leaves the last one in the crew of an origin behind (leaveBehind()), and rejoin brings them back, as does flying off or a new act. They wait in run.away.
+- The step lock also shuts a door that has been opened.

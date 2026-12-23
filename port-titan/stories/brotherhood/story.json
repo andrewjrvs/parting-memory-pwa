@@ -4182,7 +4182,7 @@
        "look": "person",
        "race": "holo",
        "gender": "m",
-       "figure": 5,
+       "figure": 6,
        "place": "window",
        "dir": 2,
        "name": "Window Five",
@@ -8315,7 +8315,7 @@
       {
        "t": "say",
        "title": "Window Three",
-       "text": "\"Lost property,\" says Window Three. She has a very low voice and a very large hat, which isn't hers. \"Is it yours?\" she asks hopefully."
+       "text": "\"Lost property,\" says Window Three. She has a very low voice, and four umbrellas, a trombone and a left boot. \"Yours?\" she asks hopefully."
       }
      ],
      "floor": "records"
@@ -8327,7 +8327,7 @@
       {
        "t": "say",
        "title": "Window Five",
-       "text": "\"Births, marriages and updates,\" says the Holo at Window Five. \"I have done all three. The updates were the most emotional.\""
+       "text": "\"Births, marriages and updates,\" says the big orange Holo at Window Five. \"I have done all three. The updates were the most emotional.\""
       }
      ],
      "floor": "records"
@@ -8351,7 +8351,7 @@
       {
        "t": "say",
        "title": "Window Eight",
-       "text": "\"Weights and measures,\" says the enormous man behind Window Eight. He looks you over. \"You're all fine,\" he says kindly."
+       "text": "\"Weights and measures,\" says the very wide man behind Window Eight. He looks you over. \"You're all fine,\" he says kindly."
       }
      ],
      "floor": "records"
