@@ -1,9 +1,10 @@
 # Rebuilds a rigged one-mesh .glb out of small cubes, so that an ordinary model matches the first Mercurians. The skeleton stays.
-#   python3 cubes.py in.glb out.glb [-body .02] [-head .0145] [-paint "r,g,b>r,g,b;..."] [-skin "..."] [-neck .85] [-hair y,z,r,g,b] [-mane y,z] [-dab "x,y,z,radius,r,g,b;..."] [-show]     (then gown.py, hair.py, glbpack.py)
+#   python3 cubes.py in.glb out.glb [-body .02] [-head .0145] [-paint "r,g,b>r,g,b;..."] [-legs "y;r,g,b>r,g,b;..."] [-skin "..."] [-neck .85] [-hair y,z,r,g,b] [-mane y,z] [-dab "x,y,z,radius,r,g,b;..."] [-show]     (then gown.py, hair.py, glbpack.py)
 # -body and -head are the sizes of the cubes on the body, and on the head and hands, for a model about 1 unit tall.
 # -paint gives the colours: each cube takes the pair whose first colour is nearest to the model's own there, and is painted the second.
 # -skin is the same for the head and hands alone. -hair paints the head above y and behind z, except gold and
-# red. -mane says that grey or white above y and behind z is long hair, and takes the -skin colours. -dab paints the cubes around a point, for eyes; z 9 means the front of the face there. -neck is where the head starts.
+# red. -mane says that grey or white above y and behind z is long hair, and takes the -skin colours. -dab paints the cubes around a point, for eyes; z 9 means the front of the face there,
+# and z 8 means the front cubes whose middles lie within the radius seen from the front, for glasses and badges. -legs "y;pairs" gives other pairs for the body below y. -neck is where the head starts.
 # -show prints the model's main colours by region, to write the pairs from.
 import sys,json,struct,io,numpy as np
 from PIL import Image
@@ -37,8 +38,9 @@ if '-show' in sys.argv:
         s=rng.permutation(np.nonzero(m)[0])[:20000];c,l=kmeans2(C[s],9,seed=1,minit='++');print(nm,*['%d,%d,%d:%d%%'%(*c[k],100*(l==k).mean()) for k in np.argsort(-np.bincount(l,minlength=9))])
 # --- paint: the vote of the points on each cube's face decides, so that small dark or bright marks are not washed out
 read=lambda k:[[[float(x) for x in c.split(',')] for c in p.split('>')] for p in opt(k,'').split(';') if p]
-cloth,skin=read('-paint'),read('-skin');pairs=cloth+skin;Z=np.array([p[1] for p in pairs]);pick=np.zeros(len(C),int)
+cloth,skin=read('-paint'),read('-skin');low,_,k=opt('-legs','').partition(';');legs=[[[float(x) for x in c.split(',')] for c in p.split('>')] for p in k.split(';') if p];pairs=cloth+skin+legs;Z=np.array([p[1] for p in pairs]);pick=np.zeros(len(C),int)
 if cloth:pick=cKDTree([p[0] for p in cloth]).query(C)[1]
+if legs:m=S[:,1]<float(low);pick[m]=len(cloth+skin)+cKDTree([p[0] for p in legs]).query(C[m])[1]
 if skin:
     m=head|hand;b=[float(x) for x in opt('-mane','').split(',') if x]
     if b:m|=(S[:,1]>b[0])&(S[:,2]<b[1])&(np.abs(S[:,0]-jp[ix['Hips'],0])<.12)&(np.ptp(C,1)<50)
@@ -47,6 +49,7 @@ hair=[float(x) for x in opt('-hair','').split(',') if x]
 dabs=[[float(x) for x in d.split(',')] for d in opt('-dab','').split(';') if d]
 for b in dabs:
     if b[2]==9:b[2]=S[(np.hypot(S[:,0]-b[0],S[:,1]-b[1])<.008),2].max()-SH/2
+front=lambda b:S[np.hypot(S[:,0]-b[0],S[:,1]-b[1])<.008,2].max(initial=-9)
 D=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])
 Q=[np.array(q) for q in([[1,0,0],[1,1,0],[1,1,1],[1,0,1]],[[0,0,1],[0,1,1],[0,1,0],[0,0,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]])]
 OV=[];ON=[];OC=[];OW=[];corners=np.array([[a,b,d] for a in(0,1) for b in(0,1) for d in(0,1)])
@@ -68,7 +71,7 @@ for nm,sel,s in(('head',head,SH),('hands',hand,SH*.8),('body',~head&~hand,SB)):
         else:col=(C[sel][k]*w[...,None]).sum(1)
         mid=(cl+lo+.5)*s+org
         if hair and nm=='head':col[((mid[:,1]>hair[0])|(mid[:,2]<hair[1]))&(col[:,0]<=col[:,2]+30)]=hair[2:]
-        for b in dabs:col[np.linalg.norm(mid-b[:3],axis=1)<b[3]]=b[4:]
+        for b in dabs:col[(np.hypot(mid[:,0]-b[0],mid[:,1]-b[1])<b[3])&(mid[:,2]>front(b)-1.6*s) if b[2]==8 else np.linalg.norm(mid-b[:3],axis=1)<b[3]]=b[4:]
         cr=(cl[:,None]+Q[d]);OV.append(((cr+lo)*s+org).reshape(-1,3));ON.append(np.repeat(D[d][None],len(cl)*4,0));OC.append(col*tint[tuple(cl.T)][:,None]);OW.append(acc[np.searchsorted(cu,key(cr.reshape(-1,3),np.repeat(leg_[m],4)))])
     print(nm,'cubes',len(cell))
 V=np.concatenate(OV);N=np.concatenate(ON);C=np.concatenate(OC);W=np.concatenate(OW);nf=len(C)

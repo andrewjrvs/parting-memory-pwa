@@ -282,6 +282,8 @@ Change on 2026-12-23: nobles, for people in a story.
 - Seated, the hem of a gown goes through the floor.
 - The Mercurian nobles are ordinary smooth models that tools/cubes.py rebuilt out of small cubes, in the sizes and colours of the first Mercurians. Asking
   Tripo for voxels gives big square heads that do not match them. The gowned one then went through gown.py -top .62 and hair.py -clear -back -split -mid.
+- The four Mercurian clerks were redone the same way, from the Terran clerk-m, clerk-f and clerk2-m and the Martian clerk2-f, with -legs for the trousers and
+  -dab for the glasses, eyes, ties and badges.
 
 Change on 2026-12-23: soldiers of a common army, for any story.
 - Every origin's pack has two more models: trooper-m and trooper-f (figure 9), all in one uniform: crimson beret, pale gray suit, charcoal breastplate with
