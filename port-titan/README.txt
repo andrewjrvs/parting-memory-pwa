@@ -262,6 +262,14 @@ Change on 2026-12-23: every world of Act 2 of Brotherhood reworked.
 - The step stay leaves the last one in the crew of an origin behind (leaveBehind()), and rejoin brings them back, as does flying off or a new act. They wait in run.away.
 - The step lock also shuts a door that has been opened.
 
+Change on 2026-12-23: a model viewer on the wall terminals.
+- A story with "modelViewer": true has "Model viewer" in the menu of every wall terminal (openTerminal()). The demo world has it. In the editor it is a
+  checkbox under Story. Saved games hold their own copy of the story, so it only shows in games started after the story was updated.
+- It shows every character, enemy, ship and weapon, the current story's own models and the player's uploads, one at a time, and plays each animation.
+- viewList() makes the list from MARS_LOOKS, the pack.json files, FOES, SHIPS and WEAPONS, so new models appear in it without any change.
+- Models download when they are shown. VIEW_KEEP is how many stay in memory, not counting those the game had already loaded.
+- demo() in buildModel() plays one certain clip. The viewer runs its own figure's animation in viewFrame(), and the world stands still behind it.
+
 Change on 2026-12-23: nobles, for people in a story.
 - Every origin's pack has four more models: noble-m and noble-f (figure 7, court jacket and trousers), noble2-m (figure 8, dress uniform) and noble2-f
   (figure 8, a ball gown). No story uses them yet. The clerks' notes above say how to add another look.

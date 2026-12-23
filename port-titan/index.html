@@ -288,6 +288,47 @@ body.shipfight #bottom,body.shipfight #map{display:none}
   <div id="tmText"></div>
   <div id="tmBtns"></div>
 </div>
+<style>
+/* The model viewer: the turntable fills the screen, and the controls sit under it, or beside it on a phone held sideways. */
+#viewer{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column}
+#viewer[hidden]{display:none}
+body.viewer #hud{display:none}
+#vwStage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
+#vwStage:active{cursor:grabbing}
+#vwTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#vwTop h2{margin:0;font-family:var(--display);font-size:20px;line-height:1.2;text-shadow:0 1px 6px #000}
+#vwTop small{display:block;font:500 14px/1.4 var(--body);opacity:.85;font-variant-numeric:tabular-nums}
+#vwTop button{pointer-events:auto;flex:none;background:var(--panel)}
+#vwMsg{position:absolute;left:16px;right:16px;bottom:12px;text-align:center;font-size:15px;text-shadow:0 1px 4px #000;pointer-events:none}
+#vwMsg button{pointer-events:auto;margin-left:10px;background:var(--panel)}
+#vwBar{display:grid;gap:8px;padding:10px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:rgba(7,10,20,.94);border-top:1px solid var(--line)}
+#vwBar button,#vwBar select{min-height:44px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-weight:700;font-size:15px;padding:0 14px}
+#vwBar button:active{background:rgba(79,224,255,.35)}
+#vwBar button[aria-pressed=true]{border-color:var(--amber);background:rgba(255,176,58,.26)}
+#vwPick{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:6px}
+#vwPick button{padding:0;display:grid;place-items:center}
+#vwPick svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#vwPick select{width:100%;text-overflow:ellipsis}
+#vwMoves{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;min-height:44px;align-items:center;font-size:15px}
+#vwMoves::-webkit-scrollbar{display:none}
+#vwMoves button{flex:none}
+#vwOpts{display:flex;flex-wrap:wrap;gap:6px}
+#vwOpts select{flex:1 1 100px;min-width:0}
+#vwOpts button{flex:1 1 auto}
+#vwOpts [hidden]{display:none}
+@media (orientation:landscape) and (max-height:560px){#viewer{flex-direction:row}#vwBar{width:min(46vw,400px);align-content:center;border-top:0;border-left:1px solid var(--line);padding-left:12px}#vwMoves{flex-wrap:wrap;max-height:148px;overflow:hidden auto;touch-action:pan-y}}
+</style>
+<div id="viewer" role="dialog" aria-label="Model viewer" hidden>
+  <div id="vwStage">
+    <div id="vwTop"><h2><span id="vwName"></span><small id="vwCount"></small></h2><button class="mini" id="vwClose">Close</button></div>
+    <div id="vwMsg" role="status"></div>
+  </div>
+  <div id="vwBar">
+    <div id="vwPick"><button id="vwPrev" aria-label="Previous model"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><select id="vwList" aria-label="Model"></select><button id="vwNext" aria-label="Next model"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="vwMoves" role="group" aria-label="Animation"></div>
+    <div id="vwOpts"><select id="vwArm" aria-label="In hand"></select><button id="vwSpin" aria-pressed="false">Spin</button><button id="vwSlow" aria-pressed="false" aria-label="Slow motion">Slow</button><button id="vwPause" aria-pressed="false">Pause</button></div>
+  </div>
+</div>
 <div class="screen mid" id="story" hidden>
   <img id="stPic" alt="" hidden>
   <h2 id="stTitle"></h2>
@@ -1189,6 +1230,8 @@ function buildModel(h){
     if(name==='walk'){const list=find('walk');if(list&&!shot){const isRun=k=>/run|jog|sprint/i.test(k.name);play(list.find(k=>isRun(k)===run)||list[0],'loop');}return;}
     const list=find(name);if(!list)return;if(name==='down')isDown=true;const clip=list[Math.floor(Math.random()*list.length)];if(name==='attack_shoot'&&!clip.built)kick=0;play(clip,'once');
   };
+  // The model viewer asks for one certain clip of an action (k). after is the stance to go back to when it is over.
+  const demo=(clip,k,after)=>{isDown=false;cyc=null;want=after||'wait';if(k==='attack_shoot'&&!clip.built)kick=0;play(clip,STANCE[k]||k==='walk'?'loop':'once');if(k==='down')shot=null;};
   let wl=0,hw=0,kick=9;const brace={ready_gun:1,attack_shoot:1,ready_swing:1,attack_swing:1};
   // Shooting: the clip bows the head, so the neck and head are turned back up to level while it plays,
   // and each shot kicks the chest, forearm and hand back a little (RECOIL, in degrees) and lets them settle.
@@ -1218,7 +1261,7 @@ function buildModel(h){
     if(k>.01){turnW(fore,side,-RECOIL.forearm*k*Math.PI/180);turnW(hand,side,-RECOIL.hand*k*Math.PI/180);}};
   const keyOf=clip=>{for(const k in C)if(C[k].includes(clip))return k;return '';};
   rest();mixers.push({mixer,g,idle:0,after});
-  return{g,mats,arms:[],pose};
+  return{g,mats,arms:[],pose,demo};
 }
 async function registerPack(def,srcOf){
   if(def&&def.format==='port-titan-character-pack'&&def.type==='model'){
@@ -1937,8 +1980,9 @@ async function openTerminal(p){
   for(;;){
     const n=unread(),act=p.letter&&findEvent('terminal',p.letter);
     const pick=await termScreen(name,['Port network, public access.',n?(n===1?'You have 1 unread message.':'You have '+n+' unread messages.'):{dim:'No unread messages.'}],
-      [['Messages'+(n?' ('+n+' new)':''),'mail'],['Bank account','bank'],['Send a message','send']].concat(act?[[(p.action||'Use this terminal')+(p.rating?' (lock '+p.rating+')':''),'act']]:[]).concat([['Log off','off']]));
+      [['Messages'+(n?' ('+n+' new)':''),'mail'],['Bank account','bank'],['Send a message','send']].concat(act?[[(p.action||'Use this terminal')+(p.rating?' (lock '+p.rating+')':''),'act']]:[]).concat(STORY.modelViewer?[['Model viewer','models']]:[]).concat([['Log off','off']]));
     if(pick==='off')break;
+    if(pick==='models'){$('term').hidden=true;await openViewer();continue;}
     if(pick==='mail'){
       for(;;){const list=inbox().slice().reverse();
         const m=await termScreen('Messages',list.length?[{dim:'Newest first. Unread messages are marked with a dot.'}]:[{dim:'Your inbox is empty.'}],list.map(m=>[(m.read?'':'● ')+(m.from||'Unknown')+': '+(m.subject||'No subject'),m]).concat([['Back','back']]));
@@ -2780,6 +2824,132 @@ $('ownDel').onclick=async()=>{const b=$('ownDel'),id=draft[sel].custom;if(b.data
 $('rollBtn').onclick=()=>{initAudio();sfx.pick();draft[sel].base=roll();drawForm();};
 $('skBtn').onclick=()=>openSkills(draft[sel],false);
 $('editBtn').onclick=()=>openCoder(draft[sel]);$('create').addEventListener('scroll',fitStage,{passive:true});
+/* ---------- model viewer ---------- */
+// A program on the wall terminals of a story with "modelViewer": true. It shows every model the game can draw, one at a time, and plays its animations.
+// The list is made from the packs and from FOES, SHIPS and WEAPONS each time it opens, so a new model is in it without any change here.
+// A model downloads when it is shown. The last few stay in memory, and the older ones that only the viewer has used are let go.
+const VIEW_ACTS={wait:'Stand',walk:'Walk',ready_gun:'Aim',attack_shoot:'Shoot',attack_throw:'Throw',ready_swing:'Ready to strike',attack_swing:'Strike',ready_fists:'Fists up',attack_punch:'Punch',attack_kick:'Kick',hit:'Take a hit',down:'Fall',celebrate:'Celebrate'};
+const VIEW_AFTER={attack_shoot:'ready_gun',attack_swing:'ready_swing',attack_punch:'ready_fists',attack_kick:'ready_fists'};
+const VIEW_KEEP=4;
+const VW={list:[],i:0,arm:'pistol',move:'wait/',moves:[],b:null,mix:[],mine:[],ask:0,yaw:.5,pitch:.12,zoom:1,up:0,spin:false,slow:false,pause:false,turn:0,again:0,box:{y:.95,h:2.2,w:.9},scene:null,done:null};
+const vCam=new THREE.PerspectiveCamera(30,1,.02,900);
+const armed=e=>!!(e.h&&!e.h.foe);
+function viewList(){
+  const out=[],put=(group,name,o)=>out.push(Object.assign({group,name},o)),each=(id,fn)=>{if(PACKS[id])Object.values(PACKS[id].chars).forEach(fn);};
+  for(const race of Object.keys(PT_DATA.ORIGINS))each(MODEL_PACK[race],c=>{const m=/^(.+)-([mf])$/.exec(c.id),look=m?MARS_LOOKS.indexOf(m[1]):-1;if(look>=0)put(PT_DATA.ORIGINS[race],c.name,{h:{race,gender:m[2],look}});});
+  const foes=[];each('foes',c=>{const kind=Object.keys(FOES).find(k=>FOES[k].char===c.id),F=FOES[kind];if(F)foes.push([F.captain?'Captains':F.model==='beast'?'Animals':'Drones and mechs',c.name,{kind,h:{race:F.race||'terran',foe:c.id,bare:isBare(kind,false),unarmed:!F.captain,weapon:F.rng<=1?'saber':'pistol'}}]);});
+  for(const g of['Drones and mechs','Animals','Captains'])for(const f of foes)if(f[0]===g)put(...f);
+  each('tale',c=>put('This story',c.name,{h:{race:'terran',gender:c.def.gender==='m'?'m':'f',look:0,tale:c.id}}));
+  for(const m of OWN.list)put('Your models',m.name,{h:{race:'terran',gender:'f',look:0,custom:m.id}});
+  put('Ships','The Wren',{ship:'wren'});for(const k in PT_DATA.SHIPS)put('Ships',PT_DATA.SHIPS[k],{ship:k});
+  for(const k in WEAPONS)put('Weapons',WEAPONS[k].name,{gun:k});
+  return out;
+}
+function viewScene(){
+  const s=new THREE.Scene();addSky(s);s.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));const l=new THREE.DirectionalLight(0xfff0d8,.8);VW.sun=l;s.add(l);
+  const p=VW.lamp=new THREE.PointLight(0xfff4e6,.8,14,1.2);s.add(p);const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);
+  const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;s.add(f);return s;
+}
+function openViewer(){
+  return new Promise(async res=>{
+    const back=state;state='viewer';document.body.classList.add('viewer');$('viewer').hidden=false;VW.scene=VW.scene||viewScene();$('vwName').textContent='Model viewer';$('vwCount').textContent='';viewMsg('Loading the list…');fitViewer();
+    let shut=false;VW.done=()=>{shut=true;VW.done=null;VW.ask++;viewClear();while(VW.mine.length)viewFree(VW.mine.shift());$('viewer').hidden=true;document.body.classList.remove('viewer');state=back;resize();res();};
+    await Promise.all([loadPacks(),OWN.open().catch(()=>{})]);if(shut)return;
+    const at=VW.list[VW.i],same=e=>at&&e.group===at.group&&e.name===at.name;VW.list=viewList();VW.i=Math.max(0,VW.list.findIndex(same));
+    const L=$('vwList');L.textContent='';let g=null;VW.list.forEach((e,i)=>{if(!g||g.label!==e.group){g=document.createElement('optgroup');g.label=e.group;L.append(g);}const o=document.createElement('option');o.value=i;o.textContent=e.name;g.append(o);});
+    const A=$('vwArm');A.textContent='';for(const[k,n]of Object.keys(WEAPONS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]).concat([['','No weapon']])){const o=document.createElement('option');o.value=k;o.textContent=n;A.append(o);}
+    viewShow(VW.i);});
+}
+function viewMsg(text,again){const m=$('vwMsg');m.textContent=text||'';if(again){const b=document.createElement('button');b.className='mini';b.textContent='Try again';b.onclick=()=>viewShow(VW.i);m.append(b);}}
+// Takes the model off the turntable. Its shape and pictures are shared with the loaded file, so they stay.
+function viewClear(){
+  const b=VW.b;VW.b=null;VW.mix=[];if(!b)return;VW.scene.remove(b.g);const i=shipHolders.indexOf(b.g);if(i>=0)shipHolders.splice(i,1);
+  for(const m of b.mats||[])m.dispose();b.g.traverse(o=>{if(o.skeleton&&o.skeleton.dispose)o.skeleton.dispose();});
+}
+// Lets go of a loaded file. The browser keeps its copy, so it does not download again.
+function viewFree(c){
+  if(!c.gltf)return;c.gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[])){for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();}});c.gltf=null;
+}
+const viewStep=d=>{const n=VW.list.length;if(n)viewShow((VW.i+d+n)%n);};
+async function viewShow(i){
+  const e=VW.list[i],ask=++VW.ask;if(!e)return;VW.i=i;$('vwList').value=i;$('vwName').textContent=e.name;$('vwCount').textContent=e.group+' · '+(i+1)+' of '+VW.list.length;
+  $('vwArm').hidden=!armed(e);$('vwArm').value=VW.arm;viewMsg('');VW.up=0;const late=()=>ask!==VW.ask;
+  if(e.ship||e.gun){
+    if(e.ship&&!SHIP_MODEL[e.ship]||e.gun&&WEAPON_FILES[e.gun]&&!WEAPON_MODEL[e.gun]){viewWaiting(e);await new Promise(r=>setTimeout(r,200));if(late())return;await(e.ship?wantShip(e.ship):loadWeapons());if(late())return;}
+    viewPut(e);if(e.ship&&!SHIP_MODEL[e.ship])viewMsg('This model could not be loaded, so this is the simple shape.',true);return;}
+  const h=e.h;ensurePack(h);const c=packPick(h);
+  if(c&&!c.gltf){
+    viewWaiting(e);
+    // skipping quickly past a row of models does not download them all
+    await new Promise(r=>setTimeout(r,200));if(late())return;
+    const key=h.pack+'/'+h.char,mine=!charLoads[key];if(c.missing)c.missing=false;const ld=needChar(h,true);if(ld)await ld;
+    if(mine&&c.gltf&&!VW.mine.includes(c)){VW.mine.push(c);if(!VW.done)while(VW.mine.length)viewFree(VW.mine.shift());}
+    if(late())return;}
+  if(!c||!c.gltf){viewMoves(null);viewMsg(c&&c.own&&c.failed||'The model could not be loaded. Check your connection.',true);return;}
+  const n=VW.mine.indexOf(c);if(n>=0)VW.mine.push(VW.mine.splice(n,1)[0]);
+  viewPut(e);while(VW.mine.length>VIEW_KEEP)viewFree(VW.mine.shift());
+}
+function viewWaiting(e){viewClear();viewMoves(null);const b=buildLoading({race:e.h&&RACES[e.h.race]?e.h.race:'terran'});viewStand(b);VW.box={y:.95,h:2.2,w:.9};viewMsg('Loading the model…');}
+// Puts a figure on the turntable. Its animation is run from viewFrame() and not with everything else, so that it can be slowed and stopped.
+function viewStand(b){VW.b=b;VW.scene.add(b.g);for(let i=mixers.length-1;i>=0;i--)if(mixers[i].g===b.g)VW.mix.push(...mixers.splice(i,1));for(const x of VW.mix)x.mixer.update(0);}
+function viewPut(e){
+  viewClear();viewMsg('');let b;
+  if(e.ship)b={g:buildShip(0,0,e.ship)};
+  else if(e.gun){const g=new THREE.Group(),t=new THREE.Group();t.rotation.x=-Math.PI/2;g.add(t);weaponMesh(t,e.gun,bas(0x4fe0ff),0);g.updateMatrixWorld(true);const m=skinBox(g).getCenter(new THREE.Vector3());t.position.set(-m.x,1-m.y,-m.z);b={g};}
+  else{
+    const F=e.kind&&FOES[e.kind];b=buildHero(Object.assign({calm:true},e.h,F?{}:{weapon:VW.arm||'pistol',bare:!VW.arm}));if(F)b.g.scale.setScalar(F.scale);
+    if(F&&F.model==='drone'){const s=glow(0x4fe0ff,1.1,.45);s.position.y=1.07;b.g.add(s);}brighten(b.g,F&&isMachine(e.kind)?'mech':e.h.race);}
+  viewStand(b);b.g.rotation.y=VW.turn;
+  const c=e.h&&packPick(e.h);viewMoves(c&&b.demo?c:null);viewPlay();for(const x of VW.mix)x.mixer.update(0);
+  // people keep one frame, so that the tall and the short can be told apart; anything larger or smaller sets its own
+  b.g.updateMatrixWorld(true);const q=c&&!c.own?new THREE.Box3().setFromObject(b.g):skinBox(b.g),big=q.max.y,wide=Math.max(q.max.x-q.min.x,q.max.z-q.min.z)/2,odd=e.gun||e.ship||e.kind&&isDrone(e.kind);
+  VW.box=q.isEmpty()?{y:.95,h:2.2,w:.9}:odd?{y:(q.min.y+q.max.y)/2,h:(big-q.min.y)*1.3,w:wide*1.2}:{y:Math.max(2.1,big*1.1)/2-.08,h:Math.max(2.3,big*1.2),w:Math.max(.9,wide)};
+}
+// The buttons for what this model can do. Actions with several clips get a button for each.
+function viewMoves(c){
+  const row=$('vwMoves');row.textContent='';VW.moves=[];
+  if(!c){const e=VW.list[VW.i];if(e&&VW.b&&!VW.mix.length)row.textContent='This model has no animations.';return;}
+  const said=n=>{n=n.replace(/\.\d+$/,'').replace(/[_|]+/g,' ').trim().slice(0,24);return n[0].toUpperCase()+n.slice(1);};
+  for(const k in VIEW_ACTS)(c.clips[k]||[]).forEach((clip,i,all)=>VW.moves.push({k,clip,name:all.length<2?VIEW_ACTS[k]:k==='wait'||k==='walk'||k==='celebrate'?said(clip.name):VIEW_ACTS[k]+' '+(i+1)}));
+  if(!VW.moves.length){row.textContent='This model has no animations.';return;}
+  // the same move carries on from one model to the next, as far as the next one has it
+  const id=m=>m.k+'/'+m.name;VW.now=VW.moves.find(m=>id(m)===VW.move)||VW.moves.find(m=>m.k===VW.move.split('/')[0])||VW.moves[0];
+  for(const m of VW.moves){const b=document.createElement('button');b.textContent=m.name;b.setAttribute('aria-pressed',m===VW.now);m.el=b;b.onclick=()=>{VW.move=id(m);VW.now=m;for(const x of VW.moves)x.el.setAttribute('aria-pressed',x===m);
+    // a move that needs another weapon puts it in their hands
+    const e=VW.list[VW.i],need=!armed(e)?null:/swing/.test(m.k)?'saber':/gun|shoot/.test(m.k)&&(VW.arm==='saber'||!VW.arm)?'pistol':null;if(need&&need!==VW.arm){VW.arm=need;$('vwArm').value=need;const x=row.scrollLeft;viewPut(e);row.scrollLeft=x;}else viewPlay();};row.append(b);}
+  const on=VW.now.el;row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
+}
+function viewPlay(){
+  const m=VW.now,b=VW.b;if(!b||!b.demo||!VW.moves.includes(m))return;const e=VW.list[VW.i],gun=e.h.foe?e.h.weapon:VW.arm;
+  b.demo(m.clip,m.k,m.k==='down'?'wait':VIEW_AFTER[m.k]||(gun==='saber'?'ready_swing':gun?'ready_gun':'ready_fists'));
+  // one-off moves are played again after a short rest; a fall stays down a little first. once: how long the move takes, as play() in buildModel runs it
+  const once=!STANCE[m.k]&&m.k!=='walk',len=once?Math.min(m.clip.duration,1.6):0;VW.up2=m.k==='down'?len+1.4:0;VW.again=once?len+(m.k==='down'?2.6:1):0;VW.t=0;
+}
+function fitViewer(){const r=$('vwStage').getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);VW.aspect=w/h;vCam.aspect=w/h;vCam.setViewOffset(w,h,-r.left,-r.top,innerWidth,innerHeight);}
+function viewFrame(dt){
+  const d=VW.pause?0:VW.slow?dt*.25:dt,b=VW.b;
+  if(b){
+    if(d){if(VW.spin)VW.turn=(VW.turn+d*1.6)%TAU;b.g.rotation.y=VW.turn;
+      if(VW.again){VW.t+=d;if(VW.up2&&VW.t>VW.up2){VW.up2=0;b.pose('wait');}if(VW.t>VW.again)viewPlay();}
+      for(const x of VW.mix){x.mixer.update(d);if(x.after)x.after(d);}
+      const e=VW.list[VW.i];if(e&&e.kind&&isDrone(e.kind))b.g.position.y=.1+Math.sin(time*3)*.1;}}
+  const B=VW.box,tan=Math.tan(vCam.fov*Math.PI/360),D=Math.max(B.h/2/tan,B.w/(tan*VW.aspect))*VW.zoom,y=B.y+VW.up*B.h/2;
+  vCam.position.set(Math.sin(VW.yaw)*Math.cos(VW.pitch)*D,Math.max(.05,y+Math.sin(VW.pitch)*D),Math.cos(VW.yaw)*Math.cos(VW.pitch)*D);vCam.lookAt(0,y,0);
+  // the lights go round with the camera, so the side you look at is always lit
+  VW.sun.position.set(Math.sin(VW.yaw+.35)*8,6,Math.cos(VW.yaw+.35)*8);VW.lamp.position.set(Math.sin(VW.yaw)*5,2.4,Math.cos(VW.yaw)*5);
+  renderer.render(VW.scene,vCam);
+}
+$('vwPrev').onclick=()=>viewStep(-1);$('vwNext').onclick=()=>viewStep(1);$('vwList').onchange=e=>viewShow(+e.target.value);$('vwClose').onclick=()=>{if(VW.done)VW.done();};
+$('vwArm').onchange=e=>{VW.arm=e.target.value;const x=VW.list[VW.i];if(armed(x)&&VW.b&&VW.b.demo)viewPut(x);};
+for(const[id,k]of[['vwSpin','spin'],['vwSlow','slow'],['vwPause','pause']])$(id).onclick=()=>{VW[k]=!VW[k];$(id).setAttribute('aria-pressed',VW[k]);};
+// one finger turns the view; two pinch to zoom and slide up or down. With a mouse: drag, wheel, and right-drag to slide.
+{const box=$('vwStage'),pts=new Map();let gap=null;const zoom=k=>{VW.zoom=clamp(VW.zoom*k,.2,2);},slide=y=>{VW.up=clamp(VW.up+y*2*VW.zoom/box.clientHeight,-1,1);};
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pts.set(e.pointerId,[e.clientX,e.clientY]);gap=null;try{box.setPointerCapture(e.pointerId);}catch(_){}});
+  box.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1){if(e.buttons&2)slide(dy);else{VW.yaw-=dx*.009;VW.pitch=clamp(VW.pitch+dy*.007,-.1,1.4);}}
+    else if(pts.size===2){const[a,b]=[...pts.values()],n={d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),y:(a[1]+b[1])/2};if(gap){zoom(gap.d/n.d);slide(n.y-gap.y);}gap=n;}});
+  for(const n of['pointerup','pointercancel'])box.addEventListener(n,e=>{pts.delete(e.pointerId);gap=null;});
+  box.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001));},{passive:false});}
 /* ---------- storage, title screen, saves ---------- */
 const DB={p:null,ok:true,mem:{stories:[],teams:[],saves:[],packs:[]},
   open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('portTitan',2);r.onupgradeneeded=()=>{for(const n of['stories','teams','saves','packs'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}}));},
@@ -2960,6 +3130,7 @@ $('endBtn').onclick=()=>{if(cur&&!acting&&cur.hero&&!cur.auto)finish();};
 addEventListener('keydown',e=>{
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
   if(state==='explore'){const c=e.code;if(c==='KeyW'||c==='ArrowUp')step(1,0);else if(c==='KeyS'||c==='ArrowDown')step(-1,0);else if(c==='KeyA'||c==='ArrowLeft')turnBtn(-1);else if(c==='KeyD'||c==='ArrowRight')turnBtn(1);else if(c==='KeyQ')step(0,-1);else if(c==='KeyE')step(0,1);else return;e.preventDefault();}
+  else if(state==='viewer'){const c=e.code;if(c==='ArrowLeft')viewStep(-1);else if(c==='ArrowRight')viewStep(1);else if(c==='Escape')$('vwClose').click();else return;e.preventDefault();}
   else if(state==='space'){const c=e.code;if(c==='KeyW'||c==='ArrowUp')spaceMove(0,-1);else if(c==='KeyS'||c==='ArrowDown')spaceMove(0,1);else if(c==='KeyA'||c==='ArrowLeft')spaceMove(-1,0);else if(c==='KeyD'||c==='ArrowRight')spaceMove(1,0);else return;e.preventDefault();}
   else if(state==='combat'){const c=e.code;if(c==='Space')$('endBtn').click();else if(c==='KeyQ')turnView(-1);else if(c==='KeyE')turnView(1);else if(c==='KeyR')tiltTo(pitchTo+.12);else if(c==='KeyF')tiltTo(pitchTo-.12);else if(c==='Equal'||c==='NumpadAdd')setZoom(zoomV+8);else if(c==='Minus'||c==='NumpadSubtract')setZoom(zoomV-8);else return;e.preventDefault();}
 });
@@ -3017,17 +3188,18 @@ document.addEventListener('contextmenu',e=>{if(!e.target||e.target.tagName!=='TE
 /* ---------- frame ---------- */
 function resize(){
   const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);
-  wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='create')fitStage();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();
+  wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='create')fitStage();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();
 }
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
 newDraft();resize();showTitle();loadPacks();loadWeapons();
 let last=performance.now(),time=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
-  frameNo++;for(let i=mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
+  frameNo++;for(let i=state==='viewer'?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
   else if(state==='create'){crewL.intensity=.8;for(let i=0;i<4;i++)if(stageG[i])stageG[i].rotation.y=i===sel?Math.sin(time*.9)*.7:0;if(stageP[sel]){const pn=['wait','ready_gun','ready_swing','attack_shoot','attack_throw','attack_swing','attack_punch','attack_kick','hit','walk','celebrate'][Math.floor(time/1.7)%11];if(stageP[sel]!==stageShown[0]||pn!==stageShown[1]){stageShown=[stageP[sel],pn];stageP[sel](pn);}}sRing.scale.setScalar(.75+Math.sin(time*5)*.04);renderer.render(stage,sCam);}
+  else if(state==='viewer')viewFrame(dt);
   else if(state==='combat'){
     pinchStep();glideZoom(dt);camYaw+=(yawTo-camYaw)*(1-Math.exp(-dt*12));if(Math.abs(yawTo-camYaw)<.0005)camYaw=yawTo;pitch+=(pitchTo-pitch)*(1-Math.exp(-dt*12));if(Math.abs(pitchTo-pitch)<.0005)pitch=pitchTo;placeCam();if(cur!==poseCur){const o=poseCur;poseCur=cur;idle(o);idle(cur);}
     updParticles(dt);flashL.intensity=Math.max(0,flashL.intensity-dt*10);ring.scale.setScalar(1+Math.sin(time*5)*.06);
@@ -3051,7 +3223,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>

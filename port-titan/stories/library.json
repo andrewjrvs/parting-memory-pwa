@@ -114,10 +114,10 @@
   {
    "id": "builtin-port-titan",
    "title": "Demo world: Port Titan",
-   "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system.",
+   "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system. The wall terminals also run a viewer for every model in the game.",
    "folder": "builtin-port-titan",
-   "version": "126322edf948cc99a6195a6e6e432b372fdc54e7",
-   "bytes": 26019,
+   "version": "63368a20c4651d5cc02ca2ba2feeff1149dd49f3",
+   "bytes": 26107,
    "models": []
   }
  ]

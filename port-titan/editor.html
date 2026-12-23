@@ -131,7 +131,7 @@ async function vList(){
 function vStory(){
   const out=h('textarea',{class:'out',readonly:true,hidden:true,'aria-label':'Story as text'}),cmsg=h('p',{class:'hint',role:'status'}),probs=h('div',{});
   view.replaceChildren(
-    sect('Story',fText(S,'title','Title'),fText(S,'blurb','Short description, shown when picking a story',{long:1}),fPick(S,'start','First act',S.chapters.map(c=>[c.id,c.title||c.id]))),
+    sect('Story',fText(S,'title','Title'),fText(S,'blurb','Short description, shown when picking a story',{long:1}),fPick(S,'start','First act',S.chapters.map(c=>[c.id,c.title||c.id])),fBool(S,'modelViewer','Wall terminals have the model viewer, a program that shows every model and its animations')),
     sect('Acts',h('p',{class:'hint'},'An act is a goal to work through: where the crew starts, the floors they can visit, and the events that move the story on.'),
       items(S.chapters,c=>c.title||c.id,c=>c.floors.length+' floors · '+c.events.length+' events · '+c.goals.length+' goals',c=>{C=c;go('chapter');}),
       h('div',{class:'row'},btn('Add an act',()=>{const c=newChapter(uid('ch',S.chapters));S.chapters.push(c);dirty();C=c;go('chapter');}))),
