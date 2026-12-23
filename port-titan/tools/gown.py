@@ -1,7 +1,7 @@
 # Frees the skirt of a full, closed, floor-length gown from the legs of a rigged .glb and hangs it on its own bones, Coat_<column>_<row>,
 # all the way round. clothRig() in index.html swings them like a coat; the note cloth.closed on the first bone tells it that the
 # last column is joined to the first.
-#   python3 gown.py in.glb out.glb [-top .60]     (then hair.py, then glbpack.py)
+#   python3 gown.py in.glb out.glb [-top .60] [-narrow .75]     (then hair.py, then glbpack.py)
 # Made for upright models about 1 unit tall that face +Z, with Mixamo bone names and the arms held out, so that everything below the
 # waist except the arms is skirt. -top is the height of the waist; without it, it is taken from the lowest spine bone.
 import sys,json,struct,numpy as np
@@ -23,6 +23,8 @@ at=j['meshes'][0]['primitives'][0]['attributes'];P=rd(at['POSITION']);J=rd(at['J
 TOP=float(sys.argv[sys.argv.index('-top')+1]) if '-top' in sys.argv else jp[ix['Spine'],1]-.005
 arm=(W*np.isin(J,[i for i,k in enumerate(names) if any(q in k for q in('Shoulder','Arm','Hand'))])).sum(1)
 vs=np.nonzero((P[:,1]<TOP+.05)&(arm<.35))[0];V=P[vs];c=jp[ix['Hips']]
+if '-narrow' in sys.argv:   # draws the skirt in towards the body, fully from a little below the waist
+    k=1-(1-float(sys.argv[sys.argv.index('-narrow')+1]))*np.clip((TOP+.02-V[:,1])/.12,0,1);V[:,0]=c[0]+(V[:,0]-c[0])*k;V[:,2]=c[2]+(V[:,2]-c[2])*k
 # --- the bones: columns by angle round the body from the back (0), rows from the waist to the hem, on the outside of the cloth
 th=np.arctan2(V[:,0]-c[0],-(V[:,2]-c[2]))%(2*np.pi);rad=np.hypot(V[:,0]-c[0],V[:,2]-c[2]);hem=np.percentile(V[:,1],1)
 ta=np.arange(COLS)*2*np.pi/COLS;ry=np.linspace(TOP,hem,ROWS);R=np.zeros((COLS,ROWS));turn=lambda a:(a+np.pi)%(2*np.pi)-np.pi
