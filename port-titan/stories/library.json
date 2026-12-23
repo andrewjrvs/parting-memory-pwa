@@ -4,10 +4,10 @@
   {
    "id": "brotherhood",
    "title": "Brotherhood",
-   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Act One.",
+   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. Acts One and Two.",
    "folder": "brotherhood",
-   "version": "d87a878392b345e25ef33abdde92ed1002698ab4",
-   "bytes": 70857,
+   "version": "ce9a189dc15b333abcb492efd69db0931472e791",
+   "bytes": 242150,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -63,6 +63,51 @@
      "file": "pictures/mirror.jpg",
      "key": "4f957d58de00cd277460595cb06eb1628441d754",
      "bytes": 106367
+    },
+    {
+     "file": "pictures/chairman.jpg",
+     "key": "9859946ea25406c2bbf48ea4c2eb59191008c7ac",
+     "bytes": 148315
+    },
+    {
+     "file": "pictures/mercury.jpg",
+     "key": "e85f564349c5873de525721007c7ac0fc2c1c38d",
+     "bytes": 177867
+    },
+    {
+     "file": "pictures/venus.jpg",
+     "key": "42e700993df45178eb3679f4b790cb2cdb099ec3",
+     "bytes": 167483
+    },
+    {
+     "file": "pictures/earth.jpg",
+     "key": "1480ef337deac4b2b91d75f94b5c09c15ee4c42a",
+     "bytes": 163275
+    },
+    {
+     "file": "pictures/mars.jpg",
+     "key": "c017e2cbdf76aeeb85c09d62bd316a3abdd39f11",
+     "bytes": 160455
+    },
+    {
+     "file": "pictures/jupiter.jpg",
+     "key": "975efeb696b8530f3efe790f95a934466cd3dd0f",
+     "bytes": 147627
+    },
+    {
+     "file": "pictures/neptune.jpg",
+     "key": "13565ebafe091bc9cf379ce6cd08ca5b4661cade",
+     "bytes": 179035
+    },
+    {
+     "file": "pictures/report.jpg",
+     "key": "77c5c2f14215541088b3f51d45591dd31d50edba",
+     "bytes": 149659
+    },
+    {
+     "file": "pictures/chair.jpg",
+     "key": "ff6289ceac6b3754027866993e87dae191c67cc3",
+     "bytes": 114843
     }
    ]
   },

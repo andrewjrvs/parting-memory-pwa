@@ -244,6 +244,13 @@ function fLevels(o){
     const f=fPick(m,'v','Only if '+v.name+' is',opts),sel=f.querySelector('select');
     sel.onchange=()=>{const w=o.ifValue&&typeof o.ifValue==='object'?o.ifValue:(o.ifValue={});if(sel.value)w[v.id]=JSON.parse(sel.value);else delete w[v.id];if(!Object.keys(w).length)delete o.ifValue;dirty();};return f;}));
 }
+// Which origins have to be in the crew, or must not be, and the flag that the last draw has to have picked
+const fNames=(o,k,label,ph)=>{const m={v:(Array.isArray(o[k])?o[k]:o[k]?[o[k]]:[]).join(', ')},f=fText(m,'v',label,{ph});f.querySelector('input').addEventListener('input',e=>{const l=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);if(l.length)o[k]=l;else delete o[k];dirty();});return f;};
+function fCrew(o){
+  const pick=(k,label)=>{const now=o[k],m={v:Array.isArray(now)?now.join():now||''},opts=[['','Any crew'],...RACEOPTS];if(m.v&&!opts.some(x=>x[0]===m.v))opts.push([m.v,m.v.split(',').join(' or ')]);
+    const f=fPick(m,'v',label,opts),sel=f.querySelector('select');sel.onchange=()=>{if(sel.value)o[k]=sel.value.includes(',')?sel.value.split(','):sel.value;else delete o[k];dirty();};return f;};
+  return h('div',{class:'three'},pick('ifCrew','Only if the crew has a'),pick('ifNoCrew','Only if the crew has no'),fText(o,'ifDrawn','Only if the last draw picked this flag'));
+}
 // Points an answer adds to each global value. Empty means no change.
 const pointValues=o=>(S.values||[]).concat(Object.keys(o.add&&typeof o.add==='object'?o.add:{}).filter(k=>!(S.values||[]).some(v=>v.id===k)).map(k=>({id:k,name:k+' (not found)'})));
 const fPoints=o=>pointValues(o).length?h('div',{class:'two'},pointValues(o).map(v=>{const i=h('input',{type:'number',inputmode:'numeric',placeholder:'No change'}),a=o.add&&o.add[v.id];i.value=a||'';
@@ -322,6 +329,7 @@ function vFloor(){
   view.replaceChildren(
     sect('Floor',fText(F,'name','Name'),fText(F,'desc','Description, shown when the crew arrives'),
       h('div',{class:'two'},fPick(F,'on','Where it is',[['','Not on a world'],...worlds()]),fBool(F,'locked','The crew cannot leave until an event moves them')),
+      fPick(F,'view','What is around it',[['','The usual for where it is'],...Object.entries(D.VIEWS)]),
       h('p',{class:'hint'},'A floor on a world can be reached by landing there. Put a ship object on a floor to let the crew lift off from it.')),
     sect('Map',h('p',{class:'hint'},'Pick a brush, then tap tiles to paint. Painted: '+describe(F.legend[brush])+(brush==='#'?' (wall)':brush==='.'?' (open floor)':'')+'.'),brushes,h('div',{class:'gridwrap'},grid),
       h('div',{class:'row'},h('div',{style:'width:110px'},fText(size,'w','Width',{num:1})),h('div',{style:'width:110px'},fText(size,'h','Height',{num:1})),
@@ -354,6 +362,7 @@ function stepFields(s){
     if(type==='chapter')return fPick(s,k,label,S.chapters.map(c=>[c.id,c.title||c.id]));
     if(type==='system')return fPick(s,k,label,systems().map(y=>[y.id,y.name||y.id]));
     if(type==='value')return fPick(s,k,label,valueOpts());if(type==='how')return fPick(s,k,label,[['','Add the points'],['set','Set it to this many']]);
+    if(type==='names')return fNames(s,k,label,'clue-one, clue-two');
     if(type==='allies')return fAllies(s,label);if(type==='who')return fPick(s,k,label,castOpts());if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
     if(type==='sound')return fPick(s,k,label,D.SOUNDS.map(x=>[x,x]));
     if(type==='opts'){const os=Array.isArray(s[k])?s[k]:(s[k]=[]);return h('div',{class:'f'},h('span',{},label),os.map((o,i)=>h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fText(o,'label','Answer '+(i+1))),h('div',{style:'flex:1;min-width:100px'},fText(o,'flag','Turns on flag')),h('div',{style:'flex:1;min-width:130px'},fPick(o,'skill','Skill it needs',[['','None'],...PTS.build(S.skillTrees).list.filter(x=>x.id!=='luck').map(x=>[x.id,x.name])],{re:1})),o.skill?h('div',{style:'width:90px'},fText(o,'rating','Points',{num:1})):null,sure('Delete',()=>{os.splice(i,1);dirty();render();}))).flatMap((row,i)=>(S.values||[]).length||os[i].add||os[i].ifValue?[h('div',{class:'sub'},row,fPoints(os[i]),fLevels(os[i]))]:[row]),
@@ -367,11 +376,11 @@ function vEvent(){
     sect('When',fPick(E,'when','This event runs when',Object.entries(D.TRIGGERS),{re:1}),
       w==='bump'||w==='step'||w==='meet'||w==='win'||w==='terminal'?h('div',{class:'two'},fPick(E,'floor','On floor',[['','Any floor'],...floorOpts()],{re:1}),keyField):keyField,
       h('div',{class:'three'},fText(E,'ifFlag','Only if this flag is on',{ph:'for example: saved'}),fText(E,'ifNot','Only if this flag is off'),fPick(E,'ifGoal','Only while the goal is',[['','Any goal'],...C.goals.map(g=>[g.id,g.text||g.id])])),
-      fLevels(E),fBool(E,'once','Run only once',false),
+      fLevels(E),fCrew(E),fBool(E,'once','Run only once',false),
       h('p',{class:'hint'},'Flags are names you make up. A choice turns one on, and later events and steps can depend on it. Enemies placed by an event answer to the letter of the tiles they were placed on.')),
     sect('Then, in order',steps.length?null:h('p',{},'No steps yet.'),
       steps.map((s,i)=>h('div',{class:'sub'},h('div',{class:'row'},h('b',{},(i+1)+'. '+((D.STEPS[s.t]||{}).label||s.t)),h('div',{class:'row'},mover(steps,i),sure('Delete',()=>{steps.splice(i,1);dirty();render();}))),
-        stepFields(s),h('div',{class:'two'},fText(s,'ifFlag','Only if this flag is on'),fText(s,'ifNot','Only if this flag is off')),fLevels(s))),
+        stepFields(s),h('div',{class:'two'},fText(s,'ifFlag','Only if this flag is on'),fText(s,'ifNot','Only if this flag is off')),fLevels(s),fCrew(s))),
       h('div',{class:'row'},h('div',{style:'flex:1;min-width:200px'},fPick(add,'t','Step to add',Object.entries(D.STEPS).map(([k,v])=>[k,v.label]))),btn('Add step',()=>{steps.push({t:add.t});dirty();render();}))));
 }
 

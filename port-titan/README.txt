@@ -214,3 +214,10 @@ Change on 2026-12-23: pictures in stories, and places for people to be at.
 - placeSet() in index.html draws the furniture inside one tile, SPOTS says where each person stands or sits, and holdPose() sets their arms and legs on top of
   the resting animation. To add a place: a line in PLACES, a branch in placeSet() and a list in SPOTS.
 - People at a place who are far away or behind the crew are not drawn or animated.
+
+Change on 2026-12-23: what Act 2 of Brotherhood needed.
+- Conditions on where the crew is from (ifCrew, ifNoCrew), and on what was drawn (ifDrawn). See cond() in index.html. Answers to a choice take every condition.
+- The step draw turns on one flag of a list at random that is still off. It is saved with the game (run.drawn).
+- An act with "begin" can be picked under "Start at" on the Pick a crew screen (showTeams() and startStory()).
+- Every world has its own sky, light and ground, on floors, in landings and in battles there: VIEWS and setView() in index.html, names in data.js.
+  A floor without a world can name one with "view". The sky pictures are drawn in viewSky() the first time they are needed.

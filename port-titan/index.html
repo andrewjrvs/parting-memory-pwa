@@ -210,6 +210,8 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 .card b{display:block;font-size:17px}.card small{display:block;font-size:13px;opacity:.8;line-height:1.3}
 .card .row{justify-content:flex-end;gap:6px}
 .paste{display:grid;gap:6px;width:min(520px,100%);text-align:left;font-size:14px}
+.paste[hidden]{display:none}
+.paste select{padding:10px 8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit}
 .paste textarea,#menuOut{width:100%;height:84px;padding:8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#cfe8ff;-webkit-user-select:text;user-select:text;touch-action:auto;resize:none}
 #menuOut{width:min(320px,100%)}#menuOut[hidden]{display:none}
 .list h3{margin:10px 0 0;font-family:var(--display);font-size:18px}.list .note{margin:0}
@@ -248,6 +250,7 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 <div class="screen" id="teams" hidden>
   <h2>Pick a crew</h2>
   <p class="note" id="teamFor"></p>
+  <div class="paste" id="teamAct" hidden><label for="teamActs">Start at</label><select id="teamActs"></select></div>
   <button class="go" id="teamNew">Create a new crew</button>
   <div class="list" id="teamList"></div>
   <div class="paste"><label for="teamText">Or paste a crew that you copied as text</label><textarea id="teamText" spellcheck="false" autocomplete="off"></textarea><button class="mini" id="teamPaste">Add this crew</button></div>
@@ -452,8 +455,8 @@ const planetTex=canvasTex(256,256,g=>{
   const ring=(front)=>{g.save();g.translate(128,128);g.rotate(-.35);g.scale(1,.3);for(let r=118;r>74;r-=4){g.strokeStyle=`rgba(${210+r%20},${190+r%16},150,${r%12<4?.25:.6})`;g.lineWidth=3.4;g.beginPath();g.arc(0,0,r,front?0:Math.PI,front?Math.PI:TAU);g.stroke();}g.restore();};
   ring(false);const gr=g.createLinearGradient(80,70,170,190);gr.addColorStop(0,'#f0dca0');gr.addColorStop(.5,'#c8a868');gr.addColorStop(1,'#4a3a28');g.fillStyle=gr;g.beginPath();g.arc(128,128,56,0,TAU);g.fill();
   g.save();g.beginPath();g.arc(128,128,56,0,TAU);g.clip();for(let i=0;i<9;i++){g.fillStyle=`rgba(${i%2?120:255},${i%2?90:230},${i%2?50:180},.13)`;g.fillRect(60,78+i*12,140,7);}g.restore();ring(true);});
-function addSky(s,bare){s.add(new THREE.Mesh(skyGeo,skyMat));s.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe8f0ff,size:1.7,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false})));
-  if(bare)return;const p=new THREE.Sprite(new THREE.SpriteMaterial({map:planetTex,fog:false,depthWrite:false,transparent:true}));p.position.set(150,170,-260);p.scale.setScalar(230);s.add(p);}
+function addSky(s,bare){const sky=new THREE.Mesh(skyGeo,skyMat),stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xe8f0ff,size:1.7,sizeAttenuation:false,fog:false,transparent:true,opacity:.9,depthWrite:false}));s.add(sky);s.add(stars);
+  if(bare)return{sky,stars};const p=new THREE.Sprite(new THREE.SpriteMaterial({map:planetTex,fog:false,depthWrite:false,transparent:true}));p.position.set(150,170,-260);p.scale.setScalar(230);s.add(p);return{sky,stars,planet:p};}
 const deckT=plateTex([58,66,86],4),wallT=plateTex([84,96,122],2,'#4fe0ff');
 const steelM=lam(0x8a96ae),darkM=lam(0x20242e),wallM=lam(0xffffff,{map:wallT}),gunM=lam(0x9aa4b8),hazM=lam(0xc8a030);
 
@@ -1355,11 +1358,54 @@ function fillShip(g){
 }
 
 /* ---------- exploration world ---------- */
-const world=new THREE.Scene();world.fog=new THREE.Fog(0x0a1024,6,62);addSky(world);
-world.add(new THREE.HemisphereLight(0x9ab0e0,0x1a1c2a,.75));{const l=new THREE.DirectionalLight(0xffe8c0,.45);l.position.set(40,60,-70);world.add(l);}
+const world=new THREE.Scene();world.fog=new THREE.Fog(0x0a1024,6,62);const worldSky=addSky(world);
+worldSky.hemi=new THREE.HemisphereLight(0x9ab0e0,0x1a1c2a,.75);world.add(worldSky.hemi);{const l=worldSky.sun=new THREE.DirectionalLight(0xffe8c0,.45);l.position.set(40,60,-70);world.add(l);}
+const groundM=lam(0xffffff);
 const torchL=new THREE.PointLight(0xc0e0ff,1,18);world.add(torchL);
 const wCam=new THREE.PerspectiveCamera(75,1,.08,600);wCam.rotation.order='YXZ';
 const CELL=4,DX=[0,1,0,-1],DZ=[-1,0,1,0];
+/* What is around a floor: the sky, the light and the colour of the ground. The world the floor is on decides, or the floor's own "view".
+   sky: colours from straight up to the horizon, then below it. tint: the plates of the floor and the walls, as red, green and blue where 1 is the usual colour. */
+const VIEWS={
+  saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
+  mercury:{sky:['#020204','#0a0608','#3a1a10','#ff9a40'],below:'#2a130a',draw:'crags',stars:.9,fog:0x2a150c,hemi:[0xe8b890,0x2a1408,.72],sun:[0xffb060,.9],tint:[1.55,1.2,.95],wall:[1.25,1.02,.85],planet:'sun',at:[210,58,-300],size:300},
+  venus:{sky:['#8a5a1c','#c88a34','#f0c468','#ffe8a8'],below:'#a87428',draw:'balloons',stars:0,fog:0xc89040,hemi:[0xffe8b8,0x7a5020,1],sun:[0xfff0c0,.6],tint:[2.05,1.6,1.05],wall:[1.9,1.6,1.15]},
+  earth:{sky:['#1a4a8c','#3f82c8','#9cc8e8','#e8eee8'],below:'#8098a8',draw:'towers',stars:0,fog:0x8fb0c8,hemi:[0xe0f0ff,0x506070,1.02],sun:[0xfff4e0,.65],tint:[1.6,1.55,1.35],wall:[1.6,1.55,1.4]},
+  mars:{sky:['#3a1a14','#7a3820','#c8703c','#f0b078'],below:'#7a3418',draw:'mesas',stars:.12,fog:0x8a4020,hemi:[0xffc8a0,0x5a2410,.92],sun:[0xffe0c0,.6],tint:[2,.98,.62],wall:[1.7,1.05,.8],planet:'sun',at:[-150,130,-300],size:90},
+  jupiter:{sky:['#1a0e14','#4a2a24','#a8683c','#e0a870'],below:'#6a3a22',draw:'storm',stars:.35,fog:0x5a3420,hemi:[0xffd0a0,0x3a2018,.85],sun:[0xffd8b0,.5],tint:[1.9,1.35,1],wall:[1.35,1.1,.95]},
+  neptune:{sky:['#0c3a48','#06222e','#031219','#0a3a4a'],below:'#02080c',draw:'ice',stars:0,fog:0x041a22,hemi:[0x70c8d8,0x06181e,.72],sun:[0x9ff0ff,.3],tint:[.62,1.1,1.1],wall:[.75,1.15,1.15]}};
+const viewArt={};let viewSet='saturn';
+const viewNow=()=>{const f=site?{on:site.id}:(map&&map.data)||{},v=f.view||f.on;return VIEWS[v]?v:'saturn';};
+function viewSky(id){
+  const v=VIEWS[id];if(!v.sky)return skyMat;if(viewArt[id])return viewArt[id];
+  // The middle of the picture is the horizon. Shapes far away stand on it, high enough to show over the walls.
+  const map=canvasTex(1024,512,(g,w,h)=>{
+    const m=h/2,gr=g.createLinearGradient(0,0,0,h);v.sky.forEach((c,i)=>gr.addColorStop([0,.24,.42,.5][i],c));gr.addColorStop(.53,v.below);gr.addColorStop(1,v.below);g.fillStyle=gr;g.fillRect(0,0,w,h);
+    let q=7;const N=()=>{q=q*16807%2147483647;return q/2147483647;};
+    // drawn twice where it crosses the edge, so that the picture joins up behind the crew
+    const both=(x,r,fn)=>{fn(x);if(x+r>w)fn(x-w);if(x-r<0)fn(x+w);};
+    const cloud=(n,y0,y1,c,L,H)=>{for(let i=0;i<n;i++){const y=y0+(y1-y0)*N(),l=L*(.4+N()),t=H*(.4+N());g.fillStyle=c;both(N()*w,l,x=>{g.beginPath();g.ellipse(x,y,l,t,0,0,TAU);g.fill();});}};
+    const ridge=(c,top,step,flat)=>{g.fillStyle=c;let x=0;const first=m-top*(.4+.6*N());g.beginPath();g.moveTo(0,m+8);g.lineTo(0,first);let y=first;while(x<w-step*1.5){const nx=x+step*(.5+N()),ny=m-top*(.25+.75*N());if(flat){g.lineTo(nx,y);g.lineTo(nx+step*.12,ny);}else g.lineTo(nx,ny);x=nx;y=ny;}g.lineTo(w,first);g.lineTo(w,m+8);g.fill();};
+    const D={
+      crags(){ridge('#4a2212',34,38);ridge('#1c0c08',24,26);},
+      mesas(){cloud(14,150,225,'rgba(255,200,150,.10)',150,5);ridge('#a8542c',36,60,true);ridge('#6a2c16',24,42,true);},
+      towers(){cloud(26,90,215,'rgba(255,255,255,.16)',90,7);for(const[c,n,t]of[['#7c9cb4',90,46],['#4a6a84',70,32]])for(let i=0;i<n;i++){const x=i/n*w,b=5+9*N(),k=m-t*(.3+.7*N()*N()+.1);g.fillStyle=c;g.fillRect(x,k,b,m+8-k);if(c==='#4a6a84'){g.fillStyle='rgba(255,236,180,.55)';for(let j=0;j<5;j++)g.fillRect(x+1+(b-3)*N(),k+3+(m-k-5)*N(),1.5,1.5);}}},
+      balloons(){cloud(60,60,250,'rgba(255,240,200,.13)',170,9);cloud(30,215,262,'rgba(255,246,220,.3)',120,9);for(let i=0;i<13;i++){const x=(i+.2+.6*N())*w/13,y=150+62*N(),r=6+11*N();g.strokeStyle='rgba(90,50,20,.6)';g.lineWidth=1;g.beginPath();g.moveTo(x-r*.7,y+r*.6);g.lineTo(x-2,y+r*2.1);g.moveTo(x+r*.7,y+r*.6);g.lineTo(x+2,y+r*2.1);g.stroke();
+        g.fillStyle=['#b8503a','#e8dcc0','#8a5a9a','#c89030'][i%4];g.beginPath();g.ellipse(x,y,r,r*1.12,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(x-r*.3,y-r*.35,r*.35,r*.5,.4,0,TAU);g.fill();g.fillStyle='#5a3418';g.fillRect(x-3,y+r*2.1,6,4);}},
+      storm(){for(let i=0;i<46;i++){const y=70+i*4.2;g.fillStyle=`rgba(${i%3?255:90},${i%3?214:44},${i%3?160:24},${.05+.13*N()})`;g.fillRect(0,y,w,2+5*N());}cloud(50,110,250,'rgba(255,226,180,.12)',190,4);for(const px of[300,820])for(let i=10;i>0;i--){g.fillStyle=`rgba(${150+i*5},${58+i*8},${34+i*6},.55)`;g.beginPath();g.ellipse(px,196,i*8.5,i*2.9,0,0,TAU);g.fill();}},
+      ice(){for(let i=0;i<150;i++){const x=N()*w,y=N()*N()*170;g.strokeStyle=`rgba(150,235,245,${.05+.16*N()})`;g.lineWidth=.6+1.6*N();g.beginPath();g.moveTo(x,y);g.lineTo(x+60*(N()-.5),y+34*N());g.lineTo(x+90*(N()-.5),y+60*N());g.stroke();}
+        for(let i=0;i<36;i++){const x=N()*w,b=4+12*N();g.fillStyle='rgba(120,210,225,.13)';g.beginPath();g.moveTo(x-b,0);g.lineTo(x+b,0);g.lineTo(x+b*.2,120+110*N());g.fill();}ridge('#02141b',26,30);for(let i=0;i<30;i++){g.fillStyle=i%4?'rgba(120,255,240,.75)':'rgba(255,200,110,.85)';g.fillRect(N()*w,m-20*N(),2,2);}}};
+    D[v.draw]();});
+  return viewArt[id]=bas(0xffffff,{side:THREE.BackSide,fog:false,depthWrite:false,map});
+}
+function setView(id){
+  viewSet=id;const v=VIEWS[id],col=(c,t)=>t?c.setRGB(...t):c.setHex(0xffffff);
+  for(const[p,k]of[[worldSky,1],[arenaSky,1.25]]){p.sky.material=viewSky(id);p.stars.visible=v.stars>0;p.stars.material.opacity=v.stars;
+    const pl=p.planet,sun=v.planet==='sun';pl.visible=id==='saturn'||sun;pl.material.map=sun?glowTex:planetTex;pl.material.blending=sun?THREE.AdditiveBlending:THREE.NormalBlending;pl.material.color.setHex(sun?0xffe0b0:0xffffff);pl.material.needsUpdate=true;pl.position.set(...(v.at||[150,170,-260]));pl.scale.setScalar(v.size||230);
+    p.hemi.color.setHex(v.hemi[0]);p.hemi.groundColor.setHex(v.hemi[1]);p.hemi.intensity=v.hemi[2]*k;p.sun.color.setHex(v.sun[0]);p.sun.intensity=v.sun[1]*(k>1?1.5:1);}
+  world.fog.color.setHex(v.fog);col(groundM.color,v.tint);col(wallM.color,v.wall);
+  for(const[m,k]of arenaGround){col(m.color,v.tint);m.color.multiplyScalar(k);}
+}
 let floorG=null,map=null,lamps=[],markers=[],turners=[];
 const kk=(x,z)=>z*map.W+x;
 const pos={x:1,z:1,dir:1,px:CELL,pz:CELL,yaw:-Math.PI/2};
@@ -1493,9 +1539,10 @@ function propMesh(p){
 }
 function buildWorld(){
   if(floorG){world.remove(floorG);floorG.traverse(o=>{if(o.isInstancedMesh)o.dispose();});markers.forEach(m=>m.clear());}
+  setView(viewNow());
   floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];
   const W=map.W,H=map.H,t=deckT.clone();t.needsUpdate=true;t.repeat.set(W+30,H+30);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry((W+30)*CELL,(H+30)*CELL),lam(0xffffff,{map:t}));fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry((W+30)*CELL,(H+30)*CELL),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
   let n=0;for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(map.g[z][x]===1)n++;
   const im=new THREE.InstancedMesh(G.box,wallM,n),d=new THREE.Object3D();n=0;
   for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(map.g[z][x]===1){const edge=x===0||z===0||x===W-1||z===H-1,h=edge?5:3.5;d.position.set(x*CELL,h/2,z*CELL);d.scale.set(CELL,h,CELL);d.updateMatrix();im.setMatrixAt(n++,d.matrix);}
@@ -1784,7 +1831,9 @@ function enterLevel(m){
 /* ---------- story engine: Story > Acts > Floors and Events (acts are stored as "chapters" so older stories and saves still load) ---------- */
 const chapterNow=()=>STORY&&run?STORY.chapters.find(c=>c.id===run.chapter):null;
 const paras=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-const cond=o=>{const f=run.flags;return(!o.ifFlag||!!f[o.ifFlag])&&(!o.ifNot||!f[o.ifNot])&&(!o.ifGoal||run.goal===o.ifGoal)&&valuesFit(o.ifValue);};
+// Is anyone in the crew from one of these origins? One origin, or a list. A knocked-out crew member still counts.
+const hasCrew=w=>PT_STORIES.wants(w).some(r=>party.some(h=>h.race===r));
+const cond=o=>{const f=run.flags;return(!o.ifFlag||!!f[o.ifFlag])&&(!o.ifNot||!f[o.ifNot])&&(!o.ifGoal||run.goal===o.ifGoal)&&(!o.ifCrew||hasCrew(o.ifCrew))&&(!o.ifNoCrew||!hasCrew(o.ifNoCrew))&&(!o.ifDrawn||run.drawn===o.ifDrawn)&&valuesFit(o.ifValue);};
 async function withBusy(fn){busy=true;try{await fn();}finally{if(state==='explore'||state==='space'){busy=false;drawParty();if(state==='explore')reveal();else drawSpace();}}}
 function floorMap(fid){const ch=chapterNow(),fl=ch&&(ch.floors||[]).find(f=>f.id===fid);if(!fl)return null;return run.floors[fid]||(run.floors[fid]=makeFloor(fl));}
 function placeFloor(fid){
@@ -1809,7 +1858,7 @@ async function runSteps(steps){
   for(const s of steps){
     if(state==='over'||state==='won'||state==='title')return;if(!cond(s))continue;
     if(s.t==='say')await say(s.title||'',paras(s.text),[s.button||'Continue'],s.picture);
-    else if(s.t==='choice'){const every=(s.options||[]).filter(o=>o&&o.label),fit=every.filter(o=>valuesFit(o.ifValue)),os=fit.length?fit:every.slice(0,1);if(os.length){const cs=os.map(x=>{const n=clamp(x.rating|0,0,PTS.MAX),id=SK.by.has(x.skill)?x.skill:'persuasion';if(!n)return x.label;
+    else if(s.t==='choice'){const every=(s.options||[]).filter(o=>o&&o.label),fit=every.filter(cond),os=fit.length?fit:every.slice(0,1);if(os.length){const cs=os.map(x=>{const n=clamp(x.rating|0,0,PTS.MAX),id=SK.by.has(x.skill)?x.skill:'persuasion';if(!n)return x.label;
         const c=checkSkill(id==='persuasion'?'talk':id,n,'say:'+run.chapter+':'+(s.title||'')+':'+x.label,true),nm=SK.by.get(id).name+' '+n;
         return{label:x.label,note:c.ok?nm+', '+c.who.name+(c.lucky?' gets lucky':''):'Needs '+nm,off:!c.ok};});
       // A choice with nothing the crew can pick would trap them, so the first answer opens.
@@ -1825,6 +1874,7 @@ async function runSteps(steps){
     else if(s.t==='remove'){const m=s.floor?floorMap(s.floor):map;if(m&&m.marks)for(const k of m.marks[s.key]||[]){if(m===map&&state==='explore'){removeProp(k);removeEnc(k);}else{m.props.delete(k);m.enc.delete(k);}}
       if(m===map&&state==='explore')reveal();}
     else if(s.t==='flag'){if(s.name){run.flags[s.name]=s.value!==false;refreshDoors();}}
+    else if(s.t==='draw'){const all=PT_STORIES.wants(s.flags||[]),left=all.filter(f=>!run.flags[f]);run.drawn=left.length?left[Math.floor(Math.random()*left.length)]:null;if(run.drawn){run.flags[run.drawn]=true;refreshDoors();}}
     else if(s.t==='value')changeValue(s.id,s.amount,s.how==='set');
     else if(s.t==='lock'){const m=s.floor?floorMap(s.floor):map;if(m&&m.marks)for(const k of m.marks[s.key]||[]){const p=m.props.get(k);if(p&&p.type==='door')p.locked=s.value!==false;}if(m===map)refreshDoors();}
     else if(s.t==='goal'){run.goal=s.id;drawParty();const g=objective();if(g)toast('New goal',g,3000);}
@@ -1864,13 +1914,13 @@ async function startChapter(id){
 }
 
 /* ---------- combat arena ---------- */
-const arena=new THREE.Scene();addSky(arena);
-arena.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,.95));{const l=new THREE.DirectionalLight(0xfff0d8,.7);l.position.set(-6,14,8);arena.add(l);}
+const arena=new THREE.Scene(),arenaSky=addSky(arena),arenaGround=[];
+arenaSky.hemi=new THREE.HemisphereLight(0xa8c0f0,0x20222e,.95);arena.add(arenaSky.hemi);{const l=arenaSky.sun=new THREE.DirectionalLight(0xfff0d8,.7);l.position.set(-6,14,8);arena.add(l);}
 const aCam=new THREE.PerspectiveCamera(38,1,.5,900);
 let arenaWall;const GS=32,TS=2,HALF=GS*TS/2,ak=(x,z)=>z*GS+x,wx=x=>(x-(GS-1)/2)*TS;
 {const t=canvasTex(64,64,g=>{g.fillStyle='#0a0d16';g.fillRect(0,0,64,64);g.fillStyle='#3a4560';g.fillRect(2,2,60,60);g.fillStyle='rgba(0,0,0,.3)';for(const[a,b]of[[6,6],[55,6],[6,55],[55,55]])g.fillRect(a,b,3,3);for(let i=0;i<90;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.05)';g.fillRect(R()*64,R()*64,2,2);}});
- t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GS,GS);const f=new THREE.Mesh(new THREE.PlaneGeometry(GS*TS,GS*TS),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;arena.add(f);
- const t2=deckT.clone();t2.needsUpdate=true;t2.repeat.set(30,30);const o=new THREE.Mesh(new THREE.PlaneGeometry(240,240),lam(0x8890a0,{map:t2}));o.rotation.x=-Math.PI/2;o.position.y=-.03;arena.add(o);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GS,GS);const f=new THREE.Mesh(new THREE.PlaneGeometry(GS*TS,GS*TS),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;arena.add(f);arenaGround.push([f.material,1]);
+ const t2=deckT.clone();t2.needsUpdate=true;t2.repeat.set(30,30);const o=new THREE.Mesh(new THREE.PlaneGeometry(240,240),lam(0x8890a0,{map:t2}));o.rotation.x=-Math.PI/2;o.position.y=-.03;arena.add(o);arenaGround.push([o.material,.6]);
  for(const[x,z]of[[-HALF-1.6,-HALF-1.6],[HALF+1.6,-HALF-1.6],[-HALF-1.6,HALF+1.6],[HALF+1.6,HALF+1.6]]){add(arena,G.cyl,steelM,x,1.6,z,.4,3.2,.4);const s=glow(0x4fe0ff,4,.9);s.position.set(x,3.5,z);arena.add(s);add(arena,G.box,bas(0xc8f8ff),x,3.4,z,.3,.5,.3);}
  arenaWall=add(arena,G.box,wallM,0,1.5,-HALF-2.6,GS*TS+6,3,1.2);}
 const hl=[],hlM={move:bas(0x5aa0ff,{transparent:true,opacity:.42,depthWrite:false}),hit:bas(0xff4a3a,{transparent:true,opacity:.55,depthWrite:false}),aoe:bas(0xff9a3a,{transparent:true,opacity:.42,depthWrite:false})};
@@ -2609,22 +2659,28 @@ $('storyAdd').onclick=()=>$('storyFile').click();
 $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addStory(f);};
 async function showTeams(st){
   pending=st;show('teams');$('teamMsg').textContent='';$('teamFor').textContent='For the story "'+(st.title||'Untitled story')+'"';const box=$('teamList');box.textContent='';
+  // Acts that say how a crew arrives at them (begin) can be started from here.
+  const first=st.chapters.find(c=>c.id===st.start)||st.chapters[0],acts=st.chapters.filter(c=>c===first||c.begin);$('teamAct').hidden=acts.length<2;
+  $('teamActs').replaceChildren(...acts.map(c=>{const o=document.createElement('option');o.value=c===first?'':c.id;o.textContent=c.title||c.id;return o;}));
   const a=(await DB.all('teams')).sort((x,y)=>y.when-x.when);
   for(const t of a)card(box,t.name,'Level '+(t.plevel||1)+' · '+t.members.map(m=>m.name).join(', '),[['Use',()=>startStory(pending,t.members,t)],['Delete',async()=>{await DB.del('teams',t.id);showTeams(st);},true]]);
 }
-function startStory(st,members,lv){
+function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').value){
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
   initAudio();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,4).map(m=>hydrate(m,true));
   stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;ship.hull=ship.max;ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
   run={chapter:null,goal:null,flags:{},values:{},looks:{},fired:{},used:{},floors:{},sealed:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   $('fade').classList.add('on');show(null);document.body.classList.add('game');state='explore';
-  startChapter(STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
+  // Starting at a later act: the crew is taken to have done what its "begin" says, and to have grown as much.
+  const at=from&&STORY.chapters.find(c=>c.id===from&&c.begin);
+  if(at){const b=at.begin;for(const f of b.flags)run.flags[f]=true;for(const k in b.values)changeValue(k,b.values[k],true);for(const k in b.looks)run.looks[k]=b.looks[k];credits=b.credits;while(plevel<b.level)addXp(30*plevel-xp);party.forEach(h=>{h.hp=h.max;});}
+  startChapter(at?from:STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
 }
 const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+' · level '+plevel;
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}

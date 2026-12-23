@@ -33,6 +33,8 @@ window.PT_DATA = {
   BODYKINDS: {planet: 'Planet', asteroid: 'Asteroid', comet: 'Comet', gate: 'Jump gate'},
   PROPS: {crate: 'Supply crate', med: 'Med station', terminal: 'Terminal', person: 'Person', scenery: 'Furniture or scenery', ship: 'The ship'},
   // Things that furnish a floor. On their own they are scenery. On a person (place), that person and up to three others (with) use them.
+  // what is around a floor: "view" in the floor's data. Without one, the world the floor is on decides
+  VIEWS: {saturn: 'A station over Saturn', mercury: 'Mercury at sunrise', venus: 'The clouds of Venus', earth: 'A city on Earth', mars: 'The red hills of Mars', jupiter: 'The storms of Jupiter', neptune: 'The sea under Triton'},
   PLACES: {talk: 'A chat (people only)', stall: 'Market stall', shop: 'Shop shelves and counter', cafe: 'Table and chairs', desk: 'Desk', bench: 'Bench with luggage', cones: 'Work area with cones', queue: 'Roped queue', crates: 'Stacked crates', press: 'Camera on a tripod', plant: 'Plants', flags: 'Flags on poles', exhibit: 'Display case'},
   SIGNED: ['stall', 'shop', 'desk', 'exhibit'],
   DOING: {stand: 'Standing', sit: 'Sitting', work: 'Busy with their hands', carry: 'Carrying a crate', point: 'Pointing up'},
@@ -58,6 +60,7 @@ window.PT_DATA = {
     spawn: {label: 'Place enemies', f: [['floor', 'floor', 'On floor'], ['at', 'letter', 'On tiles lettered'], ['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['boss', 'bool', 'Boss'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
     remove: {label: 'Remove an object or enemies', f: [['floor', 'floor', 'On floor'], ['key', 'letter', 'Lettered']]},
     flag: {label: 'Set a flag', f: [['name', 'text', 'Flag name'], ['value', 'bool', 'On']]},
+    draw: {label: 'Turn on one of these flags at random', f: [['flags', 'names', 'Flags, with commas between them. One that is already on is never picked']]},
     value: {label: 'Change a global value', f: [['id', 'value', 'Value'], ['how', 'how', 'What to do'], ['amount', 'num', 'Points (a minus number takes points away)']]},
     message: {label: 'Send the crew a message', f: [['id', 'text', 'Message id, needed only if an event waits for it to be read'], ['from', 'text', 'From'], ['subject', 'text', 'Subject'], ['text', 'long', 'Text. Leave a blank line between paragraphs'], ['flag', 'text', 'Turn this flag on when it is read'], ['quiet', 'bool', 'No pop-up']]},
     pay: {label: 'Pay into the bank account', f: [['amount', 'num', 'Credits (a minus number takes credits out)'], ['note', 'text', 'Note shown to the player'], ['quiet', 'bool', 'No pop-up']]},

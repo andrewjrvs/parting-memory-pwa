@@ -22,6 +22,12 @@
 // "pictures" are images a story shows above its text: "pictures": [{"id": "ambush", "file": "pictures/ambush.jpg", "alt": "Three soldiers in a hallway"}]
 // The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.
 //
+// Events, steps and answers can also depend on the crew: "ifCrew": "martian" (or a list) needs somebody from there, "ifNoCrew" needs nobody from there.
+// The step {"t": "draw", "flags": ["a", "b", "c"]} turns on one of them at random that is still off, and "ifDrawn": "a" is true if it was that one.
+//
+// An act with "begin" can be picked as the place to start: {"flags": [...], "values": {...}, "looks": {who: model}, "credits": 250, "level": 3}
+// is what the crew is taken to have done before it. readBegin() checks it.
+//
 // A story's models are kept apart from the game's own, so a story can add to the game but not replace any of it.
 //
 // A zip can come from anyone. Only story.json and the models and pictures it names are unpacked, each with a size limit that is counted while
@@ -107,12 +113,15 @@ const readValues=raw=>withId(raw).filter(v=>ID.test(v.id)&&!BAD_IDS.includes(v.i
 // The level a number is in: the last one it has reached. Below them all counts as the first.
 const levelOf=(d,n)=>d.levels.reduce((a,l)=>n>=l.from?l:a,d.levels[0]).id;
 const wants=w=>(Array.isArray(w)?w:[w]).filter(x=>typeof x==='string');
+// How a crew that starts at this act arrives, as if it had played the acts before: flags that are on, global values, looks, credits and level.
+const readBegin=raw=>{const b=obj(raw)?raw:{},nums=o=>Object.fromEntries(Object.entries(obj(o)?o:{}).filter(([,v])=>typeof v==='number')),n=(v,d,hi)=>Math.max(d,Math.min(hi,Math.round(+v)||d));
+  return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20)};};
 // Returns a story that has everything the game relies on, or throws with what is wrong.
 function clean(raw){
   if(!obj(raw)||raw.kind!=='story'||!Array.isArray(raw.chapters))oops('That is not a Port Titan story.');
   const st=scrub(raw);st.title=txt(st.title,120)||'Untitled story';st.blurb=txt(st.blurb,1000);
   st.chapters=withId(st.chapters).slice(0,LIMITS.acts);if(!st.chapters.length)oops('That story has no acts.');
-  for(const c of st.chapters){c.title=txt(c.title,120);c.start=obj(c.start)?c.start:{};c.goals=withId(c.goals);c.bodies=withId(c.bodies).slice(0,40);if(!obj(c.foeLooks))c.foeLooks={};for(const k in c.foeLooks)if(!has(D.FOES,k)||!obj(c.foeLooks[k]))delete c.foeLooks[k];
+  for(const c of st.chapters){c.title=txt(c.title,120);c.start=obj(c.start)?c.start:{};if(c.begin!=null)c.begin=readBegin(c.begin);c.goals=withId(c.goals);c.bodies=withId(c.bodies).slice(0,40);if(!obj(c.foeLooks))c.foeLooks={};for(const k in c.foeLooks)if(!has(D.FOES,k)||!obj(c.foeLooks[k]))delete c.foeLooks[k];
     c.floors=withId(c.floors).slice(0,LIMITS.floors);setAllies(c);
     for(const f of c.floors){f.grid=list(f.grid).map(r=>txt(r,1e4));if(!f.grid.length)f.grid=['###','#.#','###'];if(f.grid.length>LIMITS.side||f.grid.some(r=>r.length>LIMITS.side))oops('The floor "'+txt(f.name||f.id,40)+'" is bigger than '+LIMITS.side+' by '+LIMITS.side+'.');
       const lg={};if(obj(f.legend))for(const k in f.legend)if(k.length===1&&obj(f.legend[k]))lg[k]=f.legend[k];f.legend=lg;for(const k in lg)setAllies(lg[k]);for(const k in lg)if(lg[k].loot!=null&&!obj(lg[k].loot))delete lg[k].loot;}
@@ -135,6 +144,11 @@ function problems(st){
   const vs=new Map(readValues(st.values).map(v=>[v.id,v]));
   const need=(o,at)=>{if(!o.ifValue)return;if(!obj(o.ifValue)){out.push(at+' has an "ifValue" that is not laid out right, so it never happens.');return;}
     for(const k in o.ifValue){const v=vs.get(k),w=wants(o.ifValue[k]);if(!v)out.push(at+' depends on the global value "'+k+'", which does not exist.');else{const no=w.filter(x=>!v.levels.some(l=>l.id===x));if(no.length||!w.length)out.push(at+' waits for '+v.name+' to be "'+(no.join('" or "')||'')+'", which is not one of its levels.');}}};
+  // origins and drawn flags
+  const drawn=new Set(st.chapters.flatMap(c=>(c.events||[]).flatMap(e=>(e.do||[]).filter(s=>s.t==='draw').flatMap(s=>wants(s.flags||[])))));
+  const from=(o,at)=>{for(const k of['ifCrew','ifNoCrew'])if(o[k])for(const r of wants(o[k]))if(!has(D.ORIGINS,r))out.push(at+' asks for a crew member from "'+r+'", which is not an origin.');
+    if(o.ifDrawn&&!drawn.has(o.ifDrawn))out.push(at+' waits for "'+o.ifDrawn+'" to be drawn, which no step does.');};
+  for(const c of st.chapters)(c.events||[]).forEach((e,i)=>{const en='Act "'+(c.title||c.id)+'", event '+(i+1);from(e,en);(e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);from(s,sn);for(const o of list(s.options))from(o,sn+', answer "'+(o.label||'')+'"');if(s.t==='draw'&&!wants(s.flags||[]).length)out.push(sn+' has no flags to draw from.');});});
   // who joins which fight
   const join=(o,at)=>{if(o.allies==null)return;if(!Array.isArray(o.allies)){out.push(at+' has "allies" that is not a list, so nobody is added.');return;}
     for(const a of readAllies(o.allies)){if(!cs.has(a.who))out.push(at+' is joined by the character "'+a.who+'", who does not exist.');need(a,at+', ally "'+a.who+'"');}
