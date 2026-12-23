@@ -152,7 +152,8 @@ function problems(st){
   // who joins which fight
   const join=(o,at)=>{if(o.allies==null)return;if(!Array.isArray(o.allies)){out.push(at+' has "allies" that is not a list, so nobody is added.');return;}
     for(const a of readAllies(o.allies)){if(!cs.has(a.who))out.push(at+' is joined by the character "'+a.who+'", who does not exist.');need(a,at+', ally "'+a.who+'"');}
-    if(new Set(readAllies(o.allies).map(a=>a.who)).size>LIMITS.allies)out.push(at+' lists more than '+LIMITS.allies+' allies. Only the first '+LIMITS.allies+' who can come will join.');};
+    // Allies with a condition are often alternatives, so only the ones who always come count here.
+    if(new Set(readAllies(o.allies).filter(a=>Object.keys(a).every(k=>k==='who')).map(a=>a.who)).size>LIMITS.allies)out.push(at+' lists more than '+LIMITS.allies+' allies. Only the first '+LIMITS.allies+' who can come will join.');};
   for(const c of st.chapters){const an='Act "'+(c.title||c.id)+'"';join(c,an);for(const f of c.floors)for(const k in f.legend)join(f.legend[k],an+', floor "'+(f.name||f.id)+'", enemies '+k);
     (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>join(s,an+', event '+(i+1)+', step '+(j+1))));}
   for(const c of list(st.characters)){const w=obj(c.combat)&&c.combat.weapon;if(w&&!has(D.ALLYARMS,w))out.push('The character "'+(c.name||c.id)+'" fights with "'+w+'", which is not a weapon they can use, so they get the blaster pistol.');}
