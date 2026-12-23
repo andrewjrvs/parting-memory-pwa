@@ -210,7 +210,11 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 .card b{display:block;font-size:17px}.card small{display:block;font-size:13px;opacity:.8;line-height:1.3}
 .card .row{justify-content:flex-end;gap:6px}
 .paste{display:grid;gap:6px;width:min(520px,100%);text-align:left;font-size:14px}
-.paste[hidden]{display:none}
+.paste[hidden],.naming[hidden]{display:none}
+.naming{display:flex;gap:6px;width:min(520px,100%)}
+.naming input{flex:1;min-width:0;min-height:42px;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text;touch-action:auto}
+.card .naming{grid-column:1/-1}
+#loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}
 .paste select{padding:10px 8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit}
 .paste textarea,#menuOut{width:100%;height:84px;padding:8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#cfe8ff;-webkit-user-select:text;user-select:text;touch-action:auto;resize:none}
 #menuOut{width:min(320px,100%)}#menuOut[hidden]{display:none}
@@ -339,7 +343,9 @@ body.viewer #hud{display:none}
   <h2>Menu</h2>
   <p class="note" id="menuMsg" role="status"></p>
   <div class="stack">
-    <button class="go" id="mSave">Save game</button><button class="go alt" id="mTeam">Save this crew</button>
+    <button class="go" id="mSave">Save game</button>
+    <form class="naming" id="saveAs" hidden><input id="saveAsName" maxlength="40" aria-label="A name for this save" placeholder="Name this save" autocomplete="off" enterkeyhint="done"><button class="mini">Save</button></form>
+    <button class="go alt" id="mTeam">Save this crew</button>
     <button class="go alt" id="mCopy">Copy save as text</button><button class="go alt" id="mCopyTeam">Copy crew as text</button>
     <button class="go alt" id="sndBtn">Sound on</button>
     <button class="go alt" id="mQuit">Quit to title</button><button class="go" id="mBack">Back to the game</button>
@@ -2093,7 +2099,7 @@ async function openTerminal(p){
 /* ---------- exploring ---------- */
 async function faceDir(d){const turns=(d-pos.dir+4)%4;if(!turns)return;await turnBy(turns===3?-1:1);if(turns===2)await turnBy(1);}
 async function step(f,s){
-  if(busy||state!=='explore')return;initAudio();
+  if(busy||state!=='explore')return;initAudio();keepLive();
   const d=(pos.dir+(s?(s>0?1:3):(f<0?2:0)))%4,nx=pos.x+DX[d],nz=pos.z+DZ[d];
   if(nx<0||nz<0||nx>=map.W||nz>=map.H){sfx.bump();return;}
   const k=kk(nx,nz);
@@ -2157,7 +2163,7 @@ const paras=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
 // Is anyone in the crew from one of these origins? One origin, or a list. A knocked-out crew member still counts.
 const hasCrew=w=>PT_STORIES.wants(w).some(r=>party.some(h=>h.race===r));
 const cond=o=>{const f=run.flags;return(!o.ifFlag||!!f[o.ifFlag])&&(!o.ifNot||!f[o.ifNot])&&(!o.ifGoal||run.goal===o.ifGoal)&&(!o.ifCrew||hasCrew(o.ifCrew))&&(!o.ifNoCrew||!hasCrew(o.ifNoCrew))&&(!o.ifDrawn||run.drawn===o.ifDrawn)&&valuesFit(o.ifValue);};
-async function withBusy(fn){busy=true;try{await fn();}finally{if(state==='explore'||state==='space'){busy=false;drawParty();if(state==='explore')reveal();else drawSpace();}}}
+async function withBusy(fn){keepLive();busy=true;try{await fn();}finally{if(state==='explore'||state==='space'){busy=false;drawParty();if(state==='explore')reveal();else drawSpace();}}}
 function floorMap(fid){const ch=chapterNow(),fl=ch&&(ch.floors||[]).find(f=>f.id===fid);if(!fl)return null;return run.floors[fid]||(run.floors[fid]=makeFloor(fl));}
 function placeFloor(fid){
   const m=floorMap(fid);if(!m)return false;state='explore';site=null;document.body.classList.add('game');document.body.classList.remove('space','combat','shipfight');
@@ -2231,7 +2237,7 @@ async function runSteps(steps){
     else if(s.t==='seal'){if(s.body)run.sealed[s.body]=s.value!==false?(s.text||'The port is closed to you'):null;}
     else if(s.t==='system'){await fade(true);keepTh();loadSystem(s.id);ship.x=0;ship.z=0;enterSpace(s.at||null);await fade(false);toast(systemDef(run.system).name,'A new sky',3000);autosave();}
     else if(s.t==='chapter'){await startChapter(s.id);return;}
-    else if(s.t==='end'){state='won';document.body.classList.remove('game','space','combat','shipfight');$('landBtn').hidden=true;$('leaveBtn').hidden=true;$('winTitle').textContent=s.title||'The end';
+    else if(s.t==='end'){state='won';dropLive();document.body.classList.remove('game','space','combat','shipfight');$('landBtn').hidden=true;$('leaveBtn').hidden=true;$('winTitle').textContent=s.title||'The end';
       $('winInfo').textContent=(s.text?paras(s.text).join(' ')+' ':'')+'Your crew reached level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.');$('win').hidden=false;$('win').classList.toggle('lost',!!s.lost);if(s.lost)sfx.boom();else sfx.win();return;}
   }
 }
@@ -2250,6 +2256,9 @@ async function startChapter(id){
   const st=ch.start||{},fid=st.floor||(!st.space&&ch.floors&&ch.floors[0]&&ch.floors[0].id);
   if(!(fid&&placeFloor(fid)))enterSpace(typeof st.space==='string'?st.space:null);
   await fade(false);
+  keepLive(true);await openChapter(ch);
+}
+async function openChapter(ch){
   if(paras(ch.intro).length)await say(ch.title||'',paras(ch.intro),['Begin']);
   await trigger('start');
   if(state==='explore'||state==='space'){busy=false;drawParty();autosave();}
@@ -2631,6 +2640,7 @@ async function startCombat(k){
   if(state==='explore'||state==='space')busy=false;
 }
 function gameOver(why){
+  dropLive();
   state='over';document.body.classList.remove('combat','game','space','shipfight');$('shipUI').hidden=true;$('landBtn').hidden=true;$('leaveBtn').hidden=true;units.forEach(u=>{if(u.g)arena.remove(u.g);});units=[];$('labels').textContent='';
   $('overInfo').textContent=(why?why+'. ':'')+'They got as far as '+(why?'open space':map.name)+' at level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.');
   $('over').hidden=false;$('fade').classList.remove('on');busy=false;
@@ -2706,7 +2716,7 @@ function enterSpace(first){
   ship.mesh.position.set(ship.x*SC,.35,ship.z*SC);drawParty();drawSpace();setHint('');
 }
 async function spaceMove(dx,dz){
-  if(busy||state!=='space'||!$('port').hidden||!$('shop').hidden||!$('story').hidden)return;initAudio();
+  if(busy||state!=='space'||!$('port').hidden||!$('shop').hidden||!$('story').hidden)return;initAudio();keepLive();
   const nx=ship.x+dx,nz=ship.z+dz;
   if(Math.abs(nx)>SR||Math.abs(nz)>SR){sfx.bump();return toast('The edge of the charts','Nothing out there but a long, cold drift',1600);}
   if(SUNS.some(u=>u.x===nx&&u.z===nz)){sfx.bump();return toast('Too close to the sun','The hull would cook',1600);}
@@ -2748,6 +2758,7 @@ function openShop(b){
 }
 $('landBtn').onclick=async()=>{const b=bodyAt(ship.x,ship.z);if(!b||state!=='space'||busy)return;if(run.sealed[b.id])return openPort(b);let handled=false;await withBusy(async()=>{handled=await trigger('land',b.id);});if(state==='space'&&!busy&&bodyAt(ship.x,ship.z)===b){if(b.gate){if(!handled)toast(b.name,'The gate is dark. Nothing answers');}else openPort(b);}};
 function enterSite(b){
+  keepLive();
   site=b;siteLv=1;depth=Math.max(2,Math.min(6,1+Math.ceil(plevel/2)));state='explore';document.body.classList.remove('space');$('landBtn').hidden=true;$('leaveBtn').hidden=false;$('labels').textContent='';
   enterLevel(genMap(depth,siteName()));toast(map.name,'Search it, then return to the ship',3000);
 }
@@ -3067,10 +3078,11 @@ const whenText=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',
 function card(box,title,sub,btns){
   const d=document.createElement('div');d.className='card';const t=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=title;sm.textContent=sub;t.append(b,sm);
   const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent='Really delete?';}}:fn;r.append(e);}
-  d.append(t,r);box.append(d);
+  d.append(t,r);box.append(d);return d;
 }
 function show(id){for(const n of['title','loads','stories','teams','create'])$(n).hidden=n!==id;}
 function showTitle(){
+  dropLive();
   state='title';busy=false;document.body.classList.remove('game','combat','space','shipfight');for(const id of['over','win','story','sheet','port','shop','shipUI','landBtn','leaveBtn','menu','coder','skills'])$(id).hidden=true;$('labels').textContent='';$('fade').classList.remove('on');
   stageG.forEach(g=>{if(g)g.visible=false;});sRing.visible=false;sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
   DB.all('saves').then(a=>{$('tNote').textContent=DB.ok?(a.length?a.length+(a.length===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Use Copy save as text in the menu to keep your game.';});
@@ -3078,7 +3090,13 @@ function showTitle(){
 async function showLoads(){
   show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when);
   if(!a.length){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
-  for(const g of a)card(box,actWords(g,g.name),whenText(g.when),[['Load',()=>applySave(g)],['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);
+  // A save the player has named also says where it was made (about). The autosave is written over all the time, so it has no name to give.
+  for(const g of a){const own=!String(g.id).startsWith('auto-'),d=card(box,actWords(g,g.name),(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when),[['Load',()=>applySave(g)],...(own?[['Rename',()=>renameSave(g,d)]]:[]),['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);}
+}
+function renameSave(g,d){
+  const was=d.querySelector('.naming');if(was)return was.remove();const f=document.createElement('form'),i=document.createElement('input'),b=document.createElement('button');f.className='naming';b.className='mini';b.textContent='Keep';
+  i.maxLength=40;i.autocomplete='off';i.enterKeyHint='done';i.placeholder='Name this save';i.setAttribute('aria-label','A name for this save');i.value=g.about&&g.about!==g.name?g.name:'';f.append(i,b);d.append(f);i.focus();
+  f.onsubmit=async e=>{e.preventDefault();const about=g.about||g.name,ok=await DB.put('saves',Object.assign({},g,{name:i.value.trim()||about,about}));await showLoads();if(!ok)$('loadMsg').textContent='This browser would not store the name.';};
 }
 let pending=null;
 const modelCount=st=>{const n=Array.isArray(st.models)?st.models.length:0;return n?' Has '+n+(n===1?' custom model.':' custom models.'):'';};
@@ -3163,6 +3181,26 @@ function autosave(){if(!run||!STORY||site||(state!=='explore'&&state!=='space'))
 const OLD_WORDS=[['Chapter one: Port Titan','Act one: Port Titan'],['Chapter two: Open space','Act two: Open space'],['a story for a later chapter.','a story for a later act.'],
   ["Captain Dray stands in the bay door with his squad","A Saturnian captain stands in the bay door with her squad"],["slam down behind Dray and cut off half his troopers","slam down behind the captain and cut off half her troopers"],["Behind him, two troopers march","Behind her, two troopers march"],["Dray says.","the captain says."],["His whole squad turns","Her whole squad turns"],["With Dray down","With the captain down"],["where Captain Dray appears","where the Saturnian captain appears"],["Captain Dray","Saturnian captain"]];
 const actWords=(g,s)=>g.story&&g.story.id==='builtin-port-titan'?OLD_WORDS.reduce((t,[a,b])=>t.split(a).join(b),String(s)):s;
+/* A refresh carries on where the crew was. The game as it stands at the last quiet moment, when nobody is talking, fighting or walking, is kept
+   in this tab's sessionStorage, and read again when the page opens. The story is kept apart, because it is large and never changes.
+   So a refresh in a conversation or a fight goes back to just before it. In the opening of an act (redo) the opening is told again. */
+let liveStory=null;const LIVE='portTitan.live',LIVE_STORY='portTitan.liveStory';
+function keepLive(redo){
+  if(!run||!run.chapter||!STORY||site||(busy&&!redo)||(state!=='explore'&&state!=='space'))return;
+  try{
+    if(liveStory!==STORY){sessionStorage.removeItem(LIVE);liveStory=STORY;try{sessionStorage.setItem(LIVE_STORY,JSON.stringify(STORY));}catch(e){sessionStorage.removeItem(LIVE_STORY);}}   // too large: resumeLive looks in the saves
+    sessionStorage.setItem(LIVE,JSON.stringify(Object.assign(snapshot('live',saveName()),{story:{id:STORY.id},redo:!!redo})));
+  }catch(e){}
+}
+function dropLive(){liveStory=null;try{sessionStorage.removeItem(LIVE);sessionStorage.removeItem(LIVE_STORY);}catch(e){}}
+function readLive(){try{const g=JSON.parse(sessionStorage.getItem(LIVE));if(!g||g.kind!=='game')return null;const s=sessionStorage.getItem(LIVE_STORY);return{g,story:s?JSON.parse(s):null};}catch(e){return null;}}
+async function resumeLive({g,story}){
+  busy=true;show(null);$('fade').classList.add('on');
+  try{const id=g.story.id;g.story=story||((await DB.get('saves','auto-'+id))||{}).story||await DB.get('stories',id);await Promise.race([loadingPacks,wait(8)]);}catch(e){}
+  busy=false;applySave(g);if(state!=='explore'&&state!=='space'){$('fade').classList.remove('on');return;}
+  if(g.redo){busy=true;keepLive(true);await openChapter(chapterNow());}else keepLive();
+}
+for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{if(ev==='pagehide'||document.hidden)keepLive();});
 function applySave(g){
   try{
     if(!g||g.kind!=='game'||!g.story||!Array.isArray(g.story.chapters)||!Array.isArray(g.party)||!g.run)throw new Error('bad');
@@ -3193,9 +3231,10 @@ $('startBtn').onclick=async()=>{
   if($('keepTeam').checked)await DB.put('teams',teamRecord(members,1,0));if(pending)startStory(pending,members,null);else showStories();
 };
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
-function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=$('mCopy').disabled=!!site;$('menuOut').hidden=true;const q=$('mQuit');q.textContent='Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
+function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=$('mCopy').disabled=!!site;$('menuOut').hidden=$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent='Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
 $('menuBtn').onclick=openMenu;$('mBack').onclick=()=>{$('menu').hidden=true;};
-$('mSave').onclick=async()=>{const ok=await DB.put('saves',snapshot('g'+Date.now(),saveName()));$('menuMsg').textContent=ok?'Game saved in this browser.':'This browser would not store the save. Use Copy save as text instead.';};
+$('mSave').onclick=()=>{const f=$('saveAs');f.hidden=!f.hidden;$('menuMsg').textContent=f.hidden?'':'Give the save a name, or leave it empty.';if(!f.hidden)$('saveAsName').focus();};
+$('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save. Use Copy save as text instead.';};
 $('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew. Use Copy crew as text instead.';};
 function copyOut(obj,what){const t=JSON.stringify(obj),o=$('menuOut');o.value=t;o.hidden=false;const done=ok=>{$('menuMsg').textContent=ok?what+' copied. Paste it somewhere safe.':'Select the text below and copy it.';if(!ok){o.focus();o.select();}};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}}
 $('mCopy').onclick=()=>copyOut(snapshot('g'+Date.now(),saveName()),'Save');
@@ -3283,7 +3322,7 @@ function resize(){
   wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='create')fitStage();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();
 }
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
-newDraft();resize();showTitle();loadPacks();loadWeapons();
+const wasPlaying=readLive(),loadingPacks=loadPacks();newDraft();resize();showTitle();loadWeapons();if(wasPlaying)resumeLive(wasPlaying);
 let last=performance.now(),time=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;

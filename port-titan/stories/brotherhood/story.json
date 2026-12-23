@@ -331,7 +331,7 @@
    "name": "Madam Oriel Vane",
    "race": "venusian",
    "gender": "f",
-   "figure": 3
+   "figure": 8
   },
   {
    "id": "duelist",
@@ -4117,7 +4117,7 @@
          "figure": 8
         },
         {
-         "race": "venusian",
+         "race": "uranian",
          "gender": "f",
          "figure": 8
         }
@@ -4161,7 +4161,7 @@
        "dir": 0,
        "with": [
         {
-         "race": "venusian",
+         "race": "neptunian",
          "gender": "f",
          "figure": 8
         },
@@ -7807,7 +7807,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "She has a long white coat and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, darlings. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see anybody sitting at them? They were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
+       "text": "She has a rose-red ball gown, and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, darlings. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see anybody sitting at them? They were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
        "picture": "venus"
       },
       {
@@ -19908,13 +19908,13 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "Madam Oriel Vane is standing on a table, in a white coat, with a glass in one hand and a sabre in the other. Neither of them is spilling.\n\n\"There you are,\" she says. \"I told everybody that you'd come. You're the only people I know who own proper boots.\" Lucan Fane is underneath the table, holding it up. \"Hello!\" he says. \"I've hit a man! He wasn't even a friend!\"",
+       "text": "Madam Oriel Vane is standing on a table, in a rose-red ball gown, with a glass in one hand and a sabre in the other. Neither of them is spilling.\n\n\"There you are,\" she says. \"I told everybody that you'd come. You're the only people I know who own proper boots.\" Lucan Fane is underneath the table, holding it up. \"Hello!\" he says. \"I've hit a man! He wasn't even a friend!\"",
        "ifFlag": "friend"
       },
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "Madam Oriel Vane is standing on a table, in a white coat, with a glass in one hand and a sabre in the other.\n\n\"Oh, the people with the boots,\" she says. \"How lucky. We haven't really been introduced. It will have to wait.\"",
+       "text": "Madam Oriel Vane is standing on a table, in a rose-red ball gown, with a glass in one hand and a sabre in the other.\n\n\"Oh, the people with the boots,\" she says. \"How lucky. We haven't really been introduced. It will have to wait.\"",
        "ifNot": "friend"
       },
       {
@@ -28026,7 +28026,7 @@
   {
    "id": "venus",
    "file": "pictures/venus.jpg",
-   "alt": "A Venusian host with a raised glass, in a ballroom full of guests"
+   "alt": "A Venusian host in a rose-red ball gown, with a raised glass, in a ballroom full of dancers"
   },
   {
    "id": "earth",

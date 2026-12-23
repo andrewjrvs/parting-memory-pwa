@@ -272,7 +272,8 @@ Change on 2026-12-23: a model viewer on the wall terminals.
 
 Change on 2026-12-23: nobles, for people in a story.
 - Every origin's pack has four more models: noble-m and noble-f (figure 7, court jacket and trousers), noble2-m (figure 8, dress uniform) and noble2-f
-  (figure 8, a ball gown). In Brotherhood, the guests at the Vane gala in Act Two wear them. The clerks' notes above say how to add another look.
+  (figure 8, a ball gown). In Brotherhood, the guests at the Vane gala in Act Two wear them.
+  The Venusian ball gown is Madam Vane's own there, so no other guest has it. The clerks' notes above say how to add another look.
 - They were made like the clerks. The gowns also went through tools/gown.py, which hangs the skirt on Coat_<column>_<row> bones all the way round, and,
   except the Holo's, tools/hair.py with -clear -back -split (the Terran's also with -low .6). Two Holos went through onehue.py.
 - "cloth": {"closed": true} in the extras of a skirt's first bone tells clothRig() in index.html to join the last column to the first and to hang the
@@ -327,3 +328,12 @@ Change on 2026-12-23: Act 5 of Brotherhood, the finale.
 - The first floor of an act gets no "enter" event when the act begins. Use a "start" event there. Act 4 had this wrong: two groups in the
   Council house showed up whatever the crew had done before.
 - Act 4 ends with a chapter step to act5.
+
+Change on 2026-12-23: names for saves, and a refresh carries on.
+- Save game in the menu asks for a name, and Saved games has Rename. A save made or renamed by hand has "about": where the story stood. The autosave
+  has no name of its own, because it is written over all the time.
+- keepLive() keeps the running game in this tab's sessionStorage at every step, and just before a conversation, a fight or a landing. resumeLive() reads
+  it when the page opens. A refresh in a conversation or a fight goes back to just before it, so a half-told event never leaves its mark. In the opening
+  of an act, "redo" has the opening told again. dropLive() forgets the game: on the title screen, after a defeat and at the end of a story.
+- The story itself is kept once, under a key of its own. If it does not fit, resumeLive() takes it from the autosave.
+- Wrecks and ruins that the game makes up (site) are not kept. A refresh there goes back aboard the ship, as a save would.
