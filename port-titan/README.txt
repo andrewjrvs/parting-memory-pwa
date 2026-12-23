@@ -307,3 +307,12 @@ Change on 2026-12-23: Act 3 of Brotherhood.
 - run.beat counts the crew's steps. A light with "beat": [4, 0, 1] is on when beat % 4 is 0 or 1 (isLit()), and its step event runs only then.
 - "quake" on a floor makes the ground jump every few seconds while its conditions hold.
 - Act 2 ends with a chapter step to act3. The Brotherhood's soldiers in all three acts wear figure 9.
+
+Change on 2026-12-23: Act 4 of Brotherhood.
+- A shipfight step starts a ship battle from a floor (shipFight(i, tale)). Getting away counts as getting through; afterwards the crew is
+  back where they stood. Only losing the Wren stops the steps after it.
+- One more view: council (wood, brass and marble, indoors).
+- The value "belief" decides the vote in the Council, and "saved" counts the groups of people the crew has sent to the Wren.
+- The six ports of Act 4 are built by world() in act4.py. The player picks one of the worlds visited in Act 2. The three jobs work alike on all of them.
+- Flags kept for Act 5: allyMercury to allyNeptune, runBlockade, evacuate, holdPort, freedDelegate, and those of the earlier acts.
+- Act 3 ends with a chapter step to act4.

@@ -363,6 +363,7 @@ function stepFields(s){
     if(type==='spot')return fPick(s,k,label,[['','The start tile']].concat(letters(s.floor)));
     if(type==='letter')return fPick(s,k,label,letters(s.floor||E.floor));
     if(type==='race')return fPick(s,k,label,[['','of any origin'],...RACEOPTS]);
+    if(type==='ship')return fPick(s,k,label,Object.entries(D.SHIPS));
     if(type==='goal')return fPick(s,k,label,C.goals.map(g=>[g.id,g.text||g.id]));
     if(type==='body')return fPick(s,k,label,(s.t==='space'?[['','The world the floor is on']]:[]).concat(worlds()));
     if(type==='chapter')return fPick(s,k,label,S.chapters.map(c=>[c.id,c.title||c.id]));

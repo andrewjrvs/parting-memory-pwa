@@ -1437,6 +1437,7 @@ const CELL=4,DX=[0,1,0,-1],DZ=[-1,0,1,0];
    sky: colours from straight up to the horizon, then below it. tint: the plates of the floor and the walls, as red, green and blue where 1 is the usual colour. */
 const VIEWS={
   saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
+  council:{lamps:[0xffdca0,0xffc870],sky:['#02040a','#060a18','#0c1228','#1a2040'],below:'#0a1024',draw:'cave',stars:0,fog:0x2a1c18,near:14,far:80,hemi:[0xffe8cc,0x6a4a3a,1],sun:[0xfff0d8,.55],tint:[1.5,1.15,.95],home:'saturn',roof:0x9a8470},
   mercury:{lamps:[0xff8a3a,0xffd070],sky:['#020204','#0a0608','#3a1a10','#ff9a40'],below:'#2a130a',draw:'crags',stars:.9,fog:0x2a150c,hemi:[0xe8b890,0x2a1408,.72],sun:[0xffb060,.9],tint:[1.55,1.2,.95],planet:'sun',at:[210,58,-300],size:300},
   venus:{lamps:[0xffe2a0,0xff9ac0],sky:['#8a5a1c','#c88a34','#f0c468','#ffe8a8'],below:'#a87428',draw:'balloons',stars:0,fog:0xc89040,hemi:[0xffe8b8,0x7a5020,1],sun:[0xfff0c0,.6],tint:[2.05,1.6,1.05]},
   garden:{lamps:[0xffe2a0,0xff9ac0],sky:['#8a5a1c','#c88a34','#f0c468','#ffe8a8'],below:'#a87428',draw:'balloons',stars:0,fog:0xc89040,hemi:[0xffe8b8,0x7a5020,1],sun:[0xfff0c0,.6],tint:[1.2,1.5,.75],home:'venus'},
@@ -1469,6 +1470,8 @@ function viewPlates(id){
       g.fillStyle='#e2b078';g.fillRect(0,0,w,10);speck(g,w,h,900,.09);const k=g.createLinearGradient(0,190,0,h);k.addColorStop(0,'rgba(200,110,60,0)');k.addColorStop(1,'rgba(200,110,60,.75)');g.fillStyle=k;g.fillRect(0,190,w,66);},
     jupiter(g,w,h){g.fillStyle='#2e2420';g.fillRect(0,0,w,h);for(const x of[0,128]){g.fillStyle='#5c4632';g.fillRect(x+22,8,84,222);shade(g,x+22,8,84,222);g.fillStyle='#4c3828';g.fillRect(x+34,24,60,80);g.fillRect(x+34,130,60,86);shade(g,x+34,24,60,80);shade(g,x+34,130,60,86);g.fillStyle='#a87a3c';g.fillRect(x-12,0,26,h);g.fillStyle='rgba(255,220,150,.35)';g.fillRect(x-6,0,5,h);rivets(g,'#e0b060',[20,60,100,140,180,220].map(y=>[x+1,y]),5);}g.fillStyle='#a87a3c';g.fillRect(230,0,26,h);
       g.fillStyle='#ffb45a';g.fillRect(0,113,w,7);g.fillStyle='#a87a3c';g.fillRect(0,0,w,9);g.fillRect(0,238,w,18);rivets(g,'#e0b060',[30,64,98,158,192,226].map(x=>[x,247]),4);speck(g,w,h,500,.08);},
+    council(g,w,h){g.fillStyle='#4a2a22';g.fillRect(0,0,w,h);for(const x of[0,128]){const k=g.createLinearGradient(x,0,x+128,0);k.addColorStop(0,'#7a4632');k.addColorStop(.5,'#8c543a');k.addColorStop(1,'#74402e');g.fillStyle=k;g.fillRect(x+12,18,104,140);shade(g,x+12,18,104,140);g.fillStyle='#64382a';g.fillRect(x+26,32,76,112);shade(g,x+26,32,76,112);g.strokeStyle='#d9a441';g.lineWidth=3;g.beginPath();g.arc(x+64,88,24,0,TAU);g.stroke();g.fillStyle='#d9a441';for(let i=0;i<8;i++){g.beginPath();g.arc(x+64+24*Math.cos(i*TAU/8),88+24*Math.sin(i*TAU/8),4.5,0,TAU);g.fill();}g.fillStyle='#e8c060';g.fillRect(x-5,0,10,h);}
+      g.fillStyle='#e8c060';g.fillRect(251,0,5,h);g.fillStyle='#d9a441';g.fillRect(0,0,w,10);g.fillRect(0,168,w,7);g.fillStyle='#2a3a5c';g.fillRect(0,178,w,58);for(let x=8;x<w;x+=32){g.fillStyle='#34487060';g.fillRect(x,184,20,46);}g.fillStyle='#d9a441';g.fillRect(0,236,w,5);g.fillStyle='#38201a';g.fillRect(0,241,w,15);speck(g,w,h,400,.05);},
     garden(g,w,h){W.venus(g,w,h);},
     archive(g,w,h){g.fillStyle='#4a3a28';g.fillRect(0,0,w,h);for(let y=0;y<6;y++)for(let x=0;x<4;x++){const X=x*64+4,Y=y*40+8,k=.8+.35*N();g.fillStyle=`rgb(${128*k|0},${100*k|0},${62*k|0})`;g.fillRect(X,Y,57,34);shade(g,X,Y,57,34);g.fillStyle='#e6dcc0';g.fillRect(X+14,Y+6,29,9);g.fillStyle='#5a4c38';g.fillRect(X+17,Y+9,10+12*N(),2);g.fillStyle='#c8a050';g.fillRect(X+22,Y+21,13,5);if(N()<.16){g.fillStyle='#160e08';g.fillRect(X+3,Y+3,51,28);for(let j=0;j<5;j++){g.fillStyle=['#e8e0c8','#cfc4a4'][j%2];g.fillRect(X+8+j*8,Y+9+6*N(),7,22-6*N());}}}
       g.fillStyle='#2e2418';g.fillRect(0,0,w,7);g.fillRect(0,248,w,8);speck(g,w,h,500,.08);},
@@ -1483,6 +1486,7 @@ function viewPlates(id){
   F={
     mercury(g,w,h){g.fillStyle='#4c3a30';g.fillRect(0,0,w,h);g.fillStyle='#241a16';for(let y=0;y<16;y++)for(let x=0;x<8;x++)g.fillRect(x*32+(y%2)*16+4,y*16+5,22,6);g.fillStyle='#7a5a44';g.fillRect(0,0,w,7);g.fillRect(0,0,7,h);speck(g,w,h,500,.1);},
     venus(g,w,h){g.fillStyle='#d9c49c';g.fillRect(0,0,w,h);g.fillStyle='#b58d68';for(const[x,y]of[[128,128],[0,0],[256,0],[0,256],[256,256]]){g.beginPath();g.moveTo(x,y-90);g.lineTo(x+90,y);g.lineTo(x,y+90);g.lineTo(x-90,y);g.fill();}g.strokeStyle='#e8d29a';g.lineWidth=4;g.strokeRect(0,0,w,h);for(let i=0;i<16;i++){g.strokeStyle='rgba(255,250,235,.25)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}},
+    council(g,w,h){g.fillStyle='#b8ac9c';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#c8bcaa':'#5a6480';g.fillRect(x*128+2,y*128+2,124,124);g.fillStyle='#d9a441';g.beginPath();g.moveTo(x*128,y*128-11);g.lineTo(x*128+11,y*128);g.lineTo(x*128,y*128+11);g.lineTo(x*128-11,y*128);g.fill();}for(let i=0;i<18;i++){g.strokeStyle='rgba(255,250,235,.16)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}speck(g,w,h,400,.05);},
     earth(g,w,h){g.fillStyle='#74767a';g.fillRect(0,0,w,h);for(const[x,y,a,b]of[[0,0,170,84],[172,0,84,170],[0,86,84,170],[86,86,84,84],[86,172,170,84]]){const v=136+18*N()|0;g.fillStyle=`rgb(${v},${v+1},${v+3})`;g.fillRect(x+2,y+2,a-3,b-3);}speck(g,w,h,900,.07);},
     mars(g,w,h){g.fillStyle='#96482a';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=N()*w,y=N()*h,l=26+50*N();g.strokeStyle=N()<.5?'rgba(200,110,66,.28)':'rgba(84,34,18,.28)';g.lineWidth=3+4*N();for(const d of[0,w,-w]){g.beginPath();g.moveTo(x+d,y);g.quadraticCurveTo(x+d+l/2,y-8,x+d+l,y+3);g.stroke();}}speck(g,w,h,1400,.12);for(let i=0;i<12;i++){g.fillStyle='#6a2e1a';g.beginPath();g.ellipse(10+N()*236,10+N()*236,3+4*N(),2+3*N(),0,0,TAU);g.fill();}},
     jupiter(g,w,h){g.fillStyle='#2a1a12';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){for(let j=-1;j<2;j++){const y=j*160+(i%2)*80,k=.85+.3*N();g.fillStyle=`rgb(${104*k|0},${66*k|0},${40*k|0})`;g.fillRect(i*64+2,y+2,60,156);for(let n=0;n<5;n++){g.fillStyle='rgba(40,20,10,.28)';g.fillRect(i*64+6+50*N(),y+4,1.5,150);}}}g.fillStyle='#a87a3c';for(let i=0;i<4;i++)for(const y of[8,88,168,248])g.fillRect(i*64+28,y,5,5);},
@@ -2172,6 +2176,7 @@ async function runSteps(steps){
       const o=os[await say(s.title||'',paras(s.text),cs,s.picture)];if(o.flag){run.flags[o.flag]=true;refreshDoors();}
       if(o.add&&typeof o.add==='object')for(const k of Object.keys(o.add))changeValue(k,o.add[k]);}}
     else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}
+    else if(s.t==='shipfight'){const i=ENEMIES.findIndex(e=>e.ship===s.ship);if(!await shipFight(i<0?0:i,{title:s.title,mend:s.mend}))return;}
     else if(s.t==='give'){const l={potions:s.potions|0,grenades:s.grenades|0,credits:s.credits|0,items:(s.items||[]).filter(i=>WEAPONS[i]||ARMORS[i])};
       if(s.quiet){potions+=l.potions;grenades+=l.grenades;credits+=l.credits;stash.push(...l.items);drawParty();}else{giveLoot(l,s.title||'Supplies');await wait(.5);}}
     else if(s.t==='spawn'){const m=s.floor?floorMap(s.floor):map,g=(s.group||[]).filter(k=>FOES[k]);if(m&&m.marks&&g.length)for(const k of m.marks[s.at]||[]){
@@ -2768,8 +2773,10 @@ function shipChoice(h,f){
     $('sWho').textContent=h.name+' takes a station';const box=$('sActs');box.textContent='';
     for(const[id,label,sub]of opts){const b=document.createElement('button');b.textContent=label+(sub?' '+sub:'');b.disabled=sub===null;b.onclick=()=>{box.textContent='';$('sWho').textContent='';res(id);};box.append(b);}});
 }
-async function shipFight(force){
-  busy=true;const T=ENEMIES[force!=null?force:pickEnemy()],tier=Math.floor(plevel/3),lower=T.name.replace(/^(Army|Rust) /,w=>w.toLowerCase());
+// tale: a story step that starts a battle from a floor. The crew ends up where they stood, and true comes back unless the Wren is lost.
+async function shipFight(force,tale){
+  busy=true;const from=tale&&state==='explore'&&run.loc&&run.loc.type==='floor'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null,T=tale&&tale.title?Object.assign({},ENEMIES[force],{name:String(tale.title)}):ENEMIES[force!=null?force:pickEnemy()],tier=Math.floor(plevel/3),lower=tale&&tale.title?T.name.replace(/^The /,''):T.name.replace(/^(Army|Rust) /,w=>w.toLowerCase());
+  if(tale&&tale.mend)ship.hull=ship.max;$('leaveBtn').hidden=true;
   const f={name:T.name,hull:T.hull+tier*8,max:T.hull+tier*8,guns:T.guns,dmg:T.dmg,pref:T.pref,dodge:T.dodge||0,handy:T.handy||0,ram:T.ram||0,reach:!!T.reach,weapons:100,engines:100};
   sfx.alarm();toast(T.name,'It turns to attack',1500);await wait(.6);await fade(true);
   // the first fight with a ship waits for her model, but not for long
@@ -2804,11 +2811,13 @@ async function shipFight(force){
   if(out==='lost'){await shipBoom(dYou);await fade(true);return gameOver('The Wren broke up under fire');}
   if(out==='board'){
     $('shipUI').hidden=true;document.body.classList.remove('shipfight');
-    if(!await battle(T.crew,'Boarding the '+lower))return;
+    if(!await battle(T.crew,'Boarding the '+lower))return false;
     const cr=ri(T.cr[0],T.cr[1])*2,all=['rifle','saber','launcher','weave','harness','heavy'],it=all[ri(0,all.length-1)];credits+=cr;stash.push(it);head='Ship taken';sub='+'+cr+' credits and a spare '+itemName(it).toLowerCase();
   }else if(out==='win'){await shipBoom(dFoe);const cr=ri(T.cr[0],T.cr[1]);credits+=cr;wins++;const up=addXp(T.xp);head='Enemy destroyed';sub='+'+cr+' credits in salvage'+(up?'. Level '+plevel+': everyone gets '+PTS.RULES.per+' skill points':'');}
   else{head=out==='fled'?'You got away':'She got away';sub=out==='fled'?'The Wren slips into the dark':'No salvage this time';}
-  await fade(true);$('shipUI').hidden=true;enterSpace();await fade(false);busy=false;toast(head,sub,3000);
+  await fade(true);$('shipUI').hidden=true;
+  if(from&&placeFloor(from.id)){Object.assign(pos,{x:from.x,z:from.z,dir:from.dir,px:from.x*CELL,pz:from.z*CELL,yaw:-from.dir*Math.PI/2});reveal();}else enterSpace();
+  await fade(false);if(!tale)busy=false;toast(head,sub,3000);return true;
 }
 
 /* ---------- crew creation ---------- */

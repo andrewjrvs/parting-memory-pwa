@@ -4,10 +4,10 @@
   {
    "id": "brotherhood",
    "title": "Brotherhood",
-   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. Acts One to Three.",
+   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. And then somebody has to stand up in front of the Council and say it out loud. Acts One to Four.",
    "folder": "brotherhood",
-   "version": "869599594a3a64cec48d6717bd106331f0d34c6f",
-   "bytes": 445332,
+   "version": "96a0f5c462959a1c643c703c0847f4b42e9e66af",
+   "bytes": 680198,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -51,8 +51,8 @@
     },
     {
      "file": "pictures/gunmen.jpg",
-     "key": "8409f51b8e5d8037864a50a05a3df22d4fa6e82d",
-     "bytes": 166203
+     "key": "09750fd8573a4c912dd99ce514cb7b34bc3c0e06",
+     "bytes": 173899
     },
     {
      "file": "pictures/conduit.jpg",
@@ -168,6 +168,56 @@
      "file": "pictures/cyber.jpg",
      "key": "b0f15c8612c8469dd2ee8e6cc91af231d7236853",
      "bytes": 144219
+    },
+    {
+     "file": "pictures/council.jpg",
+     "key": "8b08d6e6f4ee9515acb8872e5e3f56443e1fcf2f",
+     "bytes": 192947
+    },
+    {
+     "file": "pictures/screen.jpg",
+     "key": "5b489a08e9ea5b5c8d25aa353fa6b996ab785536",
+     "bytes": 150367
+    },
+    {
+     "file": "pictures/empty.jpg",
+     "key": "7550fa1ebe47c9ef6cbe396829ec02234ad5065d",
+     "bytes": 140951
+    },
+    {
+     "file": "pictures/outbreak-mercury.jpg",
+     "key": "9605f14a31790be2d4bdb75e0134949abe391003",
+     "bytes": 164655
+    },
+    {
+     "file": "pictures/outbreak-venus.jpg",
+     "key": "47b3a33d3101d50d1d59e1f7e42f5d83eaf0b0a9",
+     "bytes": 148079
+    },
+    {
+     "file": "pictures/outbreak-earth.jpg",
+     "key": "a9fc3fa2e5828fc21b9b68cf1dcd7124d6f1f5d5",
+     "bytes": 171227
+    },
+    {
+     "file": "pictures/outbreak-mars.jpg",
+     "key": "33928d75785301356655c65aab5935a9ff3f4a88",
+     "bytes": 146807
+    },
+    {
+     "file": "pictures/outbreak-jupiter.jpg",
+     "key": "31712e733592055ec0b0f70108e691e8fa57bc7b",
+     "bytes": 161459
+    },
+    {
+     "file": "pictures/outbreak-neptune.jpg",
+     "key": "c59b93058f2d7cb7ac686151e80df6d39485d226",
+     "bytes": 128951
+    },
+    {
+     "file": "pictures/earthrise.jpg",
+     "key": "d2fb639b001291bc31aef5dbef2f36e03b18a94d",
+     "bytes": 115883
     }
    ]
   },
