@@ -1,0 +1,60 @@
+{
+ "format": "port-titan-character-pack",
+ "version": 3,
+ "type": "model",
+ "id": "saturnians",
+ "name": "Saturnians",
+ "author": "Port Titan",
+ "lazy": true,
+ "revision": 5,
+ "characters": [
+  {
+   "id": "colonist-m",
+   "name": "Generic, male",
+   "gender": "m",
+   "model": "colonist-m.gltf.json"
+  },
+  {
+   "id": "colonist-f",
+   "name": "Generic, female",
+   "gender": "f",
+   "model": "colonist-f.gltf.json"
+  },
+  {
+   "id": "engineer-m",
+   "name": "Engineer, male",
+   "gender": "m",
+   "model": "engineer-m.gltf.json"
+  },
+  {
+   "id": "engineer-f",
+   "name": "Engineer, female",
+   "gender": "f",
+   "model": "engineer-f.gltf.json"
+  },
+  {
+   "id": "scientist-m",
+   "name": "Scientist, male",
+   "gender": "m",
+   "model": "scientist-m.gltf.json"
+  },
+  {
+   "id": "scientist-f",
+   "name": "Scientist, female",
+   "gender": "f",
+   "model": "scientist-f.gltf.json"
+  },
+  {
+   "id": "soldier-m",
+   "name": "Soldier, male",
+   "gender": "m",
+   "model": "soldier-m.gltf.json"
+  },
+  {
+   "id": "soldier-f",
+   "name": "Soldier, female",
+   "gender": "f",
+   "model": "soldier-f.gltf.json"
+  }
+ ]
+}

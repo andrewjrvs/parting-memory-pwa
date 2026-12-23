@@ -1,0 +1,38 @@
+name: Publish the game
+
+# Builds the installable version of Port Titan and publishes it with GitHub Pages.
+# It does nothing until Pages is turned on in Settings > Pages (Source: GitHub Actions).
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Where the game sits on the site. Empty puts it at the root, and "port-titan" would put it at /port-titan/.
+  SITE_FOLDER: ""
+
+jobs:
+  publish:
+    if: github.event.repository.has_pages && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build the installable version
+        run: python3 port-titan/tools/pwa.py "_site/$SITE_FOLDER"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,2147 @@
+{
+ "kind": "story",
+ "id": "brotherhood",
+ "title": "Brotherhood",
+ "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Act One.",
+ "start": "act1",
+ "values": [
+  {
+   "id": "reputation",
+   "name": "Reputation"
+  },
+  {
+   "id": "information",
+   "name": "Information quality"
+  }
+ ],
+ "models": [
+  {
+   "id": "leader-before",
+   "name": "Leader, before",
+   "file": "models/leader-before.glb",
+   "height": 1.95,
+   "gender": "m"
+  },
+  {
+   "id": "leader-after",
+   "name": "Leader, after",
+   "file": "models/leader-after.glb",
+   "height": 1.95,
+   "gender": "m"
+  },
+  {
+   "id": "scientist",
+   "name": "Scientist",
+   "file": "models/scientist.glb",
+   "height": 1.8,
+   "gender": "f"
+  }
+ ],
+ "characters": [
+  {
+   "id": "stranger",
+   "name": "The stranger",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 1,
+   "model": "leader-before"
+  },
+  {
+   "id": "scientist",
+   "name": "Dr. Mira Kess",
+   "race": "mercurian",
+   "gender": "f",
+   "figure": 3,
+   "combat": {
+    "weapon": "pistol",
+    "health": 22
+   },
+   "model": "scientist"
+  },
+  {
+   "id": "clerk",
+   "name": "The clerk",
+   "race": "saturnian",
+   "gender": "m",
+   "figure": 1
+  },
+  {
+   "id": "guard",
+   "name": "The guard at the door",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "aide",
+   "name": "The Chairman's aide",
+   "race": "saturnian",
+   "gender": "f",
+   "figure": 1
+  },
+  {
+   "id": "holo",
+   "name": "A Holo usher",
+   "race": "holo",
+   "gender": "f",
+   "figure": 1
+  },
+  {
+   "id": "uranian",
+   "name": "A Uranian delegate",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 3
+  },
+  {
+   "id": "delegate",
+   "name": "A Venusian guest",
+   "race": "venusian",
+   "gender": "f",
+   "figure": 1
+  },
+  {
+   "id": "docker",
+   "name": "A dock worker",
+   "race": "jovian",
+   "gender": "m",
+   "figure": 2
+  },
+  {
+   "id": "vendor",
+   "name": "The noodle seller",
+   "race": "neptunian",
+   "gender": "f",
+   "figure": 1
+  },
+  {
+   "id": "traveller",
+   "name": "A Terran traveller",
+   "race": "terran",
+   "gender": "f",
+   "figure": 1
+  },
+  {
+   "id": "porter",
+   "name": "A Holo porter",
+   "race": "holo",
+   "gender": "m",
+   "figure": 2
+  },
+  {
+   "id": "pilot",
+   "name": "A retired pilot",
+   "race": "martian",
+   "gender": "m",
+   "figure": 1
+  },
+  {
+   "id": "reporter",
+   "name": "A reporter",
+   "race": "venusian",
+   "gender": "m",
+   "figure": 1
+  },
+  {
+   "id": "officer",
+   "name": "A station officer",
+   "race": "saturnian",
+   "gender": "f",
+   "figure": 4
+  },
+  {
+   "id": "technician",
+   "name": "A technician",
+   "race": "terran",
+   "gender": "m",
+   "figure": 2
+  },
+  {
+   "id": "soldier",
+   "name": "Unmarked soldier",
+   "race": "saturnian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "sharpshooter",
+   "name": "Unmarked sharpshooter",
+   "race": "martian",
+   "gender": "f",
+   "figure": 4
+  },
+  {
+   "id": "bruiser",
+   "name": "Unmarked bruiser",
+   "race": "jovian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "bodyguard",
+   "name": "The bodyguard",
+   "race": "uranian",
+   "gender": "m",
+   "figure": 4
+  }
+ ],
+ "chapters": [
+  {
+   "id": "act1",
+   "title": "Act One: The Plot",
+   "system": "sol",
+   "attacks": false,
+   "intro": "Port Titan, in the rings of Saturn, where the Council sits and everybody from everywhere passes through.\n\nWork is done and the Wren is fuelled. Today there are flags on every deck, because a new Chairman is being sworn in. You have no plans to watch.",
+   "start": {
+    "floor": "docks"
+   },
+   "goals": [
+    {
+     "id": "office",
+     "text": "Go to the docking offices, east past the arrivals hall"
+    },
+    {
+     "id": "play",
+     "text": "Play the recording on the docking office screen"
+    },
+    {
+     "id": "leave",
+     "text": "Leave the office by the south door for the Council concourse"
+    },
+    {
+     "id": "warn",
+     "text": "Decide what to do about the plot"
+    },
+    {
+     "id": "stop",
+     "text": "Stop the attackers in service corridor C"
+    },
+    {
+     "id": "escape",
+     "text": "Get out through service corridor C"
+    },
+    {
+     "id": "face",
+     "text": "Go up to the burned man"
+    },
+    {
+     "id": "report",
+     "text": "Talk to the Chairman's aide"
+    },
+    {
+     "id": "rest",
+     "text": "Go back to the Wren"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "who": "soldier"
+    },
+    "marksman": {
+     "who": "sharpshooter"
+    },
+    "enforcer": {
+     "who": "bruiser"
+    },
+    "brawler": {
+     "who": "bodyguard"
+    },
+    "captain-uranian": {
+     "who": "stranger"
+    }
+   },
+   "floors": [
+    {
+     "id": "docks",
+     "name": "Port Titan, docking ring",
+     "on": "saturn",
+     "locked": true,
+     "grid": [
+      "########################################",
+      "#..........####.............############",
+      "#..HH...d..####......v......############",
+      "#..........####.............###...M....#",
+      "#..........####...#..#..#...###........#",
+      "#...S.......................###...j....#",
+      "#..........####..............x...k.....#",
+      "#..........####.............###........#",
+      "#........b.####...#..#..#...###........#",
+      "#..........####...........t.###........#",
+      "#####.#########.c...........#######O####",
+      "#####.#########.............##........##",
+      "#..........#######.###########........##",
+      "#..........#######.###########.C...T..##",
+      "#..........###..........######........##",
+      "W..........###..........######...N....##",
+      "#..........###......q...######......+.##",
+      "#.......p..###..........######........##",
+      "#.m........###.f......g.#######D########",
+      "#..........###..........################",
+      "########################################",
+      "########################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "H": {
+       "kind": "prop",
+       "look": "ship",
+       "name": "The Wren"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Your own spare crate",
+       "loot": {
+        "potions": 1,
+        "grenades": 2,
+        "items": [
+         "rifle"
+        ]
+       }
+      },
+      "c": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Lost property",
+       "loot": {
+        "credits": 15
+       }
+      },
+      "f": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Customs surplus",
+       "loot": {
+        "potions": 1,
+        "grenades": 1
+       }
+      },
+      "g": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Mislabelled crate",
+       "loot": {
+        "items": [
+         "weave"
+        ]
+       }
+      },
+      "m": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Lounge cupboard",
+       "loot": {
+        "potions": 1
+       }
+      },
+      "d": {
+       "kind": "prop",
+       "look": "person",
+       "who": "docker"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "person",
+       "who": "vendor"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "person",
+       "who": "traveller"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "person",
+       "who": "porter"
+      },
+      "p": {
+       "kind": "prop",
+       "look": "person",
+       "who": "pilot"
+      },
+      "W": {
+       "kind": "terminal",
+       "name": "Lounge terminal"
+      },
+      "x": {
+       "kind": "mark",
+       "note": "The crew sees the soldiers and the scientist"
+      },
+      "k": {
+       "kind": "foes",
+       "title": "Soldiers with no insignia",
+       "group": [
+        "trooper",
+        "marksman"
+       ]
+      },
+      "j": {
+       "kind": "foes",
+       "title": "Soldiers with no insignia",
+       "group": [
+        "marksman"
+       ]
+      },
+      "M": {
+       "kind": "prop",
+       "look": "person",
+       "who": "scientist"
+      },
+      "N": {
+       "kind": "prop",
+       "look": "person",
+       "who": "scientist"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "person",
+       "who": "clerk"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "Office screen"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "O": {
+       "kind": "door",
+       "name": "Docking offices"
+      },
+      "D": {
+       "kind": "door",
+       "name": "To the Council concourse",
+       "locked": true
+      }
+     }
+    },
+    {
+     "id": "hall",
+     "name": "Council concourse",
+     "on": "saturn",
+     "locked": true,
+     "grid": [
+      "########################################",
+      "######################.............#####",
+      "######################...w......y..#####",
+      "######################.............#####",
+      "######################.a...........#####",
+      "############################.###########",
+      "############################.###########",
+      "###################B########.###########",
+      "########...........G.........#####....c#",
+      "########.+...................#####.....#",
+      "########...#...#.......#.A.#.#####.e...#",
+      "########.....................#####.....#",
+      "#S...P.................................#",
+      "########.....................#####.....#",
+      "########...#.u.#...#...#...#.#####.....#",
+      "########.................o...#####.....#",
+      "########.....................#####.....#",
+      "##########W#########.###############V###",
+      "####################.###################",
+      "####################.###################",
+      "####################.###################",
+      "#############...............############",
+      "#############..1.........3..############",
+      "#############....#..2..#....############",
+      "#############...............############",
+      "########################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "P": {
+       "kind": "prop",
+       "look": "person",
+       "who": "stranger"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "person",
+       "who": "guard"
+      },
+      "A": {
+       "kind": "prop",
+       "look": "person",
+       "who": "aide"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "person",
+       "who": "holo"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "person",
+       "who": "uranian"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "person",
+       "who": "delegate"
+      },
+      "y": {
+       "kind": "prop",
+       "look": "person",
+       "who": "reporter"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "person",
+       "who": "officer"
+      },
+      "a": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Drinks trolley",
+       "loot": {
+        "potions": 1
+       }
+      },
+      "c": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Usher's locker",
+       "loot": {
+        "potions": 1,
+        "grenades": 1
+       }
+      },
+      "1": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "Exhibit: The Council"
+      },
+      "2": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "Exhibit: Eight worlds"
+      },
+      "3": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "Exhibit: The charter"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "Med station"
+      },
+      "B": {
+       "kind": "door",
+       "name": "Council hall",
+       "locked": true
+      },
+      "V": {
+       "kind": "door",
+       "name": "Service corridor C",
+       "locked": true
+      },
+      "W": {
+       "kind": "door",
+       "name": "Back to the Wren",
+       "locked": true
+      }
+     }
+    },
+    {
+     "id": "corridor",
+     "name": "Service corridor C",
+     "on": "saturn",
+     "locked": true,
+     "grid": [
+      "######################################",
+      "######################################",
+      "######################################",
+      "#############............#############",
+      "#........####.+..........###.........#",
+      "#........####...#..#..#..###.........#",
+      "#........####............###.........#",
+      "#........####............###.........#",
+      "#S........z...............L..........#",
+      "#........####............###.........#",
+      "#........####............###.........#",
+      "#..b.....####...#..#..#..###.........#",
+      "#........####..........c.###.........#",
+      "#############............#############",
+      "##################.###################",
+      "##################.###################",
+      "##############..........##############",
+      "##############..i....h..##############",
+      "##############.........f##############",
+      "######################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "z": {
+       "kind": "mark",
+       "note": "The gunmen come through here"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Emergency locker",
+       "loot": {
+        "potions": 2,
+        "grenades": 1
+       }
+      },
+      "c": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A dropped kit bag",
+       "loot": {
+        "credits": 40,
+        "potions": 1,
+        "items": [
+         "harness"
+        ]
+       }
+      },
+      "i": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "Camera screens"
+      },
+      "h": {
+       "kind": "prop",
+       "look": "person",
+       "who": "technician"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Repair stores",
+       "loot": {
+        "potions": 1,
+        "grenades": 1
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "Med station"
+      },
+      "L": {
+       "kind": "foes",
+       "title": "The stranger",
+       "boss": true,
+       "fists": true,
+       "allies": [],
+       "group": [
+        "captain-uranian",
+        "brawler"
+       ]
+      }
+     }
+    },
+    {
+     "id": "after",
+     "name": "Outside the Council hall",
+     "on": "saturn",
+     "locked": true,
+     "grid": [
+      "##########################",
+      "##########################",
+      "##########################",
+      "##########################",
+      "####...................###",
+      "####.....u.......e.....###",
+      "####...#...#...#...#...###",
+      "####...................###",
+      "#S..........A........o.###",
+      "####.....N.............###",
+      "####...#...#...#...#...###",
+      "####...................###",
+      "####.+.............y...###",
+      "#############W############",
+      "##########################",
+      "##########################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "A": {
+       "kind": "prop",
+       "look": "person",
+       "who": "aide"
+      },
+      "N": {
+       "kind": "prop",
+       "look": "person",
+       "who": "scientist"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "person",
+       "who": "uranian"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "person",
+       "who": "holo"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "person",
+       "who": "officer"
+      },
+      "y": {
+       "kind": "prop",
+       "look": "person",
+       "who": "reporter"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid post"
+      },
+      "W": {
+       "kind": "door",
+       "name": "Back to the Wren",
+       "locked": true
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "bump",
+     "key": "d",
+     "do": [
+      {
+       "t": "say",
+       "title": "A dock worker",
+       "text": "\"Flags,\" says the Jovian, looking up at them. \"Four hundred flags. Do you know who hung them? Me. Do you know who'll take them down?\" He sighs, and the deck plates seem to feel it. \"Congratulations to the new Chairman.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "v",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The noodle seller",
+       "text": "\"You look like people who work,\" says the Neptunian behind the counter, and fills a flask without being asked. \"Hot broth. Deep-water recipe. It mends nearly everything. No charge today. I'm celebrating.\"\n\n\"The Chairman?\"\n\n\"The queue. Look at it. Everybody has gone to stand in it, and I can sit down.\""
+      },
+      {
+       "t": "give",
+       "title": "A flask of hot broth",
+       "potions": 1
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "v",
+     "do": [
+      {
+       "t": "say",
+       "title": "The noodle seller",
+       "text": "\"I came up here from the bottom of an ocean. Everybody asks if I miss the quiet. Nobody has ever heard how loud a whale is.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "t",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Terran traveller",
+       "text": "\"I came all the way from Earth to see him sworn in,\" she says, holding a very small flag. \"They told me the hall was full. I asked if I could stand at the back. They told me the back was full too. So I'm going to stand here and know that it's happening nearby.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "once": true,
+     "do": [
+      {
+       "t": "choice",
+       "title": "A Holo porter",
+       "text": "A Holo in porter's colours is moving forty crates from one side of the room to the other. A security camera on the wall turns to follow him, and turns back when he does.\n\n\"It isn't that they think I'll steal something,\" he says pleasantly. \"It is that they'd like to be able to say they checked.\" He looks at the crates. \"Thirty-one to go.\"",
+       "options": [
+        {
+         "label": "Help him with a few",
+         "flag": "helpedPorter",
+         "add": {
+          "reputation": 1
+         }
+        },
+        {
+         "label": "Leave him to it",
+         "flag": "leftPorter"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "A Holo porter",
+       "text": "You do nine between you. The camera doesn't know whom to follow, and gives up.\n\n\"Well,\" the porter says, when it is done. \"That has never happened before.\" He straightens the last crate so it lines up with yours. \"Take whatever is in the two by the wall. Nobody has claimed them since spring.\"",
+       "ifFlag": "helpedPorter"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Holo porter",
+       "text": "\"The two by the wall are nobody's. I checked. So did the camera.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "p",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A retired pilot",
+       "text": "\"Sit, if you're sitting,\" says the old Martian by the window. He has a notebook full of ship names, going back years. \"I write them all down. Every hull that docks. Keeps the mind sharp.\"\n\nHe turns the notebook around and taps one line. It is blank.\n\n\"Bay nine, this morning. No name on the hull and no number. A dozen people got off, all of them walking in step. No luggage. Who comes to a party with no luggage?\""
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 1
+      },
+      {
+       "t": "flag",
+       "name": "sawNamelessShip"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "p",
+     "do": [
+      {
+       "t": "say",
+       "title": "A retired pilot",
+       "text": "\"The Wren. I have you down four times. You always park a bit crooked. I like that. It means nobody is making you do it.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "start",
+     "key": "",
+     "once": true,
+     "do": [
+      {
+       "t": "message",
+       "id": "berth",
+       "from": "Docking offices",
+       "subject": "Your berth fee",
+       "quiet": true,
+       "text": "Crew of the Wren,\n\nYou have been charged for your berth. You have also been charged for your berth.\n\nPlease come to the docking offices, past the arrivals hall, to have one of these removed. Bring the other."
+      },
+      {
+       "t": "message",
+       "id": "news",
+       "from": "Station news",
+       "subject": "The swearing-in today",
+       "quiet": true,
+       "text": "The new Chairman of the Council takes the oath in the Council hall today, before all thirty-two members.\n\nThe Chairman serves for four years and votes only when the Council is tied. In the last four years it was tied sixty-one times.\n\nVisitors are asked not to bring flags larger than themselves."
+      },
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "title": "Intercom",
+       "text": "\"Crew of the Wren, crew of the Wren. Please report to the docking offices about your berth fee. You have been charged twice.\"\n\nA pause. A rustle of paper.\n\n\"Once for arriving, and once for being here.\"",
+       "button": "Go and argue"
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "x",
+     "once": true,
+     "do": [
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "choice",
+       "title": "The hallway",
+       "text": "Three soldiers have a woman backed against the wall. They carry good rifles and wear no insignia at all. Somebody has cut the patches off.\n\nThe woman is a Mercurian in a lab coat, with her glasses knocked crooked. She looks past the rifles, straight at you.\n\n\"I make clean power out of magma,\" she says. \"I'm not dangerous. Please tell them I'm not dangerous.\"\n\nThe biggest soldier turns around and holds out a credit chit. \"A private matter. A hundred and fifty to find another hallway.\"",
+       "options": [
+        {
+         "label": "Help her",
+         "flag": "helpedScientist",
+         "add": {
+          "reputation": 5
+         }
+        },
+        {
+         "label": "Take the money",
+         "flag": "abandonedScientist",
+         "add": {
+          "reputation": -10
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The hallway",
+       "text": "You leave the chit in the soldier's hand and step between the rifles and the wall.\n\n\"Wrong hallway,\" the soldier says.\n\nBehind you, something hums and clicks. The scientist has pulled a very small pistol out of a very full pocket. \"I should mention that I am a little dangerous,\" she says.",
+       "button": "Fight",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "fight",
+       "title": "Soldiers with no insignia",
+       "group": [
+        "trooper",
+        "trooper",
+        "marksman"
+       ],
+       "allies": [
+        "scientist"
+       ],
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "remove",
+       "key": "k"
+      },
+      {
+       "t": "remove",
+       "key": "j"
+      },
+      {
+       "t": "remove",
+       "key": "M"
+      },
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "The last soldier drops. The rest of the hallway stays very quiet, the way hallways do when people are listening behind doors.\n\n\"Dr. Mira Kess,\" she says, straightening her glasses. \"Thank you. I have asked four crews for help today. You are the first who stopped walking.\"\n\nShe looks both ways. \"They weren't after my research. I found a recording. You need to see it, and there is a screen in the docking office.\"",
+       "button": "Follow her",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "give",
+       "title": "A hundred and fifty credits",
+       "credits": 150,
+       "quiet": true,
+       "ifFlag": "abandonedScientist"
+      },
+      {
+       "t": "remove",
+       "key": "N",
+       "ifFlag": "abandonedScientist"
+      },
+      {
+       "t": "say",
+       "title": "The hallway",
+       "text": "The chit is warm from the soldier's glove. A hundred and fifty credits, just as promised.\n\nThey march her past you. She stumbles, catches hold of the nearest sleeve, and is pulled upright again. It takes two seconds. In those two seconds something small and hard is pressed into your hand.\n\nShe doesn't look back. A lift door closes, and the hallway is empty.\n\nIt is a data chip. On the label, in neat handwriting: PLAY THIS. THEN BE BETTER.",
+       "button": "Keep walking",
+       "ifFlag": "abandonedScientist"
+      },
+      {
+       "t": "goal",
+       "id": "play"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk",
+       "text": "\"Ah. The Wren. You were charged for a berth, and then for occupying the berth.\" The clerk stamps a form, turns it over and stamps the back. \"One of those has been found to be the same as the other. Here is a refund.\"\n\n\"There was shouting in the hallway,\" the clerk adds, not looking up. \"I have a form for that too, if you saw anything. Most people didn't.\""
+      },
+      {
+       "t": "give",
+       "title": "Berth fee refund",
+       "credits": 80
+      },
+      {
+       "t": "flag",
+       "name": "refunded"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "ifNot": "sawRecording",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk",
+       "text": "\"The screen is for public use. The chair is not.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "do": [
+      {
+       "t": "say",
+       "title": "The clerk",
+       "text": "\"The concourse is through the south door. If you are going to the swearing-in, you are late. Everybody is late. I have a form for it.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The recording",
+       "text": "A dim meeting room, filmed from a high shelf. The picture is all heat colours, orange and violet. Somebody left a test camera running.\n\nTwo people sit at a table. The camera only catches their hands and a map of the Council hall.\n\n\"He takes the oath at the end of the hour,\" says the first voice, scrambled to a buzz. \"Everyone will be watching his hand. Nobody will be watching the lighting gallery.\"\n\n\"And after?\"\n\n\"Service corridor C, while the crowd is still screaming. The Council loses its Chairman, and every tied vote stays tied.\" A gloved finger taps the map. \"Imagine how long nothing could get done.\"",
+       "button": "Look at the clock"
+      },
+      {
+       "t": "say",
+       "title": "The recording",
+       "text": "The new Chairman of the Council is being sworn in on this station, today. The oath is less than an hour away.\n\nYou are looking at a plan to murder him."
+      },
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"I was told that room was empty,\" Kess says quietly. \"I only wanted to see how the walls held heat. An hour after I found this, those soldiers were asking for me by name.\"\n\n\"I'm coming with you. I would like to stop being the only person who knows.\"",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "choice",
+       "title": "The recording",
+       "text": "There is time to study it once more, or to get moving.",
+       "options": [
+        {
+         "label": "Pull the sound apart",
+         "flag": "studied",
+         "skill": "electronics",
+         "rating": 15,
+         "add": {
+          "information": 3
+         }
+        },
+        {
+         "label": "Watch it again, slowly",
+         "flag": "studied",
+         "add": {
+          "information": 2
+         }
+        },
+        {
+         "label": "Get moving",
+         "flag": "hurried"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The recording",
+       "text": "This time you watch the edges of the picture. The gloves are black, thin and expensive. The map is an official one, the kind the Council prints for its own people.\n\nWhoever this is, they didn't have to break in.",
+       "ifFlag": "studied"
+      },
+      {
+       "t": "flag",
+       "name": "sawRecording"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "id": "leave"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "do": [
+      {
+       "t": "say",
+       "title": "Office screen",
+       "text": "You have seen enough of it. The clock in the corner of the screen is still running."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "N",
+     "ifNot": "sawRecording",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"The screen, there. It takes any chip. Please hurry.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "N",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"Magma,\" Kess says, when she catches you looking at her notes. \"There is enough heat under one planet to light every home on all eight. Nobody would have to be cold, or owe anybody for being warm.\"\n\nShe pushes her glasses up. \"It works, too. That is the part that keeps me awake. Lead on. I'm right behind you.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "ifFlag": "sawRecording",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "hall"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "do": [
+      {
+       "t": "toast",
+       "title": "To the Council concourse",
+       "text": "You have business in the office first"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "1",
+     "do": [
+      {
+       "t": "say",
+       "title": "Exhibit: The Council",
+       "text": "Thirty-two small brass chairs, in a ring. A card explains them.\n\nEACH WORLD SENDS FOUR. TWO ARE NAMED BY ITS GOVERNMENT. ONE IS CHOSEN BY ITS PEOPLE. ONE IS CHOSEN BY THE COUNCIL ITSELF.\n\nSomebody has written underneath, in pencil: and who chooses those?"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "2",
+     "do": [
+      {
+       "t": "say",
+       "title": "Exhibit: Eight worlds",
+       "text": "Eight glass globes, each lit from inside. Press the button and a voice says welcome in that world's accent.\n\nSomebody has worn the paint off the button for Earth. The button for Uranus is as good as new."
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "3",
+     "do": [
+      {
+       "t": "say",
+       "title": "Exhibit: The charter",
+       "text": "The founding charter, under glass. ALL PEOPLES OF THE EIGHT WORLDS SHALL STAND AS BROTHERS IN THIS HOUSE.\n\nBelow it is a smaller, newer card. HOLOS: PLEASE USE THE STAFF ENTRANCE."
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "y",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A reporter",
+       "text": "\"Are you anybody?\" asks the Venusian with the camera, and is already lowering it. \"No. Sorry. Nothing personal. I've been put behind a drinks trolley for the biggest story of the year.\"\n\n\"They told us not to film the lighting gallery. It 'spoils the mood'. Four years ago they let me hang a camera up there.\""
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 1
+      },
+      {
+       "t": "flag",
+       "name": "knowsGallery"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "y",
+     "do": [
+      {
+       "t": "say",
+       "title": "A reporter",
+       "text": "\"If anything interesting happens, I am the one behind the trolley.\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "o",
+     "do": [
+      {
+       "t": "say",
+       "title": "A station officer",
+       "text": "\"Move along, please,\" says the officer. She is watching the Holo usher at the far end of the concourse, and has been for some time. She isn't watching the guard on the main door.\n\n\"Report a threat? The door guard takes those today,\" she says. \"Or the Chairman's aide, if you enjoy being ignored.\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "You come around the corner too fast and walk straight into somebody. It is like walking into a statue.\n\nHe is a Uranian, tall, with white hair and a red sash across a very good black coat. It is the sash of somebody important, on a station full of somebodies. He catches the nearest of you by the elbow, so that nobody falls."
+      },
+      {
+       "t": "choice",
+       "title": "The stranger",
+       "text": "\"No harm done,\" he says, and smiles. It is an excellent smile. He looks at each of you in turn, and then at all of you together, as if you were a sum that didn't add up.\n\n\"What a varied little crew. Do you find it works?\"",
+       "options": [
+        {
+         "label": "\"We look after each other.\"",
+         "flag": "answeredWarmly"
+        },
+        {
+         "label": "\"Better than most.\"",
+         "flag": "answeredProudly"
+        },
+        {
+         "label": "\"We're in a hurry.\"",
+         "flag": "answeredCoolly"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "\"Each other,\" he repeats, politely, like a man handed something he has no pocket for. \"How generous.\"",
+       "ifFlag": "answeredWarmly"
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "\"I am sure it does,\" he says. \"People get used to almost anything.\"",
+       "ifFlag": "answeredProudly"
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "\"Of course. It is a day for hurrying.\"",
+       "ifFlag": "answeredCoolly"
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "He straightens one glove, wishes you a pleasant ceremony, and walks away without once looking back.\n\nYou have already forgotten to ask his name.",
+       "button": "Go on"
+      },
+      {
+       "t": "remove",
+       "key": "P"
+      },
+      {
+       "t": "goal",
+       "id": "warn"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A Uranian delegate",
+       "text": "\"Nine years I have walked through that door,\" says an elderly Uranian with a stack of files, nodding at the Council hall. \"I know every guard by name. I bring them biscuits. That one is new, and he didn't want a biscuit.\"\n\nThe delegate frowns. \"Who doesn't want a biscuit?\""
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 1
+      },
+      {
+       "t": "flag",
+       "name": "guardLooksWrong"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Uranian delegate",
+       "text": "\"If you were expecting a cold welcome from a Uranian, I leave the cold at home. Biscuit?\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A Holo usher",
+       "text": "\"You can see me? Good. Most guests ask the wall for directions before they ask me.\" The Holo flickers, which might be a shrug. \"They also say anything in front of me. A gentleman's friends asked the way to service corridor C. Twice. Guests don't use service corridors.\"\n\nThe Holo nods at the plain door at the south end of the staff room. \"It isn't locked today. It should be.\""
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 1
+      },
+      {
+       "t": "flag",
+       "name": "knowsCorridor"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Holo usher",
+       "text": "\"I am not allowed inside for the oath. I can recite it, though. I wrote out the cards.\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "w",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Venusian guest",
+       "text": "\"The Chairman breaks the ties, darling. Thirty-two seats, and half of them can't stand the other half. Without him they would never finish an argument again. Do stand somewhere else.\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The guard at the door",
+       "text": "The guard is big, calm and spotless. \"Ceremony has started. Nobody goes in.\"\n\nYou tell him somebody is about to murder the Chairman. He doesn't laugh. He leans closer. \"Do you have proof? Give it to me. I'll take it inside myself, and I'll have that gallery cleared in two minutes. You have my word.\"",
+       "options": [
+        {
+         "label": "Give him the recording",
+         "flag": "toldGuard",
+         "add": {
+          "information": -5
+         }
+        },
+        {
+         "label": "Keep it, and find somebody else",
+         "flag": "triedGuard"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "triedGuard",
+       "value": false,
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "say",
+       "title": "The guard at the door",
+       "text": "\"Suit yourselves,\" the guard says. His eyes follow you across the concourse.",
+       "ifNot": "toldGuard"
+      },
+      {
+       "t": "say",
+       "title": "The guard at the door",
+       "text": "He takes the recording and puts it away inside his jacket. \"You did the right thing. Wait right here.\"\n\nHe goes through the side door. You wait right here. Applause comes through the wall, then the first words of the oath. Nobody clears a gallery.\n\nThen comes the shot, and the screaming.\n\nThe nearest exit is a plain door marked C. The crowd carries you through it.",
+       "button": "Run",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "sound",
+       "name": "boom",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "flag",
+       "name": "chairmanHurt",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "flag",
+       "name": "leaderKnowsCrew",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "goto",
+       "floor": "corridor",
+       "ifFlag": "toldGuard"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The Chairman's aide",
+       "text": "A Saturnian with three schedules and one pen doesn't look up. \"If it's about seating, no. If it's about biscuits, see the gentleman with the files.\"\n\n\"Somebody is going to kill the Chairman,\" you say.\n\nThe pen stops. \"I hear that four times a week. I need a reason to believe you in the next ten seconds.\"",
+       "options": [
+        {
+         "label": "Make her believe you",
+         "flag": "aideConvinced",
+         "skill": "persuasion",
+         "rating": 20,
+         "add": {
+          "reputation": 4
+         }
+        },
+        {
+         "label": "Play the recording out loud",
+         "flag": "aidePublic",
+         "add": {
+          "reputation": 3,
+          "information": -3
+         }
+        },
+        {
+         "label": "Leave her to it",
+         "flag": "aideLater"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "triedToStop",
+       "ifFlag": "aideConvinced"
+      },
+      {
+       "t": "flag",
+       "name": "triedToStop",
+       "ifFlag": "aidePublic"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "You talk fast and leave nothing out: the room, the map, the gallery, the way out. By the end she has put down all three schedules.\n\n\"I can clear the gallery quietly,\" she says. \"But if they know this building, they'll run for corridor C. My people are all in the hall.\" She presses her pass into your hands. \"Please be better than you look.\"",
+       "button": "Go",
+       "ifFlag": "aideConvinced"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "You turn it up as far as it goes. The scrambled voice buzzes across the whole concourse: \"Nobody will be watching the lighting gallery.\" Every head turns. One guest drops a drink.\n\n\"Everybody will be now,\" says the aide, already running. \"Seal the hall! You, whoever you are, corridor C! They'll know they've been heard!\"",
+       "button": "Go",
+       "ifFlag": "aidePublic"
+      },
+      {
+       "t": "goto",
+       "floor": "corridor",
+       "ifFlag": "triedToStop"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "choice",
+       "title": "Service corridor C",
+       "text": "A plain grey door, not quite closed. The recording said this was the way out. It might also be a way in.\n\nYou could go after them yourselves, now, without telling anybody.",
+       "options": [
+        {
+         "label": "Go in alone",
+         "flag": "wentAlone",
+         "add": {
+          "information": 3
+         }
+        },
+        {
+         "label": "Not yet",
+         "flag": "corridorLater"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "triedToStop",
+       "ifFlag": "wentAlone"
+      },
+      {
+       "t": "goto",
+       "floor": "corridor",
+       "ifFlag": "wentAlone"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "choice",
+       "title": "Back to the Wren",
+       "text": "Your ship is this way. It is fuelled and ready, and none of this is your fight.\n\nIf you leave now, nobody will ever know you knew.",
+       "options": [
+        {
+         "label": "Walk away",
+         "flag": "ignoredPlot",
+         "add": {
+          "reputation": -20
+         }
+        },
+        {
+         "label": "Stay",
+         "flag": "stayed"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "kessListening",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "flag",
+       "name": "kessListening",
+       "value": false,
+       "ifNot": "ignoredPlot"
+      },
+      {
+       "t": "flag",
+       "name": "chairmanHurt",
+       "ifFlag": "ignoredPlot"
+      },
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "Kess stops walking. \"No,\" she says. \"You go. I'll find somebody who'll listen.\"\n\nShe isn't angry. That is the worst part. She just turns around and goes back, alone, with her glasses still crooked.",
+       "ifFlag": "kessListening"
+      },
+      {
+       "t": "say",
+       "title": "Back to the Wren",
+       "text": "The quickest way to the docks is a service corridor. You are halfway along it when you hear the shot, a long way behind you, and then the screaming.\n\nThen you hear boots. They are coming your way.",
+       "button": "Turn around",
+       "ifFlag": "ignoredPlot"
+      },
+      {
+       "t": "sound",
+       "name": "boom",
+       "ifFlag": "ignoredPlot"
+      },
+      {
+       "t": "goto",
+       "floor": "corridor",
+       "ifFlag": "ignoredPlot"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "B",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Council hall",
+       "text": "Sealed for the ceremony. The guard has the only key"
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "i",
+     "do": [
+      {
+       "t": "say",
+       "title": "Camera screens",
+       "text": "Twelve screens, one for each camera in this part of the ring. Nine are dark. As you watch, a tenth goes out.\n\nSomebody has a list, and is working through it."
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A technician",
+       "text": "A Terran in overalls comes out from under a desk, slowly, with his hands up. When he sees that you are not them, he sits down on the floor.\n\n\"They had a key,\" he says. \"I thought they'd break the door. They had a key, and it was a Council one.\" He pushes a box toward you with his foot. \"That's the repair stores. Take it. I'm staying under the desk.\""
+      },
+      {
+       "t": "value",
+       "id": "information",
+       "amount": 1
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "do": [
+      {
+       "t": "say",
+       "title": "A technician",
+       "text": "The desk says, \"I'm still here. I'm still staying.\""
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "enter",
+     "key": "corridor",
+     "once": true,
+     "do": [
+      {
+       "t": "goal",
+       "id": "stop",
+       "ifFlag": "triedToStop"
+      },
+      {
+       "t": "goal",
+       "id": "escape",
+       "ifNot": "triedToStop"
+      },
+      {
+       "t": "flag",
+       "name": "kessFights",
+       "ifFlag": "helpedScientist"
+      },
+      {
+       "t": "flag",
+       "name": "kessFights",
+       "value": false,
+       "ifFlag": "ignoredPlot"
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "z",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "Four people in black are waiting at the bend, checking their watches. They have good rifles and no insignia. They were expecting friends.\n\nThrough the wall you can hear the oath beginning. There is still time.",
+       "button": "Stop them",
+       "ifFlag": "wentAlone"
+      },
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "A shot cracks somewhere above the hall. A second later the whole station seems to be shouting, but under it, over the speakers, a steady voice is still saying the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four people in black land in front of you. They have good rifles, no insignia, and nowhere else to run.",
+       "button": "Stop them",
+       "ifFlag": "aideConvinced"
+      },
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "A shot cracks somewhere above the hall, wild and hurried. Over the speakers a steady voice stops, clears its throat, and goes on with the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four people in black land in front of you. \"It's them,\" one says. \"The ones with the recording.\"",
+       "button": "Stop them",
+       "ifFlag": "aidePublic"
+      },
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "Boots hammer down a ladder and four people in black land in front of you, still smelling of gunfire. They have good rifles and no insignia. You are standing in the middle of their way out.\n\n\"No witnesses,\" one of them says.",
+       "button": "Fight",
+       "ifNot": "triedToStop"
+      },
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "You know that gear. The last time you saw it, it was handing you a hundred and fifty credits.",
+       "ifFlag": "abandonedScientist"
+      },
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"Those are the same people,\" says Kess, and takes out the very small pistol.",
+       "ifFlag": "kessFights"
+      },
+      {
+       "t": "fight",
+       "title": "The gunmen",
+       "group": [
+        "trooper",
+        "trooper",
+        "marksman",
+        "enforcer"
+       ],
+       "allies": [
+        {
+         "who": "scientist",
+         "ifFlag": "kessFights"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "The last of them folds up against the wall. In the scramble a stray shot has torn the cover off a power conduit further along. It spits white light across the corridor.\n\nSomebody is walking toward it, without hurrying.",
+       "button": "Go on"
+      },
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"That's the main line for the whole ring,\" says Kess. \"One shot in there and we all go up. I can shut it down from the junction box, if you can give me two minutes.\"\n\nShe runs back the way you came.",
+       "button": "Go on",
+       "ifFlag": "kessFights"
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "win",
+     "key": "L",
+     "once": true,
+     "do": [
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "He is good. He is better than anybody in a coat like that should be. But there is one of him, and all of you.\n\nYour last punch catches him clean, and he goes backward, one step, two, into the open conduit.\n\nThe corridor turns white. He doesn't scream until it lets him go."
+      },
+      {
+       "t": "look",
+       "who": "stranger",
+       "model": "leader-after"
+      },
+      {
+       "t": "spawn",
+       "at": "L",
+       "title": "The stranger",
+       "group": [
+        "captain-uranian"
+       ],
+       "boss": true,
+       "fists": true
+      },
+      {
+       "t": "flag",
+       "name": "burned"
+      },
+      {
+       "t": "goal",
+       "id": "face"
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "meet",
+     "key": "L",
+     "ifFlag": "burned",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The stranger",
+       "text": "He is on his feet, just, and much too close to the wire. Half of his face is burned beyond knowing. The other half is still handsome, and it is looking at you with pure hatred.\n\nThe conduit swings back toward him. On the floor between you lies a scorched access card, thrown from his coat. There is time for one or the other.",
+       "options": [
+        {
+         "label": "Pull him clear",
+         "flag": "pulledHimClear",
+         "add": {
+          "reputation": 3
+         }
+        },
+        {
+         "label": "Grab the card",
+         "flag": "tookCard",
+         "add": {
+          "information": 3
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "You haul him out by the collar, just before the wire comes down where he was standing.\n\nHe stares at the hands that did it. He looks more insulted by them than by the burn. \"Don't touch me,\" he whispers.",
+       "ifFlag": "pulledHimClear"
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "You snatch the card as the wire comes down. He throws himself sideways, and it misses him by the width of a hand.\n\nThe name on the card has burned away. The seal in the corner hasn't. It belongs to the Council.",
+       "ifFlag": "tookCard"
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "say",
+       "title": "Service corridor C",
+       "text": "Then the whole ring loses power.\n\nIn the dark there is a scuffle, boots, and a door you didn't know was there. When the emergency lights come up, the bodyguard is gone, and so is he. There is only a smear of ash on the floor, and a smell you will remember.",
+       "button": "Catch up with the noise"
+      },
+      {
+       "t": "remove",
+       "key": "L"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goto",
+       "floor": "after"
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "meet",
+     "key": "L",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "White hair. Red sash. A very good black coat. It is the man you walked into on the concourse, and he isn't smiling now. A bodyguard stands at his shoulder.\n\nHe looks at the bare conduit, and then at your weapons. \"I wouldn't,\" he says. \"One spark in here and we all burn together.\"\n\nHe takes off his pistol, lays it on the floor, and straightens his gloves."
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "\"I was told somebody had been talking to my guard,\" he says. \"I did hope it wasn't you. You had such nice manners.\"",
+       "ifFlag": "leaderKnowsCrew"
+      },
+      {
+       "t": "say",
+       "title": "The stranger",
+       "text": "\"I did ask whether it works, a crew like yours,\" he says. \"Shall we find out?\"",
+       "ifNot": "leaderKnowsCrew"
+      }
+     ],
+     "floor": "corridor"
+    },
+    {
+     "when": "bump",
+     "key": "o",
+     "do": [
+      {
+       "t": "say",
+       "title": "A station officer",
+       "text": "\"I had my eye on the wrong end of the room,\" the officer says quietly. She is looking at the Holo usher again, but differently. \"Forty years of training, and I had my eye on the wrong end of the room.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "y",
+     "do": [
+      {
+       "t": "say",
+       "title": "A reporter",
+       "text": "\"I got it,\" says the reporter. His hands are shaking. \"Everybody screaming. The back of somebody's head. Eleven minutes of the drinks trolley.\" He plays it again. \"You were in that corridor. Did you see anybody? No? Nobody ever does.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "enter",
+     "key": "after",
+     "once": true,
+     "do": [
+      {
+       "t": "remove",
+       "key": "N",
+       "ifNot": "helpedScientist"
+      },
+      {
+       "t": "goal",
+       "id": "report"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"He's alive,\" the aide says, before you can ask. \"Not a scratch. He finished the oath with a hole in the wall behind him. He says he'd like to frame it.\"",
+       "ifFlag": "aideConvinced"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"He's alive,\" the aide says, before you can ask. \"Not a scratch. He finished the oath with a hole in the wall behind him. He says he'd like to frame it.\"",
+       "ifFlag": "aidePublic"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"He's alive,\" the aide says, before you can ask. \"Not a scratch. There was a rifle in the lighting gallery, and a man behind it waiting for a signal that never came. I'm told that was you.\"",
+       "ifFlag": "wentAlone"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"He's alive,\" the aide says, before you can ask. Her sleeves are red to the elbow. \"Only just. He finished the oath lying on the floor, because he said it had to be finished today.\"",
+       "ifFlag": "chairmanHurt"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "You ask about the guard on the main door, the one who took your recording. She checks the list, and then checks it again.\n\n\"There is no guard by that description,\" she says slowly. \"There never was.\"",
+       "ifFlag": "toldGuard"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"Your scientist found me,\" she adds. \"She told me everything, about a minute too late. She said you would have come too, if you'd had longer to think about it.\" She lets that sit.",
+       "ifFlag": "kessListening"
+      },
+      {
+       "t": "choice",
+       "title": "The Chairman's aide",
+       "text": "\"You saw one of them close up. Tell me about him.\"",
+       "options": [
+        {
+         "label": "Tell her everything",
+         "flag": "toldEverything",
+         "add": {
+          "reputation": 3
+         }
+        },
+        {
+         "label": "Tell her, and ask what she knows",
+         "flag": "askedBack",
+         "add": {
+          "information": 2
+         }
+        },
+        {
+         "label": "Say it was too dark to see",
+         "flag": "heldBack",
+         "add": {
+          "reputation": -3
+         }
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "You tell her: Uranian, tall, white hair, black coat, red sash. She writes it all down and then looks at what she has written.\n\n\"You have just described a third of the Uranian delegation and most of their tailors,\" she says. \"Nobody on the cameras, either. The power cut wiped every one.\" The pen taps. \"But burned, you said. Badly.\"",
+       "ifNot": "heldBack"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"Those black patches were hired guns,\" she adds, lowering her voice. \"From three different worlds. Somebody with money doesn't care who gets caught, so long as it isn't one of their own.\"",
+       "ifFlag": "askedBack"
+      },
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"Too dark,\" she repeats. She has seen the scorch marks on your sleeves. She writes something down, and it is longer than what you said.",
+       "ifFlag": "heldBack"
+      },
+      {
+       "t": "flag",
+       "name": "reported"
+      },
+      {
+       "t": "lock",
+       "key": "W",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "id": "rest"
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "do": [
+      {
+       "t": "say",
+       "title": "The Chairman's aide",
+       "text": "\"Get some rest. Don't leave the station. People will want to talk to you in the morning, and for once I think they should.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "N",
+     "ifNot": "ignoredPlot",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"You came back out,\" says Kess, and lets go of a breath. There is soot on her glasses. \"I got the power off. I'm sorry that it was all of the power.\"\n\nShe holds out a hand, the way people do on Mercury, palm up. \"I don't have many friends on this side of the sun. I would like to count you.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "N",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dr. Mira Kess",
+       "text": "\"I'm glad you weren't hurt,\" says Kess. She means it. She also doesn't say anything else."
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Uranian delegate",
+       "text": "\"They are saying a Uranian did this,\" the old delegate says. The biscuits are all over the floor. \"People have already started to look at me differently. It took them about ten minutes.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Holo usher",
+       "text": "\"I gave a full statement,\" says the Holo. \"They asked whether anybody had seen anything. I said that I had. They asked whether anybody else had.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "ifNot": "reported",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Back to the Wren",
+       "text": "The aide wants a word first"
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "The ramp closes, and the noise of the station goes away.\n\nNobody says much. Somebody makes tea. On every screen the same few seconds play again and again: a raised hand, an oath, a crowd on its feet.\n\nNone of the screens show a man in a red sash. Nobody is even looking for him yet, except you."
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "The label from the data chip has come loose and stuck to your sleeve. PLAY THIS. THEN BE BETTER.\n\nYou wonder which lift they took her down in, and how far it went.",
+       "ifFlag": "abandonedScientist"
+      },
+      {
+       "t": "say",
+       "title": "Somewhere else",
+       "text": "A mirror. A bandage. A blue hand, very steady, unwinding it.\n\nHe looks for a long time.\n\n\"Leave it,\" he says to the doctor. \"I want to remember them.\""
+      },
+      {
+       "t": "end",
+       "title": "End of Act One",
+       "text": "The crew of the Wren will return in Act Two."
+      }
+     ],
+     "floor": "after"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "format": "port-titan-library",
+ "stories": [
+  {
+   "id": "brotherhood",
+   "title": "Brotherhood",
+   "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Act One.",
+   "folder": "brotherhood",
+   "version": "66498973fc02da57ed05b77fa71831188f131963",
+   "bytes": 61380,
+   "models": [
+    {
+     "file": "models/leader-before.glb",
+     "key": "dc9e8c9a187148564e102556ed79f5d71a9b7726",
+     "bytes": 3366979
+    },
+    {
+     "file": "models/leader-after.glb",
+     "key": "7295ea539f90a78236b0ca9a189ac2ccd91d9187",
+     "bytes": 3398611
+    },
+    {
+     "file": "models/scientist.glb",
+     "key": "be3545f4833bd232f21df2d7dbd4cff1c8b3176b",
+     "bytes": 10570231
+    }
+   ]
+  },
+  {
+   "id": "builtin-port-titan",
+   "title": "Demo world: Port Titan",
+   "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system.",
+   "folder": "builtin-port-titan",
+   "version": "126322edf948cc99a6195a6e6e432b372fdc54e7",
+   "bytes": 26019,
+   "models": []
+  }
+ ]
+}

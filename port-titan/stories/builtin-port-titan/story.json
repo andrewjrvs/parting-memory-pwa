@@ -1,0 +1,1095 @@
+{
+ "kind": "story",
+ "id": "builtin-port-titan",
+ "title": "Demo world: Port Titan",
+ "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system.",
+ "start": "ch1",
+ "systems": [
+  {
+   "id": "sol",
+   "name": "Sol system",
+   "sun": "#ffd860",
+   "bodies": [
+    {
+     "id": "mercury",
+     "name": "Mercury",
+     "port": "Sunward Foundries",
+     "kind": "planet",
+     "r": 2,
+     "period": 2,
+     "color": "#b0a090",
+     "size": 0.34,
+     "desc": "Mercurian smelters run day and night on the sunward face. They sell what they forge.",
+     "stock": [
+      "potion",
+      "grenade",
+      "weave",
+      "pistol"
+     ]
+    },
+    {
+     "id": "venus",
+     "name": "Venus",
+     "port": "Aphros Cloud City",
+     "kind": "planet",
+     "r": 3,
+     "period": 3,
+     "color": "#e8c880",
+     "size": 0.5,
+     "desc": "A city of balloons and glass above the acid. Venusian duelists settle everything with sabers.",
+     "stock": [
+      "potion",
+      "saber",
+      "harness"
+     ]
+    },
+    {
+     "id": "earth",
+     "name": "Earth",
+     "port": "Senate Orbital",
+     "kind": "planet",
+     "r": 4,
+     "period": 4,
+     "color": "#3a7fe0",
+     "size": 0.52,
+     "desc": "The Senate's own dock, ringed by nervous patrol boats.",
+     "stock": [
+      "potion",
+      "grenade",
+      "rifle",
+      "harness"
+     ],
+     "moons": [
+      {
+       "id": "luna",
+       "name": "Luna",
+       "port": "Tycho Yards",
+       "color": "#c8ccd4",
+       "desc": "Shipyards cut into the old crater walls. Half the fleet was born here.",
+       "stock": [
+        "potion",
+        "pistol",
+        "weave"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mars",
+     "name": "Mars",
+     "port": "Dust Arcade",
+     "kind": "planet",
+     "r": 5,
+     "period": 5,
+     "color": "#c8553a",
+     "size": 0.42,
+     "desc": "A canyon market under a pressure dome, loud with Martian arms dealers.",
+     "stock": [
+      "grenade",
+      "rifle",
+      "launcher",
+      "plasma",
+      "heavy"
+     ],
+     "moons": [
+      {
+       "id": "phobos",
+       "name": "Phobos",
+       "port": "Phobos Relay",
+       "color": "#9a8a7a",
+       "desc": "A listening post bolted to a rock. The operators sell what they overhear.",
+       "stock": [
+        "potion",
+        "grenade"
+       ]
+      },
+      {
+       "id": "deimos",
+       "name": "Deimos",
+       "port": "Deimos Lockup",
+       "color": "#b0a090",
+       "desc": "A small, quiet moon where Mars keeps the things it would rather forget.",
+       "stock": [
+        "potion"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ceres",
+     "name": "Ceres",
+     "port": "Ceres Exchange",
+     "kind": "asteroid",
+     "r": 6,
+     "period": 6,
+     "color": "#8a8a90",
+     "size": 0.28,
+     "desc": "A hollowed asteroid where belt miners trade ore for anything that explodes.",
+     "stock": [
+      "potion",
+      "grenade",
+      "launcher"
+     ]
+    },
+    {
+     "id": "vesta",
+     "name": "Vesta",
+     "port": "Vesta Scrapyard",
+     "kind": "asteroid",
+     "r": 7,
+     "period": 7,
+     "color": "#9a8870",
+     "size": 0.26,
+     "desc": "An asteroid heaped with wrecks from three wars, picked over by salvagers.",
+     "stock": [
+      "saber",
+      "heavy",
+      "grenade",
+      "pistol"
+     ]
+    },
+    {
+     "id": "jupiter",
+     "name": "Jupiter",
+     "port": "Jove Anchorage",
+     "kind": "planet",
+     "r": 8,
+     "period": 8,
+     "color": "#d8a870",
+     "size": 0.9,
+     "desc": "A storm-skimming station built to Jovian scale. Everything here is heavy.",
+     "stock": [
+      "potion",
+      "saber",
+      "heavy"
+     ],
+     "moons": [
+      {
+       "id": "io",
+       "name": "Io",
+       "port": "Sulphur Works",
+       "color": "#e0c850",
+       "desc": "Volcanoes, yellow dust and the cheapest explosives in the system.",
+       "stock": [
+        "grenade",
+        "launcher"
+       ]
+      },
+      {
+       "id": "europa",
+       "name": "Europa",
+       "port": "Under-ice Dock",
+       "color": "#d8e4f0",
+       "desc": "A harbour drilled through the ice to the ocean below.",
+       "stock": [
+        "potion",
+        "harness"
+       ]
+      },
+      {
+       "id": "ganymede",
+       "name": "Ganymede",
+       "port": "Ganymede Commons",
+       "color": "#a89888",
+       "desc": "The biggest moon there is, and it knows it. A proper town with a proper market.",
+       "stock": [
+        "potion",
+        "rifle",
+        "saber",
+        "weave"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "saturn",
+     "name": "Saturn",
+     "port": "Port Titan",
+     "kind": "planet",
+     "r": 9,
+     "period": 10,
+     "color": "#e0c890",
+     "size": 0.78,
+     "rings": true,
+     "desc": "The busiest dock in the rings.",
+     "stock": []
+    },
+    {
+     "id": "uranus",
+     "name": "Uranus",
+     "port": "Tilt Station",
+     "kind": "planet",
+     "r": 10,
+     "period": 12,
+     "color": "#8fe0e0",
+     "size": 0.62,
+     "desc": "A sideways station of Uranian long-shots and telescope makers.",
+     "stock": [
+      "potion",
+      "rifle",
+      "weave"
+     ]
+    },
+    {
+     "id": "neptune",
+     "name": "Neptune",
+     "port": "Deepwell",
+     "kind": "planet",
+     "r": 12,
+     "period": 14,
+     "color": "#3a5fe0",
+     "size": 0.6,
+     "desc": "The last warm lights before the dark. Neptunian divers sell what they haul up.",
+     "stock": [
+      "potion",
+      "grenade",
+      "harness"
+     ]
+    },
+    {
+     "id": "comet",
+     "name": "Comet Halcyon",
+     "port": "Halcyon Camp",
+     "kind": "comet",
+     "r": 8,
+     "period": 2,
+     "color": "#cfefff",
+     "size": 0.24,
+     "desc": "Prospectors ride this comet for its ice. They trade fast, because it never stops.",
+     "stock": [
+      "potion",
+      "launcher",
+      "weave"
+     ]
+    },
+    {
+     "id": "sol-gate",
+     "name": "Outer gate",
+     "port": "Outer gate",
+     "kind": "gate",
+     "r": 11,
+     "period": 20,
+     "color": "#b07aff",
+     "desc": "",
+     "stock": []
+    }
+   ]
+  },
+  {
+   "id": "tau",
+   "name": "The Twin Kilns",
+   "suns": [
+    {
+     "color": "#ff9a5a",
+     "x": -1,
+     "z": 0,
+     "size": 1.1
+    },
+    {
+     "color": "#cfe0ff",
+     "x": 1,
+     "z": 1,
+     "size": 0.7
+    }
+   ],
+   "bodies": [
+    {
+     "id": "tau-gate",
+     "name": "Kiln gate",
+     "port": "Kiln gate",
+     "kind": "gate",
+     "r": 11,
+     "period": 20,
+     "color": "#b07aff",
+     "desc": "",
+     "stock": []
+    },
+    {
+     "id": "ember",
+     "name": "Ember",
+     "port": "Kiln Harbour",
+     "kind": "planet",
+     "r": 3,
+     "period": 3,
+     "color": "#e0603a",
+     "size": 0.55,
+     "desc": "A furnace world. Its glassblowers make lenses for half the frontier.",
+     "stock": [
+      "potion",
+      "grenade",
+      "rifle",
+      "harness"
+     ]
+    },
+    {
+     "id": "pale",
+     "name": "Pale",
+     "port": "Quiet Landing",
+     "kind": "planet",
+     "r": 6,
+     "period": 6,
+     "color": "#cfe0f0",
+     "size": 0.7,
+     "rings": true,
+     "desc": "An ice giant with one small station and very few questions asked.",
+     "stock": [
+      "potion",
+      "weave",
+      "saber"
+     ],
+     "moons": [
+      {
+       "id": "hush",
+       "name": "Hush",
+       "port": "Hush Beacon",
+       "color": "#e8eef4",
+       "desc": "A single beacon on a ball of ice.",
+       "stock": [
+        "potion"
+       ]
+      },
+      {
+       "id": "murmur",
+       "name": "Murmur",
+       "port": "Murmur Camp",
+       "color": "#9aa8b8",
+       "desc": "Smugglers winter here.",
+       "stock": [
+        "grenade",
+        "pistol"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "shard",
+     "name": "The Shards",
+     "port": "Shard Diggings",
+     "kind": "asteroid",
+     "r": 8,
+     "period": 8,
+     "color": "#8a7a9a",
+     "size": 0.3,
+     "desc": "A broken moon, mined by anyone with a drill and a death wish.",
+     "stock": [
+      "grenade",
+      "launcher",
+      "heavy"
+     ]
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "id": "ch1",
+   "title": "Act one: Port Titan",
+   "foeLooks": {
+    "trooper": {
+     "race": "saturnian",
+     "gender": "m",
+     "figure": 4
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 4
+    },
+    "enforcer": {
+     "race": "saturnian",
+     "gender": "m",
+     "figure": 4
+    }
+   },
+   "intro": "The Wren settles into Bay 7 of Port Titan, the busiest dock in Saturn's rings. You are here for fuel and whatever supplies the crates on the concourse will give up.\n\nThe port feels wrong today. There are too many Galaxy Army uniforms and not enough dockhands.",
+   "start": {
+    "floor": "port"
+   },
+   "system": "sol",
+   "attacks": true,
+   "goals": [
+    {
+     "id": "look",
+     "text": "Look around the port"
+    },
+    {
+     "id": "relay",
+     "text": "Take the shard to the Senate relay, east end"
+    },
+    {
+     "id": "bay",
+     "text": "Fight your way back to Bay 7"
+    },
+    {
+     "id": "board",
+     "text": "Board the Wren"
+    }
+   ],
+   "bodies": [],
+   "floors": [
+    {
+     "id": "port",
+     "name": "Port Titan",
+     "desc": "",
+     "on": "saturn",
+     "locked": true,
+     "grid": [
+      "#################",
+      "#HH.#a.d..#x..#T#",
+      "#...#.#V#.#.#.#D#",
+      "#.S.B.#...M.#.k.#",
+      "##W##.#.###o###.#",
+      "#b.g....#+..#...#",
+      "#.#####.#...#.#.#",
+      "#.....#.##.##.#m#",
+      "#####.#.....z.#.#",
+      "#e..l.#######..f#",
+      "#################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "H": {
+       "kind": "prop",
+       "look": "ship",
+       "name": "The Wren"
+      },
+      "a": {
+       "kind": "prop",
+       "look": "crate",
+       "loot": {
+        "grenades": 3,
+        "items": [
+         "weave"
+        ]
+       }
+      },
+      "b": {
+       "kind": "prop",
+       "look": "crate",
+       "loot": {
+        "potions": 1,
+        "items": [
+         "saber"
+        ]
+       }
+      },
+      "e": {
+       "kind": "prop",
+       "look": "crate",
+       "loot": {
+        "items": [
+         "rifle",
+         "heavy"
+        ]
+       }
+      },
+      "f": {
+       "kind": "prop",
+       "look": "crate",
+       "loot": {
+        "grenades": 2,
+        "items": [
+         "launcher"
+        ]
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "Med station"
+      },
+      "M": {
+       "kind": "prop",
+       "look": "person",
+       "name": "Dr. Marrow",
+       "race": "saturnian",
+       "gender": "f",
+       "figure": 3
+      },
+      "T": {
+       "kind": "prop",
+       "look": "terminal",
+       "name": "Senate relay"
+      },
+      "W": {
+       "kind": "terminal",
+       "name": "Dock terminal",
+       "action": "Open the harbour evidence locker",
+       "rating": 20
+      },
+      "V": {
+       "kind": "terminal",
+       "name": "Concourse terminal",
+       "action": "Open the customs locker"
+      },
+      "D": {
+       "kind": "door",
+       "name": "Senate liaison office",
+       "locked": true,
+       "flag": "shard"
+      },
+      "o": {
+       "kind": "door",
+       "name": "Med bay door",
+       "locked": false
+      },
+      "d": {
+       "kind": "foes",
+       "group": [
+        "drone",
+        "drone",
+        "sentry"
+       ],
+       "title": "Rogue security drones"
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "drone",
+        "shock"
+       ],
+       "title": "Rogue security drones"
+      },
+      "l": {
+       "kind": "foes",
+       "group": [
+        "loader",
+        "drone",
+        "drone"
+       ],
+       "title": "A loader mech gone wrong"
+      },
+      "m": {
+       "kind": "foes",
+       "group": [
+        "welder",
+        "drone"
+       ],
+       "title": "A welder mech gone wrong"
+      },
+      "k": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "trooper",
+        "marksman"
+       ],
+       "title": "Army checkpoint"
+      },
+      "x": {
+       "kind": "mark",
+       "note": "Lockdown squad appears here"
+      },
+      "z": {
+       "kind": "mark",
+       "note": "Patrol appears here"
+      },
+      "B": {
+       "kind": "mark",
+       "note": "Bay door, where the Saturnian captain appears"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "toast",
+       "title": "Port Titan",
+       "text": "Tap a crew card to check gear. Red marks on the map are trouble"
+      },
+      {
+       "t": "pay",
+       "amount": 60,
+       "quiet": true
+      },
+      {
+       "t": "message",
+       "id": "berth",
+       "from": "Port Titan Harbour Office",
+       "subject": "Berth fee refund",
+       "quiet": true,
+       "text": "Crew of the Wren,\n\nYour berth was double-billed on arrival. 60 credits have been paid back into your account. Withdraw them at any terminal.\n\nA cargo locker on the concourse is also held in your ship's name. Its terminal will release it."
+      }
+     ]
+    },
+    {
+     "when": "terminal",
+     "key": "V",
+     "once": true,
+     "do": [
+      {
+       "t": "give",
+       "title": "Customs locker",
+       "potions": 2,
+       "grenades": 1
+      }
+     ]
+    },
+    {
+     "when": "terminal",
+     "key": "W",
+     "once": true,
+     "do": [
+      {
+       "t": "give",
+       "title": "Evidence locker",
+       "credits": 60,
+       "grenades": 1
+      }
+     ]
+    },
+    {
+     "when": "read",
+     "key": "marrow-note",
+     "once": true,
+     "do": [
+      {
+       "t": "toast",
+       "title": "Dr. Marrow",
+       "text": "The relay is in the liaison office at the east end of the port"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "once": true,
+     "do": [
+      {
+       "t": "choice",
+       "title": "Part one: The runner",
+       "text": "A woman in a scorched lab coat skids around the corner and nearly knocks you flat. \"Please. I'm Dr. Ione Marrow. They will kill me for what I'm carrying.\"\n\nBoots hammer the deck behind her. A Galaxy Army squad levels its weapons at all of you.\n\n\"Military matter, spacers,\" the sergeant says. \"Walk away and you will be paid for your trouble.\"",
+       "options": [
+        {
+         "label": "Stand with her",
+         "flag": "saved"
+        },
+        {
+         "label": "Talk the sergeant into leaving",
+         "flag": "talked",
+         "skill": "persuasion",
+         "rating": 20
+        },
+        {
+         "label": "Step aside",
+         "flag": "paid"
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "ifFlag": "talked",
+       "name": "saved",
+       "value": true
+      },
+      {
+       "t": "remove",
+       "key": "M"
+      },
+      {
+       "t": "say",
+       "ifFlag": "talked",
+       "title": "Part one: The runner",
+       "button": "Watch them go",
+       "text": "\"You have no warrant, and this is a Senate port,\" you say, loud enough for the whole concourse. Heads turn. Someone starts recording.\n\nThe sergeant looks at the crowd, then at you. \"This is not over.\" The squad shoulders its rifles and marches off."
+      },
+      {
+       "t": "fight",
+       "ifFlag": "saved",
+       "ifNot": "talked",
+       "title": "Army snatch squad",
+       "group": [
+        "trooper",
+        "trooper",
+        "marksman",
+        "enforcer"
+       ]
+      },
+      {
+       "t": "give",
+       "ifFlag": "saved",
+       "grenades": 3,
+       "items": [
+        "harness"
+       ],
+       "quiet": true
+      },
+      {
+       "t": "say",
+       "ifFlag": "saved",
+       "title": "Dr. Marrow",
+       "button": "Head for the relay",
+       "text": "\"Nobody has ever stood in front of a rifle for me,\" Marrow says. She presses a data shard into your hand.\n\n\"Everything is on this. It needs a Senate relay to read it. There is one in the liaison office at the east end of the port. I'm coming with you.\"\n\nShe shares what she grabbed on her way out of the lab: 3 grenades and a prototype deflector harness."
+      },
+      {
+       "t": "give",
+       "ifFlag": "paid",
+       "potions": 2,
+       "quiet": true
+      },
+      {
+       "t": "message",
+       "ifFlag": "paid",
+       "id": "marrow-note",
+       "from": "Dr. Ione Marrow",
+       "subject": "If they have taken me",
+       "text": "This was set to send itself if my tag left the port under guard.\n\nYou are carrying a shard. It opens on a Senate relay and nowhere else. There is one in the liaison office, east end.\n\nRead it. Then decide what kind of crew you are."
+      },
+      {
+       "t": "remove",
+       "ifFlag": "paid",
+       "key": "k"
+      },
+      {
+       "t": "say",
+       "ifFlag": "paid",
+       "title": "Dr. Marrow",
+       "button": "Look at the shard",
+       "text": "You lower your weapons. The sergeant flips you a credit chit while two troopers drag the scientist away.\n\nAs she passes she stumbles against you, and something small drops into your pocket. A data shard. Her eyes say: read it.\n\nThe chit buys 2 potions from a wall dispenser. The squad pulls its checkpoint and leaves the east corridor open."
+      },
+      {
+       "t": "flag",
+       "name": "shard",
+       "value": true
+      },
+      {
+       "t": "goal",
+       "id": "relay"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "ifNot": "shard",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Senate relay",
+       "text": "It wants a Senate cipher. You have nothing to feed it"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "ifFlag": "saved",
+       "title": "Part two: The order",
+       "button": "Keep reading",
+       "text": "Marrow slots the shard into the Senate relay. Decrypted orders scroll up the screen, each one signed by High Marshal Kessane.\n\nAt dawn the Seventh Fleet surrounds the Senate. The chamber is dissolved and the senators detained. The Galaxy Army rules \"until order is restored\".\n\n\"My gate override was built to move relief ships,\" Marrow whispers. \"They want it to lock the Senate's defenses open. Without me they can't finish it.\""
+      },
+      {
+       "t": "say",
+       "ifFlag": "paid",
+       "title": "Part two: The order",
+       "button": "Keep reading",
+       "text": "You slot Marrow's shard into the Senate relay. Half the file decrypts. Every order is signed by High Marshal Kessane.\n\nAt dawn the Seventh Fleet surrounds the Senate. The chamber is dissolved and the senators detained. The Galaxy Army rules \"until order is restored\".\n\nThe last line reads: \"Dr. Marrow's gate override will lock the Senate's defenses open. Recover her.\" You watched them do it."
+      },
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "ifFlag": "saved",
+       "title": "Port sealed",
+       "button": "Run for Bay 7",
+       "text": "Every screen in the port turns red. \"By order of the Galaxy Army, Port Titan is sealed. All crews will surrender their ships.\"\n\nSomeone has to carry this to the Senate before dawn. The Wren is still in Bay 7, and Marrow is already running."
+      },
+      {
+       "t": "say",
+       "ifFlag": "paid",
+       "title": "Port sealed",
+       "button": "Run for Bay 7",
+       "text": "Every screen in the port turns red. \"By order of the Galaxy Army, Port Titan is sealed. All crews will surrender their ships.\"\n\nSomeone has to carry this to the Senate before dawn. The Wren is still in Bay 7, and that is where their prison shuttle will load."
+      },
+      {
+       "t": "spawn",
+       "at": "x",
+       "title": "Army lockdown squad",
+       "group": [
+        "trooper",
+        "trooper",
+        "marksman",
+        "sentry"
+       ]
+      },
+      {
+       "t": "spawn",
+       "at": "d",
+       "title": "Army lockdown squad",
+       "group": [
+        "enforcer",
+        "enforcer",
+        "trooper"
+       ]
+      },
+      {
+       "t": "spawn",
+       "at": "z",
+       "title": "Army patrol",
+       "group": [
+        "trooper",
+        "marksman",
+        "drone",
+        "drone"
+       ]
+      },
+      {
+       "t": "spawn",
+       "ifFlag": "saved",
+       "at": "B",
+       "title": "Saturnian captain",
+       "boss": true,
+       "group": [
+        "captain",
+        "enforcer",
+        "trooper"
+       ]
+      },
+      {
+       "t": "spawn",
+       "ifFlag": "paid",
+       "at": "B",
+       "title": "Saturnian captain",
+       "boss": true,
+       "group": [
+        "captain",
+        "enforcer",
+        "trooper",
+        "trooper",
+        "marksman"
+       ]
+      },
+      {
+       "t": "goal",
+       "id": "bay"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Senate relay",
+       "text": "The screen is dead now"
+      }
+     ]
+    },
+    {
+     "when": "meet",
+     "key": "B",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "ifFlag": "saved",
+       "title": "Part three: Bay 7",
+       "button": "Fight",
+       "text": "A Saturnian captain stands in the bay door with her squad. \"The doctor, the shard and your ship. In that order.\"\n\nMarrow slaps a wall panel. Blast shutters slam down behind the captain and cut off half her troopers. \"That is all I can do,\" she says. \"The rest is yours.\""
+      },
+      {
+       "t": "say",
+       "ifFlag": "paid",
+       "title": "Part three: Bay 7",
+       "button": "Fight",
+       "text": "A Saturnian captain stands in the bay door with her squad. Behind her, two troopers march Dr. Marrow toward a prison shuttle.\n\n\"You were paid to walk away,\" the captain says. \"You should have kept walking.\" Her whole squad turns to face you."
+      }
+     ]
+    },
+    {
+     "when": "win",
+     "key": "B",
+     "once": true,
+     "do": [
+      {
+       "t": "flag",
+       "name": "bayClear",
+       "value": true
+      },
+      {
+       "t": "goal",
+       "id": "board"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "ifFlag": "bayClear",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "ifFlag": "saved",
+       "title": "Escape",
+       "button": "Launch",
+       "text": "The Wren tears free of Port Titan with Army gunboats still scrambling behind her. Saturn's rings fill the canopy.\n\nMarrow is already at the nav console, plotting a course for the Senate. \"They have the fleet,\" she says. \"We have the truth, the override and a head start.\""
+      },
+      {
+       "t": "say",
+       "ifFlag": "paid",
+       "title": "Escape",
+       "button": "Launch",
+       "text": "With the captain down the guards scatter, and Marrow sprints up your ramp with her wrists still bound. The Wren tears free of Port Titan.\n\n\"You came back,\" she says. \"Late. But you came back.\" She looks at the nav console. \"The Senate has until dawn. Fly.\""
+      },
+      {
+       "t": "seal",
+       "body": "saturn",
+       "value": true,
+       "text": "Army gunboats warn you off. Try another world"
+      },
+      {
+       "t": "chapter",
+       "id": "ch2"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The Wren",
+       "text": "Your ship. She is fuelled, but you are not done here"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ch2",
+   "title": "Act two: Open space",
+   "intro": "",
+   "start": {
+    "space": "saturn"
+   },
+   "attacks": true,
+   "goals": [
+    {
+     "id": "earth",
+     "text": "Carry the shard to the Senate at Earth"
+    },
+    {
+     "id": "free",
+     "text": "Two systems are open to you. Trade, explore, survive"
+    }
+   ],
+   "bodies": [],
+   "floors": [],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "toast",
+       "title": "Act two: Open space",
+       "text": "Fly with the arrows. Land on a world to explore, repair or shop"
+      }
+     ]
+    },
+    {
+     "when": "land",
+     "key": "earth",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Senate Orbital",
+       "button": "Step onto the dock",
+       "text": "You bring the Wren in under the guns of the Senate's last loyal patrol boats. A clerk takes the shard with shaking hands. \"The chamber will hear this within the hour.\"\n\nShe presses 200 credits on you for the fuel you burned. What the Senate does next is a story for a later act. Until then the system is yours: trade, explore and keep the Wren flying."
+      },
+      {
+       "t": "give",
+       "credits": 200,
+       "quiet": true
+      },
+      {
+       "t": "goal",
+       "id": "free"
+      }
+     ]
+    },
+    {
+     "when": "land",
+     "key": "sol-gate",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The outer gate",
+       "text": "An old jump gate hangs beyond Uranus, still drawing power. Its far end opens on the Twin Kilns, a system with two suns.",
+       "options": [
+        {
+         "label": "Jump to the Twin Kilns",
+         "flag": "jumpOut"
+        },
+        {
+         "label": "Stay here",
+         "flag": "stay"
+        }
+       ]
+      },
+      {
+       "t": "system",
+       "ifFlag": "jumpOut",
+       "id": "tau",
+       "at": "tau-gate"
+      },
+      {
+       "t": "flag",
+       "name": "jumpOut",
+       "value": false
+      }
+     ]
+    },
+    {
+     "when": "land",
+     "key": "tau-gate",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The Kiln gate",
+       "text": "The gate home is still open.",
+       "options": [
+        {
+         "label": "Jump to the Sol system",
+         "flag": "jumpBack"
+        },
+        {
+         "label": "Stay here",
+         "flag": "stay"
+        }
+       ]
+      },
+      {
+       "t": "system",
+       "ifFlag": "jumpBack",
+       "id": "sol",
+       "at": "sol-gate"
+      },
+      {
+       "t": "flag",
+       "name": "jumpBack",
+       "value": false
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

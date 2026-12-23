@@ -1,0 +1,207 @@
+Port Titan source snapshot, 2026-12-21.
+
+index.html, data.js, editor.html   the game, its data, and the story editor
+packs/martians, saturnians, holos, venusians, terrans, mercurians  pack.json plus all 48 converted character models (.gltf.json); look order 1 generic (colonist files), 2 engineer, 3 scientist, 4 soldier
+tools/                             model converters, inspectors, a model viewer, and test scripts
+
+packs/weapons, packs/ships          pistol, plasma launcher, Wren, corvette, gunboat and raider models
+
+Change on 2026-12-21: rigged hands now grip their weapon.
+- handRig() finds the palm from the finger bones, seats the weapon in it (barrel along the
+  fingers, top toward the index finger), and curls the fingers round the grip every frame
+  after the animation mixer runs. The model maker's clips leave the fingers almost straight.
+- The free (left) hand closes halfway while aiming or swinging (ready_gun, attack_shoot,
+  ready_swing, attack_swing).
+- Tune with GRIP (curl angles per joint) and GUN_RAKE in index.html.
+- tools/test_hands.py + test_hands.js render close-ups of any character and action
+  (serve the game folder on port 8767 first).
+
+Change on 2026-12-22: characters share one set of animations.
+- The 24 models held 240 clips that were 18 motions, each refitted to a skeleton. packs/anims/shared.json now
+  holds each motion once, and a model keeps only the small data that fits them to its own bones
+  (extras.portTitanAnim). fitAnims() in index.html rebuilds the clips when a model loads.
+- tools/animshare.py does the conversion. To add a character, put its converted model (with its clips) in
+  the pack and run it again on this folder: python3 tools/animshare.py .
+- A .gltf.json from packs/ opened in another 3D program shows the model without animations.
+
+Fix on 2026-12-22: running characters were drawn about 1 m ahead of their tile. The hips are now held over the
+model's resting spot while walking and running (modelInfo() in index.html).
+
+Change on 2026-12-22: brighter characters on the crew selection screen.
+- crewL is a light in front of the crew, on only on that screen. brighten() also lifts the dark tones of the rigged
+  models there. Tune with crewL.intensity, CREW_LIFT and HOLO_LIFT in index.html. Battles use brighten() too, without the extra light.
+
+Change on 2026-12-22: see-through holograms.
+- seeThrough() in index.html draws the Holo models partly transparent on every screen, with a more solid outline.
+  Tune with HOLO_CLEAR (face, edge, glow). A Holo mesh has two materials: a depth-only one and the visible one.
+
+Change on 2026-12-22: battle zoom slider and turning.
+- The Whole map button is now a zoom slider (#zoom) with a turn button on each side (#rotL, #rotR, 45 degrees a tap).
+  Pinch zooms and a two-finger twist turns. With a mouse: wheel and right-drag. Keys: + and -, Q and E.
+- placeCam() in index.html sets the camera from camD, camYaw and zoomV. CAM_MIN is the closest zoom. The battle's
+  directional light turns with the camera, so characters are lit the same from every side.
+
+Change on 2026-12-22: battle camera angles.
+- The angle button (#angBtn) steps through Normal, Overhead and Low (ANGLES in index.html, radians above the floor). Two fingers
+  slid up or down together, a mouse right-drag, or R and F pick any height between PITCH_MIN and PITCH_MAX.
+- targetAt() lets a tap on a target's body count as a tap on its tile, which matters from low angles.
+
+Change on 2026-12-22: upload your own character model.
+- Crew screen, "Own model": any crew member of any origin can use an uploaded .glb instead of a look. OWN in index.html keeps the
+  files in the browser (packs store: own-models is the list, own-file-<id> each file). A crew member holds only the id (h.custom), so
+  a save copied to another browser falls back to the origin's look until the same file is uploaded there.
+- lendAnims() gives a model without clips the game's motions, if it has the usual humanoid (Mixamo) bone names. It reads
+  packs/anims/lend.json, made by tools/animlend.py. Run that again after animshare.py whenever shared.json changes.
+
+Change on 2026-12-22: Venusian models, and coats that hang free.
+- packs/venusians holds eight models that came without animations. A bundled model with none borrows the clips its pack.json lists
+  under anims (action: [clip names]), through lendAnims(). To change how a character waits, walks or celebrates, edit those names
+  and raise the pack's revision. Clip names are the keys of clips in packs/anims/lend.json. Run glbpack.py on an upload to add it.
+- The two scientists' coats hang from the hips on their own bones and move as cloth: clothRig() in index.html, tuned with CLOTH.Coat. Made with tools/unarm.py in.glb a.glb .055 .085, then tools/coat.py a.glb b.glb, then tools/glbpack.py (needs scipy).
+- Long hair on the generic pair, the female engineer and the female soldier hangs the same way from bones named Hair_*, tuned with
+  CLOTH.Hair. Made with tools/hair.py in.glb out.glb, then tools/glbpack.py.
+
+Change on 2026-12-22: skills and luck.
+- skills.js holds the core skills, origins' gifts, point and luck rules, and what every effect (KINDS) and mastery (PERKS) means. It is
+  loaded by index.html and editor.html. Tune with RULES, ORIGINS, PICKS and WEAR.
+- The core skills are always there. A story adds trees in story.skillTrees; build() puts them after the core list, and their skill ids become
+  "tree.skill", so a story cannot replace or remove a core skill.
+- A crew member has sk (skill values), pts (unspent) and mx (health before skills). derive() adds the skills up. Old saves had bonus instead: hydrate() converts it.
+- Story data: rating on a door or terminal is the hacking it takes; skill and rating on a choice answer is what it takes to pick it.
+
+Change on 2026-12-22: Terran and Mercurian models.
+- packs/terrans and packs/mercurians hold eight models each. All borrow the shared clips named in their pack.json, as the Venusians do. Four Mercurian
+  uploads had clips of their own; they were the same motions, so they were left out to save space. The built-in Terran figure is gone from index.html.
+- A person in a story with no race set is now drawn as the Terran scientist, female.
+- Terran scientists: tools/coat.py in.glb out.glb -fit jacket. The bones are named Jacket_*, tuned with CLOTH.Jacket.
+- Terran generic, female: tools/coat.py in.glb a.glb -fit skirt for the skirt (Coat_* bones), then tools/dangle.py a.glb out.glb Head
+  "-.004,.95,-.058;-.006,.905,-.066;-.006,.86,-.066;-.007,.82,-.064;-.007,.78,-.062;-.006,.74,-.062;-.004,.71,-.063" .036 .945 for the ponytail.
+- Mercurian engineer, female: tools/hair.py in.glb out.glb -clear. Run tools/glbpack.py last on each.
+
+Change on 2026-12-22: chests covered on nine women.
+- Martian, Saturnian and Terran engineers; Saturnian, Terran and Venusian generics; Terran, Venusian and Holo scientists. The bare skin is
+  repainted as an undershirt in each model's own picture, and the mesh there is drawn flat like stretched cloth. Bones and animations are untouched.
+- tools/cover.py does it (needs scipy, opencv; uses cov.py): python3 tools/cover.py out/ martians/engineer-f. Set ROOT in cov.py to the packs folder
+  holding the ORIGINAL models: running it on a covered model does nothing useful. Outline, neckline and cloth colour are in CFG.
+
+Change on 2026-12-22: Jovian models.
+- packs/jovians holds eight models generated in Tripo from text and rigged there with its mixamo skeleton. They borrow the shared clips, as the
+  Venusians do. height in a pack.json entry (1.55 here) sets how tall a character stands; without it a model is fitted to 1.8.
+- To add a model straight from Tripo's connector: export the rigged model as glb, then node tools/tripo_unpack.mjs in.glb a.glb (needs
+  @gltf-transform/core, @gltf-transform/extensions and meshoptimizer), python3 tools/turn.py a.glb b.glb (Tripo faces +X, the game +Z),
+  then tools/glbpack.py. The two scientists also went through tools/coat.py b.glb c.glb -fit jacket before glbpack.py.
+
+Change on 2026-12-22: Uranian models, and two Jovian women redone.
+- packs/uranians holds eight models made the same way as the Jovians, with height 1.95. The Jovian engineer and soldier, female, were made again
+  with the same broad build as the others (packs/jovians revision 2).
+- Uranian scientist, female: tools/coat.py b.glb c.glb -fit jacket. Uranian scientist, male, has a longer coat: tools/unarm.py b.glb u.glb .055 .085,
+  then tools/coat.py u.glb c.glb -dark, which keeps dark trousers and boots from being taken for part of the pale coat.
+
+Change on 2026-12-22: drones and mechs have models of their own.
+- packs/foes holds six models generated in Tripo: drone, sentry, shock (no skeleton) and loader, breaker, welder (mixamo skeleton, shared clips).
+  Its pack.json sets height, and lift for the drones that hover. char in FOES (index.html) names the model; without it, or until it has
+  downloaded, the built-in shape is shown. An act's foeLooks still wins.
+- New types: Sentry drone, Shock drone, Breaker mech (pierce ignores 2 armor), Welder mech. data.js lists their names for the story editor.
+- isDrone and isMachine replace the checks by name, so skills that work on drones or machines cover the new ones.
+- To prepare a Tripo export: node tools/foe_prep.mjs in.glb out.glb 24000 (14000 for a drone), then for a mech tools/turn.py, then tools/glbpack.py.
+  foe_prep.mjs needs @gltf-transform/core, extensions, functions and meshoptimizer from npm.
+
+Change on 2026-12-22: new gun and saber stances, saber strike and shot.
+- ready_gun, ready_swing, attack_swing and attack_shoot are no longer taken from the recorded clips. fightClips() in index.html builds them on each model's own
+  skeleton when it loads, so both hands hold the weapon and it points at the target. Any model that borrows the shared clips gets them; an upload
+  whose own attacks have other names keeps its own. The recorded clips stay in packs/anims as the fallback for skeletons it cannot use.
+- Tune the poses in FIGHT (keys in time; the units are explained above it). hit is when the blow or shot lands, and attack() waits for it.
+- A saber now lies across the palm (SABER_RAKE, GRIP.saber), has a handle for two fists, and its glow follows the blade.
+- POSTURE and RECOIL now only affect uploads that bring their own shooting clip.
+
+Change on 2026-12-22: Neptunian models. All nine origins now have eight models each.
+- packs/neptunians holds eight models made the same way as the Jovians and Uranians, with height 1.85.
+- tools/navy.py ran after tools/turn.py on each one to set the skin to navy: brightness .75, but .58 and .6 for the engineers (woman, man),
+  .62 for the generic woman, 1.5 for the generic man and 1.3 for the scientist man.
+  -teal recoloured the scientist man's suit and -pink removed a mark on the engineer man's forearm.
+- Both scientists: tools/unarm.py n.glb u.glb .055 .085, then tools/coat.py u.glb c.glb -tidy (add -dark for the man), then tools/glbpack.py.
+
+Change on 2026-12-22: the hip-out stance is for women only.
+- The shared clip called wait rests on one hip. fightClips() swaps it for STAND, a square stance, on every model whose pack.json entry has no
+  gender "f": men, mechs, and uploads (which have no gender). To give a woman another stance, name fold_arms, warm_up or scratch under wait in her entry.
+
+Change on 2026-12-22: the drones hover .45 higher. That is lift in packs/foes/pack.json, h in FOES (the health bar), the thruster glow in buildFoe(),
+and the built-in drone shape.
+
+Change on 2026-12-22: the magnifiers beside the battle zoom slider are buttons (#zoomOut, #zoomIn). A tap moves the zoom 10 of 100, holding
+keeps going. nudgeZoom() sets the goal and glideZoom() moves the camera there.
+
+Change on 2026-12-22: a captain for each origin, in place of Captain Dray.
+- packs/foes holds captain-<origin>.gltf.json, nine models generated in Tripo with its mixamo skeleton. FOES has captain (the Saturnian, who leads the
+  Army in act one) and captain-<origin> for the other eight. captain in a FOES entry marks it as one, and gender in pack.json decides its stance.
+- siteCaptain() picks the deck commander on a landing site: the origin of that world or of the planet its moon circles, or any captain elsewhere.
+- OLD_WORDS turns Captain Dray into the Saturnian captain in games saved before this.
+- Same steps as the mechs, at 26000 triangles. The Holo then went through tools/onehue.py, because its face came out in skin tones.
+
+Change on 2026-12-22: stories can bring their own character models, and can be added from a .zip.
+- stories.js reads, checks and writes story zips, and is loaded by index.html and editor.html. A zip holds story.json (the same data as "Copy story
+  as text") and the .glb files it names. The comment at the top of stories.js shows the layout. Limits are in LIMITS.
+- story.models lists the files; story.characters lists people, each with a model to start with and an origin and look to fall back on. A person in a
+  floor legend (who) or an enemy type in foeLooks (who) is drawn as that character. The step "look" changes a character's model from then on;
+  run.looks holds the changes and is saved with the game.
+- Model files are records named story-file-<hash> in the packs store. Stories and saves hold only the hash. PTF.tidy() removes files that no story or
+  save uses, after a delete or a replace. PACKS.tale holds the current story's models, apart from the bundled packs, so a story cannot replace one.
+- Pick a story: Add a story. Every model is opened before the story is saved. A story that is already there can be replaced or kept beside the new one.
+- faceFront() turns a model without animations that faces sideways, as Tripo exports do. It applies to crew uploads too.
+- The editor has Characters, Custom models and Save story as a .zip, which uses the artifact's downloads capability.
+
+Change on 2026-12-22: raider ships and the Army gunboat.
+Ship fights now have ten enemies, listed in ENEMIES in index.html: the Army gunboat and corvette, and one raider for each world.
+Each has its own model in packs/ships, made in Tripo and converted with tools/glbship.py. The game fetches a model the first time that
+ship attacks, waits up to 8 seconds for it, and shows the simple ship if it does not come. pickEnemy() chooses who attacks: about half
+Army and half raiders, with corvettes from crew level 4, and most raiders come from the nearest planet.
+dodge, handy, ram and reach in ENEMIES are the raiders' special traits; the comment above the list explains them.
+
+Change on 2026-12-22: stories can keep global values.
+- story.values lists numbers such as a reputation, with levels (low, medium, high unless the story names its own). The comment at the top of stories.js
+  shows the layout; readValues() fills in what is left out. The player never sees the numbers.
+- The step "value" and an answer's "add" change them, inside min to max. ifValue on an event, a step or an answer waits for a level. An answer that does
+  not fit is left out; if none fits, the first is shown so the crew is not stuck.
+- run.values holds the values that have changed. It lasts for the whole story and is saved with the game. Older saves and stories have none and play as before.
+
+Change on 2026-12-22: punches, a roundhouse kick and fist fights.
+- Anyone in the crew can punch or kick an enemy in the next tile, whatever they carry. MOVES in index.html holds the damage; brawl() does the blow and
+  knock() pushes the target of a kick back a tile (not mechs). A kick cannot be used two turns running. Damage grows with Might, a Jovian's melee
+  bonus, 1 for every 2 crew levels (fistLevel(), at most 5) and the skill effect dmg:fists, which Athletics has (1 for every 20 points) and a story's skill can have.
+- ready_fists, attack_punch and attack_kick are in FIGHT, built on each skeleton by fightClips() like the saber poses. FISTS lists them; the comment
+  there explains the units. The weapon in the hand is hidden while one of them plays. handRig() folds the thumb over the fingers for a fist.
+- fists: true on a fight step, a spawn step or a foes letter makes that fight a fist fight: people on both sides leave weapons and grenades alone.
+  Foes who carry a gun or saber do three quarters of their usual damage in one. Drones and mechs fight as usual.
+- New enemy type: brawler, who always fights with fists. bare in FOES marks it, look is who it is drawn as. Loader and breaker mechs punch too,
+  in place of the saber swing they did with empty hands. Random fights do not use brawlers.
+- Holo programs can ask for weapon: 'punch' or 'kick', and state.kickReady says if a kick is ready.
+
+Change on 2026-12-22: an installable version (PWA) for an ordinary website.
+- python3 tools/pwa.py OUT_FOLDER builds it. Upload what is in OUT_FOLDER to any https site, at its root or in a subfolder. Run it again after every change
+  to the game. The Claude artifact does not use pwa/ and stays as it is.
+- pwa/ holds the manifest, icons, service worker (sw.js), the title screen's install, download and update buttons (app.js), and copies of three.js r128 and the fonts.
+- 2.8 MB is kept at the first visit. Models are kept when first used, or all at once with the Download button. In this version modelStore is switched off,
+  because the service worker does its job.
+- pwa.py stops with a message if a line it changes in index.html is no longer there, or if a page would still load something from another site.
+
+Change on 2026-12-23: story characters can fight beside the crew.
+- allies on a fight step, a spawn step or a foes letter lists who joins that fight; on an act, who joins every fight in it that has no list of its own
+  (an empty list means nobody). An entry can have ifFlag, ifNot, ifGoal and ifValue. combat on a character sets weapon, health, armor, move and damage.
+  The comment at the top of stories.js shows the layout; readAllies() and readCombat() read it, and at most LIMITS.allies join.
+- alliesFor(), allyUnit() and besideCrew() in index.html build them for a battle. They take their turns with aiTurn(), as enemies do. A knocked-out ally sits
+  out the rest of the fight and is well again in the next. The fight is lost when the whole crew is down, even if an ally still stands (ally: true).
+- worldArena() treats the tile of a person who has joined as open floor. The editor has these fields too (fAllies, castCombat).
+
+Change on 2026-12-23: a story library.
+- stories/library.json lists stories that come with the game. The Pick a story screen reads only that list. A story and its models download when the player
+  chooses Add, and are then kept in the browser like a story from a zip. The layout is described in stories.js, above readLibrary().
+- Put a story in, or swap in a newer version: python3 tools/library.py add STORY.zip      Take one out: python3 tools/library.py remove ID
+  Then upload the stories folder with the game. Models are stored as .glb.json files, because claude.ai does not serve .glb or .zip.
+- A story's version is worked out from its story.json and models. A player who has an older one sees Update, which fetches only what changed. A copy that
+  was changed in the editor, or uploaded before versions were kept, is replaced only if the player agrees. Saves hold the story they were started with.
+- The Port Titan story is no longer built in. It is in the library as "Demo world: Port Titan", under its old id, builtin-port-titan. Its old saves still
+  load without it, because a save holds its own story.
+
+Change on 2026-12-23: cloth that hangs in a bow.
+- A model can ask for its cloth to hang straight down when the body leans well over: cloth: {hang: [first row, last row]}, each 0 to 1, in the extras of
+  its first cloth joint (see clothRig in index.html). None of the models that come with the game ask for it, and they move exactly as before.

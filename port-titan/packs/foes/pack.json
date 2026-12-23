@@ -1,0 +1,498 @@
+{
+ "format": "port-titan-character-pack",
+ "version": 3,
+ "type": "model",
+ "id": "foes",
+ "name": "Drones, mechs and captains",
+ "author": "Port Titan",
+ "lazy": true,
+ "revision": 1,
+ "characters": [
+  {
+   "id": "drone",
+   "name": "Security drone",
+   "model": "drone.gltf.json",
+   "height": 0.68,
+   "lift": 1.25
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry drone",
+   "model": "sentry.gltf.json",
+   "height": 0.34,
+   "lift": 1.5
+  },
+  {
+   "id": "shock",
+   "name": "Shock drone",
+   "model": "shock.gltf.json",
+   "height": 0.95,
+   "lift": 1.0
+  },
+  {
+   "id": "loader",
+   "name": "Loader mech",
+   "model": "loader.gltf.json",
+   "height": 3.4,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "breaker",
+   "name": "Breaker mech",
+   "model": "breaker.gltf.json",
+   "height": 3.4,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "welder",
+   "name": "Welder mech",
+   "model": "welder.gltf.json",
+   "height": 3.4,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-mercurian",
+   "name": "Mercurian captain",
+   "gender": "f",
+   "model": "captain-mercurian.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-venusian",
+   "name": "Venusian captain",
+   "gender": "m",
+   "model": "captain-venusian.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-terran",
+   "name": "Terran captain",
+   "gender": "f",
+   "model": "captain-terran.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-martian",
+   "name": "Martian captain",
+   "gender": "m",
+   "model": "captain-martian.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-jovian",
+   "name": "Jovian captain",
+   "gender": "m",
+   "model": "captain-jovian.gltf.json",
+   "height": 1.55,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-saturnian",
+   "name": "Saturnian captain",
+   "gender": "f",
+   "model": "captain-saturnian.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-uranian",
+   "name": "Uranian captain",
+   "gender": "m",
+   "model": "captain-uranian.gltf.json",
+   "height": 1.95,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-neptunian",
+   "name": "Neptunian captain",
+   "gender": "f",
+   "model": "captain-neptunian.gltf.json",
+   "height": 1.85,
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "captain-holo",
+   "name": "Holo captain",
+   "gender": "m",
+   "model": "captain-holo.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  }
+ ]
+}

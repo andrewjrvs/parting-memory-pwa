@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Port Titan story editor</title>
+<style>
+/* Layout idea: one scrolling column of sections; a sticky bar shows where you are and whether work is saved. Dark single theme to match the game. */
+:root{--night:#0b0f1c;--panel:#121829;--line:#2b3654;--cyan:#4fe0ff;--amber:#ffb03a;--red:#ff5a5a;--ink:#e6eefc;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night);color:var(--ink);font:16px/1.4 'Barlow','Helvetica Neue',Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0d1322;border-bottom:1px solid var(--line)}
+header h1{flex:1;margin:0;font-size:17px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{font-size:13px;opacity:.8;white-space:nowrap}
+main{display:grid;gap:14px;padding:14px 12px 60px;max-width:760px;margin:0 auto}
+section{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+section>h2{margin:0;font-size:16px;color:var(--amber)}
+p{margin:0}.hint{font-size:14px;opacity:.8}
+.btn{min-height:42px;padding:0 14px;border-radius:5px;border:1px solid var(--cyan);background:rgba(79,224,255,.12);font-weight:700}
+.btn.alt{border-color:var(--line);background:#182036;font-weight:500}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.btn.bad{border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.f{display:grid;gap:4px;font-size:14px;min-width:0}
+.f>span{opacity:.85}
+.f input:not([type=checkbox]):not([type=color]),.f select,.f textarea{min-height:40px;width:100%;min-width:0;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:#0a0e1a;font-size:16px}
+.f textarea{min-height:110px;resize:vertical;line-height:1.4}
+.f.chk{display:flex;align-items:center;gap:8px}.f.chk input{width:22px;height:22px;accent-color:var(--amber)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:5px;background:#0e1424}
+.item b{display:block}.item small{display:block;font-size:13px;opacity:.75}
+.sub{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:5px;background:#0e1424}
+.sub>.row:first-child{justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#1a2340;font-size:14px}
+.chips select{width:auto!important;min-height:34px!important}
+.gridwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:5px;padding:6px;background:#070a14}
+.grid{display:grid;gap:1px;width:max-content}
+.cell{width:30px;height:30px;border:0;border-radius:2px;font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;padding:0;color:#fff}
+.k-wall{background:#4a5670;color:#8794b0}.k-floor{background:#141a2e;color:#3a4666}.k-start{background:#2a7a4a}.k-prop{background:#8a6a1a}.k-foes{background:#8a2a2a}.k-mark{background:#3a4a9a}.k-door{background:#9aa4b8;color:#111}.k-terminal{background:#1a7a8a}.k-none{background:#5a2a6a}
+.brush{min-width:40px;min-height:40px;border-radius:5px;border:2px solid transparent;font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;color:#fff;padding:0 8px}
+.brush.on{border-color:#fff}
+.out{width:100%;min-height:90px;padding:8px;border-radius:4px;border:1px solid var(--line);background:#070a14;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.problems{display:grid;gap:4px;font-size:14px;padding-left:18px;margin:0}
+.ok{color:#5fe08a}.warn{color:var(--amber)}
+</style>
+</head>
+<body>
+<header><button class="btn alt sm" id="back" hidden>Back</button><h1 id="crumb">Stories</h1><span id="status" role="status"></span></header>
+<main id="view"><section><p>Loading your stories…</p></section></main>
+<script src="data.js"></script>
+<script src="skills.js"></script>
+<script src="stories.js"></script>
+<script>
+(()=>{
+'use strict';
+const D=window.PT_DATA,PTS=window.PT_SKILLS,PTF=window.PT_STORIES,$=q=>document.querySelector(q),view=$('#view');
+if(!D||!PTS||!PTF){view.textContent='The editor could not load its data file. Reload the page.';return;}
+
+/* ---------- storage (same database the game reads) ---------- */
+const DB={p:null,ok:true,mem:[],
+  open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('portTitan',2);r.onupgradeneeded=()=>{for(const n of['stories','teams','saves','packs'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}}));},
+  async tx(mode,fn){if(!this.ok)return;try{const db=await this.open();return await new Promise((res,rej)=>{const t=db.transaction('stories',mode),r=fn(t.objectStore('stories'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error);});}catch(e){this.ok=false;}},
+  async all(){const r=await this.tx('readonly',o=>o.getAll());return this.ok&&r?r:this.mem.slice();},
+  async put(v){await this.tx('readwrite',o=>o.put(v));if(!this.ok){const i=this.mem.findIndex(x=>x.id===v.id);if(i>=0)this.mem[i]=v;else this.mem.push(v);}return this.ok;},
+  async del(id){await this.tx('readwrite',o=>o.delete(id));if(!this.ok)this.mem=this.mem.filter(x=>x.id!==id);}};
+
+/* ---------- tiny DOM helpers ---------- */
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in props||{}){const v=props[k];if(k==='class')e.className=v;else if(k.slice(0,2)==='on')e[k]=v;else if(k==='style')e.style.cssText=v;else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v);}
+  for(const c of kids.flat(3)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}
+  return e;
+}
+const btn=(label,fn,cls)=>h('button',{class:'btn '+(cls||''),onclick:fn},label);
+const sect=(title,...kids)=>h('section',{},h('h2',{},title),kids);
+function sure(label,fn){const b=btn(label,()=>{if(b.dataset.sure)fn();else{b.dataset.sure=1;b.textContent='Really delete?';}},'alt sm bad');return b;}
+function fText(o,k,label,opt){opt=opt||{};const i=h(opt.long?'textarea':'input',{placeholder:opt.ph||''});if(opt.num){i.type='number';i.inputMode=opt.dec?'decimal':'numeric';if(opt.dec)i.step='any';}
+  i.value=o[k]==null?'':o[k];i.oninput=()=>{o[k]=opt.num?(+i.value||0):i.value;dirty();};return h('label',{class:'f'},h('span',{},label),i);}
+function fBool(o,k,label,def){const i=h('input',{type:'checkbox'});i.checked=o[k]==null?!!def:!!o[k];i.onchange=()=>{o[k]=i.checked;dirty();};return h('label',{class:'f chk'},i,h('span',{},label));}
+function fPick(o,k,label,opts,opt){opt=opt||{};const cur=o[k]==null?'':String(o[k]),sel=h('select',{},opts.map(([v,l])=>h('option',{value:v},l)));
+  if(!opts.some(([v])=>String(v)===cur))sel.prepend(h('option',{value:cur},cur?cur+' (not found)':'Choose…'));sel.value=cur;
+  sel.onchange=()=>{o[k]=opt.num?+sel.value:sel.value;dirty();if(opt.re)render();};return h('label',{class:'f'},h('span',{},label),sel);}
+function fChips(o,k,label,table){const list=Array.isArray(o[k])?o[k]:(o[k]=[]),box=h('div',{class:'chips'});
+  const add=h('select',{'aria-label':'Add to '+label},h('option',{value:''},'Add…'),Object.entries(table).map(([v,l])=>h('option',{value:v},l)));
+  const draw=()=>box.replaceChildren(...list.map((id,i)=>h('button',{class:'chip',onclick:()=>{list.splice(i,1);dirty();draw();}},(table[id]||id)+' ×')),add);
+  add.onchange=()=>{if(add.value){list.push(add.value);add.value='';dirty();draw();}};draw();return h('div',{class:'f'},h('span',{},label),box);}
+function mover(list,i){return[btn('↑',()=>{if(i>0){[list[i-1],list[i]]=[list[i],list[i-1]];dirty();render();}},'alt sm'),btn('↓',()=>{if(i<list.length-1){[list[i+1],list[i]]=[list[i],list[i+1]];dirty();render();}},'alt sm')];}
+function items(list,title,sub,edit,opt){opt=opt||{};return list.map((x,i)=>h('div',{class:'item'},h('span',{},h('b',{},title(x,i)),h('small',{},sub(x,i))),
+  h('div',{class:'row'},btn('Edit',()=>edit(x),'sm'),opt.move===false?null:mover(list,i),sure('Delete',()=>{list.splice(i,1);dirty();render();}))));}
+
+/* ---------- state ---------- */
+let stories=[],S=null,C=null,F=null,E=null,Y=null,T=null,path='list',brush='#',timer=0;
+// A story that was changed here is no longer the version it was added as, so the library does not replace it without asking.
+function dirty(){if(!S)return;delete S.version;delete S.library;$('#status').textContent='Editing…';clearTimeout(timer);timer=setTimeout(save,500);}
+async function save(){if(!S)return;S.kind='story';S.when=Date.now();const ok=await DB.put(S);$('#status').textContent=ok?'Saved':'Not saved: this browser blocked storage';}
+function go(p){path=p;render();window.scrollTo(0,0);}
+$('#back').onclick=()=>{if(path==='floor'||path==='event')go('chapter');else if(path==='chapter'||path==='system'||path==='tree')go('story');else{clearTimeout(timer);save().then(()=>{S=null;go('list');});}};
+const uid=(pre,list)=>{for(let i=1;;i++)if(!list.some(x=>x.id===pre+i))return pre+i;};
+const newFloor=id=>({id,name:'New floor',desc:'',on:'',locked:false,grid:['#######','#S....#','#.....#','#.....#','#######'],legend:{S:{kind:'start',dir:1}}});
+const newChapter=id=>({id,title:'New act',intro:'',start:{floor:'f1'},system:'',attacks:true,goals:[{id:'g1',text:'Look around'}],bodies:[],floors:[newFloor('f1')],events:[]});
+const systems=()=>S.systems&&S.systems.length?S.systems:[D.SOL];
+const worlds=()=>{const o=[],many=systems().length>1;const put=(b,tag)=>{if(b.id&&!o.some(x=>x[0]===b.id))o.push([b.id,(b.name||b.id)+tag]);for(const m of b.moons||[])if(m.id&&!o.some(x=>x[0]===m.id))o.push([m.id,(m.name||m.id)+', moon of '+(b.name||b.id)+tag]);};for(const y of systems())for(const b of y.bodies||[])put(b,many?' ('+(y.name||y.id)+')':'');for(const c of S.chapters)for(const b of c.bodies||[])put(b,'');return o;};
+const floorOpts=()=>C.floors.map(f=>[f.id,f.name||f.id]);
+const describe=L=>!L?'not in the legend':L.kind==='start'?'start tile':L.kind==='prop'?(D.PROPS[L.look]||'object')+(L.name?' "'+L.name+'"':''):L.kind==='door'?'door'+(L.name?' "'+L.name+'"':'')+(L.locked?', locked':''):L.kind==='terminal'?'wall terminal'+(L.name?' "'+L.name+'"':''):L.kind==='foes'?'enemies'+(L.title?' "'+L.title+'"':''):'marked tile'+(L.note?' ('+L.note+')':'');
+function letters(fid){const seen={},out=[];for(const f of C.floors){if(fid&&f.id!==fid)continue;for(const c in f.legend||{})if(!seen[c]){seen[c]=1;out.push([c,c+' · '+describe(f.legend[c])]);}}return out;}
+
+/* ---------- views ---------- */
+function render(){
+  $('#back').hidden=path==='list';
+  $('#crumb').textContent=path==='list'?'Stories':path==='story'?S.title||'Story':path==='chapter'?C.title||C.id:path==='floor'?'Floor: '+(F.name||F.id):path==='system'?'System: '+(Y.name||Y.id):path==='tree'?'Skill tree: '+(T.name||T.id):'Event';
+  ({list:vList,story:vStory,chapter:vChapter,floor:vFloor,event:vEvent,system:vSystem,tree:vTree})[path]();
+}
+async function vList(){
+  stories=(await DB.all()).sort((a,b)=>(b.when||0)-(a.when||0));const imp=h('textarea',{class:'out',placeholder:'Paste a story that was copied as text','aria-label':'Story text to import'}),msg=h('p',{class:'hint',role:'status'}),demo=h('p',{class:'hint',role:'status'});
+  view.replaceChildren(
+    sect('Your stories',h('p',{class:'hint'},'Stories you make here appear in the game under Start a new story. They are kept in this browser only, so copy a story as text when you want a backup or want to move it.'),
+      DB.ok?null:h('p',{class:'warn'},'This browser is not letting the editor store anything. Your work will be lost when you close it unless you copy it as text.'),
+      stories.length?stories.map(st=>h('div',{class:'item'},h('span',{},h('b',{},st.title||'Untitled story'),h('small',{},(st.chapters||[]).length+((st.chapters||[]).length===1?' act':' acts'))),
+        h('div',{class:'row'},btn('Edit',()=>{S=st;go('story');},'sm'),sure('Delete',async()=>{await DB.del(st.id);if(DB.ok)try{await PTF.tidy(await DB.open());}catch(e){}vList();})))):h('p',{},'No stories yet.'),
+      h('div',{class:'row'},btn('New story',()=>{S={kind:'story',id:'s'+Date.now(),title:'New story',blurb:'',start:'ch1',chapters:[newChapter('ch1')]};save();go('story');}),
+        btn('Copy the demo world to edit',async()=>{demo.textContent='Getting the demo world…';try{const e=(await PTF.readLibrary()).find(x=>x.id==='builtin-port-titan');if(!e)throw new Error('The demo world is not in the library.');
+          S=(await PTF.readZip(await PTF.fetchStory(e,()=>null,()=>{}))).story;S.id='s'+Date.now();S.title+=' (my copy)';save();go('story');}catch(e){demo.textContent='The demo world could not be copied. Check your connection and try again.';}},'alt')),demo),
+    sect('Bring in a story',h('p',{class:'hint'},'To add a story from a .zip, close the editor and choose Start a new story, then Add a story. It shows up here too, so you can change it.'),imp,h('div',{class:'row'},btn('Add this story',async()=>{let st=null;try{st=JSON.parse(imp.value);}catch(e){}
+      try{st=PTF.clean(st);}catch(e){msg.textContent=e.message;return;}st.id='s'+Date.now();delete st.version;delete st.library;await DB.put(st);vList();},'alt')),msg));
+}
+function vStory(){
+  const out=h('textarea',{class:'out',readonly:true,hidden:true,'aria-label':'Story as text'}),cmsg=h('p',{class:'hint',role:'status'}),probs=h('div',{});
+  view.replaceChildren(
+    sect('Story',fText(S,'title','Title'),fText(S,'blurb','Short description, shown when picking a story',{long:1}),fPick(S,'start','First act',S.chapters.map(c=>[c.id,c.title||c.id]))),
+    sect('Acts',h('p',{class:'hint'},'An act is a goal to work through: where the crew starts, the floors they can visit, and the events that move the story on.'),
+      items(S.chapters,c=>c.title||c.id,c=>c.floors.length+' floors · '+c.events.length+' events · '+c.goals.length+' goals',c=>{C=c;go('chapter');}),
+      h('div',{class:'row'},btn('Add an act',()=>{const c=newChapter(uid('ch',S.chapters));S.chapters.push(c);dirty();C=c;go('chapter');}))),
+    sect('Star systems',h('p',{class:'hint'},S.systems&&S.systems.length?'Open space in this story uses these systems. Each act says which one it is in, and a "Jump to another star system" step moves the crew between them.':'This story has no systems of its own, so open space is the Sol system. Add one to change the planets and orbits, or to give the story more than one system.'),
+      items(S.systems||[],y=>y.name||y.id,y=>(y.bodies||[]).length+' worlds',y=>{Y=y;go('system');},{move:true}),
+      h('div',{class:'row'},btn('Add an empty system',()=>{(S.systems||(S.systems=[])).push(Y={id:uid('sys',S.systems),name:'New system',sun:'#ffd860',bodies:[]});dirty();go('system');},'alt'),
+        btn('Add a copy of the Sol system',()=>{const y=JSON.parse(JSON.stringify(D.SOL));S.systems=S.systems||[];if(S.systems.some(x=>x.id===y.id)){const n=uid('sys',S.systems);y.bodies.forEach(b=>{b.id=n+'-'+b.id;});y.id=n;y.name='Sol system (copy)';}S.systems.push(Y=y);dirty();go('system');},'alt'))),
+    valueSect(),castSect(),modelSect(),
+    sect('Skill trees',h('p',{class:'hint'},'Every story has all '+PTS.CORE.length+' core skills, and nothing here can change or remove them. A tree you add appears next to them while this story is played.'),
+      items(S.skillTrees||[],t=>t.name||t.id,t=>(t.skills||[]).length+((t.skills||[]).length===1?' skill':' skills'),t=>{T=t;go('tree');}),
+      (S.skillTrees||[]).length>=12?h('p',{class:'hint'},'A story can have up to 12 trees.'):h('div',{class:'row'},btn('Add a skill tree',()=>{const l=S.skillTrees||(S.skillTrees=[]);l.push(T={id:uid('tree',l),name:'New tree',blurb:'',skills:[newSkill('s1')]});dirty();go('tree');}))),
+    sect('Check and share',h('div',{class:'row'},btn('Check this story for problems',()=>{const p=check(S);probs.replaceChildren(p.length?h('ul',{class:'problems warn'},p.map(x=>h('li',{},x))):h('p',{class:'ok'},'No problems found.'));},'alt'),
+      btn('Copy story as text',()=>{const t=JSON.stringify(S);out.value=t;out.hidden=false;const done=ok=>{cmsg.textContent=ok?'Copied.':'Select the text below and copy it.';};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}},'alt'),
+      btn('Save story as a .zip',async()=>{cmsg.textContent='Making the zip…';try{const z=await PTF.writeZip(S,k=>modelData(k)),ok=await saveFile(((S.title||'story').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'story')+'.zip',z);cmsg.textContent=ok?'Saved. Add it in any browser with Start a new story, then Add a story.':'Not saved.';}catch(e){cmsg.textContent=e&&e.message||'The zip could not be saved.';}},'alt')),probs,cmsg,out,
+      h('p',{class:'hint'},'To play it, close the editor and choose Start a new story. The text holds everything except the files of custom models. The .zip holds those too.')));
+}
+/* ---------- custom models and characters (see stories.js) ---------- */
+const memModels=new Map(),castOpts=()=>(S.characters||[]).map(c=>[c.id,c.name||c.id]),modelOpts=()=>(S.models||[]).map(m=>[m.id,m.name||m.id]);
+const RACEOPTS=Object.entries(D.ORIGINS),FIGURES=[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier']],GENDERS=[['f','Female'],['m','Male']];
+async function modelData(key){if(memModels.has(key))return memModels.get(key);if(!DB.ok)return null;try{const db=await DB.open();return await new Promise(res=>{const r=db.transaction('packs').objectStore('packs').get(PTF.FILE+key);r.onsuccess=()=>res(r.result?r.result.data:null);r.onerror=()=>res(null);});}catch(e){return null;}}
+// The page may not start a download itself, so it asks the app around it. Opened as a plain web page, it can.
+async function saveFile(filename,data){
+  let api=null;for(const w of[window,window.parent])try{if(!api&&w.claude&&w.claude.use)api=w.claude;}catch(e){}
+  if(!api){const a=h('a',{href:URL.createObjectURL(data),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;}
+  const d=await api.use('downloads');if(!d)throw new Error('This view cannot save files. Open the game on claude.ai in a browser and try again.');
+  try{await d.save({filename,data});return true;}catch(e){if(e&&e.code==='declined')return false;throw new Error(e&&e.code==='rate_limited'?'Too many saves at once. Wait a moment and try again.':'This view could not save the file. Open the game on claude.ai in a browser and try again.');}
+}
+function pickModel(fn){const i=h('input',{type:'file',hidden:true});document.body.append(i);i.oncancel=()=>i.remove();i.onchange=()=>{const f=i.files[0];i.remove();if(f)fn(f);};i.click();}
+async function readModel(f,m,msg){
+  try{if(!/\.glb$/i.test(f.name))throw new Error('Pick a file that ends in .glb.');if(f.size>PTF.LIMITS.model)throw new Error('That file is over 60 MB.');msg.textContent='Reading '+f.name+'…';
+    const u=new Uint8Array(await f.arrayBuffer());PTF.checkGLB(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
+    if(!kept)memModels.set(key,u.buffer);m.key=key;m.file=f.name;return kept?'':'This browser would not store the model, so it will be gone when you close the editor. Save the story as a .zip first.';}
+  catch(e){throw new Error(e&&e.message||'That model could not be read.');}
+}
+let modelMsg='';
+function modelSect(){
+  const msg=h('p',{class:'warn',role:'status'},modelMsg),l=S.models||[];modelMsg='';
+  const take=(f,m,add)=>readModel(f,m,msg).then(t=>{modelMsg=t;if(add)add();dirty();if(path==='story')render();},e=>{msg.textContent=e.message;});
+  return sect('Custom models',h('p',{class:'hint'},'Characters of your own as .glb files, kept with this story. Use one by picking it for a character above. A model with the usual humanoid (Mixamo) bone names can borrow the game\'s animations.'),
+    l.map((m,i)=>{const file=h('small',{class:'hint'},m.file||'No file yet');if(m.key)modelData(m.key).then(d=>{file.textContent=d?m.file+', '+(d.byteLength/1048576).toFixed(1)+' MB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
+      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},m.name||m.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,m)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,
+        h('div',{class:'three'},fText(m,'name','Name'),fText(m,'height','Height in metres, 1.8 if empty',{num:1,dec:1}),fPick(m,'gender','Stance when waiting',[['','Square'],['m','Square, male'],['f','On one hip, female']])));}),
+    l.length>=PTF.LIMITS.models?null:h('div',{class:'row'},btn('Add a .glb',()=>pickModel(f=>{const m={id:uid('model',l),name:f.name.replace(/\.glb$/i,'').replace(/[_\s-]+/g,' ').trim().slice(0,40)||'Model'};take(f,m,()=>(S.models||(S.models=[])).push(m));}),'alt')),msg);
+}
+// How a character fights beside the crew. Nothing is kept until something is changed.
+function castCombat(c){
+  const m=PTF.readCombat(c.combat),box=h('details',{},h('summary',{},'When they fight beside the crew'),h('div',{class:'three'},fPick(m,'weapon','Weapon',Object.entries(D.ALLYARMS)),fText(m,'health','Health',{num:1}),fText(m,'armor','Armor',{num:1})),
+    h('div',{class:'two'},fText(m,'move','Tiles they move each turn',{num:1}),fText(m,'damage','Extra damage on every hit',{num:1})),h('p',{class:'hint'},'They join a fight that lists them as an ally, and take their own turns. Health and damage also grow with the crew\'s level.'));
+  const keep=()=>{c.combat=PTF.readCombat(m);dirty();};box.addEventListener('input',keep);box.addEventListener('change',keep);return box;
+}
+function castSect(){
+  const l=S.characters||[];
+  return sect('Characters',h('p',{class:'hint'},'People who matter to this story. Place one on a floor by adding a Person to its legend and picking the character. The step "Change a character\'s look" draws them with another custom model from then on.'),
+    l.map((c,i)=>h('div',{class:'sub'},h('div',{class:'row'},h('b',{},c.name||c.id),h('div',{class:'row'},sure('Delete',()=>{l.splice(i,1);dirty();render();}))),
+      h('div',{class:'two'},fText(c,'name','Name'),fPick(c,'model','Custom model at the start',[['','None, use the look below'],...modelOpts()])),
+      h('div',{class:'three'},fPick(c,'race','Origin',RACEOPTS),fPick(c,'gender','Gender',GENDERS),fPick(c,'figure','Look',FIGURES,{num:1})),c.model?h('p',{class:'hint'},'The origin and look are only used if the custom model cannot be shown.'):null,castCombat(c))),
+    l.length>=PTF.LIMITS.characters?null:h('div',{class:'row'},btn('Add a character',()=>{(S.characters||(S.characters=[])).push({id:uid('person',l),name:'New character',race:'terran',gender:'f',figure:1,model:''});dirty();render();},'alt')));
+}
+// Who fights beside the crew. o is an act, a fight or spawn step, or enemies in a legend. Without a list of its own, a fight uses the act's.
+function fAllies(o,label,act){
+  const l=Array.isArray(o.allies)?o.allies=PTF.readAllies(o.allies):null,theirs=!act&&C&&(C.allies||[]).length>0;if(!(S.characters||[]).length&&!l)return null;
+  const drop=i=>{l.splice(i,1);if(!l.length)delete o.allies;dirty();render();},put=v=>{if(v)o.allies=v;else delete o.allies;dirty();render();};
+  return h('div',{class:'f'},h('span',{},label),
+    !l?h('p',{class:'hint'},theirs?"The act's allies join this fight.":'Nobody.'):!l.length?h('p',{class:'hint'},'Nobody'+(theirs?", not even the act's allies.":'.')):null,
+    (l||[]).map((a,i)=>h('div',{class:'sub'},h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fPick(a,'who','Character',castOpts())),h('div',{style:'flex:1;min-width:120px'},fText(a,'ifFlag','Only if this flag is on')),h('div',{style:'flex:1;min-width:120px'},fText(a,'ifNot','Only if this flag is off')),sure('Delete',()=>drop(i))),fLevels(a))),
+    h('div',{class:'row'},(S.characters||[]).length?btn('Add an ally',()=>put([...(l||[]),{who:(S.characters.find(c=>!(l||[]).some(a=>a.who===c.id))||S.characters[0]).id}]),'alt sm'):null,
+      theirs&&!l?btn('Nobody joins this fight',()=>put([]),'alt sm'):null,l&&!l.length?btn("Use the act's allies",()=>put(null),'alt sm'):null));
+}
+/* ---------- global values (see stories.js) ---------- */
+const valueOpts=()=>(S.values||[]).map(v=>[v.id,v.name||v.id]);
+// Everything in the story that can wait for a level: events, steps and answers.
+const conditions=()=>S.chapters.flatMap(c=>c.events||[]).flatMap(e=>[e,...(e.do||[]).flatMap(s=>[s,...(Array.isArray(s.options)?s.options:[])])]).filter(o=>o&&o.ifValue&&typeof o.ifValue==='object');
+function renameLevel(v,l,to){
+  to=to.trim().slice(0,40);if(!to||v.levels.some(x=>x!==l&&x.id===to))return false;
+  for(const o of conditions())if(o.ifValue[v.id]!=null)o.ifValue[v.id]=PTF.wants(o.ifValue[v.id]).map(x=>x===l.id?to:x);l.id=to;dirty();return true;}
+function valueSect(){
+  const l=S.values||[];
+  return sect('Global values',h('p',{class:'hint'},'Numbers this story keeps track of from the first act to the last, such as reputation. The player never sees them. Answers and the step "Change a global value" move them up or down, and events, steps and answers can depend on the level they have reached.'),
+    l.map((v,i)=>{if(!Array.isArray(v.levels)||!v.levels.length)Object.assign(v,PTF.readValues([v])[0]);
+      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},v.name||v.id),sure('Delete',()=>{l.splice(i,1);dirty();render();})),fText(v,'name','Name'),
+        h('div',{class:'three'},fText(v,'min','Lowest',{num:1}),fText(v,'max','Highest',{num:1}),fText(v,'start','At the start',{num:1})),
+        h('b',{},'Levels'),v.levels.map((L,j)=>{const name=h('input',{});name.value=L.id;name.onchange=()=>{if(!renameLevel(v,L,name.value))name.value=L.id;};
+          return h('div',{class:'three'},h('label',{class:'f'},h('span',{},'Level'),name),fText(L,'from','From this many points',{num:1}),v.levels.length>1?h('div',{class:'row'},sure('Delete',()=>{v.levels.splice(j,1);dirty();render();})):null);}),
+        v.levels.length>=PTF.LIMITS.levels?null:h('div',{class:'row'},btn('Add a level',()=>{let n=v.levels.length+1;while(v.levels.some(x=>x.id==='level '+n))n++;v.levels.push({id:'level '+n,from:v.max});dirty();render();},'alt sm')));}),
+    l.length>=PTF.LIMITS.values?null:h('div',{class:'row'},btn('Add a global value',()=>{(S.values||(S.values=[])).push(PTF.readValues([{id:uid('value',l),name:'New value'}])[0]);dirty();render();},'alt')));
+}
+// One picker for each global value: any level, one level, or a level and everything above or below it.
+function fLevels(o){
+  const all=PTF.readValues(S.values),gone=Object.keys(o.ifValue&&typeof o.ifValue==='object'?o.ifValue:{}).filter(k=>!all.some(v=>v.id===k)).map(k=>({id:k,name:k+' (not found)',levels:[]}));
+  if(!all.length&&!gone.length)return null;
+  return h('div',{class:'two'},all.concat(gone).map(v=>{
+    const ids=v.levels.map(x=>x.id),key=a=>JSON.stringify(ids.filter(x=>a.includes(x)).concat(a.filter(x=>!ids.includes(x)))),now=o.ifValue&&o.ifValue[v.id]!=null?PTF.wants(o.ifValue[v.id]):null;
+    const opts=[['','Any level'],...ids.map(x=>[key([x]),x])];for(let i=1;i<ids.length-1;i++)opts.push([key(ids.slice(i)),ids[i]+' or higher'],[key(ids.slice(0,i+1)),ids[i]+' or lower']);
+    const m={v:now?key(now):''};if(now&&now.length&&!opts.some(x=>x[0]===m.v))opts.push([m.v,now.map(x=>ids.includes(x)?x:x+' (not found)').join(' or ')]);
+    const f=fPick(m,'v','Only if '+v.name+' is',opts),sel=f.querySelector('select');
+    sel.onchange=()=>{const w=o.ifValue&&typeof o.ifValue==='object'?o.ifValue:(o.ifValue={});if(sel.value)w[v.id]=JSON.parse(sel.value);else delete w[v.id];if(!Object.keys(w).length)delete o.ifValue;dirty();};return f;}));
+}
+// Points an answer adds to each global value. Empty means no change.
+const pointValues=o=>(S.values||[]).concat(Object.keys(o.add&&typeof o.add==='object'?o.add:{}).filter(k=>!(S.values||[]).some(v=>v.id===k)).map(k=>({id:k,name:k+' (not found)'})));
+const fPoints=o=>pointValues(o).length?h('div',{class:'two'},pointValues(o).map(v=>{const i=h('input',{type:'number',inputmode:'numeric',placeholder:'No change'}),a=o.add&&o.add[v.id];i.value=a||'';
+  i.oninput=()=>{const n=+i.value||0,m=o.add&&typeof o.add==='object'?o.add:(o.add={});if(n)m[v.id]=n;else delete m[v.id];if(!Object.keys(m).length)delete o.add;dirty();};return h('label',{class:'f'},h('span',{},'Adds to '+(v.name||v.id)),i);})):null;
+const newSkill=id=>({id,name:'New skill',stat:'Wits',effect:'',fx:[{k:'hp',n:1,per:20}],perk:'',needs:[]});
+const cap1=t=>t[0].toUpperCase()+t.slice(1),FXOPTS=Object.entries(PTS.KINDS).map(([k,v])=>[k,cap1(v.t)+(v.pc?' (%)':'')]);
+function vTree(){
+  const list=T.skills||(T.skills=[]);
+  view.replaceChildren(
+    sect('Skill tree',fText(T,'name','Name'),fText(T,'blurb','Short description, shown above the skills',{long:1}),h('p',{class:'hint'},'Skills go from 0 to '+PTS.MAX+'. Crew keep what they learn here in this story\'s saved games. If they move to a story without this tree, the points come back to be spent again.')),
+    ...list.map((k,i)=>{const fx=Array.isArray(k.fx)?k.fx:(k.fx=[]),needs=Array.isArray(k.needs)?k.needs:(k.needs=[]);
+      return sect(k.name||'Skill',h('div',{class:'row'},mover(list,i),sure('Delete',()=>{list.splice(i,1);dirty();render();})),
+        h('div',{class:'two'},fText(k,'name','Name'),fPick(k,'stat','Goes with',['Might','Aim','Agility','Vigor','Wits'].map(x=>[x,x]))),
+        fText(k,'effect','Description. The effects below are added to it for you',{long:1}),
+        h('b',{},'Effects'),fx.length?null:h('p',{class:'hint'},'None yet. A skill without effects can still be used to open answers in story choices.'),
+        fx.map((f,j)=>h('div',{class:'sub'},fPick(f,'k','What it raises',FXOPTS),h('div',{class:'three'},fText(f,'n','By how much, 1 to 20',{num:1}),fText(f,'per','For every this many points',{num:1}),h('div',{class:'row'},sure('Delete',()=>{fx.splice(j,1);dirty();render();}))))),
+        fx.length>=6?null:h('div',{class:'row'},btn('Add an effect',()=>{fx.push({k:'hp',n:1,per:20});dirty();render();},'alt sm')),
+        fPick(k,'perk','At 100 it unlocks',[['','Nothing extra'],...Object.entries(PTS.PERKS)]),
+        h('b',{},'Needs first'),needs.map((n,j)=>h('div',{class:'three'},fPick(n,'id','Skill',list.filter(x=>x!==k).map(x=>[x.id,x.name+' (this tree)']).concat(PTS.CORE.map(c=>[c.id,c.name]))),fText(n,'rank','Points in it, at least '+PTS.NEED,{num:1}),h('div',{class:'row'},sure('Delete',()=>{needs.splice(j,1);dirty();render();})))),
+        needs.length>=4?null:h('div',{class:'row'},btn('Add a needed skill',()=>{needs.push({id:'',rank:PTS.NEED});dirty();render();},'alt sm')));}),
+    list.length>=40?null:h('section',{},h('div',{class:'row'},btn('Add a skill',()=>{list.push(newSkill(uid('s',list)));dirty();render();}))));
+}
+function vChapter(){
+  const st=C.start||(C.start={}),mode={v:st.space?'space':'floor'};
+  const startBox=h('div',{class:'two'},fPick(mode,'v','The crew starts',[['floor','On a floor'],['space','In open space']]),
+    mode.v==='floor'?fPick(st,'floor','Which floor',floorOpts()):fPick(st,'space','Over which world',worlds()));
+  startBox.querySelector('select').onchange=e=>{if(e.target.value==='space')C.start={space:'earth'};else C.start={floor:C.floors[0]?C.floors[0].id:''};dirty();render();};
+  view.replaceChildren(
+    sect('Act',fText(C,'title','Title'),fText(C,'intro','Opening text. Leave a blank line between paragraphs. Leave empty for none',{long:1}),startBox,fPick(C,'system','Open space in this act is',[['','The system the crew is already in'],...systems().map(y=>[y.id,y.name||y.id])]),fBool(C,'attacks','Enemy ships can attack in open space',true)),
+    sect('Enemy looks',h('p',{class:'hint'},'In this act an enemy type can be drawn as a character model of any origin, or as one of the story\'s own characters. Leave it on the built-in look for the default.'),
+      Object.entries(D.FOES).map(([k,name])=>{const L=(C.foeLooks||(C.foeLooks={}))[k]||(C.foeLooks[k]={});const m={v:L.who?'who:'+L.who:L.race||''},pick=fPick(m,'v',name,[['','Built-in look'],...RACEOPTS,...castOpts().map(([v,l])=>['who:'+v,l+' (character)'])]);
+        pick.querySelector('select').onchange=e=>{const v=e.target.value;delete L.who;delete L.race;if(v.startsWith('who:'))L.who=v.slice(4);else if(v)L.race=v;dirty();render();};return h('div',{class:'three'},pick,L.race?fPick(L,'gender','Gender',[['f','Female'],['m','Male']]):null,L.race?fPick(L,'figure','Look',[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier']]):null);})),
+    ...(S.characters||[]).length?[sect('Allies',fAllies(C,'Characters who fight beside the crew in every fight in this act, unless the fight has a list of its own',true))]:[],
+    sect('Goals',h('p',{class:'hint'},'The goal line shown to the player. The first one is active when the act starts. Events switch to the others.'),
+      C.goals.map((g,i)=>h('div',{class:'row'},h('div',{style:'flex:1;min-width:180px'},fText(g,'text','Goal '+(i+1))),mover(C.goals,i),sure('Delete',()=>{C.goals.splice(i,1);dirty();render();}))),
+      h('div',{class:'row'},btn('Add a goal',()=>{C.goals.push({id:uid('g',C.goals),text:''});dirty();render();},'alt'))),
+    sect('Floors',items(C.floors,f=>f.name||f.id,f=>(f.grid[0]||'').length+' by '+f.grid.length+(f.on?' · on '+((worlds().find(w=>w[0]===f.on)||[])[1]||f.on):' · not on a world'),f=>{F=f;brush='#';go('floor');}),
+      h('div',{class:'row'},btn('Add a floor',()=>{const f=newFloor(uid('f',C.floors));C.floors.push(f);dirty();F=f;brush='#';go('floor');}))),
+    sect('Events',h('p',{class:'hint'},'When something happens, the first event in this list that matches is the one that runs.'),
+      items(C.events,e=>(D.TRIGGERS[e.when]||e.when)+(e.key?': '+e.key:''),e=>(e.do||[]).length+' steps'+(e.ifFlag?' · if '+e.ifFlag:'')+(e.ifNot?' · if not '+e.ifNot:'')+(e.once?' · once':''),e=>{E=e;go('event');}),
+      h('div',{class:'row'},btn('Add an event',()=>{const e={when:'bump',key:'',once:true,do:[]};C.events.push(e);dirty();E=e;go('event');}))),
+    sect('Extra worlds',h('p',{class:'hint'},'The eight planets, Ceres, Vesta and Comet Halcyon are always there. Add another planet, asteroid or comet here and it appears when this act starts.'),
+      (C.bodies||(C.bodies=[])).map((b,i)=>bodyForm(b,C.bodies,i)),
+      h('div',{class:'row'},btn('Add a world',()=>{C.bodies.push({id:'w'+Date.now().toString(36),name:'New world',port:'Landing field',kind:'planet',r:6,period:6,color:'#9aa4b8',desc:'',stock:['potion']});dirty();render();},'alt'))));
+}
+function bodyForm(b,list,i){return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},b.name||b.id),sure('Delete',()=>{list.splice(i,1);dirty();render();})),
+  h('div',{class:'two'},fText(b,'name','Name'),fText(b,'port','Name of its dock')),
+  h('div',{class:'three'},fPick(b,'kind','Kind',Object.entries(D.BODYKINDS)),fText(b,'r','Distance from the sun, 2 to 12',{num:1}),fText(b,'period','Moves once every N ship moves',{num:1})),
+  h('div',{class:'three'},colorField(b),fText(b,'size','Size, 0.2 to 1',{num:1}),fBool(b,'rings','Has rings',false)),
+  fText(b,'desc','Description at the dock'),fChips(b,'stock','Shop sells',D.SHOP),
+  (b.kind||'planet')!=='planet'?null:[h('b',{},'Moons'),(b.moons||[]).map((m,j)=>h('div',{class:'sub'},h('div',{class:'row'},h('b',{},m.name||m.id),sure('Delete',()=>{b.moons.splice(j,1);dirty();render();})),
+      h('div',{class:'two'},fText(m,'name','Name'),fText(m,'port','Name of its dock')),h('div',{class:'two'},colorField(m),fText(m,'period','Moves once every N ship moves',{num:1})),fText(m,'desc','Description at the dock'),fChips(m,'stock','Shop sells',D.SHOP))),
+    (b.moons||[]).length>=3?h('p',{class:'hint'},'A planet can have up to 3 moons.'):h('div',{class:'row'},btn('Add a moon',()=>{(b.moons||(b.moons=[])).push({id:b.id+'-m'+Date.now().toString(36),name:'New moon',port:'Moon landing',color:'#c8ccd4',period:3,desc:'',stock:['potion']});dirty();render();},'alt sm'))]);}
+function vSystem(){
+  if(!Array.isArray(Y.suns)||!Y.suns.length)Y.suns=[{color:Y.sun||'#ffd860',x:0,z:0,size:1}];
+  view.replaceChildren(
+    sect('Star system',fText(Y,'name','Name'),h('p',{class:'hint'},'Open space is a grid 27 squares across. Each world circles the middle of the grid at its distance and moves on one step every few ship moves. A comet swings in a long loop. Moons circle their planet, one square away. A jump gate does nothing by itself: add an event for "The ship lands on a world" that uses the step "Jump to another star system".')),
+    sect('Suns',h('p',{class:'hint'},'One to three suns. Position 0, 0 is the middle of the grid. Keep suns within 4 squares of the middle so the nearest worlds do not pass through them.'),
+      Y.suns.map((u,i)=>h('div',{class:'sub'},h('div',{class:'row'},h('b',{},'Sun '+(i+1)),Y.suns.length>1?sure('Delete',()=>{Y.suns.splice(i,1);dirty();render();}):null),
+        h('div',{class:'two'},colorField(u),fText(u,'size','Size, 0.5 to 1.6',{num:1})),h('div',{class:'two'},fText(u,'x','Squares right of the middle (negative is left)',{num:1}),fText(u,'z','Squares below the middle (negative is above)',{num:1})))),
+      Y.suns.length>=3?null:h('div',{class:'row'},btn('Add a sun',()=>{Y.suns.push({color:'#ffd860',x:Y.suns.length===1?2:-2,z:Y.suns.length===1?0:1,size:.8});dirty();render();},'alt'))),
+    sect('Worlds',(Y.bodies||(Y.bodies=[])).length?null:h('p',{},'No worlds yet.'),Y.bodies.map((b,i)=>bodyForm(b,Y.bodies,i)),
+      h('div',{class:'row'},btn('Add a world',()=>{Y.bodies.push({id:Y.id+'-w'+Date.now().toString(36),name:'New world',port:'Landing field',kind:'planet',r:Math.min(12,2+Y.bodies.length),period:4+Y.bodies.length,color:'#9aa4b8',size:.5,desc:'',stock:['potion']});dirty();render();}),
+        btn('Add a jump gate',()=>{Y.bodies.push({id:Y.id+'-gate'+Date.now().toString(36),name:'Jump gate',port:'Jump gate',kind:'gate',r:11,period:20,color:'#b07aff',desc:'',stock:[]});dirty();render();},'alt'))));
+}
+function colorField(b){const i=h('input',{type:'color',style:'width:100%;height:40px;padding:0;border:1px solid var(--line);border-radius:4px;background:none'});i.value=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#9aa4b8';i.oninput=()=>{b.color=i.value;dirty();};return h('label',{class:'f'},h('span',{},'Colour'),i);}
+const kindOf=c=>c==='#'?'wall':c==='.'?'floor':F.legend[c]?F.legend[c].kind:'none';
+function vFloor(){
+  const W=Math.max(1,...F.grid.map(r=>r.length)),H=F.grid.length,size={w:W,h:H};
+  F.grid=F.grid.map(r=>r.padEnd(W,'#'));
+  const grid=h('div',{class:'grid',style:'grid-template-columns:repeat('+W+',30px)'});
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=F.grid[z][x],b=h('button',{class:'cell k-'+kindOf(c),'aria-label':'Column '+(x+1)+', row '+(z+1)+': '+(c==='#'?'wall':c==='.'?'floor':c)},c==='.'?'·':c);
+    b.onclick=()=>{F.grid[z]=F.grid[z].slice(0,x)+brush+F.grid[z].slice(x+1);b.textContent=brush==='.'?'·':brush;b.className='cell k-'+kindOf(brush);dirty();};grid.append(b);}
+  const brushes=h('div',{class:'row'},[['#','Wall'],['.','Floor'],...Object.keys(F.legend).map(c=>[c,c])].map(([c,l])=>{const b=h('button',{class:'brush k-'+kindOf(c)+(brush===c?' on':''),title:c.length===1&&l===c?describe(F.legend[c]):l},l);b.onclick=()=>{brush=c;render();};return b;}));
+  const free=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+*@!?$%&'].filter(c=>!F.legend[c]),add={c:free[0],kind:'prop'};
+  view.replaceChildren(
+    sect('Floor',fText(F,'name','Name'),fText(F,'desc','Description, shown when the crew arrives'),
+      h('div',{class:'two'},fPick(F,'on','Where it is',[['','Not on a world'],...worlds()]),fBool(F,'locked','The crew cannot leave until an event moves them')),
+      h('p',{class:'hint'},'A floor on a world can be reached by landing there. Put a ship object on a floor to let the crew lift off from it.')),
+    sect('Map',h('p',{class:'hint'},'Pick a brush, then tap tiles to paint. Painted: '+describe(F.legend[brush])+(brush==='#'?' (wall)':brush==='.'?' (open floor)':'')+'.'),brushes,h('div',{class:'gridwrap'},grid),
+      h('div',{class:'row'},h('div',{style:'width:110px'},fText(size,'w','Width',{num:1})),h('div',{style:'width:110px'},fText(size,'h','Height',{num:1})),
+        btn('Resize',()=>{const w=Math.min(40,Math.max(3,size.w|0)),hh=Math.min(40,Math.max(3,size.h|0));F.grid=Array.from({length:hh},(_,z)=>(F.grid[z]||'').slice(0,w).padEnd(w,'#'));dirty();render();},'alt'))),
+    sect('Legend',h('p',{class:'hint'},'Each letter on the map stands for something. Events point at these letters. For a full-size ship, paint its letter on two tiles side by side.'),
+      Object.keys(F.legend).map(c=>{const L=F.legend[c];return h('div',{class:'sub'},
+        h('div',{class:'row'},h('b',{},c+' · '+describe(L)),sure('Delete',()=>{delete F.legend[c];F.grid=F.grid.map(r=>r.split(c).join('.'));if(brush===c)brush='#';dirty();render();})),
+        fPick(L,'kind','What it is',Object.entries(D.KINDS),{re:1}),
+        L.kind==='start'?fPick(L,'dir','Crew faces',[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']],{num:1})
+        :L.kind==='prop'?[h('div',{class:'two'},fPick(L,'look','Object',Object.entries(D.PROPS),{re:1}),fText(L,'name','Name')),
+            L.look==='person'?[(S.characters||[]).length||L.who?fPick(L,'who','Character',[['','Nobody in particular'],...castOpts()],{re:1}):null,L.who?null:h('div',{class:'three'},fPick(L,'race','Drawn as',[['','Default (Terran scientist)'],...RACEOPTS],{re:1}),L.race?fPick(L,'gender','Gender',[['f','Female'],['m','Male']]):null,L.race?fPick(L,'figure','Look',[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier']]):null),h('p',{class:'hint'},L.who?'This is one of the characters set up on the story page, so they look the same everywhere. Leave the name empty to use theirs.':'These people use the same models as the crew: pick a gender and one of the four looks.')]:null,
+            L.look==='crate'?[h('div',{class:'three'},fText(L.loot||(L.loot={}),'potions','Potions',{num:1}),fText(L.loot,'grenades','Grenades',{num:1}),fText(L.loot,'credits','Credits',{num:1})),fChips(L.loot,'items','Gear inside',Object.fromEntries(Object.entries(D.ITEMS).filter(([k])=>!(D.NOCRATE||[]).includes(k))))]:null]
+        :L.kind==='terminal'?[h('div',{class:'two'},fText(L,'name','Name'),fText(L,'action','Label of its own action',{ph:'for example: Open the locker'})),fText(L,'rating','Lock on its own action: Hacking needed, 0 for none',{num:1}),h('p',{class:'hint'},'A wall terminal is a wall tile with a screen: paint it where a wall faces open floor. The crew walks into it to read messages and use the bank. To make it do something of its own, add an event that runs when the crew uses this terminal\'s action; the button only shows while such an event can run.')]
+        :L.kind==='door'?[fText(L,'name','Name'),h('div',{class:'two'},fBool(L,'locked','Starts locked'),fText(L,'flag','Unlocks by itself when this flag is on')),fText(L,'rating','Hacking needed to open it, 0 if it cannot be hacked',{num:1}),h('p',{class:'hint'},'An unlocked door opens when the crew walks into it. A locked one stays shut until its flag is on, an event unlocks it, or someone hacks it. An easy lock is 10 and a military one is 80. New crew can reach 30. Closed doors block the way in battles too.')]
+        :L.kind==='foes'?[fText(L,'title','Title shown before the fight'),fChips(L,'group','Enemies',D.FOES),fBool(L,'boss','Boss'),fBool(L,'fists','Fist fight: nobody uses weapons or grenades'),fAllies(L,'Characters who fight beside the crew')]
+        :fText(L,'note','Note to yourself'));}),
+      h('div',{class:'row'},h('div',{style:'width:90px'},fPick(add,'c','Letter',free.map(c=>[c,c]))),h('div',{style:'width:170px'},fPick(add,'kind','What it is',Object.entries(D.KINDS))),
+        btn('Add to legend',()=>{if(!add.c)return;F.legend[add.c]=add.kind==='start'?{kind:'start',dir:1}:add.kind==='prop'?{kind:'prop',look:'crate',name:'',loot:{potions:1}}:add.kind==='foes'?{kind:'foes',title:'',group:['drone']}:add.kind==='door'?{kind:'door',name:'',locked:false,flag:''}:add.kind==='terminal'?{kind:'terminal',name:'',action:''}:{kind:'mark',note:''};brush=add.c;dirty();render();},'alt'))));
+}
+function stepFields(s){
+  const def=D.STEPS[s.t];if(!def)return h('p',{class:'warn'},'Unknown step type: '+s.t);
+  return def.f.map(([k,type,label])=>{
+    if(type==='text')return fText(s,k,label);if(type==='long')return fText(s,k,label,{long:1});if(type==='num')return fText(s,k,label,{num:1});
+    if(type==='bool')return fBool(s,k,label,k==='value');if(type==='foes')return fChips(s,k,label,D.FOES);if(type==='items')return fChips(s,k,label,D.ITEMS);
+    if(type==='floor')return fPick(s,k,label,(s.t==='goto'?[]:[['','The floor the crew is on']]).concat(floorOpts()),{re:1});
+    if(type==='letter')return fPick(s,k,label,letters(s.floor||E.floor));
+    if(type==='goal')return fPick(s,k,label,C.goals.map(g=>[g.id,g.text||g.id]));
+    if(type==='body')return fPick(s,k,label,(s.t==='space'?[['','The world the floor is on']]:[]).concat(worlds()));
+    if(type==='chapter')return fPick(s,k,label,S.chapters.map(c=>[c.id,c.title||c.id]));
+    if(type==='system')return fPick(s,k,label,systems().map(y=>[y.id,y.name||y.id]));
+    if(type==='value')return fPick(s,k,label,valueOpts());if(type==='how')return fPick(s,k,label,[['','Add the points'],['set','Set it to this many']]);
+    if(type==='allies')return fAllies(s,label);if(type==='who')return fPick(s,k,label,castOpts());if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
+    if(type==='sound')return fPick(s,k,label,D.SOUNDS.map(x=>[x,x]));
+    if(type==='opts'){const os=Array.isArray(s[k])?s[k]:(s[k]=[]);return h('div',{class:'f'},h('span',{},label),os.map((o,i)=>h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fText(o,'label','Answer '+(i+1))),h('div',{style:'flex:1;min-width:100px'},fText(o,'flag','Turns on flag')),h('div',{style:'flex:1;min-width:130px'},fPick(o,'skill','Skill it needs',[['','None'],...PTS.build(S.skillTrees).list.filter(x=>x.id!=='luck').map(x=>[x.id,x.name])],{re:1})),o.skill?h('div',{style:'width:90px'},fText(o,'rating','Points',{num:1})):null,sure('Delete',()=>{os.splice(i,1);dirty();render();}))).flatMap((row,i)=>(S.values||[]).length||os[i].add||os[i].ifValue?[h('div',{class:'sub'},row,fPoints(os[i]),fLevels(os[i]))]:[row]),
+      h('div',{class:'row'},btn('Add an answer',()=>{os.push({label:'',flag:''});dirty();render();},'alt sm')));}
+    return null;});
+}
+function vEvent(){
+  const w=E.when,steps=E.do||(E.do=[]),add={t:'say'};
+  const keyField=w==='start'?null:w==='land'?fPick(E,'key','Which world',worlds()):w==='enter'?fPick(E,'key','Which floor',floorOpts()):w==='read'?fText(E,'key','Message id',{ph:'the id given in the message step'}):fPick(E,'key',w==='terminal'?'Which wall terminal':w==='bump'?'Which object or door':w==='step'?'Which marked tile':'Which enemies',letters(E.floor));
+  view.replaceChildren(
+    sect('When',fPick(E,'when','This event runs when',Object.entries(D.TRIGGERS),{re:1}),
+      w==='bump'||w==='step'||w==='meet'||w==='win'||w==='terminal'?h('div',{class:'two'},fPick(E,'floor','On floor',[['','Any floor'],...floorOpts()],{re:1}),keyField):keyField,
+      h('div',{class:'three'},fText(E,'ifFlag','Only if this flag is on',{ph:'for example: saved'}),fText(E,'ifNot','Only if this flag is off'),fPick(E,'ifGoal','Only while the goal is',[['','Any goal'],...C.goals.map(g=>[g.id,g.text||g.id])])),
+      fLevels(E),fBool(E,'once','Run only once',false),
+      h('p',{class:'hint'},'Flags are names you make up. A choice turns one on, and later events and steps can depend on it. Enemies placed by an event answer to the letter of the tiles they were placed on.')),
+    sect('Then, in order',steps.length?null:h('p',{},'No steps yet.'),
+      steps.map((s,i)=>h('div',{class:'sub'},h('div',{class:'row'},h('b',{},(i+1)+'. '+((D.STEPS[s.t]||{}).label||s.t)),h('div',{class:'row'},mover(steps,i),sure('Delete',()=>{steps.splice(i,1);dirty();render();}))),
+        stepFields(s),h('div',{class:'two'},fText(s,'ifFlag','Only if this flag is on'),fText(s,'ifNot','Only if this flag is off')),fLevels(s))),
+      h('div',{class:'row'},h('div',{style:'flex:1;min-width:200px'},fPick(add,'t','Step to add',Object.entries(D.STEPS).map(([k,v])=>[k,v.label]))),btn('Add step',()=>{steps.push({t:add.t});dirty();render();}))));
+}
+
+/* ---------- checks ---------- */
+function check(st){
+  const out=[],chIds=st.chapters.map(c=>c.id),wIds=worlds().map(w=>w[0]),sIds=systems().map(y=>y.id);
+  if(!st.chapters.length)out.push('The story has no acts.');
+  if(!chIds.includes(st.start))out.push('The first act is not set.');
+  out.push(...PTS.readTrees(st.skillTrees).problems,...PTF.problems(st));const skillIds=PTS.build(st.skillTrees).by;
+  for(const c of st.chapters){
+    const name='Act "'+(c.title||c.id)+'"',fIds=c.floors.map(f=>f.id),gIds=c.goals.map(g=>g.id),all={};
+    if(c.start&&c.start.space){if(!wIds.includes(c.start.space))out.push(name+' starts over a world that does not exist.');}
+    else if(!c.start||!fIds.includes(c.start.floor))out.push(name+' has no starting floor.');
+    if(c.system&&!sIds.includes(c.system))out.push(name+' is set in a star system that does not exist.');
+    if(!c.goals.length)out.push(name+' has no goals, so the goal line will be empty.');
+    for(const f of c.floors){const fn=name+', floor "'+(f.name||f.id)+'"',used={};
+      for(const r of f.grid)for(const ch of r)if(ch!=='#'&&ch!=='.')used[ch]=1;
+      for(const ch in used)if(!f.legend[ch])out.push(fn+' uses the letter '+ch+' on the map but it is not in the legend.');
+      for(const ch in f.legend){all[ch]=1;const L=f.legend[ch];if(!used[ch])out.push(fn+': the legend letter '+ch+' is not painted anywhere on the map.');if(L.kind==='foes'&&!(L.group||[]).length)out.push(fn+': enemies '+ch+' have nobody in the group.');}
+      if(!Object.keys(f.legend).some(ch=>f.legend[ch].kind==='start'&&used[ch]))out.push(fn+' has no start tile, so the crew will appear in the top-left corner.');
+      if(f.on&&!wIds.includes(f.on))out.push(fn+' is on a world that does not exist.');}
+    (c.events||[]).forEach((e,i)=>{const en=name+', event '+(i+1);
+      if(e.when==='land'){if(!wIds.includes(e.key))out.push(en+' points at a world that does not exist.');}
+      else if(e.when==='enter'){if(!fIds.includes(e.key))out.push(en+' points at a floor that does not exist.');}
+      else if(e.when==='read'){if(!e.key)out.push(en+' needs a message id.');}
+      else if(e.when!=='start'&&!all[e.key])out.push(en+' points at the letter "'+(e.key||'')+'", which is not in any legend.');
+      if(e.floor&&!fIds.includes(e.floor))out.push(en+' is limited to a floor that does not exist.');
+      if(!(e.do||[]).length)out.push(en+' has no steps.');
+      (e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);
+        if(!D.STEPS[s.t])out.push(sn+' has an unknown type.');
+        if((s.t==='fight'||s.t==='spawn')&&!(s.group||[]).length)out.push(sn+' has no enemies.');
+        if((s.t==='spawn'&&!all[s.at])||(s.t==='remove'&&!all[s.key]))out.push(sn+' points at a letter that is not in any legend.');
+        if(s.floor&&!fIds.includes(s.floor))out.push(sn+' points at a floor that does not exist.');
+        if(s.t==='goto'&&!s.floor)out.push(sn+' does not say which floor.');
+        if(s.t==='goal'&&!gIds.includes(s.id))out.push(sn+' points at a goal that does not exist.');
+        if(s.t==='chapter'&&!chIds.includes(s.id))out.push(sn+' points at an act that does not exist.');
+        if(s.t==='system'&&!sIds.includes(s.id))out.push(sn+' points at a star system that does not exist.');
+        if(s.t==='choice'&&!(s.options||[]).some(o=>o.label))out.push(sn+' has no answers.');
+        if(s.t==='choice'){const os=(s.options||[]).filter(o=>o&&o.label);for(const o of os){if(o.skill&&!skillIds.has(o.skill))out.push(sn+', answer "'+o.label+'" needs a skill that does not exist.');if(o.skill&&!(o.rating>0))out.push(sn+', answer "'+o.label+'" names a skill but no points, so anyone can pick it.');}if(os.length&&os.every(o=>o.skill&&o.rating>0))out.push(sn+' has no answer that is open to every crew.');}});});
+  }
+  return out;
+}
+window.__ed={check,get S(){return S;},DB};
+render();
+})();
+</script>
+</body>
+</html>

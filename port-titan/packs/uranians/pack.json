@@ -1,0 +1,324 @@
+{
+ "format": "port-titan-character-pack",
+ "version": 3,
+ "type": "model",
+ "id": "uranians",
+ "name": "Uranians",
+ "author": "Port Titan",
+ "lazy": true,
+ "revision": 1,
+ "characters": [
+  {
+   "id": "colonist-m",
+   "name": "Generic, male",
+   "gender": "m",
+   "model": "colonist-m.gltf.json",
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "colonist-f",
+   "name": "Generic, female",
+   "gender": "f",
+   "model": "colonist-f.gltf.json",
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "dance_04"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "engineer-m",
+   "name": "Engineer, male",
+   "gender": "m",
+   "model": "engineer-m.gltf.json",
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "dance_04"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "engineer-f",
+   "name": "Engineer, female",
+   "gender": "f",
+   "model": "engineer-f.gltf.json",
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "clap"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "scientist-m",
+   "name": "Scientist, male",
+   "gender": "m",
+   "model": "scientist-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "clap"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "scientist-f",
+   "name": "Scientist, female",
+   "gender": "f",
+   "model": "scientist-f.gltf.json",
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "soldier-m",
+   "name": "Soldier, male",
+   "gender": "m",
+   "model": "soldier-m.gltf.json",
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   },
+   "height": 1.95
+  },
+  {
+   "id": "soldier-f",
+   "name": "Soldier, female",
+   "gender": "f",
+   "model": "soldier-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   },
+   "height": 1.95
+  }
+ ]
+}

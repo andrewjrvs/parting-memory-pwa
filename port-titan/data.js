@@ -1,0 +1,73 @@
+// Port Titan shared data: the lists the story editor offers.
+// Hierarchy: Story > Acts (stored as "chapters") > (Floors, Events, Goals, extra Worlds).
+window.PT_DATA = {
+  FOES: {drone: 'Security drone', sentry: 'Sentry drone', shock: 'Shock drone', trooper: 'Army trooper', marksman: 'Army marksman', enforcer: 'Army enforcer', brawler: 'Brawler (fists only)', loader: 'Loader mech', breaker: 'Breaker mech', welder: 'Welder mech', captain: 'Saturnian captain (boss)', 'captain-mercurian': 'Mercurian captain (boss)', 'captain-venusian': 'Venusian captain (boss)', 'captain-terran': 'Terran captain (boss)', 'captain-martian': 'Martian captain (boss)', 'captain-jovian': 'Jovian captain (boss)', 'captain-uranian': 'Uranian captain (boss)', 'captain-neptunian': 'Neptunian captain (boss)', 'captain-holo': 'Holo captain (boss)'},
+  ORIGINS: {mercurian: 'Mercurian', venusian: 'Venusian', terran: 'Terran', martian: 'Martian', jovian: 'Jovian', saturnian: 'Saturnian', uranian: 'Uranian', neptunian: 'Neptunian', holo: 'Holo'},
+  ITEMS: {pistol: 'Blaster pistol', rifle: 'Pulse rifle', launcher: 'Grenade launcher', plasma: 'Plasma launcher', saber: 'Arc saber', suit: 'Space suit', weave: 'Scout weave', harness: 'Deflector harness', heavy: 'Heavy battle armor'},
+  // What a story character can fight with when they join the crew in a battle.
+  ALLYARMS: {pistol: 'Blaster pistol', rifle: 'Pulse rifle', saber: 'Arc saber', launcher: 'Grenade launcher', plasma: 'Plasma launcher', fists: 'Fists'},
+  // Gear that is never found in crates: it is bought, or handed out by a story step.
+  NOCRATE: ['plasma'],
+  SHOP: {potion: 'Potion', grenade: 'Grenade', pistol: 'Blaster pistol', rifle: 'Pulse rifle', launcher: 'Grenade launcher', plasma: 'Plasma launcher', saber: 'Arc saber', weave: 'Scout weave', harness: 'Deflector harness', heavy: 'Heavy battle armor'},
+  WORLDS: {mercury: 'Mercury', venus: 'Venus', earth: 'Earth', mars: 'Mars', ceres: 'Ceres', vesta: 'Vesta', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', comet: 'Comet Halcyon'},
+  // The default star system. A story with no systems of its own uses this one.
+  SOL: {id: 'sol', name: 'Sol system', sun: '#ffd860', bodies: [
+    {id: 'mercury', name: 'Mercury', port: 'Sunward Foundries', kind: 'planet', r: 2, period: 2, color: '#b0a090', size: 0.34, desc: 'Mercurian smelters run day and night on the sunward face. They sell what they forge.', stock: ['potion', 'grenade', 'weave', 'pistol']},
+    {id: 'venus', name: 'Venus', port: 'Aphros Cloud City', kind: 'planet', r: 3, period: 3, color: '#e8c880', size: 0.5, desc: 'A city of balloons and glass above the acid. Venusian duelists settle everything with sabers.', stock: ['potion', 'saber', 'harness']},
+    {id: 'earth', name: 'Earth', port: 'Senate Orbital', kind: 'planet', r: 4, period: 4, color: '#3a7fe0', size: 0.52, desc: "The Senate's own dock, ringed by nervous patrol boats.", stock: ['potion', 'grenade', 'rifle', 'harness'],
+      moons: [{id: 'luna', name: 'Luna', port: 'Tycho Yards', color: '#c8ccd4', desc: 'Shipyards cut into the old crater walls. Half the fleet was born here.', stock: ['potion', 'pistol', 'weave']}]},
+    {id: 'mars', name: 'Mars', port: 'Dust Arcade', kind: 'planet', r: 5, period: 5, color: '#c8553a', size: 0.42, desc: 'A canyon market under a pressure dome, loud with Martian arms dealers.', stock: ['grenade', 'rifle', 'launcher', 'plasma', 'heavy'],
+      moons: [{id: 'phobos', name: 'Phobos', port: 'Phobos Relay', color: '#9a8a7a', desc: 'A listening post bolted to a rock. The operators sell what they overhear.', stock: ['potion', 'grenade']},
+              {id: 'deimos', name: 'Deimos', port: 'Deimos Lockup', color: '#b0a090', desc: 'A small, quiet moon where Mars keeps the things it would rather forget.', stock: ['potion']}]},
+    {id: 'ceres', name: 'Ceres', port: 'Ceres Exchange', kind: 'asteroid', r: 6, period: 6, color: '#8a8a90', size: 0.28, desc: 'A hollowed asteroid where belt miners trade ore for anything that explodes.', stock: ['potion', 'grenade', 'launcher']},
+    {id: 'vesta', name: 'Vesta', port: 'Vesta Scrapyard', kind: 'asteroid', r: 7, period: 7, color: '#9a8870', size: 0.26, desc: 'An asteroid heaped with wrecks from three wars, picked over by salvagers.', stock: ['saber', 'heavy', 'grenade', 'pistol']},
+    {id: 'jupiter', name: 'Jupiter', port: 'Jove Anchorage', kind: 'planet', r: 8, period: 8, color: '#d8a870', size: 0.9, desc: 'A storm-skimming station built to Jovian scale. Everything here is heavy.', stock: ['potion', 'saber', 'heavy'],
+      moons: [{id: 'io', name: 'Io', port: 'Sulphur Works', color: '#e0c850', desc: 'Volcanoes, yellow dust and the cheapest explosives in the system.', stock: ['grenade', 'launcher']},
+              {id: 'europa', name: 'Europa', port: 'Under-ice Dock', color: '#d8e4f0', desc: 'A harbour drilled through the ice to the ocean below.', stock: ['potion', 'harness']},
+              {id: 'ganymede', name: 'Ganymede', port: 'Ganymede Commons', color: '#a89888', desc: 'The biggest moon there is, and it knows it. A proper town with a proper market.', stock: ['potion', 'rifle', 'saber', 'weave']}]},
+    {id: 'saturn', name: 'Saturn', port: 'Port Titan', kind: 'planet', r: 9, period: 10, color: '#e0c890', size: 0.78, rings: true, desc: 'The busiest dock in the rings.', stock: []},
+    {id: 'uranus', name: 'Uranus', port: 'Tilt Station', kind: 'planet', r: 10, period: 12, color: '#8fe0e0', size: 0.62, desc: 'A sideways station of Uranian long-shots and telescope makers.', stock: ['potion', 'rifle', 'weave']},
+    {id: 'neptune', name: 'Neptune', port: 'Deepwell', kind: 'planet', r: 12, period: 14, color: '#3a5fe0', size: 0.6, desc: 'The last warm lights before the dark. Neptunian divers sell what they haul up.', stock: ['potion', 'grenade', 'harness']},
+    {id: 'comet', name: 'Comet Halcyon', port: 'Halcyon Camp', kind: 'comet', r: 8, period: 2, color: '#cfefff', size: 0.24, desc: 'Prospectors ride this comet for its ice. They trade fast, because it never stops.', stock: ['potion', 'launcher', 'weave']}
+  ]},
+  BODYKINDS: {planet: 'Planet', asteroid: 'Asteroid', comet: 'Comet', gate: 'Jump gate'},
+  PROPS: {crate: 'Supply crate', med: 'Med station', terminal: 'Terminal', person: 'Person', ship: 'The ship'},
+  KINDS: {start: 'Start tile', prop: 'Object', door: 'Door', terminal: 'Wall terminal', foes: 'Enemies', mark: 'Marked tile'},
+  SOUNDS: ['alarm', 'talk', 'pick', 'heal', 'boom', 'win', 'lose', 'fight'],
+  TRIGGERS: {
+    start: 'The act starts',
+    enter: 'The crew enters a floor',
+    bump: 'The crew walks into an object or a door',
+    step: 'The crew steps on a marked tile',
+    meet: 'The crew walks into enemies, before the fight',
+    win: 'The crew beats enemies',
+    land: 'The ship lands on a world',
+    terminal: "The crew uses a wall terminal's own action",
+    read: 'The crew reads a message for the first time'
+  },
+  // Each step: label, then fields as [key, type, label].
+  STEPS: {
+    say: {label: 'Show text', f: [['title', 'text', 'Title'], ['text', 'long', 'Text. Leave a blank line between paragraphs'], ['button', 'text', 'Button label']]},
+    choice: {label: 'Ask a choice', f: [['title', 'text', 'Title'], ['text', 'long', 'Text'], ['options', 'opts', 'Answers. Each one turns a flag on. An answer can ask for a skill, and can change global values']]},
+    fight: {label: 'Start a fight', f: [['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
+    give: {label: 'Give items', f: [['title', 'text', 'Title'], ['potions', 'num', 'Potions'], ['grenades', 'num', 'Grenades'], ['credits', 'num', 'Credits'], ['items', 'items', 'Gear'], ['quiet', 'bool', 'No pop-up']]},
+    spawn: {label: 'Place enemies', f: [['floor', 'floor', 'On floor'], ['at', 'letter', 'On tiles lettered'], ['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['boss', 'bool', 'Boss'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
+    remove: {label: 'Remove an object or enemies', f: [['floor', 'floor', 'On floor'], ['key', 'letter', 'Lettered']]},
+    flag: {label: 'Set a flag', f: [['name', 'text', 'Flag name'], ['value', 'bool', 'On']]},
+    value: {label: 'Change a global value', f: [['id', 'value', 'Value'], ['how', 'how', 'What to do'], ['amount', 'num', 'Points (a minus number takes points away)']]},
+    message: {label: 'Send the crew a message', f: [['id', 'text', 'Message id, needed only if an event waits for it to be read'], ['from', 'text', 'From'], ['subject', 'text', 'Subject'], ['text', 'long', 'Text. Leave a blank line between paragraphs'], ['flag', 'text', 'Turn this flag on when it is read'], ['quiet', 'bool', 'No pop-up']]},
+    pay: {label: 'Pay into the bank account', f: [['amount', 'num', 'Credits (a minus number takes credits out)'], ['note', 'text', 'Note shown to the player'], ['quiet', 'bool', 'No pop-up']]},
+    lock: {label: 'Lock or unlock a door', f: [['floor', 'floor', 'On floor'], ['key', 'letter', 'Door lettered'], ['value', 'bool', 'Locked']]},
+    goal: {label: 'Change the goal', f: [['id', 'goal', 'New goal']]},
+    goto: {label: 'Move the crew to a floor', f: [['floor', 'floor', 'Floor']]},
+    space: {label: 'Send the crew into open space', f: [['at', 'body', 'Over world']]},
+    heal: {label: 'Heal the crew', f: []},
+    toast: {label: 'Show a short notice', f: [['title', 'text', 'Title'], ['text', 'text', 'Text']]},
+    look: {label: "Change a character's look", f: [['who', 'who', 'Character'], ['model', 'model', 'Drawn as, from now on']]},
+    sound: {label: 'Play a sound', f: [['name', 'sound', 'Sound']]},
+    seal: {label: 'Seal or open a port', f: [['body', 'body', 'World'], ['value', 'bool', 'Sealed'], ['text', 'text', 'Reason shown']]},
+    system: {label: 'Jump to another star system', f: [['id', 'system', 'System'], ['at', 'body', 'Arrive over']]},
+    chapter: {label: 'Start another act', f: [['id', 'chapter', 'Act']]},
+    end: {label: 'End the story', f: [['title', 'text', 'Title'], ['text', 'long', 'Closing text']]}
+  }
+};
