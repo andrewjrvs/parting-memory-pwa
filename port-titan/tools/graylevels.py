@@ -1,5 +1,5 @@
 # Moves the gray levels of a model's own picture, so that pale cloth gets lighter and dark armor darker. Strong colors stay.
-#   python3 graylevels.py in.glb out.glb 0,28,48,66,100,180,222,255     the new levels for 0, 40, 80, 110, 135, 165, 200 and 255
+#   python3 graylevels.py in.glb out.glb 0,30,56,98,152,190,222,255     the new levels for 0, 40, 80, 110, 135, 165, 200 and 255
 # Without the levels it only prints how the picture's grays are spread (5th to 95th percentile), to compare two models.
 import sys,json,struct,io,numpy as np
 from PIL import Image

@@ -293,7 +293,7 @@ Change on 2026-12-23: soldiers of a common army, for any story.
   went through navy.py with .42, and the Holos only through onehue.py 172 186 212.
 - The Mercurians are the two Terrans, rebuilt out of small cubes and painted by tools/cubetrooper.py. It knows only this uniform; cubes.py is the general tool.
 - The Jovian man was made again after a first one that looked like a cartoon gnome (jovians revision 6). Asking Tripo for a dwarf gives gnomes; asking for a
-  stocky man with a normal sized head matches the other Jovians. tools/graylevels.py 0,28,48,66,100,180,222,255 set his armor off from his suit.
+  stocky man with a normal sized head matches the other Jovians. tools/graylevels.py 0,30,56,98,152,190,222,255 set his armor off from his suit.
 - tools/ring.py with -up .04 gave the two Saturnians their head ring, just under the beret, as the last step.
 
 Change on 2026-12-23: every Saturnian has a ring round the head.
