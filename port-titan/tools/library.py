@@ -4,7 +4,7 @@
     python3 tools/library.py remove ID          takes it out
     python3 tools/library.py list               shows what is there
 
-It writes stories/library.json, which the game reads, and stories/<id>/ with the story and its models.
+It writes stories/library.json, which the game reads, and stories/<id>/ with the story, its models and its pictures.
 """
 import base64, hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
@@ -19,7 +19,7 @@ def key(data):  # the same as keyOf() in stories.js
 
 
 def read_zip(path):
-    """The story, the bytes of its story.json, and {file: bytes} for the models it names. Paths work as in readZip() in stories.js."""
+    """The story, the bytes of its story.json, and {file: bytes} for the models and pictures it names. Paths work as in readZip() in stories.js."""
     with zipfile.ZipFile(path) as z:
         names = [n for n in z.namelist() if not n.endswith('/') and not re.search(r'(^|/)(__MACOSX|\.[^/]*)(/|$)', n)]
         found = sorted((n for n in names if n.lower().rsplit('/', 1)[-1] == 'story.json'), key=lambda n: n.count('/'))
@@ -27,7 +27,7 @@ def read_zip(path):
             sys.exit('There is no story.json in that zip.')
         text, folder, models = z.read(found[0]), found[0][:-len('story.json')], {}
         story = json.loads(text.decode('utf-8-sig'))
-        for m in story.get('models') or []:
+        for m in (story.get('models') or []) + (story.get('pictures') or []):
             f = m['file']
             if not re.fullmatch(r'[\w-]+(\.[\w-]+)*(/[\w-]+(\.[\w-]+)*)*', f, re.A):
                 sys.exit(f'Rename {f}: use only letters, digits, hyphens, underscores and dots.')
@@ -57,7 +57,7 @@ def add(path, stories):
              'bytes': len(text), 'models': entries}
     at = next((i for i, s in enumerate(stories) if s['id'] == sid), len(stories))
     stories[at:at + 1] = [entry]
-    print(f'{entry["title"]}: {len(entries)} models, {sum(map(len, files.values())) / 1e6:.1f} MB to download')
+    print(f'{entry["title"]}: {len(entries)} models and pictures, {sum(map(len, files.values())) / 1e6:.1f} MB to download')
 
 
 def main():

@@ -139,14 +139,14 @@ function vStory(){
       items(S.systems||[],y=>y.name||y.id,y=>(y.bodies||[]).length+' worlds',y=>{Y=y;go('system');},{move:true}),
       h('div',{class:'row'},btn('Add an empty system',()=>{(S.systems||(S.systems=[])).push(Y={id:uid('sys',S.systems),name:'New system',sun:'#ffd860',bodies:[]});dirty();go('system');},'alt'),
         btn('Add a copy of the Sol system',()=>{const y=JSON.parse(JSON.stringify(D.SOL));S.systems=S.systems||[];if(S.systems.some(x=>x.id===y.id)){const n=uid('sys',S.systems);y.bodies.forEach(b=>{b.id=n+'-'+b.id;});y.id=n;y.name='Sol system (copy)';}S.systems.push(Y=y);dirty();go('system');},'alt'))),
-    valueSect(),castSect(),modelSect(),
+    valueSect(),castSect(),modelSect(),pictureSect(),
     sect('Skill trees',h('p',{class:'hint'},'Every story has all '+PTS.CORE.length+' core skills, and nothing here can change or remove them. A tree you add appears next to them while this story is played.'),
       items(S.skillTrees||[],t=>t.name||t.id,t=>(t.skills||[]).length+((t.skills||[]).length===1?' skill':' skills'),t=>{T=t;go('tree');}),
       (S.skillTrees||[]).length>=12?h('p',{class:'hint'},'A story can have up to 12 trees.'):h('div',{class:'row'},btn('Add a skill tree',()=>{const l=S.skillTrees||(S.skillTrees=[]);l.push(T={id:uid('tree',l),name:'New tree',blurb:'',skills:[newSkill('s1')]});dirty();go('tree');}))),
     sect('Check and share',h('div',{class:'row'},btn('Check this story for problems',()=>{const p=check(S);probs.replaceChildren(p.length?h('ul',{class:'problems warn'},p.map(x=>h('li',{},x))):h('p',{class:'ok'},'No problems found.'));},'alt'),
       btn('Copy story as text',()=>{const t=JSON.stringify(S);out.value=t;out.hidden=false;const done=ok=>{cmsg.textContent=ok?'Copied.':'Select the text below and copy it.';};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}},'alt'),
       btn('Save story as a .zip',async()=>{cmsg.textContent='Making the zip…';try{const z=await PTF.writeZip(S,k=>modelData(k)),ok=await saveFile(((S.title||'story').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'story')+'.zip',z);cmsg.textContent=ok?'Saved. Add it in any browser with Start a new story, then Add a story.':'Not saved.';}catch(e){cmsg.textContent=e&&e.message||'The zip could not be saved.';}},'alt')),probs,cmsg,out,
-      h('p',{class:'hint'},'To play it, close the editor and choose Start a new story. The text holds everything except the files of custom models. The .zip holds those too.')));
+      h('p',{class:'hint'},'To play it, close the editor and choose Start a new story. The text holds everything except the files of custom models and pictures. The .zip holds those too.')));
 }
 /* ---------- custom models and characters (see stories.js) ---------- */
 const memModels=new Map(),castOpts=()=>(S.characters||[]).map(c=>[c.id,c.name||c.id]),modelOpts=()=>(S.models||[]).map(m=>[m.id,m.name||m.id]);
@@ -175,6 +175,21 @@ function modelSect(){
       return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},m.name||m.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,m)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,
         h('div',{class:'three'},fText(m,'name','Name'),fText(m,'height','Height in metres, 1.8 if empty',{num:1,dec:1}),fPick(m,'gender','Stance when waiting',[['','Square'],['m','Square, male'],['f','On one hip, female']])));}),
     l.length>=PTF.LIMITS.models?null:h('div',{class:'row'},btn('Add a .glb',()=>pickModel(f=>{const m={id:uid('model',l),name:f.name.replace(/\.glb$/i,'').replace(/[_\s-]+/g,' ').trim().slice(0,40)||'Model'};take(f,m,()=>(S.models||(S.models=[])).push(m));}),'alt')),msg);
+}
+// Pictures for the text and choice steps, as story.pictures (see stories.js)
+async function readPicture(f,p,msg){
+  if(f.size>PTF.LIMITS.picture)throw new Error('That picture is over 8 MB.');msg.textContent='Reading '+f.name+'…';
+  const u=new Uint8Array(await f.arrayBuffer());PTF.checkPicture(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
+  if(!kept)memModels.set(key,u.buffer);p.key=key;p.file=f.name;return kept?'':'This browser would not store the picture, so it will be gone when you close the editor. Save the story as a .zip first.';
+}
+let pictureMsg='';
+function pictureSect(){
+  const msg=h('p',{class:'warn',role:'status'},pictureMsg),l=S.pictures||[];pictureMsg='';
+  const take=(f,p,add)=>readPicture(f,p,msg).then(t=>{pictureMsg=t;if(add)add();dirty();if(path==='story')render();},e=>{msg.textContent=e&&e.message||'That picture could not be read.';});
+  return sect('Pictures',h('p',{class:'hint'},'JPEG, PNG or WebP pictures, shown above the text of a "Show text" or "Choice" step. Wide ones (16 by 9) fit best.'),
+    l.map((p,i)=>{const file=h('small',{class:'hint'},p.file||'No file yet');if(p.key)modelData(p.key).then(d=>{file.textContent=d?p.file+', '+Math.ceil(d.byteLength/1024)+' KB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
+      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},p.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,p)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,fText(p,'alt','What it shows, for players who cannot see it'));}),
+    l.length>=PTF.LIMITS.pictures?null:h('div',{class:'row'},btn('Add a picture',()=>pickModel(f=>{const name=f.name.replace(/\.[a-z0-9]+$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34)||'picture',p={id:l.some(x=>x.id===name)?uid(name,l):name,alt:''};take(f,p,()=>(S.pictures||(S.pictures=[])).push(p));}),'alt')),msg);
 }
 // How a character fights beside the crew. Nothing is kept until something is changed.
 function castCombat(c){
@@ -318,6 +333,7 @@ function vFloor(){
         L.kind==='start'?fPick(L,'dir','Crew faces',[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']],{num:1})
         :L.kind==='prop'?[h('div',{class:'two'},fPick(L,'look','Object',Object.entries(D.PROPS),{re:1}),fText(L,'name','Name')),
             L.look==='person'?[(S.characters||[]).length||L.who?fPick(L,'who','Character',[['','Nobody in particular'],...castOpts()],{re:1}):null,L.who?null:h('div',{class:'three'},fPick(L,'race','Drawn as',[['','Default (Terran scientist)'],...RACEOPTS],{re:1}),L.race?fPick(L,'gender','Gender',[['f','Female'],['m','Male']]):null,L.race?fPick(L,'figure','Look',[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier']]):null),h('p',{class:'hint'},L.who?'This is one of the characters set up on the story page, so they look the same everywhere. Leave the name empty to use theirs.':'These people use the same models as the crew: pick a gender and one of the four looks.')]:null,
+            L.look==='person'||L.look==='scenery'?[h('div',{class:'two'},fPick(L,'place',L.look==='person'?'What they are at':'What it is',[['',L.look==='person'?'Nothing, they just stand':'Pick one'],...Object.entries(D.PLACES)]),fPick(L,'dir','Faces',[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']],{num:1})),L.look==='person'?h('div',{class:'two'},fPick(L,'doing','Doing',[['','Whatever suits the place'],...Object.entries(D.DOING)]),h('p',{class:'hint'},(L.with||[]).length?'With '+L.with.length+' more, set in story.json.':'In story.json, "with" puts up to three others beside them.')):null]:null,
             L.look==='crate'?[h('div',{class:'three'},fText(L.loot||(L.loot={}),'potions','Potions',{num:1}),fText(L.loot,'grenades','Grenades',{num:1}),fText(L.loot,'credits','Credits',{num:1})),fChips(L.loot,'items','Gear inside',Object.fromEntries(Object.entries(D.ITEMS).filter(([k])=>!(D.NOCRATE||[]).includes(k))))]:null]
         :L.kind==='terminal'?[h('div',{class:'two'},fText(L,'name','Name'),fText(L,'action','Label of its own action',{ph:'for example: Open the locker'})),fText(L,'rating','Lock on its own action: Hacking needed, 0 for none',{num:1}),h('p',{class:'hint'},'A wall terminal is a wall tile with a screen: paint it where a wall faces open floor. The crew walks into it to read messages and use the bank. To make it do something of its own, add an event that runs when the crew uses this terminal\'s action; the button only shows while such an event can run.')]
         :L.kind==='door'?[fText(L,'name','Name'),h('div',{class:'two'},fBool(L,'locked','Starts locked'),fText(L,'flag','Unlocks by itself when this flag is on')),fText(L,'rating','Hacking needed to open it, 0 if it cannot be hacked',{num:1}),h('p',{class:'hint'},'An unlocked door opens when the crew walks into it. A locked one stays shut until its flag is on, an event unlocks it, or someone hacks it. An easy lock is 10 and a military one is 80. New crew can reach 30. Closed doors block the way in battles too.')]
@@ -338,7 +354,7 @@ function stepFields(s){
     if(type==='chapter')return fPick(s,k,label,S.chapters.map(c=>[c.id,c.title||c.id]));
     if(type==='system')return fPick(s,k,label,systems().map(y=>[y.id,y.name||y.id]));
     if(type==='value')return fPick(s,k,label,valueOpts());if(type==='how')return fPick(s,k,label,[['','Add the points'],['set','Set it to this many']]);
-    if(type==='allies')return fAllies(s,label);if(type==='who')return fPick(s,k,label,castOpts());if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
+    if(type==='allies')return fAllies(s,label);if(type==='who')return fPick(s,k,label,castOpts());if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
     if(type==='sound')return fPick(s,k,label,D.SOUNDS.map(x=>[x,x]));
     if(type==='opts'){const os=Array.isArray(s[k])?s[k]:(s[k]=[]);return h('div',{class:'f'},h('span',{},label),os.map((o,i)=>h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fText(o,'label','Answer '+(i+1))),h('div',{style:'flex:1;min-width:100px'},fText(o,'flag','Turns on flag')),h('div',{style:'flex:1;min-width:130px'},fPick(o,'skill','Skill it needs',[['','None'],...PTS.build(S.skillTrees).list.filter(x=>x.id!=='luck').map(x=>[x.id,x.name])],{re:1})),o.skill?h('div',{style:'width:90px'},fText(o,'rating','Points',{num:1})):null,sure('Delete',()=>{os.splice(i,1);dirty();render();}))).flatMap((row,i)=>(S.values||[]).length||os[i].add||os[i].ifValue?[h('div',{class:'sub'},row,fPoints(os[i]),fLevels(os[i]))]:[row]),
       h('div',{class:'row'},btn('Add an answer',()=>{os.push({label:'',flag:''});dirty();render();},'alt sm')));}

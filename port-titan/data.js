@@ -31,7 +31,11 @@ window.PT_DATA = {
     {id: 'comet', name: 'Comet Halcyon', port: 'Halcyon Camp', kind: 'comet', r: 8, period: 2, color: '#cfefff', size: 0.24, desc: 'Prospectors ride this comet for its ice. They trade fast, because it never stops.', stock: ['potion', 'launcher', 'weave']}
   ]},
   BODYKINDS: {planet: 'Planet', asteroid: 'Asteroid', comet: 'Comet', gate: 'Jump gate'},
-  PROPS: {crate: 'Supply crate', med: 'Med station', terminal: 'Terminal', person: 'Person', ship: 'The ship'},
+  PROPS: {crate: 'Supply crate', med: 'Med station', terminal: 'Terminal', person: 'Person', scenery: 'Furniture or scenery', ship: 'The ship'},
+  // Things that furnish a floor. On their own they are scenery. On a person (place), that person and up to three others (with) use them.
+  PLACES: {talk: 'A chat (people only)', stall: 'Market stall', shop: 'Shop shelves and counter', cafe: 'Table and chairs', desk: 'Desk', bench: 'Bench with luggage', cones: 'Work area with cones', queue: 'Roped queue', crates: 'Stacked crates', press: 'Camera on a tripod', plant: 'Plants', flags: 'Flags on poles', exhibit: 'Display case'},
+  SIGNED: ['stall', 'shop', 'desk', 'exhibit'],
+  DOING: {stand: 'Standing', sit: 'Sitting', work: 'Busy with their hands', carry: 'Carrying a crate', point: 'Pointing up'},
   KINDS: {start: 'Start tile', prop: 'Object', door: 'Door', terminal: 'Wall terminal', foes: 'Enemies', mark: 'Marked tile'},
   SOUNDS: ['alarm', 'talk', 'pick', 'heal', 'boom', 'win', 'lose', 'fight'],
   TRIGGERS: {
@@ -47,8 +51,8 @@ window.PT_DATA = {
   },
   // Each step: label, then fields as [key, type, label].
   STEPS: {
-    say: {label: 'Show text', f: [['title', 'text', 'Title'], ['text', 'long', 'Text. Leave a blank line between paragraphs'], ['button', 'text', 'Button label']]},
-    choice: {label: 'Ask a choice', f: [['title', 'text', 'Title'], ['text', 'long', 'Text'], ['options', 'opts', 'Answers. Each one turns a flag on. An answer can ask for a skill, and can change global values']]},
+    say: {label: 'Show text', f: [['title', 'text', 'Title'], ['text', 'long', 'Text. Leave a blank line between paragraphs'], ['button', 'text', 'Button label'], ['picture', 'picture', 'Picture above the text']]},
+    choice: {label: 'Ask a choice', f: [['title', 'text', 'Title'], ['text', 'long', 'Text'], ['options', 'opts', 'Answers. Each one turns a flag on. An answer can ask for a skill, and can change global values'], ['picture', 'picture', 'Picture above the text']]},
     fight: {label: 'Start a fight', f: [['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
     give: {label: 'Give items', f: [['title', 'text', 'Title'], ['potions', 'num', 'Potions'], ['grenades', 'num', 'Grenades'], ['credits', 'num', 'Credits'], ['items', 'items', 'Gear'], ['quiet', 'bool', 'No pop-up']]},
     spawn: {label: 'Place enemies', f: [['floor', 'floor', 'On floor'], ['at', 'letter', 'On tiles lettered'], ['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['boss', 'bool', 'Boss'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},

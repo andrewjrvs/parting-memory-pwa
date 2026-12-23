@@ -19,14 +19,17 @@
 // How a character fights is "combat" on the character; readCombat() fills in what is left out:
 //   "combat": {"weapon": "pistol", "health": 22, "armor": 1, "move": 3, "damage": 0}
 //
+// "pictures" are images a story shows above its text: "pictures": [{"id": "ambush", "file": "pictures/ambush.jpg", "alt": "Three soldiers in a hallway"}]
+// The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.
+//
 // A story's models are kept apart from the game's own, so a story can add to the game but not replace any of it.
 //
-// A zip can come from anyone. Only story.json and the models it names are unpacked, each with a size limit that is counted while
+// A zip can come from anyone. Only story.json and the models and pictures it names are unpacked, each with a size limit that is counted while
 // unpacking, and clean() checks the story before anything else reads it.
 window.PT_STORIES=(()=>{
 'use strict';
 const D=window.PT_DATA,MB=1048576;
-const LIMITS={zip:300*MB,json:4*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,allies:4};
+const LIMITS={zip:300*MB,json:4*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,allies:4,pictures:60,picture:8*MB};
 const ID=/^[a-z0-9-]{1,40}$/i,KEY=/^[0-9a-f]{40}$/,FILE='story-file-';
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),list=v=>Array.isArray(v)?v:[],txt=(v,n)=>String(v==null?'':v).slice(0,n);
 const oops=m=>{throw new Error(m);};
@@ -86,6 +89,7 @@ function scrub(v){
 const withId=l=>{const seen=new Set();return list(l).filter(x=>{if(!obj(x)||typeof x.id!=='string'||!x.id||seen.has(x.id))return false;seen.add(x.id);return true;});};
 const readModels=raw=>withId(raw).filter(m=>ID.test(m.id)).slice(0,LIMITS.models).map(m=>{const o={id:m.id,name:txt(m.name,40)||m.id,file:txt(m.file,300)},h=+m.height;
   if(h>0)o.height=Math.max(.4,Math.min(4,h));if(m.gender==='m'||m.gender==='f')o.gender=m.gender;if(KEY.test(m.key||''))o.key=m.key;return o;});
+const readPictures=raw=>withId(raw).filter(m=>ID.test(m.id)).slice(0,LIMITS.pictures).map(m=>{const o={id:m.id,file:txt(m.file,300),alt:txt(m.alt,300)};if(KEY.test(m.key||''))o.key=m.key;return o;});
 const readCast=raw=>withId(raw).filter(c=>ID.test(c.id)).slice(0,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(4,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
 // How a character fights when they join the crew, with every field filled in. damage is added to what the weapon does.
 const readCombat=raw=>{const c=obj(raw)?raw:{},n=(v,d,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;
@@ -114,12 +118,14 @@ function clean(raw){
       const lg={};if(obj(f.legend))for(const k in f.legend)if(k.length===1&&obj(f.legend[k]))lg[k]=f.legend[k];f.legend=lg;for(const k in lg)setAllies(lg[k]);for(const k in lg)if(lg[k].loot!=null&&!obj(lg[k].loot))delete lg[k].loot;}
     c.events=list(c.events).filter(obj);for(const e of c.events){e.do=list(e.do).filter(s=>obj(s)&&has(D.STEPS,s.t));for(const s of e.do)setAllies(s);for(const s of e.do)if(s.options!=null)s.options=list(s.options).filter(obj);}}
   if(st.systems!=null)st.systems=withId(st.systems).slice(0,20);for(const y of st.systems||[]){y.bodies=withId(y.bodies).slice(0,40);for(const b of y.bodies)if(b.moons!=null)b.moons=withId(b.moons);if(y.suns!=null)y.suns=list(y.suns).filter(obj);}
-  if(st.models!=null)st.models=readModels(st.models);if(st.characters!=null)st.characters=readCast(st.characters);if(st.values!=null)st.values=readValues(st.values);
+  if(st.models!=null)st.models=readModels(st.models);if(st.pictures!=null)st.pictures=readPictures(st.pictures);if(st.characters!=null)st.characters=readCast(st.characters);if(st.values!=null)st.values=readValues(st.values);
   return st;
 }
 // What is wrong with a story's models and characters, for the editor's check and for the note after an upload.
 function problems(st){
   const out=[],ms=new Set(list(st.models).map(m=>m.id)),cs=new Set(list(st.characters).map(c=>c.id));
+  const ps=new Set(list(st.pictures).map(p=>p.id));for(const p of list(st.pictures))if(!p.key)out.push('The picture "'+p.id+'" has no file yet.');
+  for(const c of st.chapters)(c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.picture&&!ps.has(s.picture))out.push('Act "'+(c.title||c.id)+'", event '+(i+1)+', step '+(j+1)+' shows the picture "'+s.picture+'", which does not exist.');}));
   for(const m of list(st.models))if(!m.key)out.push('The custom model "'+(m.name||m.id)+'" has no file yet.');
   for(const c of list(st.characters)){if(c.model&&!ms.has(c.model))out.push('The character "'+(c.name||c.id)+'" uses the custom model "'+c.model+'", which does not exist.');}
   for(const c of st.chapters){const name='Act "'+(c.title||c.id)+'"';
@@ -152,10 +158,15 @@ function checkGLB(u,name){
   if(need.some(e=>/basisu/i.test(e)))oops(name+' uses KTX2 textures. Export it again with PNG or JPEG textures.');
   if(list(j.buffers).some(b=>b&&b.uri))oops(name+' keeps its data in separate files. Export it again as a single .glb.');
 }
+// The same for a picture: a JPEG, PNG or WebP that browsers can show.
+function checkPicture(u,name){
+  if(u.length>LIMITS.picture)oops(name+' is over '+LIMITS.picture/MB+' MB.');const at=(i,...b)=>b.every((x,k)=>u[i+k]===x);
+  if(!(at(0,0xff,0xd8,0xff)||at(0,0x89,0x50,0x4e,0x47)||at(0,0x52,0x49,0x46,0x46)&&at(8,0x57,0x45,0x42,0x50)))oops(name+' is not a picture the game can show. Use a JPEG, PNG or WebP.');
+}
 // A model is stored under a name made from its contents, so two stories with the same file share one copy.
 async function keyOf(u){return[...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].slice(0,20).map(b=>b.toString(16).padStart(2,'0')).join('');}
 
-// What tells one version of a story from another: its story.json and its models. tools/library.py works it out the same way.
+// What tells one version of a story from another: its story.json, its models and its pictures. tools/library.py works it out the same way.
 const versionOf=async(json,keys)=>keyOf(new TextEncoder().encode([await keyOf(json),...keys.sort()].join(',')));
 
 /* ---------- a story in a zip ---------- */
@@ -166,14 +177,15 @@ async function readZip(file){
   const jsons=names.filter(n=>/\.json$/i.test(n)).sort((a,b)=>depth(a)-depth(b)),jn=jsons.find(n=>base(n).toLowerCase()==='story.json')||(jsons.length===1?jsons[0]:null);if(!jn)oops('There is no story.json in that zip.');
   let raw;const bytes=await unpack(buf,jn,all.get(jn),LIMITS.json),text=new TextDecoder().decode(bytes);try{raw=JSON.parse(text);}catch(e){oops(base(jn)+' has a mistake in it, so it could not be read. '+txt(e.message,120));}
   const story=clean(raw),dir=jn.slice(0,jn.length-base(jn).length),files=new Map(),notes=[],used=new Set();let total=0;
-  for(const m of story.models||[]){
-    const want=m.file.replace(/\\/g,'/').replace(/^(\.?\/)+/,''),same=names.filter(n=>base(n).toLowerCase()===base(want).toLowerCase());
+  const named=[...story.models||[],...story.pictures||[]],pics=new Set(story.pictures||[]);
+  for(const m of named){
+    const pic=pics.has(m),want=m.file.replace(/\\/g,'/').replace(/^(\.?\/)+/,''),same=names.filter(n=>base(n).toLowerCase()===base(want).toLowerCase());
     const fn=!want?null:all.has(dir+want)?dir+want:all.has(want)?want:same.length===1?same[0]:null;
-    if(!fn)oops('The story needs '+(m.file||'a file for the model "'+m.name+'"')+', which is not in the zip.');
-    if(used.has(fn)){m.key=story.models.find(x=>x.from===fn).key;m.from=fn;continue;}
-    const u=await unpack(buf,fn,all.get(fn),LIMITS.model);total+=u.length;if(total>LIMITS.all)oops('The models in that zip are over '+LIMITS.all/MB+' MB together.');
-    checkGLB(u,base(fn));m.key=await keyOf(u);m.from=fn;used.add(fn);files.set(m.key,u.buffer);}
-  for(const m of story.models||[])delete m.from;
+    if(!fn)oops('The story needs '+(m.file||'a file for the '+(pic?'picture "'+m.id:'model "'+m.name)+'"')+', which is not in the zip.');
+    if(used.has(fn)){m.key=named.find(x=>x.from===fn).key;m.from=fn;continue;}
+    const u=await unpack(buf,fn,all.get(fn),pic?LIMITS.picture:LIMITS.model);total+=u.length;if(total>LIMITS.all)oops('The models and pictures in that zip are over '+LIMITS.all/MB+' MB together.');
+    (pic?checkPicture:checkGLB)(u,base(fn));m.key=await keyOf(u);m.from=fn;used.add(fn);files.set(m.key,u.buffer);}
+  for(const m of named)delete m.from;
   const spare=names.filter(n=>/\.glb$/i.test(n)&&!used.has(n));if(spare.length)notes.push('Not used, because the story does not name '+(spare.length===1?'it':'them')+': '+spare.slice(0,5).map(base).join(', ')+(spare.length>5?' and '+(spare.length-5)+' more':'')+'.');
   notes.push(...problems(story));return{story,files,notes,version:await versionOf(bytes,[...files.keys()])};
 }
@@ -181,6 +193,7 @@ async function readZip(file){
 async function writeZip(st,get){
   const s=JSON.parse(JSON.stringify(st)),out=[];s.id=s.from||s.id;delete s.from;delete s.when;delete s.version;delete s.library;
   for(const m of s.models||[]){const data=m.key&&await get(m.key);if(!data)oops('The file for the custom model "'+(m.name||m.id)+'" is not in this browser. Pick its .glb again first.');delete m.key;m.file='models/'+m.id+'.glb';out.push([m.file,new Uint8Array(data)]);}
+  for(const m of s.pictures||[]){const data=m.key&&await get(m.key);if(!data)oops('The file for the picture "'+m.id+'" is not in this browser.');delete m.key;const u=new Uint8Array(data);m.file='pictures/'+m.id+(u[0]===0xff?'.jpg':u[0]===0x89?'.png':'.webp');out.push([m.file,u]);}
   return zip([['story.json',new TextEncoder().encode(JSON.stringify(s,null,1))],...out]);
 }
 
@@ -188,7 +201,7 @@ async function writeZip(st,get){
 // stories/library.json lists the stories that come with the game. Only the list is read at first: a story downloads when the player adds it.
 //   {"format": "port-titan-library", "stories": [{"id": "brotherhood", "title": "...", "blurb": "...", "folder": "brotherhood", "version": "...",
 //     "bytes": 44738, "models": [{"file": "models/leader.glb", "key": "...", "bytes": 3366988}]}]}
-// The files are in stories/<folder>/: story.json, and each model as <file>.json, because claude.ai does not serve .glb or .zip files.
+// The files are in stories/<folder>/: story.json, and each model and picture as <file>.json (both are listed under "models"), because claude.ai does not serve .glb or .zip files.
 // tools/library.py makes all of this from a story zip.
 const SHELF='stories/',PLAIN=/^[\w-]+(\.[\w-]+)*(\/[\w-]+(\.[\w-]+)*)*$/;
 async function readLibrary(){
@@ -213,10 +226,10 @@ const done=t=>new Promise((res,rej)=>{t.oncomplete=()=>res(true);t.onerror=t.ona
 async function keep(db,story,files){const t=db.transaction(['stories','packs'],'readwrite'),p=t.objectStore('packs');for(const[key,data]of files)p.put({id:FILE+key,data});if(story)t.objectStore('stories').put(story);return done(t);}
 // Removes models that no story and no saved game uses any more.
 async function tidy(db){
-  const t=db.transaction(['stories','saves','packs'],'readwrite'),used=new Set(),note=s=>{for(const m of list(s&&s.models))if(m&&m.key)used.add(FILE+m.key);};
+  const t=db.transaction(['stories','saves','packs'],'readwrite'),used=new Set(),note=s=>{for(const m of[...list(s&&s.models),...list(s&&s.pictures)])if(m&&m.key)used.add(FILE+m.key);};
   t.objectStore('stories').getAll().onsuccess=a=>{a.target.result.forEach(note);t.objectStore('saves').getAll().onsuccess=b=>{b.target.result.forEach(g=>note(g&&g.story));
     const p=t.objectStore('packs');p.getAllKeys().onsuccess=c=>{for(const k of c.target.result)if(String(k).startsWith(FILE)&&!used.has(k))p.delete(k);};};};
   return done(t);
 }
-return{LIMITS,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,keyOf,readZip,writeZip,readLibrary,fetchStory,keep,tidy};
+return{LIMITS,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,keyOf,readZip,writeZip,readLibrary,fetchStory,keep,tidy};
 })();

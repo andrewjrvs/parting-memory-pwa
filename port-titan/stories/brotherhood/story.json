@@ -259,24 +259,24 @@
      "grid": [
       "########################################",
       "#..........####.............############",
-      "#..HH...d..####......v......############",
+      "#..HH...d..####.r....v....r.############",
       "#..........####.............###...M....#",
       "#..........####...#..#..#...###........#",
       "#...S.......................###...j....#",
       "#..........####..............x...k.....#",
       "#..........####.............###........#",
       "#........b.####...#..#..#...###........#",
-      "#..........####...........t.###........#",
+      "#w.........####...........t.###........#",
       "#####.#########.c...........#######O####",
       "#####.#########.............##........##",
       "#..........#######.###########........##",
-      "#..........#######.###########.C...T..##",
+      "#..l.......#######.###########.C...T..##",
       "#..........###..........######........##",
       "W..........###..........######...N....##",
       "#..........###......q...######......+.##",
       "#.......p..###..........######........##",
       "#.m........###.f......g.#######D########",
-      "#..........###..........################",
+      "#..........###.........w################",
       "########################################",
       "########################################"
      ],
@@ -340,27 +340,99 @@
       "d": {
        "kind": "prop",
        "look": "person",
-       "who": "docker"
+       "who": "docker",
+       "place": "cones",
+       "dir": 2,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 2,
+         "doing": "point"
+        }
+       ]
       },
       "v": {
        "kind": "prop",
        "look": "person",
-       "who": "vendor"
+       "who": "vendor",
+       "place": "stall",
+       "dir": 2,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 2
+        },
+        {
+         "race": "mercurian",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "sign": "DEEP WATER BROTH"
       },
       "t": {
        "kind": "prop",
        "look": "person",
-       "who": "traveller"
+       "who": "traveller",
+       "place": "bench",
+       "dir": 3,
+       "with": [
+        {
+         "race": "jovian",
+         "gender": "f",
+         "figure": 1
+        }
+       ]
       },
       "q": {
        "kind": "prop",
        "look": "person",
-       "who": "porter"
+       "who": "porter",
+       "place": "crates",
+       "dir": 2
       },
       "p": {
        "kind": "prop",
        "look": "person",
-       "who": "pilot"
+       "who": "pilot",
+       "place": "cafe",
+       "dir": 3
+      },
+      "l": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "m",
+       "figure": 1,
+       "place": "bench",
+       "dir": 2,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 2
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 3
+        }
+       ],
+       "name": "Waiting passengers"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "flags",
+       "dir": 2
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2
       },
       "W": {
        "kind": "terminal",
@@ -398,7 +470,17 @@
       "C": {
        "kind": "prop",
        "look": "person",
-       "who": "clerk"
+       "who": "clerk",
+       "place": "desk",
+       "dir": 1,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "sign": "BERTH FEES"
       },
       "T": {
        "kind": "prop",
@@ -428,22 +510,22 @@
      "locked": true,
      "grid": [
       "########################################",
-      "######################.............#####",
+      "######################........f....#####",
       "######################...w......y..#####",
+      "######################.........a...#####",
       "######################.............#####",
-      "######################.a...........#####",
       "############################.###########",
       "############################.###########",
       "###################B########.###########",
-      "########...........G.........#####....c#",
+      "########.....s...l.G.r.......#####....c#",
       "########.+...................#####.....#",
       "########...#...#.......#.A.#.#####.e...#",
       "########.....................#####.....#",
       "#S...P.................................#",
       "########.....................#####.....#",
       "########...#.u.#...#...#...#.#####.....#",
-      "########.................o...#####.....#",
-      "########.....................#####.....#",
+      "########.........k.......o...#####....f#",
+      "########.r...................#####.....#",
       "##########W#########.###############V###",
       "####################.###################",
       "####################.###################",
@@ -472,32 +554,166 @@
       "A": {
        "kind": "prop",
        "look": "person",
-       "who": "aide"
+       "who": "aide",
+       "place": "desk",
+       "dir": 3,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "sign": "CEREMONY DESK"
       },
       "e": {
        "kind": "prop",
        "look": "person",
-       "who": "holo"
+       "who": "holo",
+       "place": "desk",
+       "dir": 3,
+       "sign": "USHERS"
       },
       "u": {
        "kind": "prop",
        "look": "person",
-       "who": "uranian"
+       "who": "uranian",
+       "place": "cafe",
+       "dir": 2,
+       "with": [
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 1
+        },
+        {
+         "race": "neptunian",
+         "gender": "f",
+         "figure": 2
+        }
+       ]
       },
       "w": {
        "kind": "prop",
        "look": "person",
-       "who": "delegate"
+       "who": "delegate",
+       "place": "talk",
+       "dir": 2,
+       "with": [
+        {
+         "race": "jovian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 2
+        }
+       ]
       },
       "y": {
        "kind": "prop",
        "look": "person",
-       "who": "reporter"
+       "who": "reporter",
+       "place": "press",
+       "dir": 3,
+       "with": [
+        {
+         "race": "mercurian",
+         "gender": "f",
+         "figure": 1
+        }
+       ]
       },
       "o": {
        "kind": "prop",
        "look": "person",
-       "who": "officer"
+       "who": "officer",
+       "place": "desk",
+       "dir": 0,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 4
+        }
+       ],
+       "sign": "SECURITY"
+      },
+      "s": {
+       "kind": "prop",
+       "look": "person",
+       "race": "martian",
+       "gender": "f",
+       "figure": 1,
+       "place": "shop",
+       "dir": 2,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 3
+        },
+        {
+         "race": "jovian",
+         "gender": "m",
+         "figure": 3
+        }
+       ],
+       "name": "The souvenir seller",
+       "sign": "RINGSIDE GIFTS"
+      },
+      "l": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 2,
+       "place": "queue",
+       "dir": 2,
+       "with": [
+        {
+         "race": "mercurian",
+         "gender": "m",
+         "figure": 2
+        },
+        {
+         "race": "neptunian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "The queue"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "f",
+       "figure": 2,
+       "place": "cafe",
+       "dir": 2,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "A table for two"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "flags",
+       "dir": 2
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2
       },
       "a": {
        "kind": "prop",
@@ -518,18 +734,35 @@
       },
       "1": {
        "kind": "prop",
-       "look": "terminal",
-       "name": "Exhibit: The Council"
-      },
-      "2": {
-       "kind": "prop",
-       "look": "terminal",
-       "name": "Exhibit: Eight worlds"
+       "look": "scenery",
+       "place": "exhibit",
+       "dir": 2,
+       "name": "The Council"
       },
       "3": {
        "kind": "prop",
-       "look": "terminal",
-       "name": "Exhibit: The charter"
+       "look": "scenery",
+       "place": "exhibit",
+       "dir": 2,
+       "name": "The charter"
+      },
+      "2": {
+       "kind": "prop",
+       "look": "person",
+       "race": "saturnian",
+       "gender": "m",
+       "figure": 2,
+       "place": "exhibit",
+       "dir": 0,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 3
+        }
+       ],
+       "name": "Exhibit: Eight worlds",
+       "sign": "Eight worlds"
       },
       "+": {
        "kind": "prop",
@@ -618,7 +851,9 @@
       "h": {
        "kind": "prop",
        "look": "person",
-       "who": "technician"
+       "who": "technician",
+       "place": "desk",
+       "dir": 0
       },
       "f": {
        "kind": "prop",
@@ -657,7 +892,7 @@
       "##########################",
       "##########################",
       "##########################",
-      "####...................###",
+      "####..j.....c..........###",
       "####.....u.......e.....###",
       "####...#...#...#...#...###",
       "####...................###",
@@ -665,7 +900,7 @@
       "####.....N.............###",
       "####...#...#...#...#...###",
       "####...................###",
-      "####.+.............y...###",
+      "####.+.............y..r###",
       "#############W############",
       "##########################",
       "##########################"
@@ -678,7 +913,10 @@
       "A": {
        "kind": "prop",
        "look": "person",
-       "who": "aide"
+       "who": "aide",
+       "place": "desk",
+       "dir": 3,
+       "sign": "STATEMENTS"
       },
       "N": {
        "kind": "prop",
@@ -688,22 +926,82 @@
       "u": {
        "kind": "prop",
        "look": "person",
-       "who": "uranian"
+       "who": "uranian",
+       "place": "cafe",
+       "dir": 2
       },
       "e": {
        "kind": "prop",
        "look": "person",
-       "who": "holo"
+       "who": "holo",
+       "place": "talk",
+       "dir": 2,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 4
+        }
+       ]
       },
       "o": {
        "kind": "prop",
        "look": "person",
-       "who": "officer"
+       "who": "officer",
+       "place": "queue",
+       "dir": 3
       },
       "y": {
        "kind": "prop",
        "look": "person",
-       "who": "reporter"
+       "who": "reporter",
+       "place": "press",
+       "dir": 0
+      },
+      "j": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "f",
+       "figure": 1,
+       "place": "bench",
+       "dir": 2,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "jovian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "Guests from the hall"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "f",
+       "figure": 2,
+       "place": "cones",
+       "dir": 2,
+       "with": [
+        {
+         "race": "saturnian",
+         "gender": "m",
+         "figure": 4
+        }
+       ],
+       "name": "A repair crew"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "flags",
+       "dir": 2
       },
       "+": {
        "kind": "prop",
@@ -739,7 +1037,7 @@
       {
        "t": "say",
        "title": "The noodle seller",
-       "text": "\"You look like people who work,\" says the Neptunian behind the counter, and fills a flask without being asked. \"Hot broth. Deep-water recipe. It mends nearly everything. No charge today. I'm celebrating.\"\n\n\"The Chairman?\"\n\n\"The queue. Look at it. Everybody has gone to stand in it, and I can sit down.\""
+       "text": "\"You look like people who work,\" says the Neptunian behind the counter, and fills a flask without being asked. \"Hot broth. Deep-water recipe. It mends nearly everything. No charge today. I'm celebrating.\"\n\n\"The Chairman?\"\n\n\"The queue. Everybody has gone to stand in his, and mine is down to two.\""
       },
       {
        "t": "give",
@@ -768,7 +1066,19 @@
       {
        "t": "say",
        "title": "A Terran traveller",
-       "text": "\"I came all the way from Earth to see him sworn in,\" she says, holding a very small flag. \"They told me the hall was full. I asked if I could stand at the back. They told me the back was full too. So I'm going to stand here and know that it's happening nearby.\""
+       "text": "\"I came all the way from Earth to see him sworn in,\" she says, holding a very small flag. \"They told me the hall was full. I asked if I could stand at the back. They told me the back was full too. So I'm going to sit here and know that it's happening nearby.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "l",
+     "do": [
+      {
+       "t": "say",
+       "title": "Waiting passengers",
+       "text": "\"The nine-fifteen to Triton,\" says the Neptunian on the bench, without opening his eyes. \"It's delayed for the ceremony. They have delayed the ceremony for the traffic. I've brought a book.\""
       }
      ],
      "floor": "docks"
@@ -912,7 +1222,8 @@
           "reputation": -10
          }
         }
-       ]
+       ],
+       "picture": "hallway"
       },
       {
        "t": "say",
@@ -1035,7 +1346,8 @@
        "t": "say",
        "title": "The recording",
        "text": "A dim meeting room, filmed from a high shelf. The picture is all heat colours, orange and violet. Somebody left a test camera running.\n\nTwo people sit at a table. The camera only catches their hands and a map of the Council hall.\n\n\"He takes the oath at the end of the hour,\" says the first voice, scrambled to a buzz. \"Everyone will be watching his hand. Nobody will be watching the lighting gallery.\"\n\n\"And after?\"\n\n\"Service corridor C, while the crowd is still screaming. The Council loses its Chairman, and every tied vote stays tied.\" A gloved finger taps the map. \"Imagine how long nothing could get done.\"",
-       "button": "Look at the clock"
+       "button": "Look at the clock",
+       "picture": "recording"
       },
       {
        "t": "say",
@@ -1196,6 +1508,42 @@
     },
     {
      "when": "bump",
+     "key": "s",
+     "do": [
+      {
+       "t": "say",
+       "title": "The souvenir seller",
+       "text": "\"New Chairman mug, new Chairman flag, new Chairman spoon,\" says the Martian behind the counter. \"The old Chairman's spoons are half price. The face is nearly the same if you squint.\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "l",
+     "do": [
+      {
+       "t": "say",
+       "title": "The queue",
+       "text": "\"We've been here since the last ceremony,\" says the Venusian at the back. \"That was four years ago. We didn't get in then either, but it's a very good queue. People have got married in it.\""
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "say",
+       "title": "A table for two",
+       "text": "The Jovian and the Terran stop talking until you have gone past. It isn't a plot. They are arguing about whether one biscuit can be shared fairly between two people, and it has been going on for some time."
+      }
+     ],
+     "floor": "hall"
+    },
+    {
+     "when": "bump",
      "key": "y",
      "once": true,
      "do": [
@@ -1248,7 +1596,8 @@
       {
        "t": "say",
        "title": "The stranger",
-       "text": "You come around the corner too fast and walk straight into somebody. It is like walking into a statue.\n\nHe is a Uranian, tall, with white hair and a red sash across a very good black coat. It is the sash of somebody important, on a station full of somebodies. He catches the nearest of you by the elbow, so that nobody falls."
+       "text": "You come around the corner too fast and walk straight into somebody. It is like walking into a statue.\n\nHe is a Uranian, tall, with white hair and a red sash across a very good black coat. It is the sash of somebody important, on a station full of somebodies. He catches the nearest of you by the elbow, so that nobody falls.",
+       "picture": "stranger"
       },
       {
        "t": "choice",
@@ -1423,7 +1772,8 @@
        "title": "The guard at the door",
        "text": "He takes the recording and puts it away inside his jacket. \"You did the right thing. Wait right here.\"\n\nHe goes through the side door. You wait right here. Applause comes through the wall, then the first words of the oath. Nobody clears a gallery.\n\nThen comes the shot, and the screaming.\n\nThe nearest exit is a plain door marked C. The crowd carries you through it.",
        "button": "Run",
-       "ifFlag": "toldGuard"
+       "ifFlag": "toldGuard",
+       "picture": "attempt"
       },
       {
        "t": "sound",
@@ -1596,7 +1946,8 @@
        "title": "Back to the Wren",
        "text": "The quickest way to the docks is a service corridor. You are halfway along it when you hear the shot, a long way behind you, and then the screaming.\n\nThen you hear boots. They are coming your way.",
        "button": "Turn around",
-       "ifFlag": "ignoredPlot"
+       "ifFlag": "ignoredPlot",
+       "picture": "attempt"
       },
       {
        "t": "sound",
@@ -1703,28 +2054,32 @@
        "title": "Service corridor C",
        "text": "Four people in black are waiting at the bend, checking their watches. They have good rifles and no insignia. They were expecting friends.\n\nThrough the wall you can hear the oath beginning. There is still time.",
        "button": "Stop them",
-       "ifFlag": "wentAlone"
+       "ifFlag": "wentAlone",
+       "picture": "gunmen"
       },
       {
        "t": "say",
        "title": "Service corridor C",
        "text": "A shot cracks somewhere above the hall. A second later the whole station seems to be shouting, but under it, over the speakers, a steady voice is still saying the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four people in black land in front of you. They have good rifles, no insignia, and nowhere else to run.",
        "button": "Stop them",
-       "ifFlag": "aideConvinced"
+       "ifFlag": "aideConvinced",
+       "picture": "attempt"
       },
       {
        "t": "say",
        "title": "Service corridor C",
        "text": "A shot cracks somewhere above the hall, wild and hurried. Over the speakers a steady voice stops, clears its throat, and goes on with the oath.\n\nThey missed.\n\nBoots hammer down a ladder and four people in black land in front of you. \"It's them,\" one says. \"The ones with the recording.\"",
        "button": "Stop them",
-       "ifFlag": "aidePublic"
+       "ifFlag": "aidePublic",
+       "picture": "attempt"
       },
       {
        "t": "say",
        "title": "Service corridor C",
        "text": "Boots hammer down a ladder and four people in black land in front of you, still smelling of gunfire. They have good rifles and no insignia. You are standing in the middle of their way out.\n\n\"No witnesses,\" one of them says.",
        "button": "Fight",
-       "ifNot": "triedToStop"
+       "ifNot": "triedToStop",
+       "picture": "gunmen"
       },
       {
        "t": "say",
@@ -1782,7 +2137,8 @@
       {
        "t": "say",
        "title": "The stranger",
-       "text": "He is good. He is better than anybody in a coat like that should be. But there is one of him, and all of you.\n\nYour last punch catches him clean, and he goes backward, one step, two, into the open conduit.\n\nThe corridor turns white. He doesn't scream until it lets him go."
+       "text": "He is good. He is better than anybody in a coat like that should be. But there is one of him, and all of you.\n\nYour last punch catches him clean, and he goes backward, one step, two, into the open conduit.\n\nThe corridor turns white. He doesn't scream until it lets him go.",
+       "picture": "conduit"
       },
       {
        "t": "look",
@@ -1834,7 +2190,8 @@
           "information": 3
          }
         }
-       ]
+       ],
+       "picture": "burned"
       },
       {
        "t": "say",
@@ -1921,6 +2278,30 @@
      "floor": "after"
     },
     {
+     "when": "bump",
+     "key": "j",
+     "do": [
+      {
+       "t": "say",
+       "title": "Guests from the hall",
+       "text": "Three people on a bench, sharing one blanket. An hour ago they were strangers from three different worlds.\n\n\"We're all right,\" says the Neptunian. \"We're just going to sit here until our knees work.\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "c",
+     "do": [
+      {
+       "t": "say",
+       "title": "A repair crew",
+       "text": "\"Mind the cones,\" says the woman with the ladder. \"They have asked us to have it looking normal by breakfast. I said, which normal?\""
+      }
+     ],
+     "floor": "after"
+    },
+    {
      "when": "enter",
      "key": "after",
      "once": true,
@@ -1957,7 +2338,8 @@
        "t": "say",
        "title": "The Chairman's aide",
        "text": "\"He's alive,\" the aide says, before you can ask. \"Not a scratch. There was a rifle in the lighting gallery, and a man behind it waiting for a signal that never came. I'm told that was you.\"",
-       "ifFlag": "wentAlone"
+       "ifFlag": "wentAlone",
+       "picture": "attempt"
       },
       {
        "t": "say",
@@ -2131,7 +2513,8 @@
       {
        "t": "say",
        "title": "Somewhere else",
-       "text": "A mirror. A bandage. A blue hand, very steady, unwinding it.\n\nHe looks for a long time.\n\n\"Leave it,\" he says to the doctor. \"I want to remember them.\""
+       "text": "A mirror. A bandage. A blue hand, very steady, unwinding it.\n\nHe looks for a long time.\n\n\"Leave it,\" he says to the doctor. \"I want to remember them.\"",
+       "picture": "mirror"
       },
       {
        "t": "end",
@@ -2142,6 +2525,48 @@
      "floor": "after"
     }
    ]
+  }
+ ],
+ "pictures": [
+  {
+   "id": "hallway",
+   "file": "pictures/hallway.jpg",
+   "alt": "Three armed soldiers have a woman in a lab coat against the wall of a station hallway"
+  },
+  {
+   "id": "recording",
+   "file": "pictures/recording.jpg",
+   "alt": "A heat camera picture of two figures at a table with a map between them"
+  },
+  {
+   "id": "stranger",
+   "file": "pictures/stranger.jpg",
+   "alt": "A tall Uranian with white hair, a black coat and a red sash, smiling"
+  },
+  {
+   "id": "attempt",
+   "file": "pictures/attempt.jpg",
+   "alt": "A sniper in the lighting gallery aims at the Chairman, who is taking the oath"
+  },
+  {
+   "id": "gunmen",
+   "file": "pictures/gunmen.jpg",
+   "alt": "Gunmen in black block a service corridor"
+  },
+  {
+   "id": "conduit",
+   "file": "pictures/conduit.jpg",
+   "alt": "The stranger falls back into a live power conduit in a burst of white light"
+  },
+  {
+   "id": "burned",
+   "file": "pictures/burned.jpg",
+   "alt": "The stranger, half of his face burned, stares with hatred"
+  },
+  {
+   "id": "mirror",
+   "file": "pictures/mirror.jpg",
+   "alt": "A blue hand unwinds a bandage in front of a mirror"
   }
  ]
 }

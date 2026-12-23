@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Act One.",
    "folder": "brotherhood",
-   "version": "66498973fc02da57ed05b77fa71831188f131963",
-   "bytes": 61380,
+   "version": "d87a878392b345e25ef33abdde92ed1002698ab4",
+   "bytes": 70857,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -23,6 +23,46 @@
      "file": "models/scientist.glb",
      "key": "be3545f4833bd232f21df2d7dbd4cff1c8b3176b",
      "bytes": 10570231
+    },
+    {
+     "file": "pictures/hallway.jpg",
+     "key": "2c1d3454d624dad80d407f637a505887c0271cbc",
+     "bytes": 157823
+    },
+    {
+     "file": "pictures/recording.jpg",
+     "key": "93ebe3f321db8bd246d80ac3c99cc879b473b921",
+     "bytes": 129839
+    },
+    {
+     "file": "pictures/stranger.jpg",
+     "key": "6d7f2ddff9acd93f1971437bbe9da2cacb7e7bd6",
+     "bytes": 154171
+    },
+    {
+     "file": "pictures/attempt.jpg",
+     "key": "25bf6d2b84d89f1f92e085c5d324fd14dbcde48d",
+     "bytes": 155683
+    },
+    {
+     "file": "pictures/gunmen.jpg",
+     "key": "534fe8e6b8b8e45f83e87434404be660753144a1",
+     "bytes": 178059
+    },
+    {
+     "file": "pictures/conduit.jpg",
+     "key": "b43ec3911e139c9c1dbbff9c4b4db387a25df7a2",
+     "bytes": 167091
+    },
+    {
+     "file": "pictures/burned.jpg",
+     "key": "b74ad9156302f433215c8cba01292640d6dff851",
+     "bytes": 141511
+    },
+    {
+     "file": "pictures/mirror.jpg",
+     "key": "4f957d58de00cd277460595cb06eb1628441d754",
+     "bytes": 106367
     }
    ]
   },

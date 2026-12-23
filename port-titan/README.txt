@@ -205,3 +205,12 @@ Change on 2026-12-23: a story library.
 Change on 2026-12-23: cloth that hangs in a bow.
 - A model can ask for its cloth to hang straight down when the body leans well over: cloth: {hang: [first row, last row]}, each 0 to 1, in the extras of
   its first cloth joint (see clothRig in index.html). None of the models that come with the game ask for it, and they move exactly as before.
+
+Change on 2026-12-23: pictures in stories, and places for people to be at.
+- story.pictures lists JPEG, PNG or WebP files. The steps say and choice show one above their text with picture: id. They are read, versioned, kept and put
+  in the library the same way as models (named and checkPicture() in stories.js; picture() and showPicture() in index.html). One that is missing is left out.
+- A person in a floor legend can have a place (PLACES in data.js: stall, shop, cafe, desk, bench, cones, queue, crates, press, talk and so on), dir for the
+  way it faces, sign for the words on it, doing (DOING in data.js) and with, up to three others beside them. look: "scenery" with a place is the furniture alone.
+- placeSet() in index.html draws the furniture inside one tile, SPOTS says where each person stands or sits, and holdPose() sets their arms and legs on top of
+  the resting animation. To add a place: a line in PLACES, a branch in placeSet() and a list in SPOTS.
+- People at a place who are far away or behind the crew are not drawn or animated.
