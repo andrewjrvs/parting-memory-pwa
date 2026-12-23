@@ -3,7 +3,9 @@
 #   python3 hair.py in.glb out.glb       (then glbpack.py)
 # Made for upright models about 1 unit tall that face +Z, with Mixamo bone names, and hair that differs in colour from the clothes
 # on the back. Hair above the shoulders keeps the maker's weights, less any share the arms had.
-# Add -clear for hair that hangs behind the back without touching it, may be wider than the shoulders and may reach the knees.
+# Add -back to take the hair's colour from the lock furthest behind the back, when a tiara or a hat covers the crown.
+# Add -clear for hair that hangs behind the back without touching it, may be wider than the shoulders and may reach the knees;
+# with it, -low .60 is the height of the tips, for clothes close to the hair in colour.
 import sys,json,struct,io,numpy as np
 from PIL import Image
 from scipy.sparse import coo_matrix
@@ -30,7 +32,9 @@ im=j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColo
 uv=rd(at['TEXCOORD_0'])%1;px=T[(uv[:,1]*(T.shape[0]-1)).astype(int),(uv[:,0]*(T.shape[1]-1)).astype(int)].astype(float);col=np.zeros((nw,3));np.add.at(col,weld,px);col/=np.bincount(weld)[:,None]
 # --- hair or not: sure examples by colour and place, the rest by which is nearest along the surface
 tint=lambda c:c/np.maximum(c.sum(-1,keepdims=True),1);x,y,z=Q[:,0]-jp[ix['Hips'],0],Q[:,1],Q[:,2]
-crown=(y>.93)&(z<jp[ix['Head'],2]-.03);tone=np.median(tint(col[crown]),0);like=(np.linalg.norm(tint(col)-tone,axis=1)<.06)&(col.sum(1)>.45*np.median(col[crown].sum(1)))
+crown=(y>.93)&(z<jp[ix['Head'],2]-.03);
+if '-back' in sys.argv:back=(y>.62)&(y<.85)&(np.abs(x)<.08);crown=back&(z<np.percentile(z[back],20))
+tone=np.median(tint(col[crown]),0);like=(np.linalg.norm(tint(col)-tone,axis=1)<.06)&(col.sum(1)>.45*np.median(col[crown].sum(1)))
 
 if np.ptp(tone)>.2:   # strongly coloured hair is known by its hue, however light or dark the lock
     v=tint(col)-1/3;m=np.linalg.norm(v,axis=1);t0=tone-1/3;like|=(v@t0>.93*m*np.linalg.norm(t0))&(m>.07)
@@ -38,7 +42,8 @@ seed=np.full(nw,-1);seed[like&(z<-.06)&(np.abs(x)<.13)&(y<.93)&(y>.45)]=1;
 if np.ptp(tone)>.2:seed[like&(z<-.022)&(np.abs(x)<.12)&(y<.8)&(y>.5)]=1   # strongly coloured hair can be told from any cloth, so its edges too
 print('hair colour',tone.round(2))
 seed[~like&(z>-.045)|(z>.03)|(np.abs(x)>.14)|(y<.45)]=0
-if '-clear' in sys.argv:seed[:]=-1;seed[like&(z<-.032)&(np.abs(x)<.18)&(y<.85)&(y>.15)]=1;seed[(z>.0)|(y<.15)|(~like&(z>-.02))]=0
+LOW=float(sys.argv[sys.argv.index('-low')+1]) if '-low' in sys.argv else .15
+if '-clear' in sys.argv:seed[:]=-1;seed[like&(z<-.032)&(np.abs(x)<.18)&(y<.85)&(y>LOW)]=1;seed[(z>.0)|(y<LOW)|(~like&(z>-.02))]=0
 f=weld[F];e=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]);A=coo_matrix((np.linalg.norm(Q[e[:,0]]-Q[e[:,1]],axis=1)+1e-6,(e[:,0],e[:,1])),shape=(nw,nw)).tocsr()
 D=np.array([dijkstra(A,directed=False,indices=np.nonzero(seed==k)[0],min_only=True) for k in range(2)]);hair=np.nan_to_num(D[1],posinf=9)<np.nan_to_num(D[0],posinf=9)
 if '-seg' in sys.argv:np.save(dst+'.lab.npy',hair[weld].astype(int))

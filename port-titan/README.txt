@@ -261,3 +261,12 @@ Change on 2026-12-23: every world of Act 2 of Brotherhood reworked.
 - bake() draws a place made of many boxes as one shape for each colour. Only places that stand still, and have no moving part, may be in BAKE.
 - The step stay leaves the last one in the crew of an origin behind (leaveBehind()), and rejoin brings them back, as does flying off or a new act. They wait in run.away.
 - The step lock also shuts a door that has been opened.
+
+Change on 2026-12-23: nobles, for people in a story.
+- Every origin's pack has four more models: noble-m and noble-f (figure 7, court jacket and trousers), noble2-m (figure 8, dress uniform) and noble2-f
+  (figure 8, a ball gown). No story uses them yet. The clerks' notes above say how to add another look.
+- They were made like the clerks. The gowns also went through tools/gown.py, which hangs the skirt on Coat_<column>_<row> bones all the way round, and,
+  except the Holo's, tools/hair.py with -clear -back (the Terran's also with -low .6). Two Holos went through onehue.py.
+- "cloth": {"closed": true} in the extras of a skirt's first bone tells clothRig() in index.html to join the last column to the first and to hang the
+  skirt straight down from the waist however the hips lean.
+- A gown hides the legs, so its wearer glides more than walks, and the skirt spreads out when she falls. Seated, its hem goes through the floor.

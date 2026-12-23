@@ -6,7 +6,7 @@
  "name": "Mercurians",
  "author": "Port Titan",
  "lazy": true,
- "revision": 2,
+ "revision": 3,
  "characters": [
   {
    "id": "colonist-m",
@@ -434,6 +434,158 @@
    "anims": {
     "wait": [
      "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "noble-m",
+   "name": "Noble, male",
+   "gender": "m",
+   "model": "noble-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "noble-f",
+   "name": "Noble, female",
+   "gender": "f",
+   "model": "noble-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "clap"
+    ]
+   }
+  },
+  {
+   "id": "noble2-m",
+   "name": "Noble, second, male",
+   "gender": "m",
+   "model": "noble2-m.gltf.json",
+   "anims": {
+    "wait": [
+     "warm_up"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "clap"
+    ]
+   }
+  },
+  {
+   "id": "noble2-f",
+   "name": "Noble, second, female, ball gown",
+   "gender": "f",
+   "model": "noble2-f.gltf.json",
+   "anims": {
+    "wait": [
+     "wait"
     ],
     "ready_gun": [
      "fire"

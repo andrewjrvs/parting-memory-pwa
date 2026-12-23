@@ -598,8 +598,8 @@ const packPick=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]||null;
 const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&(PACKS[h.pack].chars[h.char].img||PACKS[h.pack].chars[h.char].gltf)?PACKS[h.pack].chars[h.char]:null;
 const firstPackChar=()=>{for(const id in PACKS)for(const c in PACKS[id].chars)if(PACKS[id].chars[c].img||PACKS[id].chars[c].gltf||PACKS[id].chars[c].lazy)return[id,c];return null;};
 // Look 1 to 4 for every origin: generic, engineer, scientist, soldier. The generic model files are named colonist.
-// Looks 5 and 6 are office clerks for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
+// Looks 5 and 6 are office clerks and 7 and 8 nobles, for people in a story. The crew screen offers only the first four, the ones in LOOK_NAMES.
+const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
@@ -1066,7 +1066,9 @@ function clothRig(m,kind){
   let K=CLOTH[kind];const name=new RegExp('^'+kind+'_(\\d+)_(\\d+)$'),cols=[];m.traverse(o=>{const k=o.isBone&&name.exec(o.name);if(k)(cols[+k[1]]=cols[+k[1]]||[])[+k[2]]=o;});if(cols.length<2)return null;
   // a model can ask for its cloth to hang straight down in a bow, in the extras of its first joint: cloth:{hang:[stiff in the first row, last row]}
   const own=cols[0][0].userData.cloth;if(own&&Array.isArray(own.hang)&&own.hang.length===2&&own.hang.every(v=>v>=0&&v<=1))K=Object.assign({},K,{hang:own.hang});
-  const V=()=>new THREE.Vector3(),nc=cols.length,nr=cols[0].length,at=(c,r)=>c*nr+r,bones=[].concat(...cols),n=bones.length,rest=bones.map(b=>b.quaternion.clone()),P=bones.map(V),O=bones.map(V),T=bones.map(V),down=new Float32Array(n),across=new Float32Array(n);
+  // a gown's skirt goes all the way round, so its last column is also tied to its first: cloth:{closed:true}
+  const closed=!!(own&&own.closed);
+  const V=()=>new THREE.Vector3(),nc=cols.length,nr=cols[0].length,at=(c,r)=>c*nr+r,bones=[].concat(...cols),n=bones.length,rest=bones.map(b=>b.quaternion.clone()),P=bones.map(V),O=bones.map(V),T=bones.map(V),down=new Float32Array(n),across=new Float32Array(n),seam=new Float32Array(cols[0].length);
   const caps=K.limbs.map(([a,b,r,q])=>({a:findBone(m,a),b:findBone(m,b),r,q,p:V(),d:V()})).filter(k=>k.a&&k.b),arms=K.sleeves.map(([a,b])=>({a:findBone(m,a),b:findBone(m,b),p:V(),d:V()})).filter(k=>k.a&&k.b),hips=findBone(m,/hips$/i),neck=findBone(m,/neck$/i),a=V(),b=V(),d=V(),e=V(),q=new THREE.Quaternion(),wq=new THREE.Quaternion(),pq=new THREE.Quaternion();
   let live=false,acc=0,size=1,floor=-1e9;const mid=V();
   // where the coat was modelled to hang, from the skin's own rest pose: how far each joint lies from each limb, as a share of size
@@ -1084,22 +1086,23 @@ function clothRig(m,kind){
     for(let i=0;i<n;i++)bones[i].quaternion.copy(rest[i]);if(!live)m.updateWorldMatrix(true,false);m.updateMatrixWorld(true);
     for(let i=0;i<n;i++)T[i].setFromMatrixPosition(bones[i].matrixWorld);
     // hang: when the bone above leans well over, as in a bow, each joint is drawn to straight below its top joint instead, and less firmly.
-    // Not when the hips lie down.
+    // Not when the hips lie down. A gown hangs so at any lean, or its hem would swing up when the weight rests on one hip.
     st0=K.stiff[0];st1=K.stiff[1];
-    if(K.hang){d.copy(upH).transformDirection(hips.matrixWorld);let w=ramp(d.y,.2,.5);d.copy(upL).transformDirection(cols[0][0].parent.matrixWorld);w*=1-ramp(d.y,.78,.92);
-      st0+=(K.hang[0]-st0)*w;st1+=(K.hang[1]-st1)*w;if(w>0)q.identity().slerp(wq.setFromUnitVectors(d,UPW),w);if(w>0)for(let c=0;c<nc;c++)for(let r=1;r<nr;r++)T[at(c,r)].sub(T[at(c,0)]).applyQuaternion(q).add(T[at(c,0)]);}
+    if(K.hang||closed){const hang=K.hang||K.stiff;d.copy(upH).transformDirection(hips.matrixWorld);let w=ramp(d.y,.2,.5);d.copy(upL).transformDirection(cols[0][0].parent.matrixWorld);if(!closed)w*=1-ramp(d.y,.78,.92);
+      st0+=(hang[0]-st0)*w;st1+=(hang[1]-st1)*w;if(w>0)q.identity().slerp(wq.setFromUnitVectors(d,UPW),w);if(w>0)for(let c=0;c<nc;c++)for(let r=1;r<nr;r++)T[at(c,r)].sub(T[at(c,0)]).applyQuaternion(q).add(T[at(c,0)]);}
     mid.setFromMatrixPosition(hips.matrixWorld);
     for(const k of caps.concat(arms)){k.p.setFromMatrixPosition(k.a.matrixWorld);k.d.setFromMatrixPosition(k.b.matrixWorld).sub(k.p);}
     let far=0;for(let c=0;c<nc;c++)far=Math.max(far,P[at(c,0)].distanceToSquared(T[at(c,0)]));
     if(!live||far>size*size*4){size=hips&&neck?a.setFromMatrixPosition(hips.matrixWorld).distanceTo(b.setFromMatrixPosition(neck.matrixWorld)):.5;
       for(let i=0;i<n;i++){P[i].copy(T[i]);O[i].copy(T[i]);}
-      if(!live)for(let c=0;c<nc;c++)for(let r=0;r<nr;r++){const i=at(c,r);down[i]=r?T[i].distanceTo(T[i-1]):0;across[i]=c?T[i].distanceTo(T[i-nr]):0;}live=true;acc=0;}
+      if(!live)for(let c=0;c<nc;c++)for(let r=0;r<nr;r++){const i=at(c,r);down[i]=r?T[i].distanceTo(T[i-1]):0;across[i]=c?T[i].distanceTo(T[i-nr]):0;if(!c)seam[r]=T[i].distanceTo(T[at(nc-1,r)]);}live=true;acc=0;}
     floor=m.parent?m.parent.getWorldPosition(a).y+.03*size:-1e9;
     acc=Math.min(acc+dt,CLOTH.step*4);
     while(acc>=CLOTH.step){acc-=CLOTH.step;const h=CLOTH.step;
       for(let c=0;c<nc;c++){P[at(c,0)].copy(T[at(c,0)]);for(let r=1;r<nr;r++){const i=at(c,r);d.subVectors(P[i],O[i]).multiplyScalar(CLOTH.damp);O[i].copy(P[i]);P[i].add(d);P[i].y-=CLOTH.grav*h*h;P[i].lerp(T[i],st0+(st1-st0)*(r-1)/Math.max(1,nr-2));}}
       for(let s=0;s<CLOTH.passes;s++){
         for(let c=1;c<nc;c++)for(let r=1;r<nr;r++)tie(at(c-1,r),at(c,r),across[at(c,r)],.5);
+        if(closed)for(let r=1;r<nr;r++)tie(at(nc-1,r),at(0,r),seam[r],.5);
         for(let c=0;c<nc;c++)for(let r=1;r<nr;r++){const i=at(c,r);push(P[i],T[i],i);d.subVectors(P[i],P[i-1]);P[i].copy(P[i-1]).addScaledVector(d,down[i]/(d.length()||1));}}}
     for(let c=0;c<nc;c++)for(let r=0;r<nr-1;r++){const i=at(c,r),bo=bones[i];e.setFromMatrixPosition(bo.matrixWorld);a.setFromMatrixPosition(bones[i+1].matrixWorld).sub(e).normalize();b.subVectors(P[i+1],e).normalize();
       if(a.dot(b)<.99999){q.setFromUnitVectors(a,b);bo.getWorldQuaternion(wq);bo.parent.getWorldQuaternion(pq);bo.quaternion.copy(pq.invert().multiply(q.multiply(wq)));}bo.updateMatrixWorld(true);}
