@@ -389,6 +389,9 @@ function stepFields(s){
     if(type==='floor')return fPick(s,k,label,(s.t==='goto'?[]:[['','The floor the crew is on']]).concat(floorOpts()),{re:1});
     if(type==='spot')return fPick(s,k,label,[['','The start tile']].concat(letters(s.floor)));
     if(type==='letter')return fPick(s,k,label,letters(s.floor||E.floor));
+    if(type==='gun')return fPick(s,k,label,[['','None'],...Object.entries(D.ALLYARMS).filter(([id])=>id!=='fists')]);
+    if(type==='waves'){const ws=Array.isArray(s[k])?s[k]:(s[k]=[[]]);return h('div',{class:'f'},h('span',{},label),ws.map((w,i)=>h('div',{class:'sub'},fChips(ws,i,'Wave '+(i+1),D.FOES),h('div',{class:'row'},btn('Remove wave '+(i+1),()=>{ws.splice(i,1);dirty();render();},'alt sm')))),
+      ws.length>=10?null:h('div',{class:'row'},btn('Add a wave',()=>{ws.push([]);dirty();render();},'alt sm')));}
     if(type==='race')return fPick(s,k,label,[['','of any origin'],...RACEOPTS]);
     if(type==='ship')return fPick(s,k,label,Object.entries(D.SHIPS));
     if(type==='goal')return fPick(s,k,label,C.goals.map(g=>[g.id,g.text||g.id]));
@@ -456,6 +459,8 @@ function check(st){
       if(!(e.do||[]).length)out.push(en+' has no steps.');
       (e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);
         if(!D.STEPS[s.t])out.push(sn+' has an unknown type.');
+        if(s.t==='defend'){const on=s.floor?c.floors.filter(f=>f.id===s.floor):c.floors,there=l=>l&&on.some(f=>f.legend[l]&&f.grid.some(r=>r.includes(l)));if(!there(s.guard))out.push(sn+' protects a letter that is not on that floor.');if(!there(s.from))out.push(sn+' has enemies coming in on a letter that is not on that floor.');
+          if(!(s.waves||[]).some(w=>(w||[]).length))out.push(sn+' has no enemies in any wave.');}
         if((s.t==='fight'||s.t==='spawn')&&!(s.group||[]).length)out.push(sn+' has no enemies.');
         if((s.t==='spawn'&&!all[s.at])||(s.t==='remove'&&!all[s.key]))out.push(sn+' points at a letter that is not in any legend.');
         if(s.floor&&!fIds.includes(s.floor))out.push(sn+' points at a floor that does not exist.');

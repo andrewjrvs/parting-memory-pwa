@@ -32,7 +32,7 @@ function under(F,x,z){const L=legend(F,at(F,x,z));if(L&&L.kind==='terminal')retu
 function faceOut(F,x,z){const open=i=>{const c=at(F,x+DX[i],z+DZ[i]);return c==='.'||c===',';};return[2,1,3,0].find(i=>open(i)&&at(F,x+DX[(i+2)%4],z+DZ[(i+2)%4])==='#')??2;}
 // The events and steps that point at a letter of this floor. sure is false for those that work on any floor.
 function usesOf(F,c){const out=[];for(const e of ed.C.events||[]){const here=!e.floor||e.floor===F.id,hit=here&&['bump','step','meet','win','terminal'].includes(e.when)&&e.key===c||
-  (e.do||[]).some(s=>(s.t==='goto'?s.floor===F.id&&s.at===c:['spawn','remove','lock'].includes(s.t)&&(s.floor?s.floor===F.id:here)&&(s.t==='spawn'?s.at:s.key)===c));if(hit)out.push(e);}return out;}
+  (e.do||[]).some(s=>(s.t==='goto'?s.floor===F.id&&s.at===c:['spawn','remove','lock'].includes(s.t)&&(s.floor?s.floor===F.id:here)&&(s.t==='spawn'?s.at:s.key)===c||s.t==='defend'&&(s.floor?s.floor===F.id:here)&&(s.guard===c||s.from===c)));if(hit)out.push(e);}return out;}
 // Forgets letters that are no longer on the map, unless an event still points at them.
 function tidy(F,before){for(const c of before)if(F.legend[c]&&!F.grid.some(r=>r.includes(c))&&!usesOf(F,c).length)delete F.legend[c];}
 const painted=F=>new Set(F.grid.join('').replace(/[#.,~]/g,''));

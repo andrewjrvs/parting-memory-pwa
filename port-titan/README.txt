@@ -367,3 +367,14 @@ Change on 2026-12-24: a floor editor.
   act's opening, and saves nothing. Everything that would end at the title screen goes back to the editor instead (trying, endTry()).
 - The check under the map walks from the start, and from where goto steps bring the crew, and lists what it cannot reach.
 - The words on a sign (sign), the people beside somebody (with) and the roof over a marked tile (roof) can now be set in the editor.
+
+Change on 2026-12-24: a first person defense.
+- The step "defend" turns a floor into a shooter: the player picks one of the crew, and holds the object on the tiles lettered "guard" against "waves"
+  (lists of enemy types) who come in on the tiles lettered "from". "health" is the strength of what they protect, "lend" is a weapon lent to whoever
+  goes, and "flag" is turned on if they hold. The editor has all of it, under "Defend something in first person".
+- It is the part of index.html from GUNS to fpKey(). fpStep() is one moment of the fight, on its own clock, and fpFrame() draws it. Health, armor, weapons, skills
+  and gear are the crew member's own, and the enemies are the ones in FOES. Tune with GUNS (each weapon) and FPS (all enemies). fpSolids() makes a box of every wall and
+  object, so any floor works: give it a start tile, open ways from every "from" tile to the guarded object, and room to move.
+- Whoever falls is replaced by another of the crew. If the guarded object is lost, the player can try again, with the health, potions and grenades they came with.
+  A defense is not saved: a refresh goes back to just before it.
+- In the demo world it is the act "Side job: Shaft Nine". It can be picked under "Start at", and in Act two by landing on Ceres.
