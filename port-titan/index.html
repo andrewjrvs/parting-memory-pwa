@@ -3146,7 +3146,7 @@ const GUNS={
 };
 const FPBOOT={every:1,reach:2.7,push:9,stun:.5};
 const fpName=w=>w==='fists'?'Fists':WEAPONS[w].name,fpBoth=w=>w==='fists'||isPair(w);
-const FPS={cap:7,hp:2.2,hurt:.9,eye:1.7,range:2.6,rest:7,share:.4,bout:3}; // enemies at once, their health, the damage they do to the crew, eye height, units for each tile of range, seconds between waves, share of the experience; bout: the same for a duel
+const FPS={cap:7,hp:2.2,hurt:.9,eye:1.7,range:2.6,rest:7,share:.4,bout:2}; // enemies at once, their health, the damage they do to the crew, eye height, units for each tile of range, seconds between waves, share of the experience; bout: the same for a duel
 // The views: side, up and back place the camera, in units from the crew member's feet. The first is through their own eyes.
 const FPVIEWS=[{name:'First person'},{name:'Over the shoulder',side:.5,up:1.72,back:1.25},{name:'Third person',side:.5,up:1.95,back:3.3}];
 // Aiming by touch. zone: radians round the crosshair in which it pulls onto an enemy. hold: seconds after which letting go is a heavy blow. spin: seconds until a machine gun starts.
@@ -3229,7 +3229,7 @@ async function fpDuel(s){
   const fl=((chapterNow()||{}).floors||[]).find(f=>f.id===(s.floor||run.loc&&run.loc.id)),m=fl&&floorMap(fl.id),F=FOES[s.foe];
   if(!m||!F||!m.marks[s.at]){toast('Story error','A duel needs a floor, a marked tile and an opponent');return true;}if(autoPlay)return true;
   const from=state==='explore'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null,had={potions,grenades,hp:party.map(h=>h.hp),arms:party.map(h=>[h.weapon,h.wi])},put=()=>party.forEach((h,i)=>{[h.weapon,h.wi]=had.arms[i];h.bare=false;derive(h);});
-  busy=true;duelLook=s.who||s.look&&s.look.race?s.who?{who:s.who}:s.look:null;const name=s.name||(foeLook(s.foe,!!s.fists)||{}).called||F.name;let won=false;
+  busy=true;duelLook=s.who?{who:s.who}:null;const name=(foeLook(s.foe,!!s.fists)||{}).called||F.name;let won=false;
   for(;;){
     const i=await fpPick(s.title,paras(s.text),s.lend,!!s.fists);won=await fpFight(Object.assign({},s,{duel:true}),fl,[[s.foe]],name,i);put();
     if(won||state!=='fps')break;
@@ -3475,7 +3475,7 @@ function fpFoeStep(f,dt){
   const tx=f.hunt?fp.x:post.s.x,tz=f.hunt?fp.z:post.s.z,D=f.hunt?dp:post.d,clear=f.hunt?f.sees:f.far?f.seesPost:true,reach=f.far?f.range*(f.held?1:f.stop):f.r+1.35;
   const turn=(a,k)=>{let d=a-f.yaw;d-=TAU*Math.round(d/TAU);f.yaw+=d*Math.min(1,dt*k);};
   let go=false;
-  if(f.wind>0){f.wind-=dt;turn(Math.atan2(tx-f.x,tz-f.z),10);if(!f.struck&&f.wind<=f.lead){f.struck=true;f.pose(f.act);}
+  if(f.wind>0){f.wind-=dt;turn(Math.atan2(tx-f.x,tz-f.z),10);if(fp.duel&&!f.far&&D>f.r+.8&&D<5){f.x+=Math.sin(f.yaw)*f.speed*.75*dt;f.z+=Math.cos(f.yaw)*f.speed*.75*dt;}if(!f.struck&&f.wind<=f.lead){f.struck=true;f.pose(f.act);}
     if(f.wind<=0){f.cool=f.rate*(.8+R()*.5);if(fp.duel){f.away=.35+R()*.7;f.side=R()<.5?-1:1;}
       if(f.far){const y=f.drone?(f.lo+f.hi)/2:1.35,s=Math.sin(f.yaw),c=Math.cos(f.yaw),x0=f.x+s*(f.r+.25),z0=f.z+c*(f.r+.25),ty=f.hunt?1.35:Math.min(1.3,post.s.h*.6),off=.035*Math.hypot(tx-x0,tz-z0);fpBolt(f,x0,y,z0,tx+(R()-.5)*off*2-x0,ty+(R()-.5)*off-y,tz+(R()-.5)*off*2-z0,17,0xff4a3a,.08);tone('sawtooth',900,220,.12,.08);}
       else{sfx.swing();if(D<reach+.55){if(f.hunt)fpHurtMe(f,f.x,f.z,false,f.boot?1.35:1);else fpHurtPost(rollDmg(f,{armor:0},0).d);}}}}
@@ -3670,7 +3670,7 @@ function fpFrame(dt){
   if(F.swing>0&&!pair){const k=Math.sin((1-F.swing)*Math.PI),e=F.way;fpArm.rotation.set(-k*1.1,k*.9*e,k*.7*e);fpArm.position.x-=k*.3*(e>0?1:.4);}
   // each hand of a pair moves on its own
   if(pair)fpArm.children.forEach((g,i)=>{const m=i?-1:1,mine=F.hand===m||F.both,k=F.swing>0&&mine?Math.sin((1-F.swing)*Math.PI):0,r=mine&&!G.reach?F.kick:0;if(fist){g.position.set((i?-2*x*w:0)-m*k*(x*w*.8),k*.1+(m<0?.02:0),-k*.42-(m<0?.05:0));g.rotation.set(0,m*k*.25,m*k*.5);return;}g.position.set((i?-2*x*w:0)-m*k*.2,k*.06,-k*.14+r*.045);g.rotation.set(r*.09-k*.5,m*k*.9,m*k*.6);});
-  {const k=Math.sin(F.leg*Math.PI);fpFoot.visible=F.leg>0&&!F.down;fpFoot.position.set(.1*w,-.95+k*.68,-.2-k*.62);fpFoot.rotation.x=-(1-k)*.8;if(k>0&&!pair){fpArm.position.y-=k*.08;fpArm.position.x+=k*.05;}}
+  {const k=Math.sin(F.leg*Math.PI);fpFoot.visible=F.leg>0&&!F.down;fpFoot.position.set((.16-k*.1)*w,-1+k*.82,-.2-k*.95);fpFoot.rotation.x=-(1-k)*.8;if(k>0&&!pair){fpArm.position.y-=k*.08;fpArm.position.x+=k*.05;}}
   fpArm.visible=!F.down;fpFlash.material.opacity=F.flash>0?.95:0;fpFlash.position.set(fpArm.position.x-(pair&&F.hand<0?2*x*w:0),fpArm.position.y+(u.top?u.top*.5:.06),fpArm.position.z-(u.tip||.4)-.03);fpFlash.scale.setScalar(.22+R()*.12);
   renderer.render(world,wCam);if(!fpView){renderer.autoClear=false;renderer.clearDepth();renderer.render(fpScene,fpCam);renderer.autoClear=true;}fpHud();
 }

@@ -9,7 +9,7 @@ window.PT_DATA = {
   // Gear that is never found in crates: it is bought, or handed out by a story step.
   NOCRATE: ['plasma'],
   SHOP: {potion: 'Potion', grenade: 'Grenade', pistol: 'Blaster pistol', rifle: 'Pulse rifle', machinegun: 'Machine gun', launcher: 'Grenade launcher', plasma: 'Plasma launcher', saber: 'Arc saber', sword: 'Longsword', pistols: 'Twin pistols', knives: 'Twin knives', weave: 'Scout weave', harness: 'Deflector harness', heavy: 'Heavy battle armor'},
-  WORLDS: {mercury: 'Mercury', venus: 'Venus', earth: 'Earth', mars: 'Mars', ceres: 'Ceres', vesta: 'Vesta', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', comet: 'Comet Halcyon'},
+  WORLDS: {mercury: 'Mercury', venus: 'Venus', earth: 'Earth', mars: 'Mars', ceres: 'Ceres', vesta: 'Vesta', juno: 'Juno', jupiter: 'Jupiter', saturn: 'Saturn', uranus: 'Uranus', neptune: 'Neptune', comet: 'Comet Halcyon'},
   // The default star system. A story with no systems of its own uses this one.
   SOL: {id: 'sol', name: 'Sol system', sun: '#ffd860', bodies: [
     {id: 'mercury', name: 'Mercury', port: 'Sunward Foundries', kind: 'planet', r: 2, period: 2, color: '#b0a090', size: 0.34, desc: 'Mercurian smelters run day and night on the sunward face. They sell what they forge.', stock: ['potion', 'grenade', 'weave', 'pistol']},
@@ -21,6 +21,7 @@ window.PT_DATA = {
               {id: 'deimos', name: 'Deimos', port: 'Deimos Lockup', color: '#b0a090', desc: 'A small, quiet moon where Mars keeps the things it would rather forget.', stock: ['potion']}]},
     {id: 'ceres', name: 'Ceres', port: 'Ceres Exchange', kind: 'asteroid', r: 6, period: 6, color: '#8a8a90', size: 0.28, desc: 'A hollowed asteroid where belt miners trade ore for anything that explodes.', stock: ['potion', 'grenade', 'launcher', 'machinegun']},
     {id: 'vesta', name: 'Vesta', port: 'Vesta Scrapyard', kind: 'asteroid', r: 7, period: 7, color: '#9a8870', size: 0.26, desc: 'An asteroid heaped with wrecks from three wars, picked over by salvagers.', stock: ['saber', 'heavy', 'grenade', 'pistol', 'pistols', 'sword']},
+    {id: 'juno', name: 'Juno', port: 'Juno Deep', kind: 'asteroid', r: 6.5, period: 9, color: '#a88a78', size: 0.26, desc: 'A small co-op of miners on a rock of iron and stone. They do the work themselves and share what it brings.', stock: ['potion', 'grenade', 'machinegun']},
     {id: 'jupiter', name: 'Jupiter', port: 'Jove Anchorage', kind: 'planet', r: 8, period: 8, color: '#d8a870', size: 0.9, desc: 'A storm-skimming station built to Jovian scale. Everything here is heavy.', stock: ['potion', 'saber', 'heavy', 'sword'],
       moons: [{id: 'io', name: 'Io', port: 'Sulphur Works', color: '#e0c850', desc: 'Volcanoes, yellow dust and the cheapest explosives in the system.', stock: ['grenade', 'launcher']},
               {id: 'europa', name: 'Europa', port: 'Under-ice Dock', color: '#d8e4f0', desc: 'A harbour drilled through the ice to the ocean below.', stock: ['potion', 'harness']},
@@ -69,6 +70,7 @@ window.PT_DATA = {
     meet: 'The crew walks into enemies, before the fight',
     win: 'The crew beats enemies',
     land: 'The ship lands on a world',
+    fly: 'The ship flies out into open space',
     terminal: "The crew uses a wall terminal's own action",
     read: 'The crew reads a message for the first time'
   },
@@ -77,7 +79,8 @@ window.PT_DATA = {
     say: {label: 'Show text', f: [['title', 'text', 'Title'], ['text', 'long', 'Text. Leave a blank line between paragraphs'], ['button', 'text', 'Button label'], ['picture', 'picture', 'Picture above the text']]},
     choice: {label: 'Ask a choice', f: [['title', 'text', 'Title'], ['text', 'long', 'Text'], ['options', 'opts', 'Answers. Each one turns a flag on. An answer can ask for a skill, and can change global values'], ['picture', 'picture', 'Picture above the text']]},
     fight: {label: 'Start a fight', f: [['title', 'text', 'Title'], ['group', 'foes', 'Enemies'], ['fists', 'bool', 'Fist fight: nobody uses weapons or grenades'], ['allies', 'allies', 'Characters who fight beside the crew']]},
-    defend: {label: 'Defend something in first person', f: [['title', 'text', 'Title'], ['text', 'long', 'Text above the choice of who goes'], ['floor', 'floor', 'On floor'], ['guard', 'letter', 'What to protect: the object lettered'], ['from', 'letter', 'Enemies come in on tiles lettered'], ['waves', 'waves', 'Waves of enemies, one after the other'], ['health', 'num', 'Strength of what they protect, 120 if empty'], ['lend', 'guns', 'Weapons lent to whoever goes'], ['flag', 'text', 'Turn this flag on if they hold']]},
+    defend: {label: 'Defend something in first person', f: [['title', 'text', 'Title'], ['text', 'long', 'Text above the choice of who goes'], ['floor', 'floor', 'On floor'], ['guard', 'letter', 'What to protect: the object lettered'], ['from', 'letter', 'Enemies come in on tiles lettered'], ['waves', 'waves', 'Waves of enemies, one after the other'], ['health', 'num', 'Strength of what they protect, 120 if empty'], ['lend', 'guns', 'Weapons lent to whoever goes'], ['flag', 'text', 'Turn this flag on if they hold'], ['reward', 'num', 'Credits if they hold, and no experience. If empty, both come from the enemies']]},
+    duel: {label: 'One against one in first person', f: [['title', 'text', 'Title'], ['text', 'long', 'Text above the choice of who goes'], ['floor', 'floor', 'On floor'], ['at', 'letter', 'Round the tile lettered'], ['foe', 'foe', 'The opponent'], ['who', 'who', 'Drawn as this character, and with their name'], ['health', 'num', "The opponent's health, if not the usual"], ['fists', 'bool', 'Fists only: nobody uses weapons or grenades']]},
     shipfight: {label: 'Start a ship battle', f: [['title', 'text', 'Name of the ship'], ['ship', 'ship', 'What she is'], ['mend', 'bool', 'Mend the Wren first']]},
     blockade: {label: 'Run a blockade: an arcade shooter in seven parts', f: [['title', 'text', 'Name of the warship at the end'], ...['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Neptune'].map(w => [w.toLowerCase(), 'text', w + ' helps if this flag is on']),
       ['flag', 'text', 'Turn this flag on if they fight their way through']]},

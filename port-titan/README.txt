@@ -413,3 +413,15 @@ Change on 2026-12-24: running a blockade, an arcade shooter.
 - Tune with KIND (enemies), BOSS and SHOT, and WAVES and BUILD (what comes when). To add a part: a line in WAVES and a function in BUILD, before the last ones.
 - The pictures in packs/blockade are the models in packs/ships drawn once from above. They were not made by a tool in this folder.
 - It is not saved: a refresh goes back to just before it. In Brotherhood it is in Act 5, at the chart table, between the call for help and the comet.
+
+Change on 2026-12-24: fists, kicks, duels and distress calls.
+- In first person everyone has fists as their last choice of weapon ("fists" in GUNS). A tap punches, left and right in turn, and a longer hold kicks. The Kick button
+  and F kick with any weapon in hand and push the enemy back (FPBOOT, fpKick()). Damage comes from MOVES, as in fist fights on the grid. fpFootMake() keeps the leg of
+  the crew member's own model for the kick.
+- The step "duel" is one of the crew against one opponent in first person, on the floor they are on, round the marked tile lettered "at". "who" draws the opponent as
+  one of the story's characters, "health" sets their health and "fists" puts all weapons away. It is fpDuel(). If the crew loses, the player can go again or stop, and
+  then the steps after it do not run. The three rounds in the Dust Ring in Brotherhood use it.
+- "defend" has a "reward": credits for holding, with no experience. Without it both come from the enemies, as before.
+- The trigger "fly" runs when the ship has flown out into open space. In Act 2 of Brotherhood it brings three calls for help: from Juno, a new asteroid in SOL, from Mars
+  after the first clue, and from Europa. They are optional, and pay a little money and reputation. Their floors are redwell, junodeep and underice.
+- New events go at the end of an act's list: a save remembers by position which events have run.
