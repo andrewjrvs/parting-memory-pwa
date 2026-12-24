@@ -1182,7 +1182,7 @@ function modelInfo(gltf,def){
 }
 const findBone=(m,re)=>{let b=null;m.traverse(o=>{if(!b&&o.isBone&&re.test(o.name))b=o;});return b;};
 // GRIP: curl in degrees for finger joints 1 to 3. hold: a weapon handle. saber: a round handle across the palm. brace: the free hand steadying a two-handed aim.
-const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[45,70,35],other:[85,95,60]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},ball:{thumb:[5,15,20],index:[15,45,30],other:[20,45,30]}};
+const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[45,70,35],other:[85,95,60]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},ball:{thumb:[25,30,25],index:[50,55,35],other:[55,55,35]}};
 const POSTURE={lean:8,pelvis:.5}; // shooting stance: degrees of forward lean kept, and the share of the straightening done at the pelvis
 const RECOIL={chest:7,forearm:6,hand:14,at:.18,settle:.12};
 const GUN_RAKE=.25; // barrel tilts up from the line of the fingers, as a pistol grip is raked
@@ -1297,8 +1297,10 @@ function gripAt(kd,fd,ac,pn){
   // a saber lies across the palm instead, out past the thumb, with the fingers closed round its handle
   const by=ac.clone().multiplyScalar(-Math.cos(SABER_RAKE)).addScaledVector(fd,-Math.sin(SABER_RAKE)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize(),bx=V().crossVectors(by,bz);
   palm.blade={at:fd.clone().multiplyScalar(kd*.85).addScaledVector(pn,kd*.24),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx,by,bz))};
-  // a grenade rests on the palm, clear of it by its own thickness, with the fingers half closed round it
-  palm.ball={at:fd.clone().multiplyScalar(kd*.85).addScaledVector(pn,kd*.25+.05),q};
+  // a knife sits deep in the closed fist, in the hollow the fingers leave
+  palm.knife={at:fd.clone().multiplyScalar(kd*.8).addScaledVector(pn,kd*.42),q:palm.blade.q};
+  // a grenade stands upright in the hand like a can, its top at the index side, with the fingers and thumb round it
+  palm.ball={at:fd.clone().multiplyScalar(kd*.95).addScaledVector(pn,kd*.2+.03),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(gz.clone().negate(),fd),gz.clone().negate(),fd))};
   return palm;
 }
 function handRig(m,hand,side){
@@ -1323,7 +1325,12 @@ function handRig(m,hand,side){
   const tq=new THREE.Quaternion();
   // a joint the clip did not set this frame still holds last frame's curl, so start again from its uncurled pose
   for(const j of joints){j.pre=new THREE.Quaternion();j.post=new THREE.Quaternion();}
-  return{palm,apply(kind,w){const G=GRIP[kind];for(const j of joints){const q=j.b.quaternion;if(q.equals(j.post))q.copy(j.pre);j.pre.copy(q);if(w>0&&kind==='fist'&&j.fist)q.slerp(j.fist,w);else if(w>0){tq.setFromAxisAngle(j.ax,G[j.f][j.i]*w*Math.PI/180);q.multiply(tq);}j.post.copy(q);}}};
+  const rig={palm,apply(kind,w){const G=GRIP[kind];for(const j of joints){const q=j.b.quaternion;if(q.equals(j.post))q.copy(j.pre);j.pre.copy(q);if(w>0&&kind==='fist'&&j.fist)q.slerp(j.fist,w);else if(w>0){tq.setFromAxisAngle(j.ax,G[j.f][j.i]*w*Math.PI/180);q.multiply(tq);}j.post.copy(q);}}};
+  // where the middle of the closed fingers is, measured on this hand, since hands differ in shape. Then the hand is opened again.
+  const hollow=kind=>{rig.apply(kind,1);m.updateMatrixWorld(true);const c=V();let n=0;for(const f of['index','middle','ring','pinky'])if(F[f])for(const b of F[f]){c.add(loc(b));n++;}rig.apply(kind,0);m.updateMatrixWorld(true);return c.divideScalar(n);};
+  palm.knife.at.copy(hollow('fist'));
+  {const c=hollow('ball');palm.ball.at.copy(fd).multiplyScalar(Math.min(c.dot(fd),kd*.85)).addScaledVector(ac,c.dot(ac)).addScaledVector(pn,kd*.2+.03);}
+  return rig;
 }
 // Holograms are see-through: HOLO_CLEAR.face is how solid the surfaces facing the camera are, HOLO_CLEAR.edge the outline (0 invisible, 1 solid).
 // glow brightens their colour so dark ones still show up (1 = unchanged).
@@ -1364,11 +1371,11 @@ function buildModel(h){
   // The clips from the model maker leave the fingers almost straight, so the curl is added after the mixer each frame.
   const gripR=hand&&flip&&(!h.unarmed||h.bare)?handRig(m,hand,'right'):null,lh=gripR?findBone(m,/left.?hand$/i):null,gripL=lh?handRig(m,lh,'left'):null;
   if(hand&&!empty&&!mounted){g.updateMatrixWorld(true);const ws=hand.getWorldScale(new THREE.Vector3()).x||1,fix=new THREE.Group(),hold=new THREE.Group();fix.scale.setScalar(1/ws);fix.add(hold);hand.add(fix);held=fix;
-    const seat=(to,palm,w)=>{const p=w==='grenade'?palm.ball:isBlade(w)?palm.blade:palm;to.position.copy(p.at);to.quaternion.copy(p.q);const k=new THREE.Group();k.position.y=.62;to.add(k);weaponMesh(k,w,bas(0x4fe0ff),-.62);};
+    const seat=(to,palm,w)=>{const own=w==='grenade'?palm.ball:w==='knives'?palm.knife:null,p=own||(isBlade(w)?palm.blade:palm);to.position.copy(p.at);to.quaternion.copy(p.q);const k=new THREE.Group();k.position.set(0,.62,own?-.03:0);to.add(k);weaponMesh(k,w,bas(0x4fe0ff),-.62);};
     if(gripR){seat(hold,gripR.palm,h.weapon||'pistol');
       if(gripL&&isPair(h.weapon)){const f2=new THREE.Group(),h2=new THREE.Group();f2.scale.setScalar(1/(lh.getWorldScale(new THREE.Vector3()).x||1));f2.add(h2);lh.add(f2);seat(h2,gripL.palm,h.weapon);held2=f2;}
-      // a grenade for the throw: it is in the hand from the wind-up until it is let go
-      if(WEAPON_MODEL.grenade){const f3=new THREE.Group(),h3=new THREE.Group();f3.scale.setScalar(1/ws);f3.add(h3);hand.add(f3);seat(h3,gripR.palm,'grenade');f3.visible=false;nade=f3;}}
+      // a grenade for the throw: it is in the hand from the wind-up until it is let go. In the air it is drawn larger, to be seen from above
+      if(WEAPON_MODEL.grenade){const f3=new THREE.Group(),h3=new THREE.Group();f3.scale.setScalar(1/ws);f3.add(h3);hand.add(f3);seat(h3,gripR.palm,'grenade');h3.scale.setScalar(.75);f3.visible=false;nade=f3;}}
     else{if(flip)fix.rotation.x=Math.PI;hold.position.y=.62;weaponMesh(hold,h.weapon||'pistol',bas(0x4fe0ff),-.7);}}
   const mixer=new THREE.AnimationMixer(m),C=c.clips,acts=new Map(),act=clip=>acts.get(clip)||(acts.set(clip,mixer.clipAction(clip)),acts.get(clip));
   const find=name=>{for(const k of ANIM_FALL[name]||[name])if(C[k])return C[k];return null;};
@@ -1417,7 +1424,7 @@ function buildModel(h){
     const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;
     if(nade)nade.visible=lob&&now.time<now.getClip().duration*THROW.at;
     if(gripR&&(fists||empty||mounted)){gripR.apply('fist',fists?1:.25);if(gripL)gripL.apply('fist',fists?1:.25);}
-    else if(gripR){gripR.apply(nade&&nade.visible?'ball':blade&&!lob?'saber':'hold',1);if(gripL){const on=pair||brace[doing]?1:0;wl+=(on-wl)*Math.min(1,dt*8);gripL.apply(blade?'saber':pair?'hold':'brace',pair?1:wl);}}
+    else if(gripR){gripR.apply(nade&&nade.visible?'ball':lob?'hold':blade?pair?'fist':'saber':'hold',1);if(gripL){const on=pair||brace[doing]?1:0;wl+=(on-wl)*Math.min(1,dt*8);gripL.apply(blade?pair?'fist':'saber':pair?'hold':'brace',pair?1:wl);}}
     const built=now&&now.getClip().built,shooting=now&&!isDown&&!built&&keyOf(now.getClip())==='attack_shoot';hw+=((shooting?1:0)-hw)*Math.min(1,dt*10);kick+=dt;
     const k=kick<RECOIL.at?0:kick<RECOIL.at+.04?(kick-RECOIL.at)/.04:Math.exp(-(kick-RECOIL.at-.04)/RECOIL.settle);
     if(hw<.01&&k<.01)return;
