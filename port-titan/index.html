@@ -1020,7 +1020,7 @@ Object.assign(FIGHT,{
 const PAIRS={ready_pistols:'gun',attack_pistols:'gun',ready_knives:'blade',attack_knives:'blade'};
 const TWIN={hips:[0,.05,.01],yaw:[-6,-4],lean:4,head:[0,0],grip:[0,0,0],aim:[0,0],lf:[.16,0,.14,10,0],rf:[-.17,0,-.14,-26,3],out:.45,lh:[.2,-.3,.72,-12,-4],rh:[-.2,-.3,.7,-12,4]};
 const LEVEL=Object.assign({},TWIN,{yaw:[-2,0],lean:5,lh:[.15,.05,.97,0,-3],rh:[-.15,.05,.97,0,3],out:.35});
-const KNIFE={hips:[0,.1,.02],yaw:[-22,-16],lean:14,head:[0,0],grip:[0,0,0],aim:[0,0],lf:[.16,0,.26,2,0],rf:[-.17,0,-.24,-44,14],out:.4,lh:[.2,-.12,.6,44,-12],rh:[-.29,-.22,.45,38,12]};
+const KNIFE={hips:[0,.1,.02],yaw:[-22,-16],lean:14,head:[0,0],grip:[0,0,0],aim:[0,0],lf:[.16,0,.26,2,0],rf:[-.17,0,-.24,-44,14],out:.4,lh:[.24,-.4,.62,44,-12],rh:[-.3,-.5,.5,38,12]};
 // Long guns: the stock at the right shoulder, the left hand under the barrel, LONG.fore ahead of the grip and LONG.up above it, in metres.
 const LONG={fore:.32,up:.07,clips:{ready_rifle:1,attack_rifle:1,attack_burst:1}};
 const SIGHT=Object.assign({},AIMING,{yaw:[-34,-26],lean:6,head:[-4,2],grip:[-.2,-.04,.62],aim:[0,2],rf:[-.17,0,-.2,-46,5],out:.45});
@@ -1044,7 +1044,7 @@ Object.assign(FIGHT,{
     [.55,{yaw:[2,9],lean:2,head:[0,-1],lh:[.17,.15,.84,20,-4],rh:[-.15,.05,.97,0,3]}],
     [.68,{yaw:[-1,3],lh:[.15,.08,.94,6,-3]}],
     [.85,LEVEL],[1.3,LEVEL]]},
-  ready_knives:{len:1.6,loop:true,keys:[[0,KNIFE],[.8,{hips:[.012,.125,.02],lean:16,lh:[.21,-.09,.62,48,-15],rh:[-.3,-.19,.47,42,15]}],[1.6,KNIFE]]},
+  ready_knives:{len:1.6,loop:true,keys:[[0,KNIFE],[.8,{hips:[.012,.125,.02],lean:16,lh:[.25,-.37,.64,48,-15],rh:[-.31,-.47,.52,42,15]}],[1.6,KNIFE]]},
   attack_knives:{len:1.2,hit:.3,hits:[.3,.58],keys:[[0,KNIFE],
     [.15,{hips:[-.01,.08,0],yaw:[-34,-44],lean:7,lf:[.16,.04,.32,2,0],lh:[.2,-.02,.55,50,-30],rh:[-.52,.24,.3,70,-25],out:.7}],
     [.3,{hips:[0,.12,.15],yaw:[4,14],lean:16,lf:[.16,0,.5,2,0],rf:[-.17,0,-.24,-34,28],lh:[.3,-.1,.4,55,-10],rh:[-.02,.02,.9,8,20],out:.5}],
@@ -1062,6 +1062,9 @@ Object.assign(FIGHT,{
     [1.15,GUARD]]}});
 // Where a handle runs through a closed fist: a share of the way from the wrist to the knuckles, and metres out of the palm, much the same on a big hand and a small one.
 const FISTFUL={along:.9,out:.024};
+// A knife leans further over than a saber. The blade follows the forearm: the wrist bends no more than bend and rolls no more than roll, in degrees,
+// from a handshake with a bent elbow, whatever the pose asks for.
+const KNIFE_RAKE=.9,WRIST={bend:14,roll:80};
 const SABER_RAKE=.7; // how far the blade leans from the line of the thumb toward the fingers
 // The palm of a rigged hand in its own axes: along the fingers, across to the index side, and out of the palm; reach is wrist to knuckles.
 function palmOf(hand,side,at){
@@ -1145,7 +1148,12 @@ function fightClips(sc,clips,female){
       else{
         // both fists on the handle, the left one below. The palms face each other across it, turned a little to keep the wrists straight.
         at=grip.clone().addScaledVector(aim,s==='left'&&!pair?-H.wide*1.45:0);let fore=at.clone().sub(pos.get(ua)).normalize();
-        for(let i=0;i<5;i++){hq=turn(bent('across',SABER_RAKE),H.fd,aim,fore.clone().multiplyScalar(.35).add(V().crossVectors(X,aim)));limb(s+'arm',s+'forearm',s+'hand',at.clone().sub(palmAt(hq)),pole,Z);fore.lerp(pos.get(hand).clone().sub(pos.get(B[s+'forearm'])).normalize(),.6).normalize();}}
+        for(let i=0;i<(pair?10:5);i++){hq=turn(bent('across',pair?KNIFE_RAKE:SABER_RAKE),H.fd,aim,pair?fore:fore.clone().multiplyScalar(.35).add(V().crossVectors(X,aim)));
+          if(pair){const fd=H.fd.clone().applyQuaternion(hq),off=fd.angleTo(fore),max=WRIST.bend*rad;if(off>max)hq.premultiply(Q().slerp(Q().setFromUnitVectors(fd,fore),1-max/off));
+            const flat=v=>v.addScaledVector(fore,-v.dot(fore)).normalize(),el=pos.get(B[s+'forearm']);
+            if(i&&el){const u=flat(pos.get(ua).clone().sub(el)),a=flat(H.ac.clone().applyQuaternion(hq)),lim=WRIST.roll*rad;let t=-m*Math.atan2(V().crossVectors(u,a).dot(fore),u.dot(a));if(t<-1.75)t+=Math.PI*2; // far round is past palm down, not palm up
+              hq.premultiply(Q().setFromAxisAngle(fore,-m*(clamp(t,-lim,lim)-t)));}}
+          limb(s+'arm',s+'forearm',s+'hand',at.clone().sub(palmAt(hq)),pole,Z);fore.lerp(pos.get(hand).clone().sub(pos.get(B[s+'forearm'])).normalize(),.6).normalize();}}
       // half of the wrist's twist is taken by the forearm, as in a real arm
       const fb=B[s+'forearm'],fq=W.get(fb),ax=pos.get(hand).clone().sub(pos.get(fb)).normalize(),d=hq.clone().multiply(R.get(hand).clone().invert()).multiply(fq.clone().multiply(R.get(fb).clone().invert()).invert()),tw=2*Math.atan2(V(d.x,d.y,d.z).dot(ax),d.w),t=Math.atan2(Math.sin(tw),Math.cos(tw));
       set(fb,Q().setFromAxisAngle(ax,t*.5).multiply(fq));by(hand,hq.multiply(R.get(hand).clone().invert()));}
@@ -1297,10 +1305,10 @@ function gripAt(kd,fd,ac,pn){
   q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-GUN_RAKE));
   const palm={kd,fd,pn,at:fd.clone().multiplyScalar(kd*.62).addScaledVector(pn,kd*.25).addScaledVector(ac,-.055),q};
   // a saber lies across the palm instead, out past the thumb, with the fingers closed round its handle
-  const by=ac.clone().multiplyScalar(-Math.cos(SABER_RAKE)).addScaledVector(fd,-Math.sin(SABER_RAKE)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize(),bx=V().crossVectors(by,bz);
-  palm.blade={at:fd.clone().multiplyScalar(kd*FISTFUL.along).addScaledVector(pn,FISTFUL.out),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx,by,bz))};
+  const across=rake=>{const by=ac.clone().multiplyScalar(-Math.cos(rake)).addScaledVector(fd,-Math.sin(rake)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(by,bz),by,bz));};
+  palm.blade={at:fd.clone().multiplyScalar(kd*FISTFUL.along).addScaledVector(pn,FISTFUL.out),q:across(SABER_RAKE)};
   // a knife sits deep in the closed fist, in the hollow the fingers leave
-  palm.knife={at:fd.clone().multiplyScalar(kd*.8).addScaledVector(pn,kd*.42),q:palm.blade.q};
+  palm.knife={at:fd.clone().multiplyScalar(kd*.8).addScaledVector(pn,kd*.42),q:across(KNIFE_RAKE)};
   // a grenade stands upright in the hand like a can, its top at the index side, with the fingers and thumb round it
   palm.ball={at:fd.clone().multiplyScalar(kd*.95).addScaledVector(pn,kd*.2+.03),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(gz.clone().negate(),fd),gz.clone().negate(),fd))};
   return palm;
