@@ -8505,7 +8505,8 @@
         "weave",
         "potion",
         "pistols",
-        "machinegun"
+        "machinegun",
+        "shotgun"
        ]
       }
      ],
@@ -8524,7 +8525,8 @@
         "weave",
         "potion",
         "pistols",
-        "machinegun"
+        "machinegun",
+        "shotgun"
        ]
       }
      ],
@@ -10344,7 +10346,8 @@
         "heavy",
         "harness",
         "potion",
-        "machinegun"
+        "machinegun",
+        "shotgun"
        ]
       }
      ],
@@ -10364,7 +10367,8 @@
         "heavy",
         "harness",
         "potion",
-        "machinegun"
+        "machinegun",
+        "shotgun"
        ]
       }
      ],
@@ -14180,7 +14184,8 @@
         "weave",
         "grenade",
         "potion",
-        "machinegun"
+        "machinegun",
+        "shotgun"
        ]
       }
      ],
@@ -14199,7 +14204,8 @@
         "weave",
         "grenade",
         "potion",
-        "machinegun"
+        "machinegun",
+        "shotgun"
        ]
       }
      ],
