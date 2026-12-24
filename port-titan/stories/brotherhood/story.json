@@ -567,6 +567,20 @@
    "race": "uranian",
    "gender": "f",
    "figure": 9
+  },
+  {
+   "id": "canyon",
+   "name": "Dessa Quill",
+   "race": "martian",
+   "gender": "f",
+   "figure": 4
+  },
+  {
+   "id": "triplet",
+   "name": "Calder triplet",
+   "race": "martian",
+   "gender": "m",
+   "figure": 4
   }
  ],
  "chapters": [
@@ -5978,6 +5992,215 @@
      },
      "view": "neptune",
      "locked": true
+    },
+    {
+     "id": "redwell",
+     "name": "Red Well pumping station",
+     "desc": "",
+     "view": "mars",
+     "locked": true,
+     "height": 5,
+     "traffic": false,
+     "grid": [
+      "#########################",
+      "#x..........#..........x#",
+      "#....r......#.....r.....#",
+      "#..####..#.....#..####..#",
+      "#..#.....#.....#.....#..#",
+      "#.....b.....b.....b.....#",
+      "###...................###",
+      "#x..r....t..E..t....r..x#",
+      "###.........S.........###",
+      "#.....b.....b.....b.....#",
+      "#..#.....#.....#.....#..#",
+      "#..####..#..+..#..####..#",
+      "#.......................#",
+      "#########################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 0
+      },
+      "x": {
+       "kind": "mark",
+       "note": "The animals come in here"
+      },
+      "E": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "engine",
+       "dir": 2,
+       "name": "The well pump"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Water tanks"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "barrier",
+       "dir": 2,
+       "name": "AUTHORISED WELLS ONLY"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2,
+       "name": "Fallen rock"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      }
+     }
+    },
+    {
+     "id": "junodeep",
+     "name": "Juno Deep",
+     "desc": "",
+     "view": "mine",
+     "locked": true,
+     "height": 5,
+     "traffic": false,
+     "grid": [
+      "#######################",
+      "#x,,,#############,,,x#",
+      "#,,,,,,,#####,,,,,,,,,#",
+      "#,r##,,,,###,,,,##,r,,#",
+      "#,,##,c,,,,,,,c,##,,,,#",
+      "#####,,,b,,,b,,,#######",
+      "#####,,,,,,,,,,,#######",
+      "#,,,,,,b,,D,,b,,,,,,,,#",
+      "#,,r,,,,,,,,,,,,,,,r,,#",
+      "#,,,##,,,,S,,,,##,,,,,#",
+      "#x,,###,g,,,+,###,,,,x#",
+      "#######################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 0
+      },
+      "x": {
+       "kind": "mark",
+       "note": "The hired guns come in here"
+      },
+      "D": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "borer",
+       "dir": 2,
+       "name": "The co-op's drill"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crystals",
+       "dir": 2,
+       "name": "Raw ore"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "barrier",
+       "dir": 2,
+       "name": "OUR ROCK"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2,
+       "name": "Fallen rock"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cart",
+       "dir": 1,
+       "name": "An ore cart"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      }
+     }
+    },
+    {
+     "id": "underice",
+     "name": "Europa, under the ice",
+     "desc": "",
+     "view": "neptune",
+     "locked": true,
+     "height": 5,
+     "traffic": false,
+     "grid": [
+      "#####################",
+      "#x.....#.....#.....x#",
+      "#......#.....#......#",
+      "#..##.....f.....##..#",
+      "#..##...........##..#",
+      "#.......b...b.......#",
+      "###...............###",
+      "###.......H.......###",
+      "#.......b...b.......#",
+      "#..##.....S.....##..#",
+      "#..##...........##..#",
+      "#......g.....+......#",
+      "#x.....#.....#.....x#",
+      "#####################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 0
+      },
+      "x": {
+       "kind": "mark",
+       "note": "The machines come in here"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drive",
+       "dir": 2,
+       "name": "The heat plant"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Fuel for the heat plant"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Cargo for the ice"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Diving gear"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      }
+     }
     }
    ],
    "events": [
@@ -9049,6 +9272,111 @@
      },
      "do": [
       {
+       "t": "flag",
+       "name": "goRedWell",
+       "value": false,
+       "ifFlag": "marsCall",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "choice",
+       "title": "Red Well",
+       "text": "A car with one headlight is waiting at the bottom of the ramp. The driver has a bandage round one hand and a broom in the other.\n\n\"Red Well,\" she says. \"It's ten minutes. It's getting worse.\"",
+       "options": [
+        {
+         "label": "Go to the pumping station",
+         "flag": "goRedWell"
+        },
+        {
+         "label": "Not now",
+         "flag": ""
+        }
+       ],
+       "ifFlag": "marsCall",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. The roof ladder only holds one, so the rest of you are up there with me. I've got lamps.\"",
+       "button": "Pick somebody",
+       "ifFlag": "goRedWell"
+      },
+      {
+       "t": "defend",
+       "ifFlag": "goRedWell",
+       "flag": "redWellHeld",
+       "floor": "redwell",
+       "title": "One of you stays by the pump",
+       "text": "A locker by the pump has what the last shift left behind.",
+       "guard": "E",
+       "from": "x",
+       "health": 260,
+       "lend": [
+        "pistols",
+        "knives"
+       ],
+       "reward": 80,
+       "waves": [
+        [
+         "dog",
+         "dog",
+         "dog"
+        ],
+        [
+         "mole",
+         "dog",
+         "dog",
+         "mole",
+         "dog",
+         "dog"
+        ],
+        [
+         "dog",
+         "mole",
+         "dog",
+         "rabbit",
+         "mole",
+         "dog",
+         "rabbit",
+         "mole",
+         "dog"
+        ]
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "It gets quiet, all but the pump. One last dog sits in the gate, looks at you, and thinks better of it.\n\n\"I'll move the pump to rubber feet,\" says the driver. \"I've been asking for rubber feet for six years.\" She pays you out of a tin marked TEA. In the city, people who never look up from their buns look up when you go past.",
+       "ifFlag": "redWellHeld",
+       "ifNot": "goRedWellPaid",
+       "button": "Back to work"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 4,
+       "ifFlag": "redWellHeld",
+       "ifNot": "goRedWellPaid"
+      },
+      {
+       "t": "flag",
+       "name": "goRedWellPaid",
+       "ifFlag": "redWellHeld"
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "The pump coughs and stops. \"It'll start again,\" says the driver. \"It always does. That's the trouble.\" She looks at the holes in the yard. \"Come back if you get a minute. We'll be here. With the broom.\"",
+       "ifFlag": "goRedWell",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "flag",
+       "name": "goRedWell",
+       "value": false
+      },
+      {
        "t": "say",
        "title": "Mars",
        "text": "Red dust, a glass roof, and nine thousand people shouting. The whole city is built round one square of canvas.\n\nOn Mars, if you have an argument with your neighbour, you have it in public. There's a ring for it. Afterwards the loser buys dinner. They haven't had a war here in two hundred years."
@@ -9071,6 +9399,111 @@
       ]
      },
      "do": [
+      {
+       "t": "flag",
+       "name": "goRedWell",
+       "value": false,
+       "ifFlag": "marsCall",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "choice",
+       "title": "Red Well",
+       "text": "A car with one headlight is waiting at the bottom of the ramp. The driver has a bandage round one hand and a broom in the other.\n\n\"Red Well,\" she says. \"It's ten minutes. It's getting worse.\"",
+       "options": [
+        {
+         "label": "Go to the pumping station",
+         "flag": "goRedWell"
+        },
+        {
+         "label": "Not now",
+         "flag": ""
+        }
+       ],
+       "ifFlag": "marsCall",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. The roof ladder only holds one, so the rest of you are up there with me. I've got lamps.\"",
+       "button": "Pick somebody",
+       "ifFlag": "goRedWell"
+      },
+      {
+       "t": "defend",
+       "ifFlag": "goRedWell",
+       "flag": "redWellHeld",
+       "floor": "redwell",
+       "title": "One of you stays by the pump",
+       "text": "A locker by the pump has what the last shift left behind.",
+       "guard": "E",
+       "from": "x",
+       "health": 260,
+       "lend": [
+        "pistols",
+        "knives"
+       ],
+       "reward": 80,
+       "waves": [
+        [
+         "dog",
+         "dog",
+         "dog"
+        ],
+        [
+         "mole",
+         "dog",
+         "dog",
+         "mole",
+         "dog",
+         "dog"
+        ],
+        [
+         "dog",
+         "mole",
+         "dog",
+         "rabbit",
+         "mole",
+         "dog",
+         "rabbit",
+         "mole",
+         "dog"
+        ]
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "It gets quiet, all but the pump. One last dog sits in the gate, looks at you, and thinks better of it.\n\n\"I'll move the pump to rubber feet,\" says the driver. \"I've been asking for rubber feet for six years.\" She pays you out of a tin marked TEA. In the city, people who never look up from their buns look up when you go past.",
+       "ifFlag": "redWellHeld",
+       "ifNot": "goRedWellPaid",
+       "button": "Back to work"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 4,
+       "ifFlag": "redWellHeld",
+       "ifNot": "goRedWellPaid"
+      },
+      {
+       "t": "flag",
+       "name": "goRedWellPaid",
+       "ifFlag": "redWellHeld"
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "The pump coughs and stops. \"It'll start again,\" says the driver. \"It always does. That's the trouble.\" She looks at the holes in the yard. \"Come back if you get a minute. We'll be here. With the broom.\"",
+       "ifFlag": "goRedWell",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "flag",
+       "name": "goRedWell",
+       "value": false
+      },
       {
        "t": "goto",
        "floor": "ring"
@@ -9360,7 +9793,7 @@
       {
        "t": "say",
        "title": "The clerk at the ropes",
-       "text": "A clerk in a waistcoat runs one finger down a very long list. Behind him, in the ring, somebody is kicked in the ribs.\n\n\"Here you are,\" he says. \"Three rounds. No weapons. No biting, which I'll be saying to the dogs as well.\" He blows a whistle. The two in the ring stop at once, bow, and go off arm in arm to find a bun. He lifts the barrier.\n\n\"Next!\"",
+       "text": "A clerk in a waistcoat runs one finger down a very long list. Behind him, in the ring, somebody is kicked in the ribs.\n\n\"Here you are,\" he says. \"Three rounds. One of you at a time, against one of them. Fists and feet. No weapons, no biting. You'd be surprised how often I have to say that.\" He blows a whistle. The two in the ring stop at once, bow, and go off arm in arm to find a bun. He lifts the barrier.\n\n\"Next!\"",
        "button": "Go in"
       },
       {
@@ -9612,24 +10045,23 @@
       {
        "t": "say",
        "title": "Round one",
-       "text": "The noise stops all at once.\n\n\"No weapons, no grudges, and the loser buys!\" bellows the announcer. \"Round one! They came down from the canyon last winter, and nobody has been able to tell them to go home!\"\n\nA gate goes up on the far side. It isn't people who come out.",
-       "button": "Hands up"
+       "text": "The noise stops all at once.\n\n\"No weapons, no grudges, one against one, and the loser buys!\" bellows the announcer. \"Round one! She came down from the canyon last winter, and nobody has been able to tell her to go home! Dessa Quill!\"\n\nA gate goes up on the far side. The woman who comes out isn't big. The front row moves its drinks back anyway.",
+       "button": "Pick somebody"
       },
       {
-       "t": "fight",
-       "title": "Round one: canyon dogs",
-       "group": [
-        "dog",
-        "dog",
-        "dog"
-       ],
+       "t": "duel",
+       "at": "z",
        "fists": true,
-       "allies": []
+       "title": "Round one: Dessa Quill",
+       "text": "She bounces on her toes and beats her fists together. The clerk holds up one finger. \"One,\" he says. \"Just the one.\"",
+       "foe": "brawler",
+       "who": "canyon",
+       "health": 130
       },
       {
        "t": "say",
        "title": "Between rounds",
-       "text": "The dogs sit down, all three together, and hold up their paws. The crowd goes mad. It turns out that they do it every week.\n\nOld Marrow climbs through the ropes with a bucket and a sponge. He doesn't say anything. He doesn't need to. The sponge says it.",
+       "text": "Dessa Quill sits down on the canvas and laughs until she has to hold her ribs. \"Oh, that was good,\" she says. \"Same time next week?\" The crowd goes mad.\n\nOld Marrow climbs through the ropes with a bucket and a sponge. He doesn't say anything. He doesn't need to. The sponge says it.",
        "button": "Breathe"
       },
       {
@@ -9655,24 +10087,23 @@
       {
        "t": "say",
        "title": "Round two",
-       "text": "\"Round two!\" bellows the announcer. \"You know them! You can't tell them apart! Neither can their mother! The Calder triplets!\"\n\nThree very large cousins come through the ropes, one after another. It is like watching the same man arrive three times.",
-       "button": "Hands up"
+       "text": "\"Round two!\" bellows the announcer. \"You know them! You can't tell them apart! Neither can their mother! One of the Calder triplets!\"\n\nOne very large cousin comes through the ropes. Two more just like him stay outside and hold his towel. They tossed a coin for it, and you can see from their faces that he won.",
+       "button": "Pick somebody"
       },
       {
-       "t": "fight",
-       "title": "Round two: the Calder triplets",
-       "group": [
-        "brawler",
-        "brawler",
-        "brawler"
-       ],
+       "t": "duel",
+       "at": "z",
        "fists": true,
-       "allies": []
+       "title": "Round two: a Calder triplet",
+       "text": "\"Take your time,\" says the triplet politely. \"I'm not going anywhere.\" It looks as if nobody could make him.",
+       "foe": "brawler",
+       "who": "triplet",
+       "health": 190
       },
       {
        "t": "say",
        "title": "Between rounds",
-       "text": "One triplet is asleep. One is looking for a tooth. The third helps you to your corner, and says that it was lovely to meet you.\n\nOld Marrow looks into your eyes, one after another, and holds up some fingers. \"Three,\" you say. He nods. He puts down the bucket, and for the first time he grins.",
+       "text": "The triplet is asleep. One of his brothers is looking for a tooth. The other helps you to your corner, and says that it was lovely to meet you.\n\nOld Marrow looks into your eyes, one after another, and holds up some fingers. \"Three,\" you say. He nods. He puts down the bucket, and for the first time he grins.",
        "button": "Once more"
       },
       {
@@ -9698,19 +10129,19 @@
       {
        "t": "say",
        "title": "Round three",
-       "text": "Nobody shouts this time. Rusk Calder ducks under the ropes, taking his time, and one of the triplets comes with him, because the rules allow a cousin and this one has woken up.\n\n\"You wanted to talk,\" says Rusk Calder, and puts up his hands. \"So talk.\"",
-       "button": "Hands up",
+       "text": "Nobody shouts this time. One of the triplets has a foot on the ropes already, because the rules allow a cousin. Rusk Calder shakes his head at him, and ducks under them alone, taking his time.\n\n\"You wanted to talk,\" he says, and puts up his hands. \"So talk. One of you.\"",
+       "button": "Pick somebody",
        "picture": "mars"
       },
       {
-       "t": "fight",
-       "title": "Round three: Rusk Calder",
-       "group": [
-        "captain-martian",
-        "brawler"
-       ],
+       "t": "duel",
+       "at": "z",
        "fists": true,
-       "allies": []
+       "title": "Round three: Rusk Calder",
+       "text": "Rusk Calder waits in the middle with his hands up. He has never lost in front of his own people.",
+       "foe": "captain-martian",
+       "who": "rival",
+       "health": 250
       },
       {
        "t": "choice",
@@ -11520,6 +11951,435 @@
       }
      ],
      "floor": "lower"
+    },
+    {
+     "when": "fly",
+     "once": true,
+     "ifNot": "junoCall",
+     "do": [
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "title": "A distress call",
+       "text": "The radio wakes up before you have cleared the docking ring.\n\n\"...any ship, any ship. This is Juno Deep. We're a co-op, there's eleven of us. We said no to a man who wanted to buy the rock, and now there are men here with guns, and they're going for the drill. If the drill stops, so does our air. Any ship. Please.\"\n\nIt isn't your job. The trail won't get colder in an hour. Juno is in the belt, if you want to go.",
+       "button": "Mark it on the chart"
+      },
+      {
+       "t": "flag",
+       "name": "junoCall"
+      },
+      {
+       "t": "message",
+       "id": "junoCall",
+       "from": "Juno Deep",
+       "subject": "Distress call",
+       "quiet": true,
+       "text": "To any ship. We are eleven miners on Juno, an asteroid out in the belt, between Mars and Jupiter. Somebody wants our rock and has sent men with guns to stop our drill. Land on Juno if you can help. We can pay a little.\n\nTamsin Orr, for the co-op"
+      }
+     ],
+     "ifFlag": "gotTrail"
+    },
+    {
+     "when": "fly",
+     "once": true,
+     "ifNot": "marsCall",
+     "do": [
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "title": "Another distress call",
+       "text": "\"Is this the ship with the detectives in it?\" says the radio. \"This is Red Well. Mars. We pump water for half the city.\n\n\"We've got moles. Big ones. The pump shakes the ground and they come up to make it stop, and the canyon dogs come in through the holes behind them. The night shift is two people and a broom.\"\n\nSomething howls. \"One person and a broom,\" says the radio.",
+       "button": "Mark it on the chart"
+      },
+      {
+       "t": "flag",
+       "name": "marsCall"
+      },
+      {
+       "t": "message",
+       "id": "marsCall",
+       "from": "Red Well",
+       "subject": "Distress call",
+       "quiet": true,
+       "text": "To the ship that is asking questions about the Chairman. This is the pumping station at Red Well, on Mars. Something is coming up out of the ground, and it does not like the noise the pump makes. Half the city drinks from this well. Land on Mars and we will send a car.\n\nThe night shift"
+      }
+     ],
+     "ifFlag": "junoCall",
+     "ifValue": {
+      "clues": [
+       "some",
+       "all"
+      ]
+     }
+    },
+    {
+     "when": "fly",
+     "once": true,
+     "ifNot": "europaCall",
+     "do": [
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "say",
+       "title": "One more distress call",
+       "text": "\"Europa here,\" says the radio, very calmly. \"Under-ice Dock. We loaded some new software last night. It was free. I'd like to say something about that, but there are children listening.\n\n\"The loading machines are taking our heat plant to pieces. Without it the ice closes over the dock, with sixty of us below it. We'd be glad of anybody who can shoot.\"\n\nEuropa goes round Jupiter.",
+       "button": "Mark it on the chart"
+      },
+      {
+       "t": "flag",
+       "name": "europaCall"
+      },
+      {
+       "t": "message",
+       "id": "europaCall",
+       "from": "Under-ice Dock",
+       "subject": "Distress call",
+       "quiet": true,
+       "text": "This is the Under-ice Dock on Europa, the moon of Jupiter. Our loading machines have stopped listening to us. They are taking the heat plant apart. When it stops, the ice closes, and we are under it. Please land on Europa.\n\nThe harbourmaster"
+      }
+     ],
+     "ifFlag": "marsCall",
+     "ifValue": {
+      "clues": [
+       "some",
+       "all"
+      ]
+     }
+    },
+    {
+     "when": "land",
+     "key": "juno",
+     "ifFlag": "junoCall",
+     "ifNot": "junoHeld",
+     "do": [
+      {
+       "t": "flag",
+       "name": "goJuno",
+       "value": false
+      },
+      {
+       "t": "choice",
+       "title": "Juno Deep",
+       "text": "Two ships with no names on them are parked on the rock beside the mine. Somebody has painted over the numbers in a hurry.\n\nA light blinks at the pit head, on and off, on and off.",
+       "options": [
+        {
+         "label": "Go in and help",
+         "flag": "goJuno"
+        },
+        {
+         "label": "Not now",
+         "flag": ""
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Juno Deep",
+       "text": "Eleven people in dusty suits are behind an ore cart. The one in front has a wrench, and holds it like somebody who has never hit anything but a pipe.\n\n\"I'm Tamsin Orr,\" she says. \"The lift takes one. We'll get the others out through the top while you keep them off the drill. We've got a crate of guns that we took off a claim jumper. Take what you like.\"",
+       "button": "Pick somebody",
+       "ifFlag": "goJuno"
+      },
+      {
+       "t": "defend",
+       "ifFlag": "goJuno",
+       "flag": "junoHeld",
+       "floor": "junodeep",
+       "title": "One of you rides down",
+       "text": "The drill turns slowly in the lamplight. They will come from all four corners.",
+       "guard": "D",
+       "from": "x",
+       "health": 260,
+       "lend": [
+        "machinegun",
+        "sword"
+       ],
+       "reward": 90,
+       "waves": [
+        [
+         "drone",
+         "drone",
+         "trooper",
+         "trooper"
+        ],
+        [
+         "trooper",
+         "sentry",
+         "trooper",
+         "drone",
+         "trooper",
+         "sentry"
+        ],
+        [
+         "trooper",
+         "sentry",
+         "shock",
+         "trooper",
+         "enforcer",
+         "drone",
+         "trooper",
+         "marksman"
+        ]
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Juno Deep",
+       "text": "The two ships leave in such a hurry that one of them leaves its ladder behind.\n\nTamsin Orr puts her hand on the side of the drill, like you would with a horse. \"They'll try somewhere else now,\" she says. \"Somewhere with fewer friends.\" The hat goes round, and she won't hear a word about it. By tonight every miner in the belt will know the name of your ship.",
+       "ifFlag": "junoHeld",
+       "ifNot": "goJunoPaid",
+       "button": "Back to work"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 4,
+       "ifFlag": "junoHeld",
+       "ifNot": "goJunoPaid"
+      },
+      {
+       "t": "flag",
+       "name": "goJunoPaid",
+       "ifFlag": "junoHeld"
+      },
+      {
+       "t": "say",
+       "title": "Juno Deep",
+       "text": "Tamsin Orr gets you back up the lift. The drill has stopped, and people are carrying air bottles on their shoulders. \"We've got it going twice before,\" she says. \"Come back if you can. They will.\"",
+       "ifFlag": "goJuno",
+       "ifNot": "junoHeld"
+      },
+      {
+       "t": "flag",
+       "name": "goJuno",
+       "value": false
+      }
+     ]
+    },
+    {
+     "when": "land",
+     "key": "mars",
+     "ifFlag": "marsCall",
+     "ifNot": "redWellHeld",
+     "do": [
+      {
+       "t": "flag",
+       "name": "goRedWell",
+       "value": false
+      },
+      {
+       "t": "choice",
+       "title": "Red Well",
+       "text": "A car with one headlight is waiting at the bottom of the ramp. The driver has a bandage round one hand and a broom in the other.\n\n\"Red Well,\" she says. \"It's ten minutes. It's getting worse.\"",
+       "options": [
+        {
+         "label": "Go to the pumping station",
+         "flag": "goRedWell"
+        },
+        {
+         "label": "Not now",
+         "flag": ""
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. The roof ladder only holds one, so the rest of you are up there with me. I've got lamps.\"",
+       "button": "Pick somebody",
+       "ifFlag": "goRedWell"
+      },
+      {
+       "t": "defend",
+       "ifFlag": "goRedWell",
+       "flag": "redWellHeld",
+       "floor": "redwell",
+       "title": "One of you stays by the pump",
+       "text": "A locker by the pump has what the last shift left behind.",
+       "guard": "E",
+       "from": "x",
+       "health": 260,
+       "lend": [
+        "pistols",
+        "knives"
+       ],
+       "reward": 80,
+       "waves": [
+        [
+         "dog",
+         "dog",
+         "dog"
+        ],
+        [
+         "mole",
+         "dog",
+         "dog",
+         "mole",
+         "dog",
+         "dog"
+        ],
+        [
+         "dog",
+         "mole",
+         "dog",
+         "rabbit",
+         "mole",
+         "dog",
+         "rabbit",
+         "mole",
+         "dog"
+        ]
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "It gets quiet, all but the pump. One last dog sits in the gate, looks at you, and thinks better of it.\n\n\"I'll move the pump to rubber feet,\" says the driver. \"I've been asking for rubber feet for six years.\" She pays you out of a tin marked TEA. In the city, people who never look up from their buns look up when you go past.",
+       "ifFlag": "redWellHeld",
+       "ifNot": "goRedWellPaid",
+       "button": "Back to work"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 4,
+       "ifFlag": "redWellHeld",
+       "ifNot": "goRedWellPaid"
+      },
+      {
+       "t": "flag",
+       "name": "goRedWellPaid",
+       "ifFlag": "redWellHeld"
+      },
+      {
+       "t": "say",
+       "title": "Red Well",
+       "text": "The pump coughs and stops. \"It'll start again,\" says the driver. \"It always does. That's the trouble.\" She looks at the holes in the yard. \"Come back if you get a minute. We'll be here. With the broom.\"",
+       "ifFlag": "goRedWell",
+       "ifNot": "redWellHeld"
+      },
+      {
+       "t": "flag",
+       "name": "goRedWell",
+       "value": false
+      }
+     ]
+    },
+    {
+     "when": "land",
+     "key": "europa",
+     "ifFlag": "europaCall",
+     "ifNot": "europaHeld",
+     "do": [
+      {
+       "t": "flag",
+       "name": "goEuropa",
+       "value": false
+      },
+      {
+       "t": "choice",
+       "title": "Europa",
+       "text": "The dock is at the bottom of a shaft through nine kilometres of ice. The shaft is narrower than it is on the chart. While you watch, it gets narrower.",
+       "options": [
+        {
+         "label": "Go down and help",
+         "flag": "goEuropa"
+        },
+        {
+         "label": "Not now",
+         "flag": ""
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Europa",
+       "text": "The harbourmaster meets you in a coat over pyjamas. Behind him something very heavy pulls a pipe out of a wall.\n\n\"The heat plant is through there,\" he says. \"The door only opens far enough for one of you. I'll need the others to help me hold it. They won't stop when you ask them. I've asked.\"",
+       "button": "Pick somebody",
+       "ifFlag": "goEuropa"
+      },
+      {
+       "t": "defend",
+       "ifFlag": "goEuropa",
+       "flag": "europaHeld",
+       "floor": "underice",
+       "title": "One of you goes through the door",
+       "text": "The heat plant glows in the middle of the hall. You can hear them coming in all four corners.",
+       "guard": "H",
+       "from": "x",
+       "health": 280,
+       "lend": [
+        "plasma",
+        "machinegun"
+       ],
+       "reward": 110,
+       "waves": [
+        [
+         "drone",
+         "drone",
+         "drone",
+         "shock"
+        ],
+        [
+         "welder",
+         "drone",
+         "sentry",
+         "drone",
+         "shock",
+         "drone"
+        ],
+        [
+         "loader",
+         "drone",
+         "shock",
+         "sentry",
+         "welder",
+         "drone",
+         "breaker",
+         "drone"
+        ]
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Europa",
+       "text": "The last machine stops with one arm up, as if it had a question.\n\n\"There,\" says the harbourmaster. He hangs a sign on the control desk that says ASK FIRST. Above you the ice creaks, and opens, and the shaft is as wide as it is on the chart. Sixty people come to wave you off. Some of them have made a cake.",
+       "ifFlag": "europaHeld",
+       "ifNot": "goEuropaPaid",
+       "button": "Back to work"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 4,
+       "ifFlag": "europaHeld",
+       "ifNot": "goEuropaPaid"
+      },
+      {
+       "t": "flag",
+       "name": "goEuropaPaid",
+       "ifFlag": "europaHeld"
+      },
+      {
+       "t": "say",
+       "title": "Europa",
+       "text": "The heat plant goes dark, and the harbourmaster pulls you back through the door. \"There's a small one that will keep us going for a while,\" he says. \"A while isn't very long. Do come back.\"",
+       "ifFlag": "goEuropa",
+       "ifNot": "europaHeld"
+      },
+      {
+       "t": "flag",
+       "name": "goEuropa",
+       "value": false
+      }
+     ]
     }
    ]
   },

@@ -401,7 +401,7 @@ function stepFields(s){
     if(type==='system')return fPick(s,k,label,systems().map(y=>[y.id,y.name||y.id]));
     if(type==='value')return fPick(s,k,label,valueOpts());if(type==='how')return fPick(s,k,label,[['','Add the points'],['set','Set it to this many']]);
     if(type==='names')return fNames(s,k,label,'clue-one, clue-two');
-    if(type==='allies')return fAllies(s,label);if(type==='who')return fPick(s,k,label,castOpts());if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
+    if(type==='allies')return fAllies(s,label);if(type==='foe')return fPick(s,k,label,Object.entries(D.FOES));if(type==='who')return fPick(s,k,label,(s.t==='duel'?[['','Nobody in particular']]:[]).concat(castOpts()));if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
     if(type==='sound')return fPick(s,k,label,D.SOUNDS.map(x=>[x,x]));
     if(type==='opts'){const os=Array.isArray(s[k])?s[k]:(s[k]=[]);return h('div',{class:'f'},h('span',{},label),os.map((o,i)=>h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fText(o,'label','Answer '+(i+1))),h('div',{style:'flex:1;min-width:100px'},fText(o,'flag','Turns on flag')),h('div',{style:'flex:1;min-width:130px'},fPick(o,'skill','Skill it needs',[['','None'],...PTS.build(S.skillTrees).list.filter(x=>x.id!=='luck').map(x=>[x.id,x.name])],{re:1})),o.skill?h('div',{style:'width:90px'},fText(o,'rating','Points',{num:1})):null,sure('Delete',()=>{os.splice(i,1);dirty();render();}))).flatMap((row,i)=>(S.values||[]).length||os[i].add||os[i].ifValue?[h('div',{class:'sub'},row,fPoints(os[i]),fLevels(os[i]))]:[row]),
       h('div',{class:'row'},btn('Add an answer',()=>{os.push({label:'',flag:''});dirty();render();},'alt sm')));}
@@ -409,7 +409,7 @@ function stepFields(s){
 }
 function vEvent(){
   const w=E.when,steps=E.do||(E.do=[]),add={t:'say'};
-  const keyField=w==='start'?null:w==='land'?fPick(E,'key','Which world',worlds()):w==='enter'?fPick(E,'key','Which floor',floorOpts()):w==='read'?fText(E,'key','Message id',{ph:'the id given in the message step'}):fPick(E,'key',w==='terminal'?'Which wall terminal':w==='bump'?'Which object or door':w==='step'?'Which marked tile':'Which enemies',letters(E.floor));
+  const keyField=w==='start'||w==='fly'?null:w==='land'?fPick(E,'key','Which world',worlds()):w==='enter'?fPick(E,'key','Which floor',floorOpts()):w==='read'?fText(E,'key','Message id',{ph:'the id given in the message step'}):fPick(E,'key',w==='terminal'?'Which wall terminal':w==='bump'?'Which object or door':w==='step'?'Which marked tile':'Which enemies',letters(E.floor));
   view.replaceChildren(
     sect('When',fPick(E,'when','This event runs when',Object.entries(D.TRIGGERS),{re:1}),
       w==='bump'||w==='step'||w==='meet'||w==='win'||w==='terminal'?h('div',{class:'two'},fPick(E,'floor','On floor',[['','Any floor'],...floorOpts()],{re:1}),keyField):keyField,
@@ -455,13 +455,14 @@ function check(st){
       if(e.when==='land'){if(!wIds.includes(e.key))out.push(en+' points at a world that does not exist.');}
       else if(e.when==='enter'){if(!fIds.includes(e.key))out.push(en+' points at a floor that does not exist.');}
       else if(e.when==='read'){if(!e.key)out.push(en+' needs a message id.');}
-      else if(e.when!=='start'&&!all[e.key])out.push(en+' points at the letter "'+(e.key||'')+'", which is not in any legend.');
+      else if(e.when!=='start'&&e.when!=='fly'&&!all[e.key])out.push(en+' points at the letter "'+(e.key||'')+'", which is not in any legend.');
       if(e.floor&&!fIds.includes(e.floor))out.push(en+' is limited to a floor that does not exist.');
       if(!(e.do||[]).length)out.push(en+' has no steps.');
       (e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);
         if(!D.STEPS[s.t])out.push(sn+' has an unknown type.');
         if(s.t==='defend'){const on=s.floor?c.floors.filter(f=>f.id===s.floor):c.floors,there=l=>l&&on.some(f=>f.legend[l]&&f.grid.some(r=>r.includes(l)));if(!there(s.guard))out.push(sn+' protects a letter that is not on that floor.');if(!there(s.from))out.push(sn+' has enemies coming in on a letter that is not on that floor.');
           if(!(s.waves||[]).some(w=>(w||[]).length))out.push(sn+' has no enemies in any wave.');}
+        if(s.t==='duel'){if(!D.FOES[s.foe])out.push(sn+' has no opponent.');if(!c.floors.some(f=>(!s.floor||f.id===s.floor)&&(f.legend[s.at]||{}).kind==='mark'&&f.grid.some(r=>r.includes(s.at))))out.push(sn+' is round a letter that is not a marked tile on that floor.');}
         if((s.t==='fight'||s.t==='spawn')&&!(s.group||[]).length)out.push(sn+' has no enemies.');
         if((s.t==='spawn'&&!all[s.at])||(s.t==='remove'&&!all[s.key]))out.push(sn+' points at a letter that is not in any legend.');
         if(s.floor&&!fIds.includes(s.floor))out.push(sn+' points at a floor that does not exist.');
