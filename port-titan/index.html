@@ -216,8 +216,6 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 .card .naming{grid-column:1/-1}
 #loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}
 .paste select{padding:10px 8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit}
-.paste textarea,#menuOut{width:100%;height:84px;padding:8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#cfe8ff;-webkit-user-select:text;user-select:text;touch-action:auto;resize:none}
-#menuOut{width:min(320px,100%)}#menuOut[hidden]{display:none}
 .list h3{margin:10px 0 0;font-family:var(--display);font-size:18px}.list .note{margin:0}
 .note{font-size:14px;opacity:.85;min-height:1.2em}
 .stack{display:grid;gap:8px;width:min(320px,100%)}
@@ -238,7 +236,6 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 <div class="screen" id="loads" hidden>
   <h2>Saved games</h2>
   <div class="list" id="loadList"></div>
-  <div class="paste"><label for="loadText">Or paste a save that you copied as text</label><textarea id="loadText" spellcheck="false" autocomplete="off"></textarea><button class="mini" id="loadPaste">Load from text</button></div>
   <p class="note" id="loadMsg" role="status"></p>
   <button class="go alt" id="loadBack">Back</button>
 </div>
@@ -257,7 +254,6 @@ body.shipfight #bottom,body.shipfight #map{display:none}
   <div class="paste" id="teamAct" hidden><label for="teamActs">Start at</label><select id="teamActs"></select></div>
   <button class="go" id="teamNew">Create a new crew</button>
   <div class="list" id="teamList"></div>
-  <div class="paste"><label for="teamText">Or paste a crew that you copied as text</label><textarea id="teamText" spellcheck="false" autocomplete="off"></textarea><button class="mini" id="teamPaste">Add this crew</button></div>
   <p class="note" id="teamMsg" role="status"></p>
   <button class="go alt" id="teamBack">Back</button>
 </div>
@@ -346,11 +342,9 @@ body.viewer #hud{display:none}
     <button class="go" id="mSave">Save game</button>
     <form class="naming" id="saveAs" hidden><input id="saveAsName" maxlength="40" aria-label="A name for this save" placeholder="Name this save" autocomplete="off" enterkeyhint="done"><button class="mini">Save</button></form>
     <button class="go alt" id="mTeam">Save this crew</button>
-    <button class="go alt" id="mCopy">Copy save as text</button><button class="go alt" id="mCopyTeam">Copy crew as text</button>
     <button class="go alt" id="sndBtn">Sound on</button>
     <button class="go alt" id="mQuit">Quit to title</button><button class="go" id="mBack">Back to the game</button>
   </div>
-  <textarea id="menuOut" hidden readonly aria-label="Text to copy"></textarea>
 </div>
 <div class="screen mid" id="sheet" hidden>
   <div class="box">
@@ -2461,11 +2455,23 @@ async function aiTurn(u){focus(u);cur=u;ring.visible=true;ring.position.set(wx(u
 let holoCode=store('holo')||DEFAULT_CODE,holoWarned=false;
 const PRELUDE='const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z));const nearest=(list,from)=>list.slice().sort((a,b)=>dist(a,from)-dist(b,from))[0];const weakest=list=>list.slice().sort((a,b)=>a.hp-b.hp)[0];\n';
 const POSTLUDE='\n;onmessage=function(e){var r;try{r=turn(e.data.me,e.data.allies,e.data.foes,e.data.state);r=r==null?{do:"wait"}:JSON.parse(JSON.stringify(r));}catch(err){r={error:String(err&&err.message||err)};}postMessage(r);};';
-function runHolo(code,data,ms){
-  return new Promise(res=>{let w=null,done=false,t=0;const end=v=>{if(done)return;done=true;clearTimeout(t);try{if(w)w.terminate();}catch(e){}res(v);};
-    t=setTimeout(()=>end({error:'The program took too long to answer'}),ms||1500);
-    try{const url=URL.createObjectURL(new Blob([PRELUDE+code+POSTLUDE],{type:'text/javascript'}));w=new Worker(url);w.onmessage=e=>end(e.data);w.onerror=e=>{if(e.preventDefault)e.preventDefault();end({error:e.message||'The program has a syntax error'});};w.postMessage(data);setTimeout(()=>URL.revokeObjectURL(url),4000);}
-    catch(e){try{const f=new Function('data',PRELUDE+code+'\n;return turn(data.me,data.allies,data.foes,data.state);');const r=f(data);end(r==null?{do:'wait'}:JSON.parse(JSON.stringify(r)));}catch(er){end({error:String(er&&er.message||er)});}}});
+// A program can come from somebody else, with a crew or a save, so it never runs in the page itself. It runs in a worker inside a sandboxed frame,
+// which has an origin of its own and a policy that allows no connections: it cannot reach the saves, the stored game files or any other site.
+// If the browser cannot do that, the answer is an error, and the game plays the Holo's turn.
+const HOLO_FRAME=`<!DOCTYPE html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:"><script>
+let w=null;const stop=()=>{if(w)w.terminate();w=null;};
+onmessage=e=>{if(e.source!==parent)return;stop();const{id,code,data}=e.data;if(code==null)return;const say=r=>{stop();parent.postMessage({id,r},'*');};
+  try{const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));w=new Worker(url);w.onmessage=m=>say(m.data);w.onerror=x=>{x.preventDefault();say({error:x.message||'The program has a syntax error'});};w.postMessage(data);setTimeout(()=>URL.revokeObjectURL(url),4000);}
+  catch(x){say({error:'This browser cannot run Holo programs'});}};
+<\/script>`;
+let holoBox=null,holoRun=0;
+const holoFrame=()=>holoBox||(holoBox=new Promise(res=>{
+  const f=document.createElement('iframe'),t=setTimeout(()=>{f.remove();holoBox=null;res(null);},5000);f.setAttribute('sandbox','allow-scripts');f.hidden=true;f.title='Holo programs';f.srcdoc=HOLO_FRAME;f.onload=()=>{clearTimeout(t);res(f);};document.body.append(f);}));
+async function runHolo(code,data,ms){
+  const f=await holoFrame(),id=++holoRun;if(!f)return{error:'This browser cannot run Holo programs'};const box=f.contentWindow;
+  return new Promise(res=>{const end=v=>{clearTimeout(t);removeEventListener('message',hear);res(v);},hear=e=>{if(e.source===box&&e.data&&e.data.id===id)end(e.data.r);};
+    const t=setTimeout(()=>{box.postMessage({id},'*');end({error:'The program took too long to answer'});},ms||1500);
+    addEventListener('message',hear);box.postMessage({id,code:PRELUDE+code+POSTLUDE,data},'*');});
 }
 const viewOf=u=>({name:u.name,x:u.x,z:u.z,hp:u.hp,maxHp:u.max,range:u.rng,move:u.mov,armor:u.armor,weapon:u.bare?'fists':u.weapon||null,weapons:u.bare?[]:(u.weapons||[]).filter(Boolean)});
 async function holoTurn(u){
@@ -3086,7 +3092,7 @@ function showTitle(){
   dropLive();
   state='title';busy=false;document.body.classList.remove('game','combat','space','shipfight');for(const id of['over','win','story','sheet','port','shop','shipUI','landBtn','leaveBtn','menu','coder','skills'])$(id).hidden=true;$('labels').textContent='';$('fade').classList.remove('on');
   stageG.forEach(g=>{if(g)g.visible=false;});sRing.visible=false;sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
-  DB.all('saves').then(a=>{$('tNote').textContent=DB.ok?(a.length?a.length+(a.length===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Use Copy save as text in the menu to keep your game.';});
+  DB.all('saves').then(a=>{$('tNote').textContent=DB.ok?(a.length?a.length+(a.length===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Your game will be gone when you leave the page.';});
 }
 async function showLoads(){
   show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when);
@@ -3224,22 +3230,16 @@ $('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').o
 $('createBack').onclick=()=>{if(pending)showTeams(pending);else showTitle();};
 $('tEdit').onclick=()=>{$('edframe').src='editor.html';$('edwrap').hidden=false;};
 $('edClose').onclick=()=>{$('edwrap').hidden=true;$('edframe').removeAttribute('src');showTitle();};
-$('loadPaste').onclick=()=>{let g=null;try{g=JSON.parse($('loadText').value);}catch(e){}if(!g||g.kind!=='game'){$('loadMsg').textContent='That text is not a Port Titan save.';return;}$('loadText').value='';applySave(g);};
-$('teamPaste').onclick=async()=>{let t=null;try{t=JSON.parse($('teamText').value);}catch(e){}if(!t||t.kind!=='team'||!Array.isArray(t.members)||!t.members.length){$('teamMsg').textContent='That text is not a Port Titan crew.';return;}
-  t.id='t'+Date.now();t.when=Date.now();t.name=String(t.name||'Pasted crew').slice(0,40);await DB.put('teams',t);$('teamText').value='';showTeams(pending);};
 $('startBtn').onclick=async()=>{
   const members=draft.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined,pack:d.race==='martian'&&d.pack?d.pack:undefined,char:d.race==='martian'&&d.pack?d.char:undefined};});
   if($('keepTeam').checked)await DB.put('teams',teamRecord(members,1,0));if(pending)startStory(pending,members,null);else showStories();
 };
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
-function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=$('mCopy').disabled=!!site;$('menuOut').hidden=$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent='Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
+function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent='Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
 $('menuBtn').onclick=openMenu;$('mBack').onclick=()=>{$('menu').hidden=true;};
 $('mSave').onclick=()=>{const f=$('saveAs');f.hidden=!f.hidden;$('menuMsg').textContent=f.hidden?'':'Give the save a name, or leave it empty.';if(!f.hidden)$('saveAsName').focus();};
-$('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save. Use Copy save as text instead.';};
-$('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew. Use Copy crew as text instead.';};
-function copyOut(obj,what){const t=JSON.stringify(obj),o=$('menuOut');o.value=t;o.hidden=false;const done=ok=>{$('menuMsg').textContent=ok?what+' copied. Paste it somewhere safe.':'Select the text below and copy it.';if(!ok){o.focus();o.select();}};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}}
-$('mCopy').onclick=()=>copyOut(snapshot('g'+Date.now(),saveName()),'Save');
-$('mCopyTeam').onclick=()=>copyOut(teamRecord(wholeCrew(),plevel,xp),'Crew');
+$('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save.';};
+$('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew.';};
 $('mQuit').onclick=()=>{const q=$('mQuit');if(q.dataset.sure)showTitle();else{q.dataset.sure=1;q.textContent='Unsaved progress is lost. Quit?';}};
 const snd=$('sndBtn');snd.textContent=soundOn?'Sound on':'Sound off';snd.onclick=()=>{soundOn=!soundOn;store('snd',soundOn?'1':'0');snd.textContent=soundOn?'Sound on':'Sound off';initAudio();};
 const holdStops=[];

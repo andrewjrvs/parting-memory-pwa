@@ -341,3 +341,8 @@ Change on 2026-12-23: names for saves, and a refresh carries on.
 Change on 2026-12-23: dancers keep apart.
 - Two couples on one "dance" tile share one round, wide enough for two ball gowns. They reach 2.9 units from the middle of the tile, so leave a free
   tile between two dance tiles, and do not put a table right beside one.
+
+Change on 2026-12-23: Holo programs are sealed off, and saves and crews are no longer copied or pasted as text.
+- runHolo() runs a program in a worker inside a sandboxed frame (HOLO_FRAME). The frame has its own origin and allows no connections, so a program can
+  only answer with a move. Never run one in the page itself: a program can come with a crew or a save.
+- The menu's Copy save as text and Copy crew as text are gone, and so are the boxes to paste them. The story editor still copies and pastes stories.
