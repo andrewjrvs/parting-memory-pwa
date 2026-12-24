@@ -6466,7 +6466,8 @@
         "rifle",
         "weave",
         "potion",
-        "grenade"
+        "grenade",
+        "pistols"
        ]
       }
      ],
@@ -6484,7 +6485,8 @@
         "rifle",
         "weave",
         "potion",
-        "grenade"
+        "grenade",
+        "pistols"
        ]
       }
      ],
@@ -7531,7 +7533,10 @@
        "stock": [
         "saber",
         "pistol",
-        "weave"
+        "weave",
+        "sword",
+        "knives",
+        "pistols"
        ]
       }
      ],
@@ -7547,7 +7552,10 @@
        "stock": [
         "saber",
         "pistol",
-        "weave"
+        "weave",
+        "sword",
+        "knives",
+        "pistols"
        ]
       }
      ],
@@ -8272,7 +8280,9 @@
         "pistol",
         "rifle",
         "weave",
-        "potion"
+        "potion",
+        "pistols",
+        "machinegun"
        ]
       }
      ],
@@ -8289,7 +8299,9 @@
         "pistol",
         "rifle",
         "weave",
-        "potion"
+        "potion",
+        "pistols",
+        "machinegun"
        ]
       }
      ],
@@ -9083,7 +9095,9 @@
         "saber",
         "rifle",
         "launcher",
-        "potion"
+        "potion",
+        "sword",
+        "knives"
        ]
       }
      ],
@@ -9100,7 +9114,9 @@
         "saber",
         "rifle",
         "launcher",
-        "potion"
+        "potion",
+        "sword",
+        "knives"
        ]
       }
      ],
@@ -9896,7 +9912,8 @@
         "launcher",
         "heavy",
         "harness",
-        "potion"
+        "potion",
+        "machinegun"
        ]
       }
      ],
@@ -9915,7 +9932,8 @@
         "launcher",
         "heavy",
         "harness",
-        "potion"
+        "potion",
+        "machinegun"
        ]
       }
      ],
@@ -13301,7 +13319,8 @@
         "heavy",
         "weave",
         "grenade",
-        "potion"
+        "potion",
+        "machinegun"
        ]
       }
      ],
@@ -13319,7 +13338,8 @@
         "heavy",
         "weave",
         "grenade",
-        "potion"
+        "potion",
+        "machinegun"
        ]
       }
      ],

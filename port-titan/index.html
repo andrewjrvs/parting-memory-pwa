@@ -583,11 +583,17 @@ const RACES={
   holo:{label:'Holo',planet:'',mod:{wit:3,aim:1,vig:-2},armor:1,init:2,trait:'Hard light: 1 extra armor. Fights by itself, following your program. Pick a gender and one of four looks.',skin:0x4fe0ff,css:'#4fe0ff'}
 };
 const LOOKS=[{suit:0x3a6fd0,acc:0x4fe0ff,hair:0x2a1a10,css:'#3a6fd0'},{suit:0xb8442a,acc:0xffc04a,hair:0xd8c8a8,css:'#b8442a'},{suit:0x3f8a5a,acc:0xc8ff6a,hair:0x101018,css:'#3f8a5a'},{suit:0x6a4fb0,acc:0xff7ad0,hair:0xc83a2a,css:'#6a4fb0'}];
+// blade: a handle held across the palm. pair: one in each hand, drawn from this weapon model. hits: blows or shots in one attack, each rolled on its own.
+// kin: skills for that weapon count for this one too. crit is added to the wielder's own chance. moves: the clips in FIGHT it is held and used with.
 const WEAPONS={
   pistol:{name:'Blaster pistol',rng:4,dmg:[5,8],stat:'aim',note:'range 4'},
-  rifle:{name:'Pulse rifle',rng:7,dmg:[6,10],stat:'aim',note:'range 7'},
-  launcher:{name:'Grenade launcher',rng:6,dmg:[5,8],stat:'wit',aoe:true,cd:2,note:'range 6, blast, fires every other turn'},
-  saber:{name:'Arc saber',rng:1,dmg:[9,13],stat:'mig',note:'melee, heavy damage'},
+  rifle:{name:'Pulse rifle',rng:7,dmg:[6,10],stat:'aim',moves:['ready_rifle','attack_rifle'],note:'range 7'},
+  machinegun:{name:'Machine gun',rng:5,dmg:[2,5],stat:'aim',hits:3,kin:'rifle',moves:['ready_rifle','attack_burst'],note:'range 5, a burst of three shots'},
+  launcher:{name:'Grenade launcher',rng:6,dmg:[5,8],stat:'wit',aoe:true,cd:2,moves:['ready_rifle','attack_rifle'],note:'range 6, blast, fires every other turn'},
+  saber:{name:'Arc saber',rng:1,dmg:[9,13],stat:'mig',blade:true,note:'melee, heavy damage'},
+  sword:{name:'Longsword',rng:1,dmg:[8,12],stat:'mig',blade:true,kin:'saber',crit:.15,moves:['ready_swing','attack_slash'],note:'melee, lands critical hits more often'},
+  pistols:{name:'Twin pistols',rng:3,dmg:[4,7],stat:'aim',pair:'pistol',hits:2,kin:'pistol',moves:['ready_pistols','attack_pistols'],note:'range 3, two shots each turn'},
+  knives:{name:'Twin knives',rng:1,dmg:[5,8],stat:'mig',blade:true,pair:'knife',hits:2,kin:'saber',moves:['ready_knives','attack_knives'],note:'melee, two cuts each turn'},
   // rad: blast radius in tiles (1 covers 3 by 3, 2 covers 5 by 5). shoulder: carried on the shoulder, not in the hand.
   plasma:{name:'Plasma launcher',rng:6,dmg:[11,15],stat:'wit',aoe:true,rad:2,cd:3,shoulder:true,color:0xb070ff,note:'range 6, wide heavy blast, fires every third turn'}
 };
@@ -597,6 +603,9 @@ const ARMORS={
   harness:{name:'Deflector harness',armor:2,deflect:.25,note:'armor 2, turns aside 1 shot in 4'},
   heavy:{name:'Heavy battle armor',armor:4,move:-1,note:'armor 4, 1 less move'}
 };
+// The clips a weapon is held and used with, and the weapon whose skills it goes by.
+const movesOf=(w,far)=>{const W=WEAPONS[w];return W&&W.moves||((W?!W.blade:far)?['ready_gun','attack_shoot']:['ready_swing','attack_swing']);};
+const kinOf=w=>WEAPONS[w]&&WEAPONS[w].kin||w,isBlade=w=>!!(WEAPONS[w]&&WEAPONS[w].blade),isPair=w=>!!(WEAPONS[w]&&WEAPONS[w].pair);
 const itemName=id=>(WEAPONS[id]||ARMORS[id]).name;
 const FOES={
   drone:{name:'Security drone',model:'drone',hp:8,mov:5,rng:1,dmg:[2,4],armor:0,spd:7,xp:5,scale:1,h:2.15,cost:1,char:'drone'},
@@ -630,7 +639,8 @@ const DEFAULT_CODE=`// Your Holo runs turn() on each of its turns in battle.
 // me, and everyone in allies and foes, looks like:
 //   {name, x, z, hp, maxHp, range, move, armor}
 // me also has weapon (in hand) and weapons (both carried),
-// for example ['pistol', 'saber'].
+// for example ['pistol', 'saber']. The others are 'sword', 'pistols',
+// 'knives', 'rifle', 'machinegun', 'launcher' and 'plasma'.
 // state: {potions, grenades, round, grenadeRange,
 //         weaponReady, kickReady, walls: [{x, z}], size: 32}
 // Helpers: dist(a, b), nearest(list, from), weakest(list)
@@ -665,7 +675,8 @@ const amberM=bas(0xffb03a),redM=bas(0xff3a2a);
 function limb(g,m,x,y,z,sx,sy,sz){const p=new THREE.Group();p.position.set(x,y,z);add(p,G.box,m,0,-sy/2,0,sx,sy,sz);g.add(p);return p;}
 // Weapon models shared by every origin and by enemies. Each file is already in hand space:
 // origin at the grip, barrel or blade along -Y, top of the weapon along +Z. A weapon with no file keeps its simple shape.
-const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json'},WEAPON_MODEL={},WEAPON_REV=1;let weaponsReady=null,getShip=null;
+// hilt is the arc saber without its blade, which is light and drawn here. knife is one of a pair, and grenade is the thrown one.
+const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'rifle.gltf.json',machinegun:'machinegun.gltf.json',launcher:'launcher.gltf.json',hilt:'hilt.gltf.json',sword:'sword.gltf.json',knife:'knife.gltf.json',grenade:'grenade.gltf.json'},WEAPON_MODEL={},WEAPON_REV=1;let weaponsReady=null,getShip=null;
 function loadWeapons(){
   return weaponsReady||(weaponsReady=(async()=>{try{await needGLTF();}catch(e){return;}
     const one=async(dir,file,into,name)=>{try{const key=dir+'-'+WEAPON_REV+'-'+file;let text=await modelStore.get(key),g=null;
@@ -674,7 +685,7 @@ function loadWeapons(){
       g.scene.traverse(o=>{const m=o.material;if(!m)return;if(m.metalnessMap&&m.metalness>.3)m.metalness=.3;
         // ships are seen in dim docks and in open space, so they carry a little of their own light
         if(dir==='ships'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=SHIP_FILES[name]?.4:.75;m.needsUpdate=true;}});into[name]=g.scene;}catch(e){}};
-    for(const w in WEAPON_FILES)await one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w);
+    await Promise.all(Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)));
     getShip=async k=>{if(SHIP_MODEL[k])return;await one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k);for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
     for(const k in SHIP_FILES)await getShip(k);
     if(state==='create')draft.forEach((d,i)=>stageHero(i));})());
@@ -683,14 +694,19 @@ const bladeGlow=(color,opacity)=>new THREE.MeshBasicMaterial({color,opacity,tran
 function weaponMesh(arm,w,acc,grip){
   // A shoulder weapon on a simple figure sits on the shoulder of the weapon arm and points forward.
   if(WEAPONS[w]&&WEAPONS[w].shoulder&&grip!=='mount'&&arm.parent){const mt=new THREE.Group();mt.position.copy(arm.position);mt.position.y+=.16;arm.parent.add(mt);arm=mt;grip='mount';}
+  if(WEAPONS[w]&&WEAPONS[w].pair)w=WEAPONS[w].pair;
   if(WEAPON_MODEL[w]){const m=WEAPON_MODEL[w].clone(true);if(grip==='mount')m.rotation.x=-Math.PI/2;else m.position.set(0,grip||-.6,.03);arm.add(m);return;}
   if(grip==='mount'){const t=new THREE.Group(),u=new THREE.Group();t.rotation.x=-Math.PI/2;u.position.y=.8;t.add(u);arm.add(t);add(u,G.cyl,gunM,0,-.8,0,.11,.95,.11);add(u,G.cyl,darkM,0,-1.25,0,.13,.1,.13);return;}
-  if(w==='rifle')add(arm,G.box,gunM,0,-.85,.03,.07,.72,.09);
+  if(w==='rifle'||w==='machinegun')add(arm,G.box,gunM,0,-.85,.03,.07,.72,.09);
   else if(w==='launcher'){add(arm,G.cyl,gunM,0,-.8,.03,.1,.62,.1);add(arm,G.cyl,darkM,0,-1.1,.03,.12,.08,.12);}
   else if(w==='saber'){
     // the handle is long enough for two fists; the glow is a shell round the blade, so it follows the blade
-    add(arm,G.cyl,gunM,0,-.535,.03,.024,.29,.024);add(arm,G.cyl,darkM,0,-.675,.03,.042,.03,.042);add(arm,G.sc,acc,0,-1.165,.03,.02,.95,.02);
+    if(WEAPON_MODEL.hilt){const m=WEAPON_MODEL.hilt.clone(true);m.position.set(0,-.62,.03);arm.add(m);}
+    else{add(arm,G.cyl,gunM,0,-.535,.03,.024,.29,.024);add(arm,G.cyl,darkM,0,-.675,.03,.042,.03,.042);}
+    add(arm,G.sc,acc,0,-1.165,.03,.02,.95,.02);
     for(const[r,o]of[[.034,.35],[.058,.16]])add(arm,G.sc,bladeGlow(acc.color.getHex(),o),0,-1.165,.03,r,.95+r*.6,r);}
+  else if(w==='sword'||w==='knife'){const l=w==='sword'?.95:.24,h=w==='sword'?.28:.13;add(arm,G.cyl,darkM,0,-.68+h/2,.03,.022,h,.022);add(arm,G.box,gunM,0,-.68,.03,.03,.03,w==='sword'?.2:.07);add(arm,G.box,steelM,0,-.695-l/2,.03,.012,l,.05);}
+  else if(w==='grenade')add(arm,G.ball,darkM,0,-.62,.03,.06);
   else add(arm,G.box,gunM,0,-.7,.03,.08,.32,.1);
 }
 const PACKS={};
@@ -747,7 +763,7 @@ function buildSkin(h){
   if(old)part(g,2,6,4,12,4,0,16,null,0);else part(g,2,6,4,12,4,16,48,0,48);
   const ra=new THREE.Group(),la=new THREE.Group();ra.position.set(-6*PX,22*PX,0);la.position.set(6*PX,22*PX,0);g.add(ra,la);
   part(ra,0,-4,4,12,4,40,16,40,32);if(old)part(la,0,-4,4,12,4,40,16,null,0);else part(la,0,-4,4,12,4,32,48,48,48);
-  ra.rotation.x=-.9;if(!h.unarmed&&!h.bare)weaponMesh(ra,h.weapon||'pistol',bas(0x4fe0ff));
+  ra.rotation.x=-.9;if(!h.unarmed&&!h.bare){weaponMesh(ra,h.weapon||'pistol',bas(0x4fe0ff));if(isPair(h.weapon)){la.rotation.x=-.9;weaponMesh(la,h.weapon,bas(0x4fe0ff));}}
   return{g,mats:[base,over],arms:[ra]};
 }
 let gltfReady=null;const mixers=[];let frameNo=0;
@@ -936,8 +952,8 @@ function needChar(h,retry){
 const ACTS={wait:['fold_arms','stretch','wait','warmup','warm_up','scratch'],ready_gun:['fire'],ready_swing:['ready_swing','holding_a_sword_at_the_ready'],walk:['walk','run'],attack_shoot:['attack_shoot','fire_a_gun'],attack_throw:['pitch_baseball'],attack_swing:['attack_swing','swing_a_two_handed_sword'],hit:['hit_to_stomach'],down:['fall'],celebrate:['cheer','bow','clap','dance_04','dance_06']};
 const ACT_OLD={wait:['idle','stand'],ready_gun:['ready'],attack_shoot:['attack_shoot_far','attack'],attack_throw:['attach_throw'],hit:['hurt']};
 const ANIM={wait:/wait|idle|stand|breath|fold|stretch|warm/i,ready_gun:/aim|rais|ready(?!.?swing)/i,walk:/walk|run|jog/i,attack_shoot:/shoot|fir(e|ing)/i,attack_throw:/throw|toss|grenade|lob|pitch/i,attack_swing:/swing|slash|sword|sab(er|re)|melee|punch|strike|stab/i,hit:/hit|hurt|damage|react|impact/i,down:/down|fall|die|death|dying|knock/i,celebrate:/cheer|bow|clap|danc|celebrat|victory/i};
-const ANIM_FALL={wait:['wait','ready_gun','ready_swing'],ready_fists:['ready_fists','ready_swing','ready_gun','wait'],attack_punch:['attack_punch','attack_swing'],attack_kick:['attack_kick','attack_punch','attack_swing'],ready_gun:['ready_gun','wait'],ready_swing:['ready_swing','ready_gun','wait'],celebrate:['celebrate','wait'],walk:['walk'],attack_shoot:['attack_shoot'],attack_throw:['attack_throw','attack_swing','attack_shoot'],attack_swing:['attack_swing'],hit:['hit'],down:['down']};
-const STANCE={ready_fists:1,wait:1,ready_gun:1,ready_swing:1,celebrate:1};
+const ANIM_FALL={wait:['wait','ready_gun','ready_swing'],ready_fists:['ready_fists','ready_swing','ready_gun','wait'],ready_rifle:['ready_rifle','ready_gun','wait'],attack_rifle:['attack_rifle','attack_shoot'],attack_burst:['attack_burst','attack_rifle','attack_shoot'],ready_pistols:['ready_pistols','ready_gun','wait'],attack_pistols:['attack_pistols','attack_shoot'],ready_knives:['ready_knives','ready_swing','ready_gun','wait'],attack_knives:['attack_knives','attack_swing'],attack_slash:['attack_slash','attack_swing'],attack_punch:['attack_punch','attack_swing'],attack_kick:['attack_kick','attack_punch','attack_swing'],ready_gun:['ready_gun','wait'],ready_swing:['ready_swing','ready_gun','wait'],celebrate:['celebrate','wait'],walk:['walk'],attack_shoot:['attack_shoot'],attack_throw:['attack_throw','attack_swing','attack_shoot'],attack_swing:['attack_swing'],hit:['hit'],down:['down']};
+const STANCE={ready_fists:1,ready_rifle:1,ready_pistols:1,ready_knives:1,wait:1,ready_gun:1,ready_swing:1,celebrate:1};
 const actName=n=>{n=String(n);return n==='ready'?'ready_gun':n==='stand'?'wait':n==='hurt'?'hit':n==='attach_throw'?'attack_throw':n.slice(0,12)==='attack_shoot'||n==='attack'?'attack_shoot':n;};
 // Where the skin of a model really stands: its raw mesh can be another size, or lie on its side, until the bones place it.
 function skinBox(sc){
@@ -998,6 +1014,52 @@ Object.assign(FIGHT,{
     [.76,{hips:[.03,.04,.02],yaw:[232,220],lean:6,head:[225,2],lf:[.12,0,.14,250,16],rf:[0,0,0,225,0],orbit:[132,.62,.42],air:.6,tilt:8,lh:[.3,.14,.5,.2],rh:[-.2,.1,.4,.2]}],
     [.96,{hips:[0,.09,0],yaw:[308,310],lean:9,head:[338,4],lf:[.14,0,.2,338,4],rf:[0,0,0,300,8],orbit:[196,.34,.05],air:.12,tilt:0}],
     [1.3,Object.assign({},KICKER,{yaw:[330,336],head:[360,4],lf:[.14,0,.22,354,0],rf:[-.15,0,-.22,315,12],orbit:[214.3,.266,0]})]]}});
+// The longsword's own strike: a wide level cut from right to left. It is held like the saber.
+// Weapons in both hands: lh and rh are the hands [x, y, z] from between the shoulders, in arm lengths, then the way that hand's blade or barrel
+// points [up, left] in degrees. hits is when each shot or cut lands, the right hand's first.
+const PAIRS={ready_pistols:'gun',attack_pistols:'gun',ready_knives:'blade',attack_knives:'blade'};
+const TWIN={hips:[0,.05,.01],yaw:[-6,-4],lean:4,head:[0,0],grip:[0,0,0],aim:[0,0],lf:[.16,0,.14,10,0],rf:[-.17,0,-.14,-26,3],out:.45,lh:[.2,-.3,.72,-12,-4],rh:[-.2,-.3,.7,-12,4]};
+const LEVEL=Object.assign({},TWIN,{yaw:[-2,0],lean:5,lh:[.15,.05,.97,0,-3],rh:[-.15,.05,.97,0,3],out:.35});
+const KNIFE={hips:[0,.1,.02],yaw:[-22,-16],lean:14,head:[0,0],grip:[0,0,0],aim:[0,0],lf:[.16,0,.26,2,0],rf:[-.17,0,-.24,-44,14],out:.4,lh:[.2,-.12,.6,44,-12],rh:[-.29,-.22,.45,38,12]};
+// Long guns: the stock at the right shoulder, the left hand under the barrel, LONG.fore ahead of the grip and LONG.up above it, in metres.
+const LONG={fore:.32,up:.07,clips:{ready_rifle:1,attack_rifle:1,attack_burst:1}};
+const SIGHT=Object.assign({},AIMING,{yaw:[-34,-26],lean:6,head:[-4,2],grip:[-.2,-.04,.62],aim:[0,2],rf:[-.17,0,-.2,-46,5],out:.45});
+const PORT=Object.assign({},SIGHT,{hips:[0,.035,.01],yaw:[-30,-24],lean:4,head:[0,1],grip:[-.2,-.42,.5],aim:[-20,14],out:.3});
+Object.assign(FIGHT,{
+  ready_rifle:{len:2.6,loop:true,keys:[[0,PORT],[1.3,{hips:[0,.044,.014],lean:5,grip:[-.2,-.44,.505],aim:[-22,15]}],[2.6,PORT]]},
+  attack_rifle:{len:1.15,hit:.17,keys:[[0,SIGHT],[.17,SIGHT],
+    [.215,{hips:[0,.05,-.01],yaw:[-37,-32],lean:1,head:[-4,0],grip:[-.21,0,.54],aim:[7,1]}],
+    [.32,{hips:[0,.05,-.005],yaw:[-36,-29],lean:3,head:[-4,1],grip:[-.2,-.02,.58],aim:[3,2]}],
+    [.5,SIGHT],[1.15,SIGHT]]},
+  attack_burst:{len:1.25,hit:.17,hits:[.17,.29,.41],keys:[[0,SIGHT],[.17,SIGHT],
+    [.2,{hips:[0,.052,-.006],yaw:[-36,-29],lean:3,grip:[-.2,-.02,.57],aim:[4,1]}],[.29,{lean:5,grip:[-.2,-.035,.6],aim:[1.5,3]}],
+    [.32,{hips:[0,.054,-.01],yaw:[-36,-30],lean:2,grip:[-.205,-.01,.555],aim:[6,3]}],[.41,{lean:4,grip:[-.2,-.03,.59],aim:[2.5,1]}],
+    [.445,{hips:[0,.056,-.014],yaw:[-37,-31],lean:1,grip:[-.21,0,.54],aim:[8,1]}],
+    [.7,SIGHT],[1.25,SIGHT]]},
+  ready_pistols:{len:2.6,loop:true,keys:[[0,TWIN],[1.3,{hips:[0,.062,.012],lean:5,lh:[.21,-.32,.72,-14,-5],rh:[-.21,-.32,.7,-14,5],out:.5}],[2.6,TWIN]]},
+  attack_pistols:{len:1.3,hit:.2,hits:[.2,.5],keys:[[0,LEVEL],[.2,LEVEL],
+    [.25,{yaw:[-6,-9],lean:2,head:[0,-1],lh:[.15,.05,.97,0,-3],rh:[-.17,.15,.84,20,4]}],
+    [.36,{yaw:[-3,-3],lh:[.15,.05,.98,0,-3],rh:[-.15,.08,.94,6,3]}],
+    [.5,LEVEL],
+    [.55,{yaw:[2,9],lean:2,head:[0,-1],lh:[.17,.15,.84,20,-4],rh:[-.15,.05,.97,0,3]}],
+    [.68,{yaw:[-1,3],lh:[.15,.08,.94,6,-3]}],
+    [.85,LEVEL],[1.3,LEVEL]]},
+  ready_knives:{len:1.6,loop:true,keys:[[0,KNIFE],[.8,{hips:[.012,.125,.02],lean:16,lh:[.21,-.09,.62,48,-15],rh:[-.3,-.19,.47,42,15]}],[1.6,KNIFE]]},
+  attack_knives:{len:1.2,hit:.3,hits:[.3,.58],keys:[[0,KNIFE],
+    [.15,{hips:[-.01,.08,0],yaw:[-34,-44],lean:7,lf:[.16,.04,.32,2,0],lh:[.2,-.02,.55,50,-30],rh:[-.52,.24,.3,70,-25],out:.7}],
+    [.3,{hips:[0,.12,.15],yaw:[4,14],lean:16,lf:[.16,0,.5,2,0],rf:[-.17,0,-.24,-34,28],lh:[.3,-.1,.4,55,-10],rh:[-.02,.02,.9,8,20],out:.5}],
+    [.41,{hips:[.01,.14,.18],yaw:[16,34],lean:19,lf:[.16,0,.52,2,0],rf:[-.17,0,-.24,-28,34],lh:[.52,.2,.3,65,30],rh:[.24,-.3,.6,-18,64],out:.6}],
+    [.58,{hips:[0,.13,.2],yaw:[-4,-14],lean:18,lf:[.16,0,.52,2,0],rf:[-.17,0,-.24,-32,34],lh:[.02,.02,.92,8,-20],rh:[-.2,-.34,.5,10,20],out:.5}],
+    [.7,{hips:[-.01,.14,.19],yaw:[-18,-34],lean:19,lf:[.16,0,.52,2,0],rf:[-.17,0,-.24,-38,32],lh:[-.22,-.3,.62,-18,-62],rh:[-.36,-.2,.36,40,20],out:.5}],
+    [.95,{hips:[0,.11,.08],yaw:[-22,-20],lean:15,lf:[.16,.04,.36,2,0]}],
+    [1.2,KNIFE]]},
+  attack_slash:{len:1.15,hit:.34,keys:[[0,GUARD],
+    [.18,{hips:[-.02,.06,-.04],yaw:[-42,-66],lean:4,head:[2,1],grip:[-.42,-.02,.32],aim:[30,-105],lf:[.15,.04,.26,8,0],rf:[-.16,0,-.24,-52,4],out:.7}],
+    [.34,{hips:[0,.1,.14],yaw:[2,8],lean:11,head:[0,3],grip:[-.02,-.12,.88],aim:[2,-4],lf:[.15,0,.54,8,0],rf:[-.16,0,-.24,-38,24],out:.55}],
+    [.46,{hips:[.02,.12,.18],yaw:[22,46],lean:13,head:[0,3],grip:[.34,-.14,.6],aim:[-4,88],lf:[.15,0,.56,10,0],rf:[-.16,0,-.24,-28,36],out:.6}],
+    [.62,{hips:[.02,.12,.18],yaw:[25,52],lean:12,head:[0,2],grip:[.38,-.12,.5],aim:[6,104],lf:[.15,0,.56,10,0],rf:[-.16,0,-.24,-28,36],out:.6}],
+    [.88,{hips:[0,.07,.08],yaw:[-10,2],lean:9,head:[0,1],grip:[.08,-.42,.64],aim:[40,22],lf:[.15,.05,.4,8,0],rf:[-.16,0,-.24,-44,14],out:.4}],
+    [1.15,GUARD]]}});
 const SABER_RAKE=.7; // how far the blade leans from the line of the thumb toward the fingers
 // The palm of a rigged hand in its own axes: along the fingers, across to the index side, and out of the palm; reach is wrist to knuckles.
 function palmOf(hand,side,at){
@@ -1009,7 +1071,7 @@ function palmOf(hand,side,at){
 // Builds the FIGHT clips on a model's own skeleton and puts them in place of the recorded ones. Models whose bones have other names, that
 // stand in another pose in the file than in their skin, or that bring attacks under other names, keep what they have.
 function fightClips(sc,clips,female){
-  const todo=Object.keys(FIGHT).filter(k=>FISTS[k]||clips[k]&&clips[k].every(c=>FIGHT_CLIPS.test(c.name)));if(!female&&clips.wait&&clips.wait.some(HIP_WAIT))todo.unshift('stand');if(!todo.length)return;
+  const todo=Object.keys(FIGHT).filter(k=>FISTS[k]||PAIRS[k]||LONG.clips[k]||k==='attack_slash'||clips[k]&&clips[k].every(c=>FIGHT_CLIPS.test(c.name)));if(!female&&clips.wait&&clips.wait.some(HIP_WAIT))todo.unshift('stand');if(!todo.length)return;
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),B={},R=new Map(),P=new Map(),bones=[];let skel=null;
   sc.updateMatrixWorld(true);sc.traverse(o=>{if(o.isSkinnedMesh)skel=skel||o.skeleton;if(o.isBone){bones.push(o);R.set(o,o.getWorldQuaternion(Q()));P.set(o,o.getWorldPosition(V()));const n=o.name.toLowerCase().replace(/^.*mixamorig\d*/,'').replace(/[^a-z0-9]/g,'');if(!B[n])B[n]=o;}});
   if(!skel||LEND_CORE.concat('neck').some(n=>!B[n]))return;
@@ -1024,11 +1086,11 @@ function fightClips(sc,clips,female){
   const turn=(a,b,c,d)=>frame(c,d).multiply(frame(a,b).invert());
   const euler=(yaw,lean,tilt)=>{const q=Q().setFromAxisAngle(UP,yaw*rad);if(tilt)q.multiply(Q().setFromAxisAngle(Z,-tilt*rad));return q.multiply(Q().setFromAxisAngle(X,lean*rad));};
   // the poses between keys: every number runs smoothly through its keys and stops where it turns back
-  const flat=k=>[].concat(k.hips,k.yaw,k.lean,k.head,k.grip,k.aim,k.lf,k.rf,k.out,k.lh||[0,0,0,0],k.rh||[0,0,0,0],k.tilt||0,k.orbit||[0,0,0],k.air||0),shape=v=>({hips:v.slice(0,3),yaw:v.slice(3,5),lean:v[5],head:v.slice(6,8),grip:v.slice(8,11),aim:v.slice(11,13),lf:v.slice(13,18),rf:v.slice(18,23),out:v[23],lh:v.slice(24,28),rh:v.slice(28,32),tilt:v[32],orbit:v.slice(33,36),air:v[36]});
+  const five=a=>[0,1,2,3,4].map(i=>a&&a[i]||0),flat=k=>[].concat(k.hips,k.yaw,k.lean,k.head,k.grip,k.aim,k.lf,k.rf,k.out,five(k.lh),five(k.rh),k.tilt||0,k.orbit||[0,0,0],k.air||0),shape=v=>({hips:v.slice(0,3),yaw:v.slice(3,5),lean:v[5],head:v.slice(6,8),grip:v.slice(8,11),aim:v.slice(11,13),lf:v.slice(13,18),rf:v.slice(18,23),out:v[23],lh:v.slice(24,29),rh:v.slice(29,34),tilt:v[34],orbit:v.slice(35,38),air:v[38]});
   const sampler=(F,base)=>{const T=F.keys.map(k=>k[0]),K=F.keys.map(k=>flat(Object.assign({},base,k[1]))),n=T.length,D=(i,c)=>(K[i+1][c]-K[i][c])/(T[i+1]-T[i]);
     const M=K.map((k,i)=>k.map((_,c)=>{if(!i||i===n-1)return 0;const a=D(i-1,c),b=D(i,c);return a*b<=0?0:2*a*b/(a+b);}));
     return t=>{let i=0;while(i<n-2&&t>T[i+1])i++;const h=T[i+1]-T[i],u=(t-T[i])/h,u2=u*u,u3=u2*u;return shape(K[i].map((a,c)=>a*(2*u3-3*u2+1)+M[i][c]*h*(u3-2*u2+u)+K[i+1][c]*(3*u2-2*u3)+M[i+1][c]*h*(u3-u2)));};};
-  const solve=(k,gun,free,fist,follow)=>{
+  const solve=(k,gun,free,fist,follow,pair,long)=>{
     const W=new Map(),pos=new Map(),set=(o,q)=>{W.set(o,q);return q;};
     // where a bone sits once the bones above it are placed
     const put=o=>{const p=o.parent,wq=W.get(p)||R.get(p);const at=P.get(o).clone().sub(P.get(p)).applyQuaternion(wq.clone().multiply(R.get(p).clone().invert())).add(pos.get(p)||P.get(p));pos.set(o,at);return at;};
@@ -1055,8 +1117,10 @@ function fightClips(sc,clips,female){
       by(foot,q);if(toe)by(toe,air?yaw.slerp(q,air):yaw);}
     const chest=spine[spine.length-1],sh={};for(const s of['left','right'])if(B[s+'shoulder'])put(B[s+'shoulder']);
     const base=s=>P.get(B[s+'arm']).clone().sub(P.get(chest)).applyQuaternion(W.get(chest).clone().multiply(R.get(chest).clone().invert())).add(pos.get(chest));
-    const grip=base('left').add(base('right')).multiplyScalar(.5).add(V(...k.grip).multiplyScalar(arm)),up=k.aim[0]*rad,left=k.aim[1]*rad,aim=V(Math.cos(up)*Math.sin(left),Math.sin(up),Math.cos(up)*Math.cos(left)),top=V(-Math.sin(up)*Math.sin(left),Math.cos(up),-Math.sin(up)*Math.cos(left));
-    for(const s of['right','left']){const m=s==='left'?1:-1,H=palm[s],hand=B[s+'hand'],sb=B[s+'shoulder'],ua=B[s+'arm'];
+    const grips=base('left').add(base('right')).multiplyScalar(.5),grip=grips.clone().add(V(...k.grip).multiplyScalar(arm));
+    const aimed=(u,l)=>{const up=u*rad,left=l*rad;return[V(Math.cos(up)*Math.sin(left),Math.sin(up),Math.cos(up)*Math.cos(left)),V(-Math.sin(up)*Math.sin(left),Math.cos(up),-Math.sin(up)*Math.cos(left))];};let[aim,top]=aimed(...k.aim);
+    for(const s of['right','left']){const own=pair?k[s[0]+'h']:null;if(own){[aim,top]=aimed(own[3],own[4]);grip.copy(grips).add(V(own[0],own[1],own[2]).multiplyScalar(arm));}
+      const m=s==='left'?1:-1,H=palm[s],hand=B[s+'hand'],sb=B[s+'shoulder'],ua=B[s+'arm'];
       // the shoulder follows the reach a little
       const fq0=fist?Q().setFromAxisAngle(UP,follow?k.yaw[1]*rad:0):null,fk=fist?k[s[0]+'h']:null,goal=fist?base('left').add(base('right')).multiplyScalar(.5).add(V(fk[0],fk[1],fk[2]).applyQuaternion(fq0).multiplyScalar(arm)):grip;
       if(sb&&free)by(sb,W.get(chest).clone().multiply(R.get(chest).clone().invert()));
@@ -1071,20 +1135,22 @@ function fightClips(sc,clips,female){
         for(let i=0;i<5;i++){hq=turn(H.fd,H.pn,fore,down);limb(s+'arm',s+'forearm',s+'hand',goal.clone().sub(palmAt(hq)),pole,Z);fore.lerp(pos.get(hand).clone().sub(pos.get(B[s+'forearm'])).normalize(),.7).normalize();}}
       else if(gun){
         // the barrel runs along the fingers; the free hand wraps round the first from the other side, a little lower
-        if(s==='right'){hq=turn(bent('along',GUN_RAKE),H.ac,aim,top);at=grip.clone();}
+        if(s==='right'||pair){hq=turn(bent('along',GUN_RAKE),H.ac,aim,top);at=grip.clone();}
+        // under the barrel of a long gun the palm faces up and the fingers reach across
+        else if(long){const u=arm/.52;hq=turn(H.fd,H.pn,X.clone().multiplyScalar(-.72).addScaledVector(aim,.6).addScaledVector(top,.25).normalize(),top);at=grip.clone().addScaledVector(aim,LONG.fore*u).addScaledVector(top,LONG.up*u);}
         else{const q=Q().setFromAxisAngle(top,-32*rad);hq=turn(bent('along',.05),H.ac,aim.clone().applyQuaternion(q),top);at=grip.clone().addScaledVector(X,H.reach*.42).addScaledVector(top,-H.reach*.22).addScaledVector(aim,H.reach*.05);}
         limb(s+'arm',s+'forearm',s+'hand',at.sub(palmAt(hq)),pole,Z);}
       else{
         // both fists on the handle, the left one below. The palms face each other across it, turned a little to keep the wrists straight.
-        at=grip.clone().addScaledVector(aim,s==='left'?-H.wide*1.45:0);let fore=at.clone().sub(pos.get(ua)).normalize();
+        at=grip.clone().addScaledVector(aim,s==='left'&&!pair?-H.wide*1.45:0);let fore=at.clone().sub(pos.get(ua)).normalize();
         for(let i=0;i<5;i++){hq=turn(bent('across',SABER_RAKE),H.fd,aim,fore.clone().multiplyScalar(.35).add(V().crossVectors(X,aim)));limb(s+'arm',s+'forearm',s+'hand',at.clone().sub(palmAt(hq)),pole,Z);fore.lerp(pos.get(hand).clone().sub(pos.get(B[s+'forearm'])).normalize(),.6).normalize();}}
       // half of the wrist's twist is taken by the forearm, as in a real arm
       const fb=B[s+'forearm'],fq=W.get(fb),ax=pos.get(hand).clone().sub(pos.get(fb)).normalize(),d=hq.clone().multiply(R.get(hand).clone().invert()).multiply(fq.clone().multiply(R.get(fb).clone().invert()).invert()),tw=2*Math.atan2(V(d.x,d.y,d.z).dot(ax),d.w),t=Math.atan2(Math.sin(tw),Math.cos(tw));
       set(fb,Q().setFromAxisAngle(ax,t*.5).multiply(fq));by(hand,hq.multiply(R.get(hand).clone().invert()));}
     return{W,hips:pos.get(B.hips)};};
   const used=['hips','spine','spine1','spine2','neck','head'].concat(...['left','right'].map(s=>['shoulder','arm','forearm','hand','upleg','leg','foot','toebase'].map(n=>s+n))).map(n=>B[n]).filter(Boolean),fingers=bones.filter(o=>/hand.?(thumb|index|middle|ring|pinky).?\d$/i.test(o.name)),toHips=B.hips.parent.matrixWorld.clone().invert();
-  for(const name of todo){const F=FIGHT[name],gun=/gun|shoot/.test(name),fist=!!FISTS[name],at=sampler(F,F.keys[0][1]),n=Math.round(F.len*30)+1,times=new Float32Array(n),hip=new Float32Array(n*3),rot=used.map(()=>new Float32Array(n*4)),prev=used.map(()=>null);
-    for(let f=0;f<n;f++){const t=times[f]=F.len*f/(n-1),{W,hips}=solve(at(t),gun,name==='stand',fist,!!F.follow);hips.applyMatrix4(toHips).toArray(hip,f*3);
+  for(const name of todo){const F=FIGHT[name],pair=!!PAIRS[name],gun=pair?PAIRS[name]==='gun':!!LONG.clips[name]||/gun|shoot/.test(name),fist=!!FISTS[name],at=sampler(F,F.keys[0][1]),n=Math.round(F.len*30)+1,times=new Float32Array(n),hip=new Float32Array(n*3),rot=used.map(()=>new Float32Array(n*4)),prev=used.map(()=>null);
+    for(let f=0;f<n;f++){const t=times[f]=F.len*f/(n-1),{W,hips}=solve(at(t),gun,name==='stand',fist,!!F.follow,pair,!!LONG.clips[name]);hips.applyMatrix4(toHips).toArray(hip,f*3);
       used.forEach((o,i)=>{const q=(W.get(o.parent)||R.get(o.parent)||o.parent.getWorldQuaternion(Q())).clone().invert().multiply(W.get(o)).normalize();if(prev[i]&&prev[i].dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);prev[i]=q;q.toArray(rot[i],f*4);});}
     const tracks=[new THREE.VectorKeyframeTrack(B.hips.name+'.position',times,hip)];used.forEach((o,i)=>tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',times,rot[i])));
     for(const o of fingers)tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',[0,F.len],o.quaternion.toArray().concat(o.quaternion.toArray())));
@@ -1116,7 +1182,7 @@ function modelInfo(gltf,def){
 }
 const findBone=(m,re)=>{let b=null;m.traverse(o=>{if(!b&&o.isBone&&re.test(o.name))b=o;});return b;};
 // GRIP: curl in degrees for finger joints 1 to 3. hold: a weapon handle. saber: a round handle across the palm. brace: the free hand steadying a two-handed aim.
-const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[45,70,35],other:[85,95,60]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]}};
+const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[45,70,35],other:[85,95,60]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},ball:{thumb:[5,15,20],index:[15,45,30],other:[20,45,30]}};
 const POSTURE={lean:8,pelvis:.5}; // shooting stance: degrees of forward lean kept, and the share of the straightening done at the pelvis
 const RECOIL={chest:7,forearm:6,hand:14,at:.18,settle:.12};
 const GUN_RAKE=.25; // barrel tilts up from the line of the fingers, as a pistol grip is raked
@@ -1231,6 +1297,8 @@ function gripAt(kd,fd,ac,pn){
   // a saber lies across the palm instead, out past the thumb, with the fingers closed round its handle
   const by=ac.clone().multiplyScalar(-Math.cos(SABER_RAKE)).addScaledVector(fd,-Math.sin(SABER_RAKE)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize(),bx=V().crossVectors(by,bz);
   palm.blade={at:fd.clone().multiplyScalar(kd*.85).addScaledVector(pn,kd*.24),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx,by,bz))};
+  // a grenade rests on the palm, clear of it by its own thickness, with the fingers half closed round it
+  palm.ball={at:fd.clone().multiplyScalar(kd*.85).addScaledVector(pn,kd*.25+.05),q};
   return palm;
 }
 function handRig(m,hand,side){
@@ -1278,6 +1346,8 @@ function strideOf(c,clip){
     const low=steps.sort((a,b)=>a[0]-b[0]).slice(0,steps.length*.3|0).map(q=>q[1]).sort((a,b)=>a-b),mid=(low[low.length>>1]||0)*(c.fit?c.fit.s:1);if(mid>.4)v=mid;}
   strides.set(clip,v);return v;
 }
+// When the hand lets go of a grenade: the share of the throwing clip that has played by then.
+const THROW={at:.475};
 function buildModel(h){
   const c=PACKS[h.pack].chars[h.char],g=new THREE.Group(),src=c.gltf.scene,m=c.skinned&&THREE.SkeletonUtils?THREE.SkeletonUtils.clone(src):src.clone(true),mats=[],seen=new Map();
   m.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.name.slice(0,4)==='opt_')o.visible=c.show.includes(o.name.slice(4))||c.show.includes(o.name);
@@ -1286,7 +1356,7 @@ function buildModel(h){
   let hand=m.getObjectByName('hand_r'),flip=false;if(!hand){m.traverse(o=>{if(!hand&&/right.?hand$/i.test(o.name))hand=o;});flip=!!hand;}
   // A shoulder weapon rides on the upper chest bone, placed above the right shoulder joint and pointing the way the model faces.
   let mounted=false;
-  const empty=!!(h.unarmed||h.bare);let held=null;
+  const empty=!!(h.unarmed||h.bare);let held=null,held2=null,nade=null;
   if(!empty&&WEAPONS[h.weapon]&&WEAPONS[h.weapon].shoulder){const bones=[];m.traverse(o=>{if(o.isBone)bones.push(o);});const pick=(...res)=>{for(const re of res){const b=bones.find(o=>re.test(o.name));if(b)return b;}return null;};
     const chest=pick(/spine.?2$/i,/chest/i,/spine.?1$/i,/spine$/i,/spine/i),joint=pick(/right.?arm$/i,/right.?shoulder$/i);
     if(chest&&joint){g.updateMatrixWorld(true);const p=joint.getWorldPosition(new THREE.Vector3());p.y+=.13;const mt=new THREE.Group();chest.add(mt);mt.position.copy(chest.worldToLocal(p));mt.quaternion.copy(chest.getWorldQuaternion(new THREE.Quaternion()).invert());mt.scale.setScalar(1/(chest.getWorldScale(new THREE.Vector3()).x||1));weaponMesh(mt,h.weapon,bas(0x4fe0ff),'mount');mounted=true;}}
@@ -1294,7 +1364,11 @@ function buildModel(h){
   // The clips from the model maker leave the fingers almost straight, so the curl is added after the mixer each frame.
   const gripR=hand&&flip&&(!h.unarmed||h.bare)?handRig(m,hand,'right'):null,lh=gripR?findBone(m,/left.?hand$/i):null,gripL=lh?handRig(m,lh,'left'):null;
   if(hand&&!empty&&!mounted){g.updateMatrixWorld(true);const ws=hand.getWorldScale(new THREE.Vector3()).x||1,fix=new THREE.Group(),hold=new THREE.Group();fix.scale.setScalar(1/ws);fix.add(hold);hand.add(fix);held=fix;
-    if(gripR){const p=h.weapon==='saber'?gripR.palm.blade:gripR.palm;hold.position.copy(p.at);hold.quaternion.copy(p.q);const k=new THREE.Group();k.position.y=.62;hold.add(k);weaponMesh(k,h.weapon||'pistol',bas(0x4fe0ff),-.62);}
+    const seat=(to,palm,w)=>{const p=w==='grenade'?palm.ball:isBlade(w)?palm.blade:palm;to.position.copy(p.at);to.quaternion.copy(p.q);const k=new THREE.Group();k.position.y=.62;to.add(k);weaponMesh(k,w,bas(0x4fe0ff),-.62);};
+    if(gripR){seat(hold,gripR.palm,h.weapon||'pistol');
+      if(gripL&&isPair(h.weapon)){const f2=new THREE.Group(),h2=new THREE.Group();f2.scale.setScalar(1/(lh.getWorldScale(new THREE.Vector3()).x||1));f2.add(h2);lh.add(f2);seat(h2,gripL.palm,h.weapon);held2=f2;}
+      // a grenade for the throw: it is in the hand from the wind-up until it is let go
+      if(WEAPON_MODEL.grenade){const f3=new THREE.Group(),h3=new THREE.Group();f3.scale.setScalar(1/ws);f3.add(h3);hand.add(f3);seat(h3,gripR.palm,'grenade');f3.visible=false;nade=f3;}}
     else{if(flip)fix.rotation.x=Math.PI;hold.position.y=.62;weaponMesh(hold,h.weapon||'pistol',bas(0x4fe0ff),-.7);}}
   const mixer=new THREE.AnimationMixer(m),C=c.clips,acts=new Map(),act=clip=>acts.get(clip)||(acts.set(clip,mixer.clipAction(clip)),acts.get(clip));
   const find=name=>{for(const k of ANIM_FALL[name]||[name])if(C[k])return C[k];return null;};
@@ -1313,6 +1387,8 @@ function buildModel(h){
   // cut: walk at once, even if a shot or a flinch is still playing
   const pose=(name,cut)=>{
     if(cut&&!isDown)shot=null;const run=name==='run';name=run?'walk':actName(name);
+    // some weapons are held and used in a way of their own
+    if(!empty&&WEAPONS[h.weapon]&&WEAPONS[h.weapon].moves){const k=/^ready_(gun|swing)$/.test(name)?0:/^attack_(shoot|swing)$/.test(name)?1:-1;if(k>=0)name=WEAPONS[h.weapon].moves[k];}
     if(STANCE[name]){want=name;if(!shot&&!isDown)rest();return;}
     if(isDown&&name!=='down')return;
     if(name==='walk'){const list=find('walk');if(list&&!shot){const isRun=k=>/run|jog|sprint/i.test(k.name);play(list.find(k=>isRun(k)===run)||list[0],'loop');}return;}
@@ -1322,7 +1398,7 @@ function buildModel(h){
   const pace=v=>{if(now&&nowMode==='loop'&&!isDown)now.timeScale=Math.sign(v)*clamp(Math.abs(v)/strideOf(c,now.getClip()),.5,1.8);};
   // The model viewer asks for one certain clip of an action (k). after is the stance to go back to when it is over.
   const demo=(clip,k,after)=>{isDown=false;cyc=null;want=after||'wait';if(k==='attack_shoot'&&!clip.built)kick=0;play(clip,STANCE[k]||k==='walk'?'loop':'once');if(k==='down')shot=null;};
-  let wl=0,hw=0,kick=9;const brace={ready_gun:1,attack_shoot:1,ready_swing:1,attack_swing:1};
+  let wl=0,hw=0,kick=9;const brace={ready_gun:1,attack_shoot:1,ready_swing:1,attack_swing:1,attack_slash:1,ready_rifle:1,attack_rifle:1,attack_burst:1},pair=isPair(h.weapon),blade=isBlade(h.weapon);
   // Shooting: the clip bows the head, so the neck and head are turned back up to level while it plays,
   // and each shot kicks the chest, forearm and hand back a little (RECOIL, in degrees) and lets them settle.
   const neck=findBone(m,/neck$/i),head=findBone(m,/head$/i),chest=findBone(m,/spine.?2$/i)||findBone(m,/chest$/i),fore=findBone(m,/right.?fore.?arm$/i),UP=new THREE.Vector3(0,1,0),side=new THREE.Vector3(),hu=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion();
@@ -1338,9 +1414,10 @@ function buildModel(h){
   const after=dt=>{shootFix(dt);if(dang)dang.update(dt);for(const c of cloth)c.update(dt);};
   const shootFix=dt=>{
     // both hands close for a punch or a kick, and a weapon in the hand is out of sight until it is over
-    const fists=!!now&&!!FISTS[keyOf(now.getClip())];if(held)held.visible=!fists;
+    const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;
+    if(nade)nade.visible=lob&&now.time<now.getClip().duration*THROW.at;
     if(gripR&&(fists||empty||mounted)){gripR.apply('fist',fists?1:.25);if(gripL)gripL.apply('fist',fists?1:.25);}
-    else if(gripR){gripR.apply(h.weapon==='saber'?'saber':'hold',1);if(gripL){const on=now&&brace[keyOf(now.getClip())]?1:0;wl+=(on-wl)*Math.min(1,dt*8);gripL.apply(h.weapon==='saber'?'saber':'brace',wl);}}
+    else if(gripR){gripR.apply(nade&&nade.visible?'ball':blade&&!lob?'saber':'hold',1);if(gripL){const on=pair||brace[doing]?1:0;wl+=(on-wl)*Math.min(1,dt*8);gripL.apply(blade?'saber':pair?'hold':'brace',pair?1:wl);}}
     const built=now&&now.getClip().built,shooting=now&&!isDown&&!built&&keyOf(now.getClip())==='attack_shoot';hw+=((shooting?1:0)-hw)*Math.min(1,dt*10);kick+=dt;
     const k=kick<RECOIL.at?0:kick<RECOIL.at+.04?(kick-RECOIL.at)/.04:Math.exp(-(kick-RECOIL.at-.04)/RECOIL.settle);
     if(hw<.01&&k<.01)return;
@@ -1351,7 +1428,9 @@ function buildModel(h){
     if(k>.01){turnW(fore,side,-RECOIL.forearm*k*Math.PI/180);turnW(hand,side,-RECOIL.hand*k*Math.PI/180);}};
   const keyOf=clip=>{for(const k in C)if(C[k].includes(clip))return k;return '';};
   rest();mixers.push({mixer,g,idle:0,after});
-  return{g,mats,arms:[],pose,demo,pace};
+  // how long a throw takes until the grenade leaves the hand, and where the hands are, for what flies out of them
+  const throwTime=()=>{const l=find('attack_throw');return nade&&l?Math.min(l[0].duration,1.6)*THROW.at:0;},handAt=left=>{const b=left?lh:hand;return b?b.getWorldPosition(new THREE.Vector3()):null;};
+  return{g,mats,arms:[],pose,demo,pace,throwTime,handAt};
 }
 async function registerPack(def,srcOf){
   if(def&&def.format==='port-titan-character-pack'&&def.type==='model'){
@@ -1436,8 +1515,8 @@ function buildHero(h){
   if(h.race==='jovian')add(g,G.box,skin,0,1.24,0,wide+.18,.14,.34);
   if(h.race==='uranian')for(const s of[-1,1]){add(g,G.cyl,skin,s*.1,1.76,0,.012,.26,.012);add(g,G.ico,acc,s*.1,1.9,0,.04);}
   if(h.race==='neptunian')for(const s of[-1,1])add(g,G.box,skin,s*.24,1.47,-.03,.04,.24,.2);
-  const am=h.race==='jovian'?skin:suit,ar=limb(g,am,wide/2+.09,1.2,0,.13*bulk,.55,.13*bulk);limb(g,am,-wide/2-.09,1.2,0,.13*bulk,.55,.13*bulk);ar.rotation.x=-.9;
-  if(!h.unarmed&&!h.bare)weaponMesh(ar,h.weapon||'pistol',acc);
+  const am=h.race==='jovian'?skin:suit,ar=limb(g,am,wide/2+.09,1.2,0,.13*bulk,.55,.13*bulk),al=limb(g,am,-wide/2-.09,1.2,0,.13*bulk,.55,.13*bulk);ar.rotation.x=-.9;
+  if(!h.unarmed&&!h.bare){weaponMesh(ar,h.weapon||'pistol',acc);if(isPair(h.weapon)){al.rotation.x=-.9;weaponMesh(al,h.weapon,acc);}}
   g.scale.setScalar(h.race==='jovian'?.7:1);
   return{g,mats,arms:[ar]};
 }
@@ -1648,8 +1727,10 @@ function rollGroup(d,boss){
   while(b>0&&out.length<7){const o=opts[ri(0,opts.length-1)];if(FOES[o].cost<=b){out.push(o);b-=FOES[o].cost;}else{out.push('drone');b-=1;}}
   return out;
 }
-function randomLoot(){const l=plainLoot(),gear=()=>['rifle','saber','launcher','weave','harness','heavy'][ri(0,5)];if(party.length){if(R()*100<best('loot'))(l.items=l.items||[]).push(gear());if(anyHas('crates')&&!(l.items&&l.items.length))l.items=[gear()];}return l;}
-function plainLoot(){const r=R();if(r<.25)return{potions:ri(1,2)};if(r<.45)return{credits:ri(30,70)};if(r<.6)return{grenades:2};const all=['rifle','saber','launcher','weave','harness','heavy'];return{items:[all[ri(0,all.length-1)]],potions:R()<.4?1:0};}
+// Gear that turns up in crates and aboard captured ships.
+const FINDS=['rifle','machinegun','saber','sword','pistols','knives','launcher','weave','harness','heavy'],pick1=l=>l[ri(0,l.length-1)];
+function randomLoot(){const l=plainLoot(),gear=()=>pick1(FINDS);if(party.length){if(R()*100<best('loot'))(l.items=l.items||[]).push(gear());if(anyHas('crates')&&!(l.items&&l.items.length))l.items=[gear()];}return l;}
+function plainLoot(){const r=R();if(r<.25)return{potions:ri(1,2)};if(r<.45)return{credits:ri(30,70)};if(r<.6)return{grenades:2};return{items:[pick1(FINDS)],potions:R()<.4?1:0};}
 function genMap(d,label){
   const N=15,g=[],K=(x,z)=>z*N+x;for(let z=0;z<N;z++)g.push(new Array(N).fill(1));
   const st=[[1,1]];g[1][1]=0;
@@ -2047,8 +2128,8 @@ const fistLevel=()=>Math.min(5,plevel>>1),fistBonus=h=>Math.floor((h.st.mig-10)/
 function derive(h){
   const T=RACES[h.race],W=h.bare?BARE:WEAPONS[h.weapon],A=ARMORS[h.gear],s=h.st;
   h.mov=Math.max(2,baseMove(s,h.race)+(A.move<0&&has(h,'heavy')?0:A.move||0)+tot(h,'move'));h.max=h.mx+tot(h,'hp');h.hp=Math.min(h.hp,h.max);h.rng=W.rng+(W.rng>1?(T.range||0):0);h.dmg=W.dmg;h.aoe=!!W.aoe;h.wcd=W.cd?Math.max(1,W.cd-(has(h,'reload')?1:0)):0;h.rad=(W.rad||1)+(has(h,'wide')?1:0);h.grad=1+(has(h,'wide')?1:0);h.wcolor=W.color||0;
-  h.dbonus=(W.stat==='mig'?Math.floor((s.mig-10)/2)+(T.melee||0):W.stat==='wit'?Math.floor((s.wit-10)/3)+(T.boom||0):Math.floor((s.aim-10)/3))+(h.bare?fistLevel():0)+tot(h,'dmg:'+(h.bare?'fists':h.weapon));
-  h.armor=A.armor+(T.armor||0)+tot(h,'armor');h.deflect=Math.min(.75,(A.deflect||0)+tot(h,'deflect')/100);h.crit=.05+s.aim*.005+(T.crit||0)+(W.rng>1?tot(h,'crit')/100:0);h.spd=s.agi/2+(T.init||0);
+  h.dbonus=(W.stat==='mig'?Math.floor((s.mig-10)/2)+(T.melee||0):W.stat==='wit'?Math.floor((s.wit-10)/3)+(T.boom||0):Math.floor((s.aim-10)/3))+(h.bare?fistLevel():0)+tot(h,'dmg:'+(h.bare?'fists':kinOf(h.weapon)));if(!h.bare&&W.hits>1)h.dbonus=Math.round(h.dbonus/W.hits);
+  h.armor=A.armor+(T.armor||0)+tot(h,'armor');h.deflect=Math.min(.75,(A.deflect||0)+tot(h,'deflect')/100);h.crit=.05+s.aim*.005+(T.crit||0)+(W.crit||0)+(W.rng>1?tot(h,'crit')/100:0);h.spd=s.agi/2+(T.init||0);
   h.gbonus=Math.floor((s.wit-10)/3)+(T.boom||0)+tot(h,'dmg:grenade');h.grng=3+(s.mig>=14?1:0)+tot(h,'throwRange');h.pot=15+(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2));
 }
 function toast(t,sub,ms){const b=$('toast');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s);}b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
@@ -2073,7 +2154,7 @@ function openSheet(i){
   const fill=(sel,cur,table,empty)=>{sel.textContent='';if(empty){const o=document.createElement('option');o.value='';o.textContent='Empty';sel.append(o);}
     const ids=[...new Set([cur,...stash.filter(id=>table[id])].filter(Boolean))];for(const id of ids){const o=document.createElement('option');o.value=id;o.textContent=table[id].name+' ('+table[id].note+(table===ARMORS&&id!==cur&&!canWear(h,id)?wearNote(id):'')+')';if(table===ARMORS&&id!==cur&&!canWear(h,id))o.disabled=true;sel.append(o);}sel.value=cur||'';};
   fill($('shW'),h.weapons[0],WEAPONS);fill($('shW2'),h.weapons[1],WEAPONS,true);fill($('shA'),h.gear,ARMORS);
-  $('shD').textContent='Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+', damage '+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+' at range '+h.rng+'. Swap between the two weapons during battle. Up close, a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
+  $('shD').textContent='Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+', damage '+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+(WEAPONS[h.weapon].hits>1?', '+(WEAPONS[h.weapon].hits>2?'three times':'twice')+',':'')+' at range '+h.rng+'. Swap between the two weapons during battle. Up close, a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
   $('shSk').textContent=h.pts>0?'Skills ('+h.pts+' points to spend)':'Skills';
   $('shPot').disabled=potions<1||h.hp>=h.max;$('shPot').textContent='Use potion ('+potions+')';$('shCode').hidden=h.race!=='holo';$('sheet').hidden=false;
 }
@@ -2437,13 +2518,13 @@ const isBot=t=>isMachine(t.kind);
 const leadOf=a=>(a=a.me||a).sk?units.reduce((m,h)=>!h.dead&&h.sk&&h!==a&&cheb(h.x,h.z,a.x,a.z)<=3?Math.max(m,tot(h,'lead',PTS.luck(h))):m,0):0;
 // b is how much higher this roll reads because it was lucky, 0 for an ordinary one.
 function rollDmg(a,t,b){let d=ri(a.dmg[0],a.dmg[1])+(a.dbonus||0),up=0;
-  if(a.sk){up=extra(a,'dmg:'+a.weapon,b)+(isBot(t)?extra(a,'robot',b):0);d+=up+(isBot(t)?tot(a,'robot'):0)+leadOf(a);}
+  if(a.sk){up=extra(a,'dmg:'+kinOf(a.weapon),b)+(isBot(t)?extra(a,'robot',b):0);d+=up+(isBot(t)?tot(a,'robot'):0)+leadOf(a);}
   const crit=R()<(a.crit||.06)+(a.rng>1?extra(a,'crit',b)/100:0);d=Math.round(d*(crit?(has(a,'crit')&&a.rng>1?2:1.5):1))-Math.max(0,t.armor-(a.weapon==='rifle'&&has(a,'rifle')?2:0)-(a.pierce||0));return{d:Math.max(1,d),crit,lucky:up>0};}
 // A crew member's defense against one hit: maybe turned aside, maybe softened by luck.
 function guard(t,shot){if(!t.sk)return{miss:!!shot&&!!t.deflect&&R()<t.deflect,cut:0};
   if(shot&&!t.used.miss&&has(t,'firstmiss')){t.used.miss=true;return{miss:true,cut:0};}
   const b=lr(t);return{miss:!!shot&&R()<Math.min(.75,t.deflect+extra(t,'deflect',b)/100),cut:Math.floor(b/10)};}
-const idle=u=>{if(u&&u.pose&&!u.dead)u.pose(cheering&&u.hero?'celebrate':u===cur?(u.bare?'ready_fists':u.rng<=1?'ready_swing':'ready_gun'):'wait');};let cheering=false;
+const idle=u=>{if(u&&u.pose&&!u.dead)u.pose(cheering&&u.hero?'celebrate':u===cur?(u.bare?'ready_fists':movesOf(u.weapon,u.rng>1)[0]):'wait');};let cheering=false;
 function flash(t){if(t.pose&&!t.dead){t.pose('hit');setTimeout(()=>idle(t),280);}t.mats.forEach(m=>{if(m.emissive)m.emissive.setScalar(.7);else m.color.setHex(0xff7070);});setTimeout(()=>t.mats.forEach(m=>{if(m.emissive)m.emissive.setHex(m.userData.e||0);else m.color.setHex(0xffffff);}),120);}
 async function hurtUnit(t,d,crit,note){
   if(t.sk&&d>=t.hp&&!t.used.stand&&has(t,'stand')){t.used.stand=true;d=t.hp-1;note=' Still standing';}
@@ -2453,21 +2534,28 @@ async function hurtUnit(t,d,crit,note){
   if(t.hp<=0){t.hp=0;t.dead=true;sfx.die();if(t.hero){drawParty();if(t.pose){t.pose('down');await wait(.25);}else{await tween(.25,k=>{t.g.rotation.x=-1.45*k;if(t.sprite)t.sprite.material.rotation=1.45*k;});t.g.position.y=.15;if(t.sprite)t.sprite.position.y=.5;}}
     else{if(t.pose){t.pose('down');await wait(1.1);}burst(t.g.position.x,1,t.g.position.z,0xffb03a,26,5,.7);const s=t.g.scale.x;await tween(.25,k=>t.g.scale.setScalar(s*(1-k)+.001));arena.remove(t.g);}}
 }
-async function projectile(a,x,z,color,size,arc){
-  const m=new THREE.Mesh(G.ball,bas(color));m.scale.setScalar(size);m.add(glow(color,6,.9));arena.add(m);sfx.shot();
-  const ax=a.g.position.x,az=a.g.position.z,bx=wx(x),bz=wx(z),d=Math.hypot(bx-ax,bz-az);
-  await tween(Math.max(.12,d/(arc?14:30)),t=>{m.position.set(ax+(bx-ax)*t,1.3+Math.sin(t*Math.PI)*d*(arc?.3:.02),az+(bz-az)*t);});arena.remove(m);
+// hand: which hand it leaves, 0 right and 1 left, or -1 for the middle. shape: a model to throw in place of a ball of light.
+async function projectile(a,x,z,color,size,arc,hand=-1,shape){
+  const m=shape?shape.clone(true):new THREE.Mesh(G.ball,bas(color));if(shape){m.scale.setScalar(1.6);m.add(glow(color,.5,.5));}else{m.scale.setScalar(size);m.add(glow(color,6,.9));}arena.add(m);if(shape)sfx.swing();else sfx.shot();
+  const from=hand>=0&&a.handAt?a.handAt(hand===1):null,ax=from?from.x:a.g.position.x,az=from?from.z:a.g.position.z,y0=from?from.y:1.3,bx=wx(x),bz=wx(z),d=Math.hypot(bx-ax,bz-az);
+  await tween(Math.max(.12,d/(arc?14:30)),t=>{m.position.set(ax+(bx-ax)*t,y0+((shape?.3:1.3)-y0)*t+Math.sin(t*Math.PI)*d*(arc?.3:.02),az+(bz-az)*t);if(shape)m.rotation.set(t*9,0,t*4);});arena.remove(m);
 }
 async function lunge(a,x,z){const ax=wx(a.x),az=wx(a.z),dx=(wx(x)-ax)*.35,dz=(wx(z)-az)*.35;sfx.swing();const arm=a.arms[0],r0=arm?arm.rotation.x:0;
   await tween(.12,t=>{a.g.position.x=ax+dx*t;a.g.position.z=az+dz*t;if(arm)arm.rotation.x=r0-1.2*t;});return async()=>{await tween(.14,t=>{a.g.position.x=ax+dx*(1-t);a.g.position.z=az+dz*(1-t);if(arm)arm.rotation.x=r0-1.2*(1-t);});};}
 const strike=(a,kind)=>{if(a.pose&&!a.dead){a.pose(kind);setTimeout(()=>idle(a),480);}};
-async function attack(a,t){
-  face(a,t.x,t.z);strike(a,a.rng<=1?'attack_swing':'attack_shoot');
+async function attack(a,t,once){
+  const act=movesOf(a.weapon,a.rng>1)[1],F=FIGHT[act],hits=once?[F.hit]:F.hits||[F.hit],pair=isPair(a.weapon);let at=0;
+  face(a,t.x,t.z);strike(a,act);
   const roll=shot=>{const g=guard(t,shot);if(g.miss)return null;const r=rollDmg(a,t,lr(a)),d=Math.max(1,r.d-g.cut);if(r.lucky)floatText(a,'Lucky','say');return[d,r.crit,g.cut&&d<r.d?' lucky':''];};
   // models raise the weapon or wind up first: the shot leaves, or the lunge starts, when their clip gets there
-  if(a.pose)await wait(a.rng>1?FIGHT.attack_shoot.hit:FIGHT.attack_swing.hit-.12);
-  if(a.rng>1){await projectile(a,t.x,t.z,a.hero?0x4fe0ff:0xff4a3a,.09);const r=roll(true);if(!r){floatText(t,'Deflected','heal');return wait(.2);}await hurtUnit(t,...r);}
-  else{const back=await lunge(a,t.x,t.z);await Promise.all([hurtUnit(t,...roll(false)),back()]);}
+  const till=async s=>{if(a.pose&&s>at){await wait(s-at);at=s;}};
+  if(a.rng>1){
+    // the shots of a pair or a burst follow each other, and one does not wait for the last to land
+    await Promise.all(hits.map(async(h,i)=>{if(a.pose||i)await wait(a.pose?h:.14*i);if(i&&t.dead)return;
+      await projectile(a,t.x,t.z,a.hero?0x4fe0ff:0xff4a3a,.09,false,pair?i%2:-1);if(t.dead)return;const r=roll(true);if(!r){floatText(t,'Deflected','heal');return wait(.2);}await hurtUnit(t,...r);}));}
+  else{await till(hits[0]-.12);const back=await lunge(a,t.x,t.z);at=hits[0];const first=hurtUnit(t,...roll(false));
+    for(const h of hits.slice(1)){if(t.dead)break;if(a.pose)await till(h);else await wait(.2);if(t.dead)break;sfx.swing();await hurtUnit(t,...roll(false));}
+    await Promise.all([first,back()]);}
 }
 // A punch or a kick. b is the attacker as they are for this one blow, so their weapon's numbers stay as they were.
 async function brawl(a,t,name){
@@ -2483,7 +2571,10 @@ async function knock(t,dx,dz){
 }
 async function blast(u,x,z,dmg,bonus,kind,rad,color,src){
   rad=rad||1;const big=rad>1;
-  face(u,x,z);strike(u,kind||'attack_shoot');await projectile(u,x,z,color||0xffb03a,big?.26:.16,true);sfx.boom();burst(wx(x),1,wx(z),color||0xff8a3a,big?150:70,big?14:8,big?1.1:.8);flashL.position.set(wx(x),2,wx(z));flashL.intensity=big?7:4;
+  face(u,x,z);strike(u,kind||'attack_shoot');
+  // a thrown grenade leaves the hand when the arm comes over
+  const thrown=kind==='attack_throw',lob=thrown&&u.throwTime?u.throwTime():0;if(lob)await wait(lob);
+  await projectile(u,x,z,color||0xffb03a,big&&!thrown?.26:.16,true,lob?0:-1,thrown?WEAPON_MODEL.grenade:null);sfx.boom();burst(wx(x),1,wx(z),color||0xff8a3a,big?150:70,big?14:8,big?1.1:.8);flashL.position.set(wx(x),2,wx(z));flashL.intensity=big?7:4;
   const fs=units.filter(e=>!e.dead&&e.hero!==u.hero&&cheb(e.x,e.z,x,z)<=rad);
   const b=lr(u),up=u.sk?extra(u,'dmg:'+src,b):0,pierce=u.sk?tot(u,'pierce',b):0,lead=leadOf(u);if(up)floatText(u,'Lucky','say');
   await Promise.all(fs.map(e=>hurtUnit(e,Math.max(1,ri(dmg[0],dmg[1])+bonus+up+lead+(u.sk&&isBot(e)?tot(u,'robot',b):0)-Math.max(0,e.armor-pierce)-guard(e).cut),false)));
@@ -2492,8 +2583,8 @@ async function fire(u,x,z){
   if(u.bare)return brawl(u,unitAt(x,z),!u.sk&&!isMachine(u.kind)&&kickReady(u)&&R()<.4?'kick':'punch');
   if(u.aoe){u.cd=u.wcd;return blast(u,x,z,u.dmg,u.dbonus,null,u.rad,u.wcolor,u.weapon);}
   const t=unitAt(x,z),near=()=>units.filter(e=>!e.dead&&e.hero!==u.hero&&canHit(u.x,u.z,e.x,e.z,u.rng)).sort((a,b)=>a.hp-b.hp)[0];await attack(u,t);if(!u.sk)return;
-  if(u.weapon==='pistol'&&u.still&&has(u,'double')){const n=t.dead?near():t;if(n){await wait(.15);await attack(u,n);}}
-  else if(u.weapon==='saber'&&has(u,'cleave'))for(let last=t,n;last.dead&&(n=near());last=n){await wait(.15);await attack(u,n);}
+  if(kinOf(u.weapon)==='pistol'&&u.still&&has(u,'double')){const n=t.dead?near():t;if(n){await wait(.15);await attack(u,n,true);}}
+  else if(kinOf(u.weapon)==='saber'&&has(u,'cleave'))for(let last=t,n;last.dead&&(n=near());last=n){await wait(.15);await attack(u,n);}
 }
 async function throwGrenade(u,x,z){const free=u.used&&!u.used.free&&has(u,'freegren');if(free)u.used.free=true;else grenades--;floatText(u,free?'Grenade kept':'Grenade','say');await blast(u,x,z,[6,10],u.gbonus||0,'attack_throw',u.grad,0,'grenade');}
 async function drink(u){potions--;const n=(u.pot||15)+extra(u,'heal',lr(u));u.hp=Math.min(u.max,u.hp+n);sfx.heal();floatText(u,'+'+n,'heal');burst(u.g.position.x,1,u.g.position.z,0x5fe08a,20,3,.6);drawParty();await wait(.35);}
@@ -2511,7 +2602,7 @@ function useWeapon(u,i){
   if(u.wi===i||!u.weapons||!u.weapons[i])return;u.wi=i;u.weapon=u.weapons[i];derive(u);rebuild(u);sfx.pick();
 }
 function rebuild(u){
-  const old=u.g,b=buildHero(u);b.g.position.copy(old.position);b.g.rotation.copy(old.rotation);b.g.scale.multiplyScalar(1.2);arena.remove(old);brighten(b.g,u.race);arena.add(b.g);Object.assign(u,{g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose});idle(u);
+  const old=u.g,b=buildHero(u);b.g.position.copy(old.position);b.g.rotation.copy(old.rotation);b.g.scale.multiplyScalar(1.2);arena.remove(old);brighten(b.g,u.race);arena.add(b.g);Object.assign(u,{g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt});idle(u);
 }
 function autoWeapon(u,foes,want){
   if(u.bare)return;let i=u.wi;if(want&&u.weapons.indexOf(want)>=0)i=u.weapons.indexOf(want);
@@ -2696,7 +2787,7 @@ function allyUnit(c){
   const C=PT_STORIES.readCombat(STORY.characters.find(x=>x.id===c.who).combat),bare=fistFight||C.weapon==='fists',W=bare?BARE:WEAPONS[C.weapon],lv=Math.min(10,plevel-1),hp=C.health+2*lv;
   Object.assign(c,{bare,weapon:bare?'pistol':C.weapon,still:true});const b=buildHero(c);b.g.scale.multiplyScalar(1.2);brighten(b.g,c.race);
   return{name:c.called||'Ally',who:c.who,hero:true,ally:true,race:c.race,hp,max:hp,mov:C.move,bare,weapon:bare?'fists':C.weapon,rng:W.rng,dmg:W.dmg,dbonus:C.damage+fistLevel(),aoe:!!W.aoe,wcd:W.cd||0,rad:W.rad||1,wcolor:W.color||0,
-    armor:C.armor,crit:.08,spd:5,xp:0,g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,dead:false,cd:0,height:2.3};
+    armor:C.armor,crit:.08,spd:5,xp:0,g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,dead:false,cd:0,height:2.3};
 }
 // A free tile a step or two from the crew. Someone with a gun starts on the far side from the enemies, not in front of the crew.
 function besideCrew(far){
@@ -2715,7 +2806,7 @@ async function battle(group,title,ek,fists,allies){
     for(const[a,what]of lay.blocked){obs.add(a);if(what!=='wall')obsMeshes.push(add(arena,G.box,steelM,wx(a%GS),.45,wx(a/GS|0),1.5,.9,1.5));}}
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
   const cols=[GS/2-1,GS/2,GS/2-2,GS/2+1],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>(WEAPONS[party[a].weapon].rng>1)-(WEAPONS[party[b].weapon].rng>1)).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
-  party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
+  party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
   const s=1+.2*(depth-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
   group.forEach(kind=>{const F=FOES[kind],b=buildFoe(kind),[x,z]=free.pop(),hp=Math.round(F.hp*s);
     const u={name:(foeLook(kind)||{}).called||F.name,hero:false,kind,hp,max:hp,mov:F.mov,bare:isBare(kind,fistFight),rng:fistFight&&F.model==='soldier'?1:F.rng,dmg:fistFight&&F.model==='soldier'&&!F.bare?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,dbonus:depth-1,armor:F.armor,pierce:F.pierce||0,crit:F.crit,spd:F.spd,xp:Math.round(F.xp*(1+.3*(depth-1))),g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x,z,dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g,F.model==='mech'?'mech':(foeLook(kind)||{}).race);arena.add(u.g);units.push(u);});
@@ -2768,7 +2859,7 @@ function buildSuns(sys){
     const mesh=add(space,G.ball,bas(col.getHex()),x*2,0,z*2,1.1*size),gl=glow(col.getHex(),8*size,.9);gl.position.set(x*2,0,z*2);space.add(gl);SUNS.push({mesh,glow:gl,x,z,size,css:'#'+col.getHexString()});}
 }
 {const gh=new THREE.GridHelper((2*SR+1)*SC,2*SR+1,0x2a3a5c,0x1a2540);gh.position.y=-.06;gh.material.transparent=true;gh.material.opacity=.6;space.add(gh);}
-const PRICE={potion:15,grenade:20,pistol:40,rifle:120,saber:110,launcher:180,plasma:340,weave:90,harness:140,heavy:160};
+const PRICE={potion:15,grenade:20,pistol:40,rifle:120,machinegun:160,saber:110,sword:95,pistols:90,knives:100,launcher:180,plasma:340,weave:90,harness:140,heavy:160};
 const BODIES=[];
 function bodyCell(b){let x,z;if(b.moonOf){const k=((Math.round(b.th)%8)+8)%8;return[clamp(b.moonOf.x+RING[k][0],-SR,SR),clamp(b.moonOf.z+RING[k][1],-SR,SR)];}if(b.ell){const e=b.ell,px=e.a*Math.cos(b.th)-e.c,pz=e.b*Math.sin(b.th);x=px*Math.cos(e.rot)-pz*Math.sin(e.rot);z=px*Math.sin(e.rot)+pz*Math.cos(e.rot);}else{x=b.r*Math.cos(b.th);z=b.r*Math.sin(b.th);}return[clamp(Math.round(x),-SR,SR),clamp(Math.round(z),-SR,SR)];}
 function placeBody(b,anim){
@@ -2976,7 +3067,7 @@ async function shipFight(force,tale){
   if(out==='board'){
     $('shipUI').hidden=true;document.body.classList.remove('shipfight');
     if(!await battle(T.crew,'Boarding the '+lower))return false;
-    const cr=ri(T.cr[0],T.cr[1])*2,all=['rifle','saber','launcher','weave','harness','heavy'],it=all[ri(0,all.length-1)];credits+=cr;stash.push(it);head='Ship taken';sub='+'+cr+' credits and a spare '+itemName(it).toLowerCase();
+    const cr=ri(T.cr[0],T.cr[1])*2,it=pick1(FINDS);credits+=cr;stash.push(it);head='Ship taken';sub='+'+cr+' credits and a spare '+itemName(it).toLowerCase();
   }else if(out==='win'){await shipBoom(dFoe);const cr=ri(T.cr[0],T.cr[1]);credits+=cr;wins++;const up=addXp(T.xp);head='Enemy destroyed';sub='+'+cr+' credits in salvage'+(up?'. Level '+plevel+': everyone gets '+PTS.RULES.per+' skill points':'');}
   else{head=out==='fled'?'You got away':'She got away';sub=out==='fled'?'The Wren slips into the dark':'No salvage this time';}
   await fade(true);$('shipUI').hidden=true;
@@ -3123,7 +3214,7 @@ function fpShape(w,acc){
     // the file has the grip at the origin, the barrel along -Y and the top along +Z
     const t=new THREE.Group(),u=new THREE.Group();t.rotation.y=Math.PI;u.rotation.x=-Math.PI/2;t.add(u);g.add(t);const m=WEAPON_MODEL[w].clone(true);u.add(m);
     const b=new THREE.Box3().setFromObject(m);g.userData.tip=-b.min.z;g.userData.top=b.max.y;}
-  else if(w==='saber'){const s=new THREE.Group();s.rotation.set(-.5,0,.35);g.add(s);add(s,G.cyl,gunM,0,0,0,.022,.26,.022);add(s,G.cyl,darkM,0,.13,0,.036,.03,.036);add(s,G.sc,bas(acc),0,.66,0,.014,1,.014);for(const[r,o]of[[.026,.4],[.05,.16]])add(s,G.sc,bladeGlow(acc,o),0,.66,0,r,1.02,r);g.userData.tip=.3;}
+  else if(w==='saber'){const s=new THREE.Group();s.rotation.set(-.5,0,.35);g.add(s);if(WEAPON_MODEL.hilt){const m=WEAPON_MODEL.hilt.clone(true);m.rotation.x=Math.PI;m.position.y=.08;s.add(m);}else{add(s,G.cyl,gunM,0,0,0,.022,.26,.022);add(s,G.cyl,darkM,0,.13,0,.036,.03,.036);}add(s,G.sc,bas(acc),0,.66,0,.014,1,.014);for(const[r,o]of[[.026,.4],[.05,.16]])add(s,G.sc,bladeGlow(acc,o),0,.66,0,r,1.02,r);g.userData.tip=.3;}
   else{
     const big=w==='launcher',e=bas(big?0xff9a3a:0x4fe0ff);
     add(g,G.box,darkM,0,-.03,0,.034,.12,.05).rotation.x=.25;add(g,G.box,gunM,0,.055,-.09,big?.075:.055,.085,.36);add(g,G.box,darkM,0,.045,.19,.04,.075,.22);
@@ -3198,7 +3289,7 @@ function fpSleeves(g,h,w){
   // only the arms show, so each shoulder is moved to where its arm comes into view from below
   const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=w==='saber'?FPSABER:FPGUN;
   from(A,.17,-.3,.36);fpGrip(A,w,fpV(0,0,0),q,fpV(.35,-1,.1));if(A.rig)A.rig.apply(w==='saber'?'saber':'grip',1);
-  if(two){from(L,-.3,-.34,.12);fpProp(L,fpV(w==='plasma'?.03:.06,w==='plasma'?-.01:w==='rifle'?.09:.065,w==='rifle'?-.34:-.29),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));if(L.rig)L.rig.apply('hold',1);}
+  if(two){from(L,-.17,-.36,-.05);fpProp(L,fpV(.03,w==='plasma'?-.01:w==='rifle'?.04:.015,w==='plasma'?-.29:-.33),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));if(L.rig)L.rig.apply('hold',1);}
   g.add(b.g);return true;
 }
 // The whole figure, for the views from outside. It is made again when the weapon, the view or the crew member changes.
@@ -3224,7 +3315,7 @@ function fpBodyStep(dt){
   if(F.swing>0){const k=Math.sin((1-F.swing)*Math.PI);q.multiply(fpQ().setFromEuler(new THREE.Euler(-k*1.1,k*.9,k*.7)));at[0]-=k*.3;}
   const p=mid.clone().add(to(at[0]*size,at[1]*size,(at[2]+F.kick*.05)*size));q.multiply(w==='saber'?FPSABER:FPGUN);
   fpGrip(A,w,p,q,to(.7,-1,.2));if(A.rig)A.rig.apply(w==='saber'?'saber':'grip',1);
-  if(w!=='saber'){const pistol=w==='pistol';fpProp(L,p.clone().add(pistol?to(-.02,-.05,.0):to(-.005,(w==='rifle'?.09:.065)-low*.12,-.26+low*.16)),to(.62,.3,-.72),to(.5,.85,.1),to(-.7,-1,.1));if(L.rig)L.rig.apply('brace',1);}
+  if(w!=='saber'){const pistol=w==='pistol';fpProp(L,p.clone().add(pistol?to(-.02,-.05,.0):to(-.005,(w==='rifle'?.05:w==='launcher'?.03:.065)-low*.12,-.26+low*.16)),to(.62,.3,-.72),to(.5,.85,.1),to(-.7,-1,.1));if(L.rig)L.rig.apply('brace',1);}
   if(F.flash>0&&!G.reach){B.flash.material.opacity=.95;B.flash.position.copy(p).add(to(0,.05,-(fpArm.userData.tip||.4)-.05));B.flash.scale.setScalar(.3+R()*.2);}
 }
 function fpLook(n){fpView=(n+FPVIEWS.length)%FPVIEWS.length;store('fpview',fpView);fpBodyMake();toast(FPVIEWS[fpView].name,'',900);}
@@ -3523,8 +3614,8 @@ $('editBtn').onclick=()=>openCoder(draft[sel]);$('create').addEventListener('scr
 // A program on the wall terminals of a story with "modelViewer": true. It shows every model the game can draw, one at a time, and plays its animations.
 // The list is made from the packs and from FOES, SHIPS and WEAPONS each time it opens, so a new model is in it without any change here.
 // A model downloads when it is shown. The last few stay in memory, and the older ones that only the viewer has used are let go.
-const VIEW_ACTS={wait:'Stand',walk:'Walk',ready_gun:'Aim',attack_shoot:'Shoot',attack_throw:'Throw',ready_swing:'Ready to strike',attack_swing:'Strike',ready_fists:'Fists up',attack_punch:'Punch',attack_kick:'Kick',hit:'Take a hit',down:'Fall',celebrate:'Celebrate'};
-const VIEW_AFTER={attack_shoot:'ready_gun',attack_swing:'ready_swing',attack_punch:'ready_fists',attack_kick:'ready_fists'};
+const VIEW_ACTS={wait:'Stand',walk:'Walk',ready_gun:'Aim',attack_shoot:'Shoot',attack_throw:'Throw',ready_swing:'Ready to strike',attack_swing:'Strike',attack_slash:'Sword cut',ready_rifle:'Rifle ready',attack_rifle:'Shoot rifle',attack_burst:'Fire a burst',ready_pistols:'Aim both',attack_pistols:'Shoot both',ready_knives:'Knives ready',attack_knives:'Knife cuts',ready_fists:'Fists up',attack_punch:'Punch',attack_kick:'Kick',hit:'Take a hit',down:'Fall',celebrate:'Celebrate'};
+const VIEW_AFTER={attack_shoot:'ready_gun',attack_swing:'ready_swing',attack_slash:'ready_swing',attack_rifle:'ready_rifle',attack_burst:'ready_rifle',attack_pistols:'ready_pistols',attack_knives:'ready_knives',attack_punch:'ready_fists',attack_kick:'ready_fists'};
 const VIEW_KEEP=4;
 const VW={list:[],i:0,arm:'pistol',move:'wait/',moves:[],b:null,mix:[],mine:[],ask:0,yaw:.5,pitch:.12,zoom:1,up:0,spin:false,slow:false,pause:false,turn:0,again:0,box:{y:.95,h:2.2,w:.9},scene:null,done:null};
 const vCam=new THREE.PerspectiveCamera(30,1,.02,900);
@@ -3537,7 +3628,7 @@ function viewList(){
   each('tale',c=>put('This story',c.name,{h:{race:'terran',gender:c.def.gender==='m'?'m':'f',look:0,tale:c.id}}));
   for(const m of OWN.list)put('Your models',m.name,{h:{race:'terran',gender:'f',look:0,custom:m.id}});
   put('Ships','The Wren',{ship:'wren'});for(const k in PT_DATA.SHIPS)put('Ships',PT_DATA.SHIPS[k],{ship:k});
-  for(const k in WEAPONS)put('Weapons',WEAPONS[k].name,{gun:k});
+  for(const k in WEAPONS)put('Weapons',WEAPONS[k].name,{gun:k});put('Weapons','Grenade',{gun:'grenade'});
   return out;
 }
 function viewScene(){
@@ -3552,7 +3643,7 @@ function openViewer(){
     await Promise.all([loadPacks(),OWN.open().catch(()=>{})]);if(shut)return;
     const at=VW.list[VW.i],same=e=>at&&e.group===at.group&&e.name===at.name;VW.list=viewList();VW.i=Math.max(0,VW.list.findIndex(same));
     const L=$('vwList');L.textContent='';let g=null;VW.list.forEach((e,i)=>{if(!g||g.label!==e.group){g=document.createElement('optgroup');g.label=e.group;L.append(g);}const o=document.createElement('option');o.value=i;o.textContent=e.name;g.append(o);});
-    const A=$('vwArm');A.textContent='';for(const[k,n]of Object.keys(WEAPONS).map(k=>[k,k[0].toUpperCase()+k.slice(1)]).concat([['','No weapon']])){const o=document.createElement('option');o.value=k;o.textContent=n;A.append(o);}
+    const A=$('vwArm');A.textContent='';for(const[k,n]of Object.keys(WEAPONS).map(k=>[k,WEAPONS[k].name]).concat([['','No weapon']])){const o=document.createElement('option');o.value=k;o.textContent=n;A.append(o);}
     viewShow(VW.i);});
 }
 function viewMsg(text,again){const m=$('vwMsg');m.textContent=text||'';if(again){const b=document.createElement('button');b.className='mini';b.textContent='Try again';b.onclick=()=>viewShow(VW.i);m.append(b);}}
@@ -3565,12 +3656,14 @@ function viewClear(){
 function viewFree(c){
   if(!c.gltf)return;c.gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[])){for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();}});c.gltf=null;
 }
+// The weapon a move needs in the hand, when the one that is there does not fit it.
+const viewNeeds=(k,w)=>PAIRS[k]?(w===(PAIRS[k]==='gun'?'pistols':'knives')?null:PAIRS[k]==='gun'?'pistols':'knives'):k==='attack_slash'?(w==='sword'?null:'sword'):LONG.clips[k]?(!isPair(w)&&WEAPONS[w]&&WEAPONS[w].moves&&!isBlade(w)&&(k==='ready_rifle'||WEAPONS[w].moves[1]===k)?null:k==='attack_burst'?'machinegun':'rifle'):/swing/.test(k)?(isBlade(w)&&!isPair(w)?null:'saber'):/gun|shoot/.test(k)&&(!w||isBlade(w)||isPair(w)||WEAPONS[w].moves)?'pistol':null;
 const viewStep=d=>{const n=VW.list.length;if(n)viewShow((VW.i+d+n)%n);};
 async function viewShow(i){
   const e=VW.list[i],ask=++VW.ask;if(!e)return;VW.i=i;$('vwList').value=i;$('vwName').textContent=e.name;$('vwCount').textContent=e.group+' · '+(i+1)+' of '+VW.list.length;
   $('vwArm').hidden=!armed(e);$('vwArm').value=VW.arm;viewMsg('');VW.up=0;const late=()=>ask!==VW.ask;
   if(e.ship||e.gun){
-    if(e.ship&&!SHIP_MODEL[e.ship]||e.gun&&WEAPON_FILES[e.gun]&&!WEAPON_MODEL[e.gun]){viewWaiting(e);await new Promise(r=>setTimeout(r,200));if(late())return;await(e.ship?wantShip(e.ship):loadWeapons());if(late())return;}
+    if(e.ship&&!SHIP_MODEL[e.ship]||e.gun&&!gunFile(e.gun)){viewWaiting(e);await new Promise(r=>setTimeout(r,200));if(late())return;await(e.ship?wantShip(e.ship):loadWeapons());if(late())return;}
     viewPut(e);if(e.ship&&!SHIP_MODEL[e.ship])viewMsg('This model could not be loaded, so this is the simple shape.',true);return;}
   const h=e.h;ensurePack(h);const c=packPick(h);
   if(c&&!c.gltf){
@@ -3584,13 +3677,15 @@ async function viewShow(i){
   const n=VW.mine.indexOf(c);if(n>=0)VW.mine.push(VW.mine.splice(n,1)[0]);
   viewPut(e);while(VW.mine.length>VIEW_KEEP)viewFree(VW.mine.shift());
 }
+// The loaded model a weapon is drawn with.
+const gunFile=w=>WEAPON_MODEL[w==='saber'?'hilt':isPair(w)?WEAPONS[w].pair:w];
 function viewWaiting(e){viewClear();viewMoves(null);const b=buildLoading({race:e.h&&RACES[e.h.race]?e.h.race:'terran'});viewStand(b);VW.box={y:.95,h:2.2,w:.9};viewMsg('Loading the model…');}
 // Puts a figure on the turntable. Its animation is run from viewFrame() and not with everything else, so that it can be slowed and stopped.
 function viewStand(b){VW.b=b;VW.scene.add(b.g);for(let i=mixers.length-1;i>=0;i--)if(mixers[i].g===b.g)VW.mix.push(...mixers.splice(i,1));for(const x of VW.mix)x.mixer.update(0);}
 function viewPut(e){
   viewClear();viewMsg('');let b;
   if(e.ship)b={g:buildShip(0,0,e.ship)};
-  else if(e.gun){const g=new THREE.Group(),t=new THREE.Group();t.rotation.x=-Math.PI/2;g.add(t);weaponMesh(t,e.gun,bas(0x4fe0ff),0);g.updateMatrixWorld(true);const m=skinBox(g).getCenter(new THREE.Vector3());t.position.set(-m.x,1-m.y,-m.z);b={g};}
+  else if(e.gun){const g=new THREE.Group(),t=new THREE.Group();t.rotation.x=-Math.PI/2;g.add(t);if(isPair(e.gun)){for(const x of[-1,1]){const o=new THREE.Group();o.position.x=x*.12;t.add(o);weaponMesh(o,e.gun,bas(0x4fe0ff),0);}}else weaponMesh(t,e.gun,bas(0x4fe0ff),0);g.updateMatrixWorld(true);const m=skinBox(g).getCenter(new THREE.Vector3());t.position.set(-m.x,1-m.y,-m.z);b={g};}
   else{
     const F=e.kind&&FOES[e.kind];b=buildHero(Object.assign({calm:true},e.h,F?{}:{weapon:VW.arm||'pistol',bare:!VW.arm}));if(F)b.g.scale.setScalar(F.scale);
     if(F&&F.model==='drone'){const s=glow(0x4fe0ff,1.1,.45);s.position.y=1.07;b.g.add(s);}brighten(b.g,F&&isMachine(e.kind)?'mech':e.h.race);}
@@ -3611,12 +3706,12 @@ function viewMoves(c){
   const id=m=>m.k+'/'+m.name;VW.now=VW.moves.find(m=>id(m)===VW.move)||VW.moves.find(m=>m.k===VW.move.split('/')[0])||VW.moves[0];
   for(const m of VW.moves){const b=document.createElement('button');b.textContent=m.name;b.setAttribute('aria-pressed',m===VW.now);m.el=b;b.onclick=()=>{VW.move=id(m);VW.now=m;for(const x of VW.moves)x.el.setAttribute('aria-pressed',x===m);
     // a move that needs another weapon puts it in their hands
-    const e=VW.list[VW.i],need=!armed(e)?null:/swing/.test(m.k)?'saber':/gun|shoot/.test(m.k)&&(VW.arm==='saber'||!VW.arm)?'pistol':null;if(need&&need!==VW.arm){VW.arm=need;$('vwArm').value=need;const x=row.scrollLeft;viewPut(e);row.scrollLeft=x;}else viewPlay();};row.append(b);}
+    const e=VW.list[VW.i],need=!armed(e)?null:viewNeeds(m.k,VW.arm);if(need&&need!==VW.arm){VW.arm=need;$('vwArm').value=need;const x=row.scrollLeft;viewPut(e);row.scrollLeft=x;}else viewPlay();};row.append(b);}
   const on=VW.now.el;row.scrollLeft=on.offsetLeft-row.offsetLeft-(row.clientWidth-on.offsetWidth)/2;
 }
 function viewPlay(){
   const m=VW.now,b=VW.b;if(!b||!b.demo||!VW.moves.includes(m))return;const e=VW.list[VW.i],gun=e.h.foe?e.h.weapon:VW.arm;
-  b.demo(m.clip,m.k,m.k==='down'?'wait':VIEW_AFTER[m.k]||(gun==='saber'?'ready_swing':gun?'ready_gun':'ready_fists'));
+  b.demo(m.clip,m.k,m.k==='down'?'wait':VIEW_AFTER[m.k]||(gun?movesOf(gun,true)[0]:'ready_fists'));
   // one-off moves are played again after a short rest; a fall stays down a little first. once: how long the move takes, as play() in buildModel runs it
   const once=!STANCE[m.k]&&m.k!=='walk',len=once?Math.min(m.clip.duration,1.6):0;VW.up2=m.k==='down'?len+1.4:0;VW.again=once?len+(m.k==='down'?2.6:1):0;VW.t=0;
 }

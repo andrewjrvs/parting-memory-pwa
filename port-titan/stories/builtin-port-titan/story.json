@@ -41,7 +41,9 @@
      "stock": [
       "potion",
       "saber",
-      "harness"
+      "harness",
+      "sword",
+      "knives"
      ]
     },
     {
@@ -70,7 +72,9 @@
        "stock": [
         "potion",
         "pistol",
-        "weave"
+        "weave",
+        "pistols",
+        "knives"
        ]
       }
      ]
@@ -90,7 +94,10 @@
       "rifle",
       "launcher",
       "plasma",
-      "heavy"
+      "heavy",
+      "pistols",
+      "knives",
+      "machinegun"
      ],
      "moons": [
       {
@@ -129,7 +136,8 @@
      "stock": [
       "potion",
       "grenade",
-      "launcher"
+      "launcher",
+      "machinegun"
      ]
     },
     {
@@ -146,7 +154,9 @@
       "saber",
       "heavy",
       "grenade",
-      "pistol"
+      "pistol",
+      "pistols",
+      "sword"
      ]
     },
     {
@@ -162,7 +172,8 @@
      "stock": [
       "potion",
       "saber",
-      "heavy"
+      "heavy",
+      "sword"
      ],
      "moons": [
       {
@@ -197,7 +208,9 @@
         "potion",
         "rifle",
         "saber",
-        "weave"
+        "weave",
+        "sword",
+        "pistols"
        ]
       }
      ]
@@ -228,7 +241,8 @@
      "stock": [
       "potion",
       "rifle",
-      "weave"
+      "weave",
+      "machinegun"
      ]
     },
     {
@@ -336,7 +350,9 @@
      "stock": [
       "potion",
       "weave",
-      "saber"
+      "saber",
+      "sword",
+      "knives"
      ],
      "moons": [
       {
@@ -357,7 +373,9 @@
        "desc": "Smugglers winter here.",
        "stock": [
         "grenade",
-        "pistol"
+        "pistol",
+        "pistols",
+        "knives"
        ]
       }
      ]
@@ -375,7 +393,8 @@
      "stock": [
       "grenade",
       "launcher",
-      "heavy"
+      "heavy",
+      "machinegun"
      ]
     }
    ]
