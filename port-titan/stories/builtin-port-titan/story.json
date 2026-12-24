@@ -2,7 +2,7 @@
  "kind": "story",
  "id": "builtin-port-titan",
  "title": "Demo world: Port Titan",
- "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system. The wall terminals also run a viewer for every model in the game.",
+ "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system, and a mine on Ceres to hold in first person. The wall terminals also run a viewer for every model in the game.",
  "modelViewer": true,
  "start": "ch1",
  "systems": [
@@ -995,6 +995,32 @@
    "events": [
     {
      "when": "start",
+     "ifFlag": "mineLeave",
+     "do": [
+      {
+       "t": "flag",
+       "name": "mineLeave",
+       "value": false
+      },
+      {
+       "t": "goal",
+       "ifFlag": "senateTold",
+       "id": "free"
+      },
+      {
+       "t": "space",
+       "at": "ceres"
+      },
+      {
+       "t": "toast",
+       "ifNot": "senateTold",
+       "title": "Act two: Open space",
+       "text": "The Senate at Earth is still waiting for the shard"
+      }
+     ]
+    },
+    {
+     "when": "start",
      "once": true,
      "do": [
       {
@@ -1023,6 +1049,11 @@
       {
        "t": "goal",
        "id": "free"
+      },
+      {
+       "t": "flag",
+       "name": "senateTold",
+       "value": true
       }
      ]
     },
@@ -1087,6 +1118,453 @@
        "t": "flag",
        "name": "jumpBack",
        "value": false
+      }
+     ]
+    },
+    {
+     "when": "land",
+     "key": "ceres",
+     "ifNot": "mineHeld",
+     "do": [
+      {
+       "t": "choice",
+       "title": "Ceres Exchange",
+       "text": "The dock is full of miners who should be underground. One of them catches your sleeve. \"You have guns. Shaft Nine needs guns. The Army is in the tunnels and there are forty people still down there.\"",
+       "options": [
+        {
+         "label": "Go to Shaft Nine",
+         "flag": "mineGo"
+        },
+        {
+         "label": "Not now",
+         "flag": "mineLater"
+        }
+       ]
+      },
+      {
+       "t": "chapter",
+       "ifFlag": "mineGo",
+       "id": "mine"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mine",
+   "title": "Side job: Shaft Nine",
+   "foeLooks": {
+    "trooper": {
+     "race": "saturnian",
+     "gender": "m",
+     "figure": 4
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 4
+    },
+    "enforcer": {
+     "race": "saturnian",
+     "gender": "m",
+     "figure": 4
+    }
+   },
+   "intro": "Ceres Exchange is a hollow rock full of people who dig for a living. This week half of them are standing around the dock with their helmets under their arms.\n\nThe Army wants Shaft Nine, because its ore feeds the gunboats. The miners said no. So the Army has started sending machines down the old tunnels instead of letters.",
+   "start": {
+    "floor": "pithead"
+   },
+   "system": "sol",
+   "attacks": true,
+   "goals": [
+    {
+     "id": "ask",
+     "text": "Talk to the shift boss at the lift"
+    },
+    {
+     "id": "back",
+     "text": "Go back to the Wren"
+    }
+   ],
+   "begin": {
+    "flags": [
+     "saved"
+    ],
+    "values": {},
+    "looks": {},
+    "credits": 120,
+    "level": 2
+   },
+   "bodies": [],
+   "floors": [
+    {
+     "id": "pithead",
+     "name": "Shaft Nine, pithead",
+     "desc": "",
+     "on": "ceres",
+     "view": "mine",
+     "locked": true,
+     "height": 4.5,
+     "traffic": false,
+     "grid": [
+      "#################",
+      "#OO.##,,,,,,#####",
+      "#...##,c,,q,##+k#",
+      "#S,,,,,,,,,,,,,,#",
+      "#...##,,,,F,##w,#",
+      "#.r.##,g,,,,,,L,#",
+      "#########T#######",
+      "#################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "O": {
+       "kind": "prop",
+       "look": "ship",
+       "name": "The Wren"
+      },
+      "F": {
+       "kind": "prop",
+       "look": "person",
+       "name": "Odalys Renn, shift boss",
+       "race": "martian",
+       "gender": "f",
+       "figure": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "person",
+       "name": "Miners off shift",
+       "place": "talk",
+       "dir": 2,
+       "race": "mercurian",
+       "gender": "m",
+       "figure": 2,
+       "with": [
+        {
+         "race": "jovian",
+         "gender": "f",
+         "figure": 2
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        }
+       ]
+      },
+      "w": {
+       "kind": "prop",
+       "look": "person",
+       "name": "A lift hand",
+       "race": "jovian",
+       "gender": "m",
+       "figure": 2
+      },
+      "T": {
+       "kind": "terminal",
+       "name": "Pithead terminal"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cart",
+       "dir": 2,
+       "name": "An ore cart"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2,
+       "name": "Spoil heap"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Air bottles"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Blasting supplies",
+       "loot": {
+        "grenades": 2
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "L": {
+       "kind": "door",
+       "name": "The lift to the deep gallery",
+       "locked": true
+      }
+     }
+    },
+    {
+     "id": "gallery",
+     "name": "The deep gallery",
+     "desc": "",
+     "view": "mine",
+     "locked": true,
+     "height": 5,
+     "traffic": false,
+     "grid": [
+      "#####################",
+      "#x,,,,####x####,,,,x#",
+      "#,,##,###,,,###,##,,#",
+      "#,###,###,,,###,###,#",
+      "#,###,####,####,###,#",
+      "#,,r,,,,##,##,,,,r,,#",
+      "####,###,,,,,###,####",
+      "####,,,,,,,,,,,,,####",
+      "####c,,,b,,,b,,,c####",
+      "#####,,,,,S,,,,,#####",
+      "#####,b,,,D,,,b,#####",
+      "#####,,,,,,,,,,,#####",
+      "######+,,,,,,,g######",
+      "#####################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 0
+      },
+      "D": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drill",
+       "dir": 0,
+       "name": "The air drill"
+      },
+      "x": {
+       "kind": "mark",
+       "note": "The Army comes in here"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "barrier",
+       "dir": 2,
+       "name": "NO ENTRY"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2,
+       "name": "Fallen rock"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crystals",
+       "dir": 2,
+       "name": "Raw ore"
+      },
+      "g": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Air bottles"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "seal",
+       "body": "saturn",
+       "value": true,
+       "text": "Army gunboats warn you off. Try another world"
+      },
+      {
+       "t": "toast",
+       "title": "Shaft Nine",
+       "text": "The shift boss is waiting by the lift"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "ifNot": "mineHeld",
+     "do": [
+      {
+       "t": "say",
+       "title": "Odalys Renn, shift boss",
+       "button": "Ask what she needs",
+       "ifNot": "mineTold",
+       "text": "\"You're the Wren? Good. Forty of my people are still at the bottom, and that drill is the only thing pushing air down to them.\"\n\nThe lift cable shudders behind her. Somewhere far below, metal is walking.\n\n\"I can bring them all up. I just need the drill to keep turning until I do.\""
+      },
+      {
+       "t": "flag",
+       "name": "mineTold",
+       "value": true
+      },
+      {
+       "t": "give",
+       "quiet": true,
+       "ifNot": "mineGear",
+       "grenades": 3,
+       "potions": 1
+      },
+      {
+       "t": "flag",
+       "name": "mineGear",
+       "value": true
+      },
+      {
+       "t": "defend",
+       "floor": "gallery",
+       "title": "One of you goes down",
+       "guard": "D",
+       "from": "x",
+       "health": 220,
+       "lend": "rifle",
+       "flag": "mineHeld",
+       "text": "\"The gallery has air for one,\" Renn says, and holds out a pulse rifle and a breathing line. \"The rest of you are on the winch with me. Whoever goes, stay by the drill. They come in from three sides.\"",
+       "waves": [
+        [
+         "drone",
+         "drone",
+         "drone",
+         "drone",
+         "drone"
+        ],
+        [
+         "trooper",
+         "trooper",
+         "sentry",
+         "drone",
+         "trooper",
+         "sentry",
+         "trooper",
+         "drone"
+        ],
+        [
+         "shock",
+         "marksman",
+         "trooper",
+         "shock",
+         "welder",
+         "trooper",
+         "marksman",
+         "shock",
+         "trooper",
+         "sentry"
+        ],
+        [
+         "drone",
+         "breaker",
+         "drone",
+         "trooper",
+         "sentry",
+         "trooper",
+         "enforcer",
+         "marksman",
+         "shock",
+         "welder",
+         "trooper"
+        ]
+       ]
+      },
+      {
+       "t": "say",
+       "ifNot": "mineHeld",
+       "title": "Odalys Renn, shift boss",
+       "button": "Get your breath back",
+       "text": "Renn hauls the lift up by hand for the last ten metres. \"The backup fan will give them an hour,\" she says. \"That is one more try. Tell me when you are ready.\""
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "say",
+       "ifFlag": "mineHeld",
+       "title": "Shaft Nine holds",
+       "button": "Take the money",
+       "text": "The lift comes up packed to the bars: forty miners, black with dust, all of them talking at once. The one of you who held the gallery comes up last, and the noise stops for a moment, and then it starts again much louder.\n\nRenn counts heads twice. \"The Army can have the next letter back unopened,\" she says, and puts a purse in your hand. \"Keep the rifle. You have earned it.\""
+      },
+      {
+       "t": "give",
+       "ifFlag": "mineHeld",
+       "quiet": true,
+       "credits": 150,
+       "items": [
+        "rifle"
+       ]
+      },
+      {
+       "t": "goal",
+       "ifFlag": "mineHeld",
+       "id": "back"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Odalys Renn",
+       "text": "\"Next time you are on Ceres, the drinks are mine\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The lift",
+       "text": "Nobody goes down without a word from the shift boss"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "do": [
+      {
+       "t": "choice",
+       "title": "The Wren",
+       "text": "Lift off from Ceres?",
+       "options": [
+        {
+         "label": "Lift off",
+         "flag": "mineLeave"
+        },
+        {
+         "label": "Stay a while",
+         "flag": "mineStay"
+        }
+       ]
+      },
+      {
+       "t": "chapter",
+       "ifFlag": "mineLeave",
+       "id": "ch2"
       }
      ]
     }
