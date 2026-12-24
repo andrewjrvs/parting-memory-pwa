@@ -1458,9 +1458,16 @@
        "guard": "D",
        "from": "x",
        "health": 220,
-       "lend": "rifle",
+       "lend": [
+        "pistol",
+        "sword",
+        "knives",
+        "pistols",
+        "machinegun",
+        "plasma"
+       ],
        "flag": "mineHeld",
-       "text": "\"The gallery has air for one,\" Renn says, and holds out a pulse rifle and a breathing line. \"The rest of you are on the winch with me. Whoever goes, stay by the drill. They come in from three sides.\"",
+       "text": "\"The gallery has air for one,\" Renn says, and holds out a breathing line. A crate of weapons stands open behind her. \"Take what you like. The rest of you are on the winch with me. Whoever goes, stay by the drill. They come in from three sides.\"",
        "waves": [
         [
          "drone",

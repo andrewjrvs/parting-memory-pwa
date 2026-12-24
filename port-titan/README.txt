@@ -370,7 +370,7 @@ Change on 2026-12-24: a floor editor.
 
 Change on 2026-12-24: a first person defense.
 - The step "defend" turns a floor into a shooter: the player picks one of the crew, and holds the object on the tiles lettered "guard" against "waves"
-  (lists of enemy types) who come in on the tiles lettered "from". "health" is the strength of what they protect, "lend" is a weapon lent to whoever
+  (lists of enemy types) who come in on the tiles lettered "from". "health" is the strength of what they protect, "lend" is a weapon, or a list of weapons, lent to whoever
   goes, and "flag" is turned on if they hold. The editor has all of it, under "Defend something in first person".
 - It is the part of index.html from GUNS to fpKey(). fpStep() is one moment of the fight, on its own clock, and fpFrame() draws it. Health, armor, weapons, skills
   and gear are the crew member's own, and the enemies are the ones in FOES. Tune with GUNS (each weapon) and FPS (all enemies). fpSolids() makes a box of every wall and
@@ -393,3 +393,13 @@ Change on 2026-12-24: a model for every weapon, and four new weapons.
 - To add a weapon model: make plain floats of the .glb, turn it with tools/weaponalign.py, then run tools/glbweapon.py with its length and grip,
   and name the file in WEAPON_FILES. The grip is at the origin, the barrel or blade along -Y and the top or edge along +Z.
 - In a first person defense only the weapons in GUNS can be used. Someone who carries none of them gets a pistol.
+
+Change on 2026-12-24: new touch controls and more weapons in the first person defense.
+- On a touch screen the right thumb is a stick that turns the view, and letting go of it attacks. FPTOUCH has its numbers and fpLookStep() turns the view.
+  fpTrigger() decides when the weapon goes off: a tap waits up to .4 seconds for the aim to settle on the enemy it is meant for.
+- Three switches under the drill's strength are remembered in the browser (fpOpt): Auto lock follows one enemy and a push of the stick picks the next, Auto fire
+  attacks by itself, and Zone, on from the start, pulls the aim onto an enemy near the crosshair. They do nothing for a mouse.
+- GUNS has the sword, twin knives, twin pistols and machine gun too. heavy is the harder blow after a longer hold, or with the right mouse button. auto keeps firing
+  while the thumb is down. A pair is drawn once in each hand, and fpRest() says how each weapon is held.
+- A grenade has its own button: holding it draws the path and where it lands (fpArcStep), and letting go throws it.
+- "lend" can list several weapons. With three or more, Swap opens a list to pick from.
