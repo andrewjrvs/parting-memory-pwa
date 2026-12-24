@@ -1,6 +1,7 @@
 Port Titan source snapshot, 2026-12-21.
 
 index.html, data.js, editor.html   the game, its data, and the story editor
+floors.js                             the floor editor, used by editor.html
 packs/martians, saturnians, holos, venusians, terrans, mercurians  pack.json plus all 48 converted character models (.gltf.json); look order 1 generic (colonist files), 2 engineer, 3 scientist, 4 soldier
 tools/                             model converters, inspectors, a model viewer, and test scripts
 
@@ -354,6 +355,18 @@ Change on 2026-12-23: a look around the ship.
 - The computer is an ordinary wall terminal: messages and the bank, with the state of the hull on its first line.
 - Three new places, for any story: helm (window, desk and two seats), bow (the same without seats, to stand beside it) and drive (a ship's engine
   that fits under a normal ceiling). helm and bow look out over open edges (~) behind them.
+
+Change on 2026-12-24: a floor editor.
+- floors.js holds it, and editor.html gives it the forms and saves the story. "Floor editor" on the title screen opens editor.html#floors, a list of
+  every floor of every story. The same map is on a floor's page in the story editor, where a grid of letters used to be.
+- Tools: select (tap to change something, drag to move it), paint, fill a box, room, pour, and copy area (turn, mirror, cut). Undo goes back 100 changes.
+  Two fingers zoom and move the map. With a keyboard, the arrows and Enter work on it, and Ctrl+Z undoes.
+- Letters are picked by the editor. A letter whose last tile is painted over is forgotten, unless an event still uses it (usesOf() and tidy()).
+- To add something that can be placed: a line in THINGS, a colour in INK and a shape in thing(). New fields in a legend go in legendForm() in editor.html.
+- "Walk this floor" sends a copy of the story to the game around the editor (tryFloor() in index.html). It starts on that floor with a new crew, without the
+  act's opening, and saves nothing. Everything that would end at the title screen goes back to the editor instead (trying, endTry()).
+- The check under the map walks from the start, and from where goto steps bring the crew, and lists what it cannot reach.
+- The words on a sign (sign), the people beside somebody (with) and the roof over a marked tile (roof) can now be set in the editor.
 
 Change on 2026-12-24: a first person defense.
 - The step "defend" turns a floor into a shooter: the player picks one of the crew, and holds the object on the tiles lettered "guard" against "waves"

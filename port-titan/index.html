@@ -112,7 +112,7 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 /* The first person defense: the thing to guard along the top, the crew member bottom left, the weapon bottom right, thumbs in between. */
 #fp{position:absolute;inset:0;display:none}
 body.fps #fp{display:block}
-body.fps #bottom,body.fps #info,body.fps #leaveBtn{display:none}
+body.fps #bottom,body.fps #info,body.fps #leaveBtn,body.fps #tryBtn{display:none}
 body.fps #top{z-index:2;justify-content:flex-end;pointer-events:none}
 body.fps #map{opacity:.88}
 body.fps #toast{top:21%;font-size:clamp(18px,5vw,28px)}
@@ -155,7 +155,7 @@ body.touch #fpFire{display:grid}
 <div id="hud">
   <div id="top">
     <div id="info"><b id="infoA">Port Titan</b><span id="infoB"></span><span id="infoC"></span><span id="infoD" hidden></span></div>
-    <div class="side"><canvas id="map" width="112" height="112" aria-label="Map"></canvas><button id="leaveBtn" hidden>Return to ship</button><button id="menuBtn">Menu</button></div>
+    <div class="side"><canvas id="map" width="112" height="112" aria-label="Map"></canvas><button id="leaveBtn" hidden>Return to ship</button><button id="tryBtn" hidden>Back to editor</button><button id="menuBtn">Menu</button></div>
   </div>
   <div id="labels"></div>
   <div id="fp">
@@ -289,7 +289,7 @@ body.touch #fpFire{display:grid}
 <div class="screen mid" id="title">
   <h1>Port Titan</h1>
   <p>A crew, a ship and a solar system that is coming apart.</p>
-  <div class="stack"><button class="go" id="tLoad">Load a saved game</button><button class="go" id="tNew">Start a new story</button><button class="go alt" id="tEdit">Story editor</button></div>
+  <div class="stack"><button class="go" id="tLoad">Load a saved game</button><button class="go" id="tNew">Start a new story</button><button class="go alt" id="tEdit">Story editor</button><button class="go alt" id="tFloors">Floor editor</button></div>
   <p class="note" id="tNote"></p>
 </div>
 <div class="screen" id="loads" hidden>
@@ -316,7 +316,7 @@ body.touch #fpFire{display:grid}
   <p class="note" id="teamMsg" role="status"></p>
   <button class="go alt" id="teamBack">Back</button>
 </div>
-<div id="edwrap" hidden><div class="edbar"><b>Story editor</b><button class="mini" id="edClose">Close editor</button></div><iframe id="edframe" title="Story editor"></iframe></div>
+<div id="edwrap" hidden><div class="edbar"><b id="edName">Story editor</b><button class="mini" id="edClose">Close editor</button></div><iframe id="edframe" title="Story editor"></iframe></div>
 <div class="screen" id="create" hidden>
   <h1>New crew</h1>
   <div id="stage" aria-hidden="true"></div>
@@ -3545,6 +3545,7 @@ function card(box,title,sub,btns){
 }
 function show(id){for(const n of['title','loads','stories','teams','create'])$(n).hidden=n!==id;}
 function showTitle(){
+  if(trying)endTry();
   dropLive();
   fpClose();state='title';busy=false;document.body.classList.remove('game','combat','space','shipfight');for(const id of['over','win','story','sheet','port','shop','shipUI','landBtn','leaveBtn','menu','coder','skills'])$(id).hidden=true;$('labels').textContent='';$('fade').classList.remove('on');
   stageG.forEach(g=>{if(g)g.visible=false;});sRing.visible=false;sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
@@ -3630,7 +3631,7 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
   // Starting at a later act: the crew is taken to have done what its "begin" says, and to have grown as much.
   const at=from&&STORY.chapters.find(c=>c.id===from&&c.begin);
   if(at){const b=at.begin;for(const f of b.flags)run.flags[f]=true;for(const k in b.values)changeValue(k,b.values[k],true);for(const k in b.looks)run.looks[k]=b.looks[k];credits=b.credits;while(plevel<b.level)addXp(30*plevel-xp);party.forEach(h=>{h.hp=h.max;});}
-  startChapter(at?from:STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
+  return startChapter(at?from:STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
 }
 const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+' · level '+plevel;
 function snapshot(id,name){
@@ -3638,7 +3639,7 @@ function snapshot(id,name){
   return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
-function autosave(){if(!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
+function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
 // The Port Titan story was built in at first, and is now the demo world in the library. A save holds its own story, so its old saves still load.
 // Those made before chapters were renamed to acts carry the old wording.
 const OLD_WORDS=[['Chapter one: Port Titan','Act one: Port Titan'],['Chapter two: Open space','Act two: Open space'],['a story for a later chapter.','a story for a later act.'],
@@ -3649,7 +3650,7 @@ const actWords=(g,s)=>g.story&&g.story.id==='builtin-port-titan'?OLD_WORDS.reduc
    So a refresh in a conversation or a fight goes back to just before it. In the opening of an act (redo) the opening is told again. */
 let liveStory=null;const LIVE='portTitan.live',LIVE_STORY='portTitan.liveStory';
 function keepLive(redo){
-  if(!run||!run.chapter||!STORY||site||(busy&&!redo)||(state!=='explore'&&state!=='space'))return;
+  if(trying||!run||!run.chapter||!STORY||site||(busy&&!redo)||(state!=='explore'&&state!=='space'))return;
   try{
     if(liveStory!==STORY){sessionStorage.removeItem(LIVE);liveStory=STORY;try{sessionStorage.setItem(LIVE_STORY,JSON.stringify(STORY));}catch(e){sessionStorage.removeItem(LIVE_STORY);}}   // too large: resumeLive looks in the saves
     sessionStorage.setItem(LIVE,JSON.stringify(Object.assign(snapshot('live',saveName()),{story:{id:STORY.id},redo:!!redo})));
@@ -3684,19 +3685,33 @@ function applySave(g){
 }
 $('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
 $('createBack').onclick=()=>{if(pending)showTeams(pending);else showTitle();};
-$('tEdit').onclick=()=>{$('edframe').src='editor.html';$('edwrap').hidden=false;};
+function openEditor(name,hash){$('edName').textContent=$('edframe').title=name;$('edframe').src='editor.html'+hash;$('edwrap').hidden=false;}
+$('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
 $('edClose').onclick=()=>{$('edwrap').hidden=true;$('edframe').removeAttribute('src');showTitle();};
+const crewOf=draft=>draft.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined,pack:d.race==='martian'&&d.pack?d.pack:undefined,char:d.race==='martian'&&d.pack?d.char:undefined};});
+/* Walk this floor: the floor editor sends a copy of its story, and a crew of the usual four is put down on one of its floors. Nothing of it is
+   saved. The editor stays open behind the game, so leaving, winning or losing (they all end in showTitle) goes back to it as it was. */
+let trying=false;
+function endTry(){trying=false;$('tryBtn').hidden=true;$('mSave').hidden=$('mTeam').hidden=false;$('edwrap').hidden=false;}
+async function tryFloor({story,act,floor}){
+  if(trying||busy||state!=='title')return;let st;try{st=PTF.clean(story);if(!st.chapters.some(c=>c.id===act&&c.floors.some(f=>f.id===floor)))return;}catch(e){return;}
+  const was=draft;newDraft();const crew=crewOf(draft);draft=was;
+  trying=true;$('edwrap').hidden=true;$('tryBtn').hidden=false;$('mSave').hidden=$('mTeam').hidden=true;
+  await startStory(st,crew,null,act);if(trying&&state==='explore')await withBusy(()=>trigger('enter',floor));
+}
+addEventListener('message',e=>{if(e.source===$('edframe').contentWindow&&e.data&&e.data.type==='pt-try-floor')tryFloor(e.data);});
+$('tryBtn').onclick=()=>{if(!busy&&(state==='explore'||state==='space'))showTitle();};
 $('startBtn').onclick=async()=>{
-  const members=draft.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined,pack:d.race==='martian'&&d.pack?d.pack:undefined,char:d.race==='martian'&&d.pack?d.char:undefined};});
+  const members=crewOf(draft);
   if($('keepTeam').checked)await DB.put('teams',teamRecord(members,1,0));if(pending)startStory(pending,members,null);else showStories();
 };
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
-function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent='Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
+function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
 $('menuBtn').onclick=()=>{if(state==='fps')fpPause();else openMenu();};$('mBack').onclick=()=>{$('menu').hidden=true;};
 $('mSave').onclick=()=>{const f=$('saveAs');f.hidden=!f.hidden;$('menuMsg').textContent=f.hidden?'':'Give the save a name, or leave it empty.';if(!f.hidden)$('saveAsName').focus();};
 $('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save.';};
 $('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew.';};
-$('mQuit').onclick=()=>{const q=$('mQuit');if(q.dataset.sure)showTitle();else{q.dataset.sure=1;q.textContent='Unsaved progress is lost. Quit?';}};
+$('mQuit').onclick=()=>{const q=$('mQuit');if(trying||q.dataset.sure)showTitle();else{q.dataset.sure=1;q.textContent='Unsaved progress is lost. Quit?';}};
 const snd=$('sndBtn');snd.textContent=soundOn?'Sound on':'Sound off';snd.onclick=()=>{soundOn=!soundOn;store('snd',soundOn?'1':'0');snd.textContent=soundOn?'Sound on':'Sound off';initAudio();};
 const holdStops=[];
 function hold(id,fn){const b=$(id);let iv=null;const stop=()=>{clearInterval(iv);iv=null;};holdStops.push(stop);
