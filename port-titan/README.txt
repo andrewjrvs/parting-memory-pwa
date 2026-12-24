@@ -5,7 +5,7 @@ floors.js                             the floor editor, used by editor.html
 packs/martians, saturnians, holos, venusians, terrans, mercurians  pack.json plus all 48 converted character models (.gltf.json); look order 1 generic (colonist files), 2 engineer, 3 scientist, 4 soldier
 tools/                             model converters, inspectors, a model viewer, and test scripts
 
-packs/weapons, packs/ships          pistol, plasma launcher, Wren, corvette, gunboat and raider models
+packs/weapons, packs/ships          every hand weapon and the grenade, Wren, corvette, gunboat and raider models
 
 Change on 2026-12-21: rigged hands now grip their weapon.
 - handRig() finds the palm from the finger bones, seats the weapon in it (barrel along the
@@ -383,3 +383,13 @@ Change on 2026-12-24: a first person defense.
   fpBodyMake() and fpBodyStep() are the whole figure. fpReach() bends an arm to a hand's place. A model without arm bones gets simple sleeves instead.
 - strideOf() measures how much ground a walk or run clip covers, so feet keep up with the ground at any speed.
 - In the demo world it is the act "Side job: Shaft Nine". It can be picked under "Start at", and in Act two by landing on Ceres.
+
+Change on 2026-12-24: a model for every weapon, and four new weapons.
+- New in WEAPONS: sword, pistols, knives and machinegun. The pulse rifle, the grenade launcher, the arc saber's handle and the thrown grenade have models now.
+- Fields in WEAPONS: hits is the blows in one attack, each rolled on its own. pair names the model that is held in both hands. blade is anything held by
+  a handle across the palm. kin is the weapon whose skills it shares. moves are its own ready and attack clips. FINDS lists what turns up in crates.
+- PAIRS and LONG place the hands for two weapons and for long guns. The clips are built for each skeleton like the others in FIGHT.
+- The grenade is in the hand during a throw and leaves it at THROW.at, a share of the clip.
+- To add a weapon model: make plain floats of the .glb, turn it with tools/weaponalign.py, then run tools/glbweapon.py with its length and grip,
+  and name the file in WEAPON_FILES. The grip is at the origin, the barrel or blade along -Y and the top or edge along +Z.
+- In a first person defense only the weapons in GUNS can be used. Someone who carries none of them gets a pistol.

@@ -14,9 +14,9 @@ const titleOf=n=>{let t='Untrained';for(const[a,b]of TITLES)if(n>=a)t=b;return t
 /* Effects. A skill has fx: [{k: effect, n: amount, per: every N points}] or {k, at: [[from, amount], ...]}.
    roll: true means the effect is rolled or checked when used, so luck can raise it. The others are always on. */
 const KINDS={
-  'dmg:pistol':{t:'damage with the blaster pistol',roll:1},'dmg:rifle':{t:'damage with the pulse rifle',roll:1},'dmg:saber':{t:'damage with the arc saber',roll:1},
+  'dmg:pistol':{t:'damage with blaster pistols',roll:1},'dmg:rifle':{t:'damage with rifles and machine guns',roll:1},'dmg:saber':{t:'damage with sabers, swords and knives',roll:1},
   'dmg:fists':{t:'damage with punches and kicks',roll:1},'dmg:grenade':{t:'damage with thrown grenades',roll:1},'dmg:launcher':{t:'damage with the grenade launcher',roll:1},'dmg:plasma':{t:'damage with the plasma launcher',roll:1},
-  robot:{t:'damage against drones and mechs',roll:1},crit:{t:'chance of a critical hit with pistols and rifles',pc:1,roll:1},pierce:{t:'enemy armor ignored by grenades and launchers',roll:1},
+  robot:{t:'damage against drones and mechs',roll:1},crit:{t:'chance of a critical hit with guns',pc:1,roll:1},pierce:{t:'enemy armor ignored by grenades and launchers',roll:1},
   throwRange:{t:'tiles of grenade range'},deflect:{t:'chance to turn aside an enemy shot',pc:1,roll:1},
   hp:{t:'health'},armor:{t:'armor'},move:{t:'move each turn'},regen:{t:'health back after every battle'},
   init:{t:'turn order',roll:1},ambush:{t:'chance to surprise enemies, who lose their first turn',pc:1,roll:1},lead:{t:'damage for crew within 3 tiles of you',roll:1},
@@ -25,7 +25,7 @@ const KINDS={
 };
 /* Masteries: what a skill unlocks at 100. A story's own skill can use any of these too. */
 const PERKS={
-  double:'A second pistol shot on any turn you stand still.',rifle:'Rifle shots ignore 2 armor.',crit:'Critical hits do double damage instead of half again.',cleave:'Strike again with the saber after knocking out an enemy.',
+  double:'A second pistol shot on any turn you stand still.',rifle:'Rifle shots ignore 2 armor.',crit:'Critical hits do double damage instead of half again.',cleave:'Strike again with a blade after knocking out an enemy.',
   freegren:'Once per battle, throw a grenade without using it up.',reload:'Launchers reload one turn sooner.',wide:'Every blast reaches 1 tile wider.',firstmiss:'The first shot to hit you each battle always misses.',
   hack:'Turn one enemy drone to your side each battle.',shiprepair:'The Wren also repairs 10 hull after every ship fight.',drone:'Start each battle with a repaired drone of your own.',revive:'A potion can bring back a crew member who is down.',
   stand:'Once per battle, a knockout blow leaves you at 1 health.',heavy:'Heavy battle armor no longer slows you.',regenall:'The whole crew gets your health back after battle too.',hitrun:'Move after attacking as well as before.',
@@ -37,10 +37,10 @@ const GROUPS=[['luck','Luck'],['combat','Combat'],['tech','Tech'],['body','Body'
 const s=(id,name,group,stat,effect,fx,perk,needs)=>({id,name,group,stat,effect,fx,perk,needs:(needs||[]).map(([i,r])=>({id:i,rank:r}))});
 const CORE=[
   s('luck','Luck','luck','Every roll','Sometimes a roll is lucky and reads your skill higher, by up to half your luck. With 50 luck, Leadership 25 could read as high as 50. A lucky attack uses the higher weapon skill for its damage, a lucky defense takes 1 damage off a hit for every 10 points it adds, and checks such as locks, repairs, prices and story choices can be lucky too.',[],'lucky'),
-  s('sidearms','Sidearms','combat','Aim','+1 damage with the blaster pistol for every 20 points.',[{k:'dmg:pistol',n:1,per:20}],'double'),
-  s('rifles','Rifles','combat','Aim','+1 damage with the pulse rifle for every 20 points.',[{k:'dmg:rifle',n:1,per:20}],'rifle',[['sidearms',10]]),
+  s('sidearms','Sidearms','combat','Aim','+1 damage with blaster pistols for every 20 points, shared between the shots of twin pistols.',[{k:'dmg:pistol',n:1,per:20}],'double'),
+  s('rifles','Rifles','combat','Aim','+1 damage with the pulse rifle for every 20 points. A machine gun shares it between its shots.',[{k:'dmg:rifle',n:1,per:20}],'rifle',[['sidearms',10]]),
   s('sharpshooting','Sharpshooting','combat','Aim','+1% chance of a critical hit with pistols and rifles for every 10 points.',[{k:'crit',n:1,per:10}],'crit',[['rifles',30]]),
-  s('blades','Blades','combat','Might','+1 damage with the arc saber for every 20 points.',[{k:'dmg:saber',n:1,per:20}],'cleave'),
+  s('blades','Blades','combat','Might','+1 damage with sabers, swords and knives for every 20 points, shared between the cuts of twin knives.',[{k:'dmg:saber',n:1,per:20}],'cleave'),
   s('throwing','Throwing','combat','Might','+1 damage with thrown grenades for every 20 points. They fly 1 tile further at 40 and again at 80.',[{k:'dmg:grenade',n:1,per:20},{k:'throwRange',at:[[40,1],[80,1]]}],'freegren'),
   s('heavy','Heavy weapons','combat','Wits','+1 damage with the grenade launcher and plasma launcher for every 20 points.',[{k:'dmg:launcher',n:1,per:20},{k:'dmg:plasma',n:1,per:20}],'reload',[['throwing',10]]),
   s('demolitions','Demolitions','combat','Wits','Your grenades and launchers ignore 1 enemy armor for every 20 points.',[{k:'pierce',n:1,per:20}],'wide',[['throwing',20],['mechanics',10]]),
