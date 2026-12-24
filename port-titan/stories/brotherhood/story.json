@@ -25509,6 +25509,37 @@
        "button": "Drift in"
       },
       {
+       "t": "say",
+       "title": "In the tail",
+       "text": "It goes very well for forty minutes. You pass so close to one of their ships that you can read the name on her side.\n\nThen the kettle whistles.\n\nSomebody has been holding it all this time, so that it wouldn't clank, up against the one warm pipe in the ship. It is a small, flat, cheerful sound, and it goes out on every channel. All along the line, the Brotherhood's ships put on their lamps, and turn round.",
+       "button": "Run the blockade"
+      },
+      {
+       "t": "blockade",
+       "title": "The Elder Brother",
+       "mercury": "comeMercury",
+       "venus": "comeVenus",
+       "earth": "comeEarth",
+       "mars": "comeMars",
+       "jupiter": "comeJupiter",
+       "neptune": "comeNeptune",
+       "flag": "brokeBlockade"
+      },
+      {
+       "t": "say",
+       "title": "Through",
+       "text": "The Elder Brother comes apart in the light of her own searchlights. She had the only long aerial in the line, and you have just flown through it.\n\nSo nobody tells the base. Under a mile of ice, it was a noisy night in the tail, and that was all. You find a dark place to come down. Somebody pours the tea. It's ready, after all.",
+       "button": "Set her down",
+       "ifFlag": "brokeBlockade"
+      },
+      {
+       "t": "say",
+       "title": "Through",
+       "text": "You shut everything off, and let the ice carry you, and nobody breathes until the last of their lamps has gone by. They're still looking for you, a long way back, in the wrong place.\n\nThey'll have to tell somebody that they lost you. By the look of it, they're still arguing about who. You find a dark place to come down. Nobody mentions the kettle.",
+       "button": "Set her down",
+       "ifNot": "brokeBlockade"
+      },
+      {
        "t": "goto",
        "floor": "ice5"
       }

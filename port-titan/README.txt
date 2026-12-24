@@ -403,3 +403,13 @@ Change on 2026-12-24: new touch controls and more weapons in the first person de
   while the thumb is down. A pair is drawn once in each hand, and fpRest() says how each weapon is held.
 - A grenade has its own button: holding it draws the path and where it lands (fpArcStep), and letting go throws it.
 - "lend" can list several weapons. With three or more, Swap opens a list to pick from.
+
+Change on 2026-12-24: running a blockade, an arcade shooter.
+- The step "blockade" opens blockade.js over the page: seven short parts, drawn on a 2D canvas, the last against a warship called "title". runBlockade() in
+  index.html starts it and pays the crew. blockade.js needs nothing else from the game, so it can be tried on a page of its own (PT_BLOCKADE.play()).
+- "mercury", "venus", "earth", "mars", "jupiter" and "neptune" each name a flag. If it is on, that world helps once, with a button (PALS and call()).
+- A part that is lost can be tried again, each time a little kinder, or slipped past. "flag" is turned on only if the crew slipped past nothing. The Wren starts
+  with a whole hull and keeps what is left of it. Gunnery makes her fire faster, and Piloting gives a longer moment of safety after a hit.
+- Tune with KIND (enemies), BOSS and SHOT, and WAVES and BUILD (what comes when). To add a part: a line in WAVES and a function in BUILD, before the last ones.
+- The pictures in packs/blockade are the models in packs/ships drawn once from above. They were not made by a tool in this folder.
+- It is not saved: a refresh goes back to just before it. In Brotherhood it is in Act 5, at the chart table, between the call for help and the comet.
