@@ -309,10 +309,10 @@
   {
    "id": "builtin-port-titan",
    "title": "Demo world: Port Titan",
-   "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system. The wall terminals also run a viewer for every model in the game.",
+   "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system, and a mine on Ceres to hold in first person. The wall terminals also run a viewer for every model in the game.",
    "folder": "builtin-port-titan",
-   "version": "63368a20c4651d5cc02ca2ba2feeff1149dd49f3",
-   "bytes": 26107,
+   "version": "689e22ee0174a161ed2f7f504dd98a5e9c658f97",
+   "bytes": 36786,
    "models": []
   }
  ]
