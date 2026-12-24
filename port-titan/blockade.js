@@ -11,8 +11,8 @@ const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- what can be tuned ---------- */
-const SHOT = 8, CRASH = 14, KETTLE = 12, PAL_TIME = 9, JAM = 8;
-const BOSS = {gun: 80, core: 430, beam: 16, rage: .45}; // strength of each gun and of the engine room, damage of the big beam, and the share of the engine room left when she starts to shoot faster
+const SHOT = 25, CRASH = 14, KETTLE = 12, PAL_TIME = 9, JAM = 8, SHIELD = 64; // SHIELD: how far round the Wren the hauler from Jupiter stops everything
+const BOSS = {gun: 80, core: 430, beam: 35, rage: .45}; // strength of each gun and of the engine room, damage of the big beam, and the share of the engine room left when she starts to shoot faster
 // hp: shots it takes. size: drawn size. v: flying speed. pts: score. Raiders from Mars, Venus and Jupiter fly only as friends, so that nobody shoots at the wrong ship.
 const KIND = {
   mercurian: {hp: 4, size: 42, v: 170, pts: 100}, terran: {hp: 3, size: 42, v: 165, pts: 100}, neptunian: {hp: 6, size: 44, v: 175, pts: 140},
@@ -27,13 +27,13 @@ const WAVES = [
   {name: 'The wheel', line: 'They circle round their leader. Now and then one lets go.'},
   {name: '', line: 'She lies right across the way. Take out her guns.'}
 ], LAST = WAVES.length - 1;
-// Friends who can be called once each. The three without ships of their own on the screen act at once, from far away.
+// Friends who can be called once each. Every one of them flies in, with their name on the ship, for as long as they help.
 const PALS = {
-  mercury: {name: 'Mercury', ship: 'raider-mercurian', what: 'Miners come aboard and patch the hull'},
+  mercury: {name: 'Mercury', ship: 'raider-mercurian', what: 'Miners come alongside and mend the whole hull'},
   venus: {name: 'Venus', ship: 'raider-venusian', what: 'Three yachts ram everything in the way'},
   earth: {name: 'Earth', ship: 'raider-terran', what: 'Jams their guns for eight seconds'},
   mars: {name: 'Mars', ship: 'raider-martian', what: 'Two wingmen fly beside you and shoot'},
-  jupiter: {name: 'Jupiter', ship: 'raider-jovian', what: 'A hauler parks in front and takes the shots'},
+  jupiter: {name: 'Jupiter', ship: 'raider-jovian', what: 'A hauler takes every shot meant for you'},
   neptune: {name: 'Neptune', ship: 'raider-neptunian', what: 'One great blast hits everything at once'}
 };
 
@@ -91,15 +91,15 @@ let best = 0; try { best = +localStorage.getItem('portTitanBlockadeBest') || 0; 
 
 function newRun() {
   score = downed = kills = skipped = 0; gun = 1; tries = 0; pals = {}; for (const k in PALS) if ((opt.friends || []).includes(k)) pals[k] = 'ready';
-  HULL = Math.max(20, opt.max | 0 || 60); me = {x: W / 2, y: floorY(), tx: W / 2, ty: floorY(), hull: Math.min(HULL, Math.max(HULL / 2, opt.hull || HULL)), vx: 0, cool: 0, safe: 0}; startWave(0);
+  helpers = []; jam = 0; HULL = Math.max(20, opt.max | 0 || 60); me = {x: W / 2, y: floorY(), tx: W / 2, ty: floorY(), hull: Math.min(HULL, Math.max(HULL / 2, opt.hull || HULL)), vx: 0, cool: 0, safe: 0}; startWave(0);
 }
 function startWave(n, retry) {
-    wave = n; wt = 0; foes = []; shots = []; hits = []; ice = []; drops = []; helpers = []; script = []; boss = null; slow = 0; mines = []; nets = []; jam = 0; bits = []; pops = []; diveT = 2; mode = 'play';
-  waveScore = score; waveDowned = downed; waveGun = gun; if (!retry) { tries = 0; wavePals = {...pals}; } me.safe = 1.5;
+    wave = n; wt = 0; foes = []; shots = []; hits = []; ice = []; drops = []; script = []; boss = null; slow = 0; mines = []; nets = []; bits = []; pops = []; diveT = 2; mode = 'play';
+  waveScore = score; waveDowned = downed; waveGun = gun; if (!retry) { tries = 0; wavePals = {...pals}; for (const k in wavePals) if (wavePals[k] === 'on') wavePals[k] = 'used'; } me.safe = 1.5;
   show('hud', 'pals'); $('foe').hidden = true; drawPals(); hud(); banner(n === LAST ? bossName() : WAVES[n].name, WAVES[n].line); BUILD[n](); tone(220, 440, .25, 'triangle', .15);
 }
 const bossName = () => opt.boss || 'The Elder Brother';
-function banner(h, p) { const b = $('ban'); b.children[0].textContent = h; b.children[1].textContent = p; b.hidden = false; b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; bannerT = 2.6; }
+function banner(h, p, len = 2.6) { const b = $('ban'); b.children[0].textContent = h; b.children[1].textContent = p; b.hidden = false; b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; bannerT = len; }
 
 /* ---------- enemies ---------- */
 // Ships fly by steering at one point after another, then take their place in the formation. Points are parts of the sky, 0 to 1.
@@ -216,33 +216,60 @@ function hurtFoe(e, n) {
   else if (kills % 20 === 0) drops.push({x: e.x, y: e.y, k: 'kettle'}); else if (kills % 10 === 0 && gun < 3) drops.push({x: e.x, y: e.y, k: 'gun'});
 }
 function hurtIce(o, n) { o.hp -= n; o.flash = .06; if (o.hp > 0 || o.gone) return; o.gone = true; score += 20; tone(1400, 500, .12, 'triangle', .07); for (let i = 0; i < 8; i++) bits.push({x: o.x, y: o.y, vx: rnd(-90, 90), vy: rnd(-60, 120), t: rnd(.3, .8), c: '#c9f0ff'}); if (o.r > 15) for (const s of [-1, 1]) { const q = rock(o.x + s * o.r * .5, o.y, o.r * .55); q.vx = s * rnd(20, 50); ice.push(q); } }
+const guarded = () => helpers.some(h => h.k === 'jupiter' && h.here);
 // Each new try at the same part is a little kinder.
-function hurtMe(n) { if (me.safe > 0 || mode !== 'play' || (boss && boss.dead)) return; me.hull = Math.max(0, me.hull - n * Math.max(.5, 1 - tries * .12));  me.safe = .9 + Math.min(.6, (opt.pilot || 0) / 100); shake = 8; boom(.35, .4, 600); hud(); try { navigator.vibrate && navigator.vibrate(40); } catch {} if (!me.hull) lose(); }
+function hurtMe(n) { if (me.safe > 0 || mode !== 'play' || (boss && boss.dead) || guarded()) return; me.hull = Math.max(0, me.hull - n * Math.max(.4, 1 - tries * .15));  me.safe = .9 + Math.min(.6, (opt.pilot || 0) / 100); shake = 8; boom(.35, .4, 600); hud(); try { navigator.vibrate && navigator.vibrate(40); } catch {} if (!me.hull) lose(); }
 function hurtMine(m, n) { m.hp -= n; if (m.hp <= 0) pop(m); }
 function pop(m) { if (m.gone) return; m.gone = true; score += 40; blast(m.x, m.y, 1.4); boom(.35, .3); for (let i = 0; i < 8; i++) bad(m.x, m.y, i / 8 * TAU + m.a, 105); }
 function clearShots(x, y, r) { shots = shots.filter(s => { if (Math.hypot(s.x - x, s.y - y) > r) return true; bits.push({x: s.x, y: s.y, vx: 0, vy: 0, t: .25, c: '#ffd0b0'}); return false; }); }
 
 /* ---------- friends ---------- */
 function wave1(x, y, text) { pops.push({x, y, s: 1, t: 0, ring: true}); if (text) pops.push({x: W / 2, y: H * .56, t: -1, text}); }
+const inView = e => e.y > -10 && e.y < H && e.x > -10 && e.x < W + 10;
+// Seconds that each friend stays. Venus and Neptune leave when they are done.
+const STAY = {mercury: 4, venus: 9, earth: JAM, mars: PAL_TIME, jupiter: PAL_TIME, neptune: 9};
 function call(k) {
-  if (mode !== 'play' || pals[k] !== 'ready') return; pals[k] = 'on'; tone(440, 880, .2, 'triangle', .15);
-  if (k === 'mercury') { pals[k] = 'used'; me.hull = Math.min(HULL, me.hull + HULL / 2); hud(); wave1(me.x, me.y, 'Hull patched'); }
-  if (k === 'earth') { jam = JAM; shots = []; if (boss) boss.beam = null; wave1(W / 2, H * .3, 'Their guns are jammed'); }
-  if (k === 'neptune') { pals[k] = 'used'; shake = 12; boom(1.2, .5, 1400); wave1(W / 2, H * .3, ''); clearShots(0, 0, 1e4); for (const e of foes.slice()) hurtFoe(e, e.k === 'gunboat' ? 60 : 30); for (const m of mines) { m.gone = true; blast(m.x, m.y); } for (const o of ice) hurtIce(o, 9); if (boss && !boss.dead && boss.t > 2.4) { if (boss.open) hurtBoss(70); else for (const q of boss.guns) if (q.hp > 0) hurtGun(q, 25); } }
-  if (k === 'mars') for (const s of [-1, 1]) helpers.push({k, s, x: me.x + s * 60, y: H + 40, t: PAL_TIME, cool: 0});
-  if (k === 'venus') for (const s of [-1, 0, 1]) helpers.push({k, s, x: W / 2 + s * W * .3, y: H + 50 + Math.abs(s) * 50, t: 6, hit: new Set()});
-  if (k === 'jupiter') helpers.push({k, x: me.x, y: H + 60, t: PAL_TIME});
+  if (mode !== 'play' || pals[k] !== 'ready') return;
+  // help that would be wasted is not used up
+  const wait = k === 'mercury' && me.hull >= HULL ? 'The hull is whole. Keep them for later.' : (k === 'venus' || k === 'neptune') && !foes.some(inView) && !mines.some(inView) && !(boss && !boss.dead && boss.t > 2.4) ? 'There is nothing to hit yet.' : '';
+  if (wait) { banner(PALS[k].name, wait, 1.6); tone(200, 150, .15, 'square', .06); return; }
+  pals[k] = 'on'; tone(440, 880, .2, 'triangle', .15); banner(PALS[k].name, PALS[k].what, 2.2);
+  const add = (x, y, more) => helpers.push({k, x, y, t: STAY[k], cool: 0, ...more});
+  if (k === 'mars') for (const s of [-1, 1]) add(me.x + s * 60, H + 40, {s});
+  if (k === 'venus') for (const s of [-1, 0, 1]) add(W / 2 + s * W * .3, H + 50 + Math.abs(s) * 50, {s, hit: new Set()});
+  if (k === 'jupiter') add(me.x, H + 60, {here: true}); // his shield is there before he is
+  if (k === 'mercury') add(me.x < W / 2 ? W + 40 : -40, me.y, {s: me.x < W / 2 ? 1 : -1, from: me.hull});
+  if (k === 'neptune') add(W / 2, H + 50);
+  if (k === 'earth') { add(W * .5, H + 50); jam = JAM; if (boss) boss.beam = null; for (const q of shots) spark(q, '#8fdcf5'); shots = []; }
   drawPals();
 }
+function spark(q, c, n = 1) { for (let i = 0; i < n; i++) bits.push({x: q.x, y: q.y, vx: rnd(-70, 70), vy: rnd(-70, 70), t: rnd(.2, .45), c}); }
+// Neptune's one great blast.
+function charge(h) {
+  shake = 14; boom(1.4, .6, 1800); wave1(h.x, h.y, ''); pops.push({x: h.x, y: h.y, s: 1, t: -.18, ring: true}, {x: h.x, y: h.y, s: 7, t: 0}); clearShots(0, 0, 1e4);
+  for (const e of foes) if (inView(e)) hurtFoe(e, e.k === 'gunboat' ? 80 : 40); for (const m of mines) if (inView(m)) { m.gone = true; blast(m.x, m.y); } for (const o of ice.slice()) hurtIce(o, 9);
+  if (boss && !boss.dead && boss.t > 2.4) { if (boss.open) hurtBoss(90); else for (const q of boss.guns) if (q.hp > 0) hurtGun(q, 35); }
+}
 function moveHelper(h, dt) {
-  h.t -= dt; const leave = h.t < 0;
-  if (h.k === 'mars') { if (leave) h.y -= 420 * dt; else { const m = Math.min(1, dt * 7); h.x += (clamp(me.x + h.s * 46, 14, W - 14) - h.x) * m; h.y += (me.y + 16 - h.y) * m; if ((h.cool -= dt) < 0) { h.cool = .17; hits.push({x: h.x, y: h.y - 18, vx: 0, n: 1}); } } }
+  h.t -= dt; const leave = h.t < 0, go = (x, y, v) => { const m = Math.min(1, dt * v); h.x += (x - h.x) * m; h.y += (y - h.y) * m; };
+  if (h.k === 'mars') { if (leave) h.y -= 420 * dt; else { go(clamp(me.x + h.s * 46, 14, W - 14), me.y + 16, 7); if ((h.cool -= dt) < 0) { h.cool = .15; for (const s of [-5, 5]) hits.push({x: h.x + s, y: h.y - 18, vx: 0, n: .75}); } } }
   if (h.k === 'venus') {
     h.y -= 330 * dt; clearShots(h.x, h.y, 58); for (const m of mines) if (!m.gone && Math.hypot(m.x - h.x, m.y - h.y) < 50) { m.gone = true; blast(m.x, m.y); } for (const e of foes) if (!h.hit.has(e) && Math.hypot(e.x - h.x, e.y - h.y) < 52) { h.hit.add(e); hurtFoe(e, 30); } for (const o of ice) if (Math.hypot(o.x - h.x, o.y - h.y) < 50) hurtIce(o, 9);
     if (boss && !boss.dead && !h.hit.has(boss) && Math.abs(h.y - boss.y) < 34) { h.hit.add(boss); shake = 8; blast(h.x, boss.y + 10, 1.6); boom(.5, .4); const q = boss.guns.filter(q => q.hp > 0 && Math.abs(q.x - h.x) < 70)[0]; if (q) hurtGun(q, 40); else if (boss.open) hurtBoss(30); }
   }
-  if (h.k === 'jupiter') { if (leave) h.y -= 200 * dt; else { const m = Math.min(1, dt * 4); h.x += (me.x - h.x) * m; h.y += (me.y - 62 - h.y) * m; } clearShots(h.x, h.y, 36); for (const e of foes) if (Math.hypot(e.x - h.x, e.y - h.y) < 44) hurtFoe(e, 20 * dt); for (const m of mines) if (!m.gone && Math.hypot(m.x - h.x, m.y - h.y) < 46) { m.gone = true; blast(m.x, m.y); } for (const o of ice) if (Math.hypot(o.x - h.x, o.y - h.y) < 32 + o.r) hurtIce(o, 9); }
-  if (h.y > -80) return true; if (!helpers.some(o => o !== h && o.k === h.k)) { pals[h.k] = 'used'; drawPals(); } return false;
+  if (h.k === 'jupiter') {
+    if (leave) { h.here = false; h.y -= 260 * dt; }
+    else { go(me.x, me.y - 60, 6); h.flash = (h.flash || 0) - dt; }
+    if (h.here) { shots = shots.filter(q => { if (Math.hypot(q.x - me.x, q.y - me.y) > SHIELD && Math.hypot(q.x - h.x, q.y - h.y) > 44) return true; h.flash = .12; spark(q, '#ffd0b0', 5); tone(180, 90, .06, 'square', .04); return false; }); }
+    for (const e of foes) if (Math.hypot(e.x - h.x, e.y - h.y) < 50) hurtFoe(e, 40 * dt); for (const m of mines) if (!m.gone && Math.hypot(m.x - h.x, m.y - h.y) < 50) { m.gone = true; blast(m.x, m.y); } for (const o of ice) if (Math.hypot(o.x - h.x, o.y - h.y) < 36 + o.r) hurtIce(o, 9);
+  }
+  if (h.k === 'mercury') {
+    if (leave) { h.x += h.s * 260 * dt; if (h.x < -50 || h.x > W + 50) h.y = -99; }
+    else { go(clamp(me.x + h.s * 48, 16, W - 16), me.y, 6); if (h.t < STAY.mercury - .6) { me.hull = Math.min(HULL, me.hull + HULL / 3 * dt); hud(); spark({x: me.x + h.s * 14, y: me.y + rnd(-18, 18)}, Math.random() < .5 ? '#ffe9a0' : '#7dffb0'); if (me.hull >= HULL && h.from >= 0) { pops.push({x: me.x, y: me.y - 36, t: -.7, text: 'Hull +' + Math.round(HULL - h.from)}); h.from = -1; h.t = .4; } } }
+  }
+  if (h.k === 'earth') { if (leave) h.y -= 380 * dt; else { go(W / 2, H * .56, 3.5); if ((h.cool -= dt) < 0) { h.cool = 1; pops.push({x: h.x, y: h.y, s: 1, t: 0, ring: true}); tone(1500, 700, .25, 'sine', .03); } } }
+  if (h.k === 'neptune') { if (h.fired) h.y -= 380 * dt; else { h.y -= Math.max(120, (h.y - H * .5) * 2.4) * dt; if (h.y < H * .52) { h.fired = true; charge(h); } } }
+  if (h.y > -80) return true; if (!helpers.some(o => o !== h && o.k === h.k && o.y > -80)) { pals[h.k] = 'used'; drawPals(); } return false;
 }
 function hurtGun(q, n) { q.hp -= n; q.flash = .07; if (q.hp <= 0 && !q.gone) { q.gone = true; score += 400; blast(q.x, q.y, 2); boom(.5, .4); shake = 7; if (q.i % 2) drops.push({x: q.x, y: q.y, k: gun < 3 ? 'gun' : 'kettle'}); } }
 function hurtBoss(n) { if (boss.dead) return; boss.hp -= n; boss.flash = .06; if (boss.hp <= 0) { boss.dead = .01; score += 3000; downed++; shots = []; foes.forEach(e => blast(e.x, e.y)); foes = []; $('foe').hidden = true; } }
@@ -264,7 +291,8 @@ function step(dt) {
   me.tx = clamp(me.tx + kx * 330 * dt, 18, W - 18); me.ty = clamp(me.ty + ky * 280 * dt, H * .45, floorY());
   const ox = me.x, m = Math.min(1, dt * 20); me.x += (me.tx - me.x) * m; me.y += (me.ty - me.y) * m; me.vx += ((me.x - ox) / dt - me.vx) * Math.min(1, dt * 12); me.safe -= dt;
   if ((me.cool -= dt) < 0) { me.cool = .155 * (1 - Math.min(.2, (opt.gun || 0) / 200)); for (const s of [-6, 6]) hits.push({x: me.x + s, y: me.y - 24, vx: 0, n: 1}); if (gun > 1) hits.push({x: me.x, y: me.y - 30, vx: 0, n: 1}); if (gun > 2) for (const s of [-1, 1]) hits.push({x: me.x + s * 16, y: me.y - 8, vx: s * 95, n: 1}); tone(980, 420, .06, 'square', .018); }
-  if (jam > 0 && (jam -= dt) <= 0) { pals.earth = 'used'; drawPals(); }
+  jam = Math.max(0, jam - dt);
+  for (const b of $('pals').querySelectorAll('.on')) { const h = helpers.find(o => o.k === b.dataset.k); b.lastElementChild.style.width = h ? clamp(h.t / STAY[h.k], 0, 1) * 100 + '%' : 0; }
   // what is on its way
   for (const s of script) if (!s.done && wt >= s.t) { s.done = true; s.f(); }
   foes = foes.filter(e => !e.gone && moveFoe(e, dt)); if ((wave === 0 || wave === 2 || wave === 5) && wt > 9) dives(dt);
@@ -325,8 +353,9 @@ function draw() {
   for (const o of ice) { sprite(IMG[o.i], o.x, o.y, o.r * 2.9, o.a); if (o.flash > 0) glow(GLOW.blue, o.x, o.y, o.r * 2, .6); }
   if (boss) drawBoss(boss);
   for (const n of nets) drawNet(n); for (const m of mines) drawMine(m);
-  for (const e of foes) { const s = e.d.size; glow(GLOW.red, e.x - Math.cos(e.a) * s * .42, e.y - Math.sin(e.a) * s * .42, s * .42, .8); sprite(pic(e.k), e.x, e.y, s, e.a); if (e.flash > 0) glow(GLOW.fire, e.x, e.y, s * .8, .75); }
-  for (const h of helpers) { const s = h.k === 'jupiter' ? 74 : h.k === 'venus' ? 62 : 38; glow(GLOW.blue, h.x, h.y + s * .45, s * .6, .9); sprite(IMG[PALS[h.k].ship], h.x, h.y, s); if (h.k !== 'mars') { g.strokeStyle = 'rgba(143,220,245,.55)'; g.lineWidth = 1.5; g.beginPath(); g.arc(h.x, h.y, s * .58, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } }
+  for (const e of foes) { const s = e.d.size; glow(GLOW.red, e.x - Math.cos(e.a) * s * .42, e.y - Math.sin(e.a) * s * .42, s * .42, .8); sprite(pic(e.k), e.x, e.y, s, e.a); if (e.flash > 0) glow(GLOW.fire, e.x, e.y, s * .8, .75); if (jam > 0) drawStatic(e.x, e.y, s * .5); }
+  if (boss && jam > 0) for (const q of boss.guns) if (q.hp > 0 && q.x !== undefined) drawStatic(q.x, q.y, 20);
+  for (const h of helpers) drawHelper(h);
   for (const d of drops) drawDrop(d);
   g.fillStyle = '#bff0ff'; for (const h of hits) { g.save(); g.translate(h.x, h.y); if (h.vx) g.rotate(h.vx / 620); g.fillRect(-1.4, -8, 2.8, 14); g.restore(); }
   if (me && mode !== 'lost' && !(mode === 'won' && me.y < H * .34)) {
@@ -337,7 +366,7 @@ function draw() {
   for (const s of shots) g.drawImage(GLOW.red, s.x - 11, s.y - 11, 22, 22);
   for (const b of bits) { g.globalAlpha = clamp(b.t * 3, 0, 1); g.fillStyle = b.c; g.fillRect(b.x - 1.2, b.y - 1.2, 2.4, 2.4); } g.globalAlpha = 1;
   g.textAlign = 'center'; g.font = '700 15px Barlow,sans-serif';
-  for (const p of pops) if (p.ring) { const u = p.t / .5; g.strokeStyle = `rgba(143,220,245,${1 - u})`; g.lineWidth = 7 * (1 - u) + 1; g.beginPath(); g.arc(p.x, p.y, 20 + u * H * .7, 0, TAU); g.stroke(); } else if (p.text) { g.globalAlpha = clamp((.5 - p.t) * 2, 0, 1); g.fillStyle = '#eaf6fb'; g.fillText(p.text, clamp(p.x, 46, W - 46), p.y - (p.t + .5) * 26); g.globalAlpha = 1; } else { const u = p.t / .5; glow(GLOW.fire, p.x, p.y, (28 + 60 * u) * p.s, (1 - u) ** 1.4); }
+  for (const p of pops) if (p.ring) { if (p.t < 0) continue; const u = p.t / .5; g.strokeStyle = `rgba(143,220,245,${1 - u})`; g.lineWidth = 7 * (1 - u) + 1; g.beginPath(); g.arc(p.x, p.y, 20 + u * H * .7, 0, TAU); g.stroke(); } else if (p.text) { g.globalAlpha = clamp((.5 - p.t) * 2, 0, 1); g.fillStyle = '#eaf6fb'; g.fillText(p.text, clamp(p.x, 46, W - 46), p.y - (p.t + .5) * 26); g.globalAlpha = 1; } else { const u = p.t / .5; glow(GLOW.fire, p.x, p.y, (28 + 60 * u) * p.s, (1 - u) ** 1.4); }
 }
 function drawBoss(b) {
   const s = b.L / .96, i = IMG.corvette; if (!ok(i)) return; const cut = b.split ? (b.dead - 1.6) : 0;
@@ -353,6 +382,17 @@ function drawBoss(b) {
     g.save(); g.translate(q.x, q.y); g.rotate(q.a); g.fillStyle = '#c3ccd6'; g.fillRect(2, -6, 19, 4); g.fillRect(2, 2, 19, 4); g.fillStyle = '#2a323c'; g.strokeStyle = '#e5262e'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill(); g.stroke(); g.restore(); if (q.flash > 0) glow(GLOW.fire, q.x, q.y, 40, .8);
   }
 }
+// a friend: blue engines, a blue ring round the ship and a name under it, since some of the enemies fly the same ships
+const PAL_SIZE = {jupiter: 74, venus: 62, mars: 38, mercury: 48, earth: 58, neptune: 62};
+function drawHelper(h) {
+  const s = PAL_SIZE[h.k], side = h.k === 'mercury' ? h.s * 9 : 0;
+  if (h.here) { const f = h.flash > 0; g.beginPath(); g.arc(me.x, me.y, SHIELD, 0, TAU); g.fillStyle = `rgba(143,220,245,${f ? .3 : .1})`; g.fill(); g.strokeStyle = `rgba(190,240,255,${f ? 1 : .6})`; g.lineWidth = f ? 4 : 2; g.stroke(); }
+  if (h.k !== 'mars') { g.fillStyle = 'rgba(40,120,170,.3)'; g.strokeStyle = 'rgba(143,220,245,.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(h.x, h.y, s * .6, 0, TAU); g.fill(); g.stroke(); }
+  glow(GLOW.blue, h.x, h.y + s * .45, s * .6, .9); sprite(IMG[PALS[h.k].ship], h.x, h.y, s);
+  if (h.k === 'venus' && h.s || h.k === 'mars') return;
+  g.font = '700 13px Barlow,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#c8f1ff'; g.fillText(PALS[h.k].name, h.x + side, h.y + (h.k === 'jupiter' || h.k === 'mercury' ? -s * .6 - 6 : s * .6 + 14));
+}
+function drawStatic(x, y, r) { g.strokeStyle = 'rgba(150,225,255,.9)'; g.lineWidth = 1.5; g.beginPath(); for (let n = 0; n < 2; n++) { let a = rnd(0, TAU); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); for (let i = 0; i < 3; i++) { a += rnd(.3, .8); const q = r * rnd(.7, 1.2); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } } g.stroke(); }
 function drawNet(n) {
   const y = n.y, f = .65 + .35 * Math.sin(T * 30); for (const [w, c] of [[11, `rgba(229,38,46,${.3 * f})`], [3.5, '#ff6a5c'], [1.2, '#fff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(n.x1, y); for (let i = 1; i < 14; i++) g.lineTo(n.x1 + (n.x2 - n.x1) * i / 14, y + Math.sin(i * 2.3 + T * 22) * 2.6); g.lineTo(n.x2, y); g.stroke(); }
 }
@@ -391,7 +431,7 @@ position:fixed;inset:0;z-index:6;overflow:hidden;background:#03060c;color:#eaf6f
 #bk #bk-pals button{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:4px 8px;font-weight:700}
 #bk-pals img{width:34px;height:34px;object-fit:contain}
 #bk-pals.many{gap:5px}#bk #bk-pals.many button{flex-direction:column;gap:0;padding:2px 0;font-size:13px;line-height:1.15}#bk-pals.many img{width:28px;height:28px}
-#bk #bk-pals .used{opacity:.32}#bk #bk-pals .on{border-color:var(--ice);background:rgba(20,80,110,.9)}
+#bk #bk-pals .used{opacity:.32}#bk #bk-pals .on{border-color:var(--ice);background:rgba(20,80,110,.9)}#bk #bk-pals button{position:relative;overflow:hidden}#bk-pals i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--ice)}
 #bk-ban{position:absolute;left:16px;right:16px;top:44%;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000,0 0 3px #000;animation:bk-in .3s}
 #bk-ban h2{font-size:clamp(30px,8vw,46px);line-height:1.05}#bk-ban p{margin-top:6px;font-size:18px}
 @keyframes bk-in{from{opacity:0;transform:translateY(8px)}}
@@ -411,7 +451,7 @@ position:fixed;inset:0;z-index:6;overflow:hidden;background:#03060c;color:#eaf6f
 const mouse = matchMedia('(pointer: fine)').matches, HOW = mouse ? 'Move the mouse to fly, or use the arrow keys. The guns fire by themselves. The number keys call your friends.' : 'Drag anywhere to fly. The guns fire by themselves.';
 function show(...on) { for (const p of ['hud', 'pals', 'end']) $(p).hidden = !on.includes(p); if (!Object.keys(pals).length) $('pals').hidden = true; }
 function hud() { const h = Math.ceil(me.hull); $('hullT').textContent = `Hull ${h} / ${HULL}`; $('part').textContent = `Part ${wave + 1} of ${WAVES.length}`; $('hull').firstElementChild.style.width = me.hull / HULL * 100 + '%'; $('hull').classList.toggle('low', me.hull <= HULL / 3); }
-function drawPals() { const l = Object.keys(pals); $('pals').classList.toggle('many', l.length > 3); $('pals').innerHTML = l.map((k, i) => `<button data-k="${k}" class="${pals[k] === 'ready' ? '' : pals[k]}" ${pals[k] === 'ready' ? '' : 'disabled'} aria-label="${PALS[k].name}, key ${i + 1}. ${PALS[k].what}"><img src="${FILES + PALS[k].ship}.webp" alt="">${PALS[k].name}</button>`).join(''); }
+function drawPals() { const l = Object.keys(pals); $('pals').classList.toggle('many', l.length > 3); $('pals').innerHTML = l.map((k, i) => `<button data-k="${k}" class="${pals[k] === 'ready' ? '' : pals[k]}" ${pals[k] === 'ready' ? '' : 'disabled'} aria-label="${PALS[k].name}, key ${i + 1}. ${PALS[k].what}"><img src="${FILES + PALS[k].ship}.webp" alt="">${PALS[k].name}<i></i></button>`).join(''); }
 function tally(...a) { $('tally').innerHTML = a.map(([n, t]) => `<div><b>${n}</b>${t}</div>`).join(''); }
 function endScreen(h, p, go, skip) { $('endH').textContent = h; $('endP').textContent = p; $('again').textContent = go; $('skip').hidden = !skip; $('skip').textContent = skip || ''; $('ban').hidden = true; $('foe').hidden = true; show('end'); }
 function lose() {
@@ -425,13 +465,13 @@ function win() {
 }
 function pause() { if (mode !== 'play') return; mode = 'paused'; endScreen('Paused', HOW, 'Carry on'); tally(); }
 // Puts the crew back at the start of a part. A friend who was in the middle of helping has helped.
-function fresh() { for (const k in pals) if (pals[k] === 'on') pals[k] = 'used'; me.x = me.tx = W / 2; me.y = me.ty = floorY(); }
+function fresh() { helpers = []; jam = 0; for (const k in pals) if (pals[k] === 'on') pals[k] = 'used'; me.x = me.tx = W / 2; me.y = me.ty = floorY(); }
 function again() {
   wake(); if (mode === 'paused') { mode = 'play'; show('hud', 'pals'); $('foe').hidden = !boss || !!boss.dead; if (bannerT > 0) $('ban').hidden = false; }
   else if (mode === 'lost') { score = waveScore; downed = waveDowned; gun = tries > 1 ? Math.min(3, waveGun + 1) : waveGun; me.hull = HULL; fresh(); pals = {...wavePals}; startWave(wave, true); }
   else if (mode === 'won') { const f = done, r = {won: !skipped, skipped, hull: Math.ceil(me.hull), downed, score}; close(); if (f) f(r); }
 }
-function slip() { wake(); skipped++; tries = 0; me.hull = Math.round(HULL / 2); fresh(); if (wave < LAST) startWave(wave + 1); else { foes = []; boss = null; helpers = []; win(); } }
+function slip() { wake(); skipped++; tries = 0; me.hull = Math.round(HULL / 2); fresh(); if (wave < LAST) startWave(wave + 1); else { foes = []; boss = null; win(); } }
 
 /* ---------- opening and closing ---------- */
 const keys = {}; let hold = null, bin = null, last = 0, held = false;
