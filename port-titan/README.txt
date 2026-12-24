@@ -431,3 +431,8 @@ Change on 2026-12-24: harder missiles and clearer friends in the blockade.
 - Each friend flies in with a blue ring and a name, and the button shows how long they stay (STAY). Mercury mends the whole hull, Jupiter's shield stops
   everything within SHIELD of the Wren, Earth's jamming crackles on every enemy, and Neptune's blast goes off when the ship is halfway up.
 - Help that runs when a part ends goes on into the next one. A call that would be wasted (a whole hull, or nothing in sight) is not used up.
+
+Change on 2026-12-24: a shotgun.
+- "shotgun" in WEAPONS: near is extra damage to someone on the next tile, and pellets is how many balls of light one shot is drawn with. It is one hit, rolled once.
+- Its clip, attack_pump, kicks hard and then pumps: fore in a pose slides the left hand along the barrel.
+- In GUNS, pellets, push and rack are new. Every pellet has its own spread, so it is strong up close and weak far away, and what lands on one enemy is added up.
