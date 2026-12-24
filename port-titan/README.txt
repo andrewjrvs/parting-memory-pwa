@@ -377,4 +377,9 @@ Change on 2026-12-24: a first person defense.
   object, so any floor works: give it a start tile, open ways from every "from" tile to the guarded object, and room to move.
 - Whoever falls is replaced by another of the crew. If the guarded object is lost, the player can try again, with the health, potions and grenades they came with.
   A defense is not saved: a refresh goes back to just before it.
+- There are three views, switched with V or the View button and remembered in the browser: first person, over the shoulder and third person. FPVIEWS places the camera.
+  fpEye() is where the line of the crosshair starts, so shots land under the crosshair in all of them.
+- The arms and the figure come from the crew member's own model, an uploaded one included. fpSleeves() keeps only the triangles of the arms for first person, and
+  fpBodyMake() and fpBodyStep() are the whole figure. fpReach() bends an arm to a hand's place. A model without arm bones gets simple sleeves instead.
+- strideOf() measures how much ground a walk or run clip covers, so feet keep up with the ground at any speed.
 - In the demo world it is the act "Side job: Shaft Nine". It can be picked under "Start at", and in Act two by landing on Ceres.

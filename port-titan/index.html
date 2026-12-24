@@ -166,7 +166,7 @@ body.touch #fpFire{display:grid}
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
     <div id="fpKit">
-      <div id="fpBtns"><button id="fpGren">Grenade <span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot">Potion <span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap">Swap<kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button></div>
+      <div id="fpBtns"><button id="fpGren">Grenade <span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot">Potion <span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap">Swap<kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
       <button id="fpFire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
       <div id="fpArms"><span id="fpGun"></span><span id="fpAmmo"></span></div>
     </div>
@@ -1116,7 +1116,7 @@ function modelInfo(gltf,def){
 }
 const findBone=(m,re)=>{let b=null;m.traverse(o=>{if(!b&&o.isBone&&re.test(o.name))b=o;});return b;};
 // GRIP: curl in degrees for finger joints 1 to 3. hold: a weapon handle. saber: a round handle across the palm. brace: the free hand steadying a two-handed aim.
-const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]}};
+const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[45,70,35],other:[85,95,60]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]}};
 const POSTURE={lean:8,pelvis:.5}; // shooting stance: degrees of forward lean kept, and the share of the straightening done at the pelvis
 const RECOIL={chest:7,forearm:6,hand:14,at:.18,settle:.12};
 const GUN_RAKE=.25; // barrel tilts up from the line of the fingers, as a pistol grip is raked
@@ -1221,6 +1221,18 @@ function clothRig(m,kind){
       if(a.dot(b)<.99999){q.setFromUnitVectors(a,b);bo.getWorldQuaternion(wq);bo.parent.getWorldQuaternion(pq);bo.quaternion.copy(pq.invert().multiply(q.multiply(wq)));}bo.updateMatrixWorld(true);}
   }};
 }
+// Where a weapon sits in a hand whose fingers run along fd, with the index side at ac and the palm facing pn. kd: wrist to knuckles.
+function gripAt(kd,fd,ac,pn){
+  const V=()=>new THREE.Vector3();
+  // weapon frame: barrel (-Y) along the fingers, top (+Z) toward the index side, raked up a little
+  const gy=fd.clone().negate(),gz=ac.clone(),gx=V().crossVectors(gy,gz);const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(gx,gy,gz));
+  q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-GUN_RAKE));
+  const palm={kd,fd,pn,at:fd.clone().multiplyScalar(kd*.62).addScaledVector(pn,kd*.25).addScaledVector(ac,-.055),q};
+  // a saber lies across the palm instead, out past the thumb, with the fingers closed round its handle
+  const by=ac.clone().multiplyScalar(-Math.cos(SABER_RAKE)).addScaledVector(fd,-Math.sin(SABER_RAKE)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize(),bx=V().crossVectors(by,bz);
+  palm.blade={at:fd.clone().multiplyScalar(kd*.85).addScaledVector(pn,kd*.24),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx,by,bz))};
+  return palm;
+}
 function handRig(m,hand,side){
   m.updateMatrixWorld(true);const V=()=>new THREE.Vector3(),wp=o=>o.getWorldPosition(V()),hq=hand.getWorldQuaternion(new THREE.Quaternion());
   const chain=f=>{const out=[];for(let i=1;i<=3;i++){const b=findBone(hand,new RegExp(side+'.?hand.?'+f+'.?'+i+'$','i'));if(!b)return null;out.push(b);}return out;};
@@ -1231,13 +1243,7 @@ function handRig(m,hand,side){
   const base=V();['index','middle','ring','pinky'].forEach(f=>F[f]&&base.add(loc(F[f][0])));base.divideScalar(F.ring?4:3);
   const kd=base.length(),fd=base.clone().normalize(),ac=loc(F.index[0]).sub(loc(F.pinky[0]));ac.addScaledVector(fd,-ac.dot(fd)).normalize();
   const pn=side==='right'?V().crossVectors(ac,fd):V().crossVectors(fd,ac);
-  // weapon frame: barrel (-Y) along the fingers, top (+Z) toward the index side, raked up a little
-  const gy=fd.clone().negate(),gz=ac.clone(),gx=V().crossVectors(gy,gz);const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(gx,gy,gz));
-  q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-GUN_RAKE));
-  const palm={at:fd.clone().multiplyScalar(kd*.62).addScaledVector(pn,kd*.25).addScaledVector(ac,-.055),q};
-  // a saber lies across the palm instead, out past the thumb, with the fingers closed round its handle
-  const by=ac.clone().multiplyScalar(-Math.cos(SABER_RAKE)).addScaledVector(fd,-Math.sin(SABER_RAKE)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize(),bx=V().crossVectors(by,bz);
-  palm.blade={at:fd.clone().multiplyScalar(kd*.85).addScaledVector(pn,kd*.24),q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(bx,by,bz))};
+  const palm=gripAt(kd,fd,ac,pn);
   // each joint curls about the axis that turns it toward the palm
   const pnW=pn.clone().applyQuaternion(hq),joints=[];
   for(const f in F){if(!F[f])continue;F[f].forEach((b,i)=>{const c=b.children.find(o=>o.isBone);if(!c)return;const d=wp(c).sub(wp(b)).normalize(),ax=V().crossVectors(d,pnW);if(ax.lengthSq()<1e-6)return;
@@ -1262,6 +1268,15 @@ function seeThrough(o){
   m.transparent=true;m.onBeforeCompile=s=>{s.uniforms.holoClear={value:new THREE.Vector3(HOLO_CLEAR.face,HOLO_CLEAR.edge,HOLO_CLEAR.glow)};
     s.fragmentShader='uniform vec3 holoClear;\n'+s.fragmentShader.replace('#include <encodings_fragment>','gl_FragColor.a=mix(holoClear.x,holoClear.y,pow(1.-abs(dot(normalize(vViewPosition),normal)),2.));gl_FragColor.rgb*=holoClear.z;\n#include <encodings_fragment>');};
   m.customProgramCacheKey=()=>'holo';o.material=[holoDepth,m];
+}
+// How much ground a walk or run clip covers in a second: the speed at which a planted foot slides back under the body.
+const strides=new WeakMap();
+function strideOf(c,clip){
+  if(strides.has(clip))return strides.get(clip);let v=1.5;
+  if(c.skinned&&THREE.SkeletonUtils){const m=THREE.SkeletonUtils.clone(c.gltf.scene),feet=[],mix=new THREE.AnimationMixer(m),steps=[],n=48,p=new THREE.Vector3();m.traverse(o=>{if(o.isBone&&/foot(.?[lr])?$/i.test(o.name))feet.push(o);});mix.clipAction(clip).play();let was=null;
+    for(let i=0;i<=n;i++){mix.setTime(clip.duration*.999*i/n);m.updateMatrixWorld(true);const at=feet.map(b=>{p.setFromMatrixPosition(b.matrixWorld);return[p.y,p.z];});if(was)at.forEach((q,j)=>steps.push([q[0],(was[j][1]-q[1])*n/clip.duration]));was=at;}
+    const low=steps.sort((a,b)=>a[0]-b[0]).slice(0,steps.length*.3|0).map(q=>q[1]).sort((a,b)=>a-b),mid=(low[low.length>>1]||0)*(c.fit?c.fit.s:1);if(mid>.4)v=mid;}
+  strides.set(clip,v);return v;
 }
 function buildModel(h){
   const c=PACKS[h.pack].chars[h.char],g=new THREE.Group(),src=c.gltf.scene,m=c.skinned&&THREE.SkeletonUtils?THREE.SkeletonUtils.clone(src):src.clone(true),mats=[],seen=new Map();
@@ -1295,13 +1310,16 @@ function buildModel(h){
     if(cyc&&cyc===now&&cycWant===want)return;
     const others=list.filter(k=>!now||act(k)!==now),pickFrom=others.length?others:list;cycWant=want;play(pickFrom[Math.floor(Math.random()*pickFrom.length)],'cycle');};
   mixer.addEventListener('finished',e=>{if(isDown)return;if(e.action===shot){shot=null;rest();}else if(e.action===cyc){cyc=null;rest();}});
-  const pose=name=>{
-    const run=name==='run';name=run?'walk':actName(name);
+  // cut: walk at once, even if a shot or a flinch is still playing
+  const pose=(name,cut)=>{
+    if(cut&&!isDown)shot=null;const run=name==='run';name=run?'walk':actName(name);
     if(STANCE[name]){want=name;if(!shot&&!isDown)rest();return;}
     if(isDown&&name!=='down')return;
     if(name==='walk'){const list=find('walk');if(list&&!shot){const isRun=k=>/run|jog|sprint/i.test(k.name);play(list.find(k=>isRun(k)===run)||list[0],'loop');}return;}
     const list=find(name);if(!list)return;if(name==='down')isDown=true;const clip=list[Math.floor(Math.random()*list.length)];if(name==='attack_shoot'&&!clip.built)kick=0;play(clip,'once');
   };
+  // Sets the walk or run that is playing to the speed the figure moves at, in units a second. Below 0 is backwards.
+  const pace=v=>{if(now&&nowMode==='loop'&&!isDown)now.timeScale=Math.sign(v)*clamp(Math.abs(v)/strideOf(c,now.getClip()),.5,1.8);};
   // The model viewer asks for one certain clip of an action (k). after is the stance to go back to when it is over.
   const demo=(clip,k,after)=>{isDown=false;cyc=null;want=after||'wait';if(k==='attack_shoot'&&!clip.built)kick=0;play(clip,STANCE[k]||k==='walk'?'loop':'once');if(k==='down')shot=null;};
   let wl=0,hw=0,kick=9;const brace={ready_gun:1,attack_shoot:1,ready_swing:1,attack_swing:1};
@@ -1333,7 +1351,7 @@ function buildModel(h){
     if(k>.01){turnW(fore,side,-RECOIL.forearm*k*Math.PI/180);turnW(hand,side,-RECOIL.hand*k*Math.PI/180);}};
   const keyOf=clip=>{for(const k in C)if(C[k].includes(clip))return k;return '';};
   rest();mixers.push({mixer,g,idle:0,after});
-  return{g,mats,arms:[],pose,demo};
+  return{g,mats,arms:[],pose,demo,pace};
 }
 async function registerPack(def,srcOf){
   if(def&&def.format==='port-titan-character-pack'&&def.type==='model'){
@@ -1439,7 +1457,7 @@ function buildFoe(kind,fists=fistFight){
   {const who=foeLook(kind,fists);if(who){ensurePack(who);if(packChar(who)){const b=buildHero(who);b.g.scale.setScalar(F.scale);
     // a drone has no skeleton, so it takes the plain moves; the glow is its thruster
     if(who.foe&&F.model==='drone'){const s=glow(0x4fe0ff,1.1,.45);s.position.y=1.07;b.g.add(s);return{g:b.g,mats:b.mats,arms:[]};}
-    return{g:b.g,mats:b.mats,arms:[],pose:b.pose};}}}
+    return{g:b.g,mats:b.mats,arms:[],pose:b.pose,pace:b.pace};}}}
   if(F.model==='drone'){
     const m=lam(0x8a93a8);mats.push(m);add(g,G.ico,m,0,1.65,0,.34);add(g,G.box,redM,0,1.65,.3,.16,.1,.1);
     for(let i=0;i<3;i++){const a=i/3*TAU;add(g,G.cone,m,Math.cos(a)*.42,1.65,Math.sin(a)*.42,.07,.3,.07).rotation.z=Math.PI/2*Math.cos(a);}
@@ -2980,7 +2998,9 @@ const GUNS={
   saber:{every:.5,reach:3.3,pow:1.1,kick:0}
 };
 const FPS={cap:7,hp:2.2,hurt:.9,eye:1.7,range:2.6,rest:7,share:.4}; // enemies at once, their health, the damage they do to the crew, eye height, units for each tile of range, seconds between waves, share of the experience
-let fp=null;
+// The views: side, up and back place the camera, in units from the crew member's feet. The first is through their own eyes.
+const FPVIEWS=[{name:'First person'},{name:'Over the shoulder',side:.5,up:1.72,back:1.25},{name:'Third person',side:.5,up:1.95,back:3.3}];
+let fp=null,fpView=clamp(store('fpview')|0,0,FPVIEWS.length-1);
 const fpScene=new THREE.Scene(),fpCam=new THREE.PerspectiveCamera(50,1,.01,20),fpArm=new THREE.Group();fpScene.add(new THREE.HemisphereLight(0xffe8d0,0x4a4048,1.05),fpArm);{const l=new THREE.DirectionalLight(0xfff0dc,.75);l.position.set(-2,4,3);fpScene.add(l);}
 const fpFlash=glow(0xffc070,.5,0);fpScene.add(fpFlash);
 const fpSparks=new THREE.Points(pGeo,arena.children.find(o=>o.isPoints&&o.geometry===pGeo).material);fpSparks.frustumCulled=false;fpSparks.visible=false;world.add(fpSparks);
@@ -3062,7 +3082,7 @@ async function fpPick(title,text,lend){
 async function fpFight(s,fl,waves,name,i){
   toast('Getting into position','',1500);await wait(.3);
   const kinds=[...new Set(waves.flat())],looks=kinds.map(k=>foeLook(k,false)).filter(Boolean);
-  await Promise.race([Promise.all([loadWeapons(),...looks.map(w=>needChar(w,true)).filter(Boolean)]),wait(20)]);
+  await Promise.race([Promise.all([loadWeapons(),...looks.concat(party).map(w=>needChar(w,true)).filter(Boolean)]),wait(20)]);
   await fade(true);fpClear();
   map=makeFloor(fl);buildWorld();state='fps';$('sheet').hidden=true;$('leaveBtn').hidden=true;$('landBtn').hidden=true;$('labels').textContent='';$('hint').textContent='';
   document.body.classList.remove('space','combat','shipfight');document.body.classList.add('game','fps');
@@ -3074,9 +3094,10 @@ async function fpFight(s,fl,waves,name,i){
   if(!fp.post.length){const k=map.marks[s.guard][0];fp.post=[{x:k%map.W*CELL,z:(k/map.W|0)*CELL,hx:.6,hz:.6,h:1.5}];}
   fp.max=fp.health=clamp(s.health|0||120,20,2000);fp.field=fpField(map.marks[s.guard]);fpSparks.visible=true;
   // one of each enemy is built now, so that the first of a kind does not hold up the fight when it walks in
-  for(const k of kinds){const f=fpFoe(k);f.g.position.set(fp.x,0,fp.z);floorG.add(f.g);fp.ready[k]=f;}
+  for(const k of kinds){const f=fpFoe(k);f.g.position.set(fp.x,0,fp.z);floorG.add(f.g);fpLegs(f,f.speed);fp.ready[k]=f;}
   fpTake(i);fpAim();try{renderer.compile(world,wCam);renderer.compile(fpScene,fpCam);}catch(e){}
-  for(const k of kinds)floorG.remove(fp.ready[k].g);
+  // a figure that is not in the scene loses its animation after a few frames, so theirs are kept with them until they walk in
+  for(const k of kinds){const f=fp.ready[k];floorG.remove(f.g);f.mix=mixers.filter(x=>x.g===f.g);}
   const done=new Promise(res=>{fp.end=res;});fpHud(true);await fade(false);
   toast('Protect '+name.replace(/^(The|An?) /,m=>m.toLowerCase()),fpTouch?'Left thumb moves, right thumb aims':'Click to take aim. WASD moves, the mouse fires',4200);
   return done;
@@ -3084,47 +3105,146 @@ async function fpFight(s,fl,waves,name,i){
 // Puts one of the crew behind the gun.
 function fpTake(i){
   const h=party[i];Object.assign(fp,{h,i,arms:fpArms(h,fp.lend),ammo:{},down:0,quiet:9,cool:.3,load:0,fire:false});h.used={};h.bare=false;for(const w of fp.arms)fp.ammo[w]=GUNS[w].mag||0;fpDraw(0);
+  // on a slow connection their model can still be on its way
+  const more=needChar(h);if(more)more.then(()=>{if(fp&&fp.h===h){fpBuildGun(h.weapon,h);fpBodyMake();}});
 }
 function fpDraw(n){
-  const h=fp.h;fp.wi=(n+fp.arms.length)%fp.arms.length;h.weapon=fp.arms[fp.wi];derive(h);fp.load=0;fp.cool=Math.max(fp.cool,.25);fp.dip=1;fpBuildGun(h.weapon,h);
+  const h=fp.h;fp.wi=(n+fp.arms.length)%fp.arms.length;h.weapon=fp.arms[fp.wi];derive(h);fp.load=0;fp.cool=Math.max(fp.cool,.25);fp.dip=1;fpBuildGun(h.weapon,h);fpBodyMake();
 }
 const fpGun=()=>GUNS[fp.h.weapon];
 function fpReload(){const G=fpGun();if(!G.mag||fp.load>0||fp.ammo[fp.h.weapon]>=G.mag||fp.down)return;fp.load=G.load;tone('square',240,180,.06,.07);tone('square',420,300,.05,.06,.12);}
 function fpFinish(won){if(!fp||fp.over)return;fp.over=true;fp.won=won;fp.fire=false;fpUnlock();if(won)sfx.win();else sfx.lose();const f=fp;wait(won?.6:1.1).then(()=>{f.paused=!won;f.end(won);});}
 
 /* ----- the weapon in view ----- */
+// A weapon with its grip at the origin, pointing ahead (-Z). userData: how far the muzzle is ahead, and the height of its top.
+function fpShape(w,acc){
+  const g=new THREE.Group();
+  if(WEAPON_MODEL[w]){
+    // the file has the grip at the origin, the barrel along -Y and the top along +Z
+    const t=new THREE.Group(),u=new THREE.Group();t.rotation.y=Math.PI;u.rotation.x=-Math.PI/2;t.add(u);g.add(t);const m=WEAPON_MODEL[w].clone(true);u.add(m);
+    const b=new THREE.Box3().setFromObject(m);g.userData.tip=-b.min.z;g.userData.top=b.max.y;}
+  else if(w==='saber'){const s=new THREE.Group();s.rotation.set(-.5,0,.35);g.add(s);add(s,G.cyl,gunM,0,0,0,.022,.26,.022);add(s,G.cyl,darkM,0,.13,0,.036,.03,.036);add(s,G.sc,bas(acc),0,.66,0,.014,1,.014);for(const[r,o]of[[.026,.4],[.05,.16]])add(s,G.sc,bladeGlow(acc,o),0,.66,0,r,1.02,r);g.userData.tip=.3;}
+  else{
+    const big=w==='launcher',e=bas(big?0xff9a3a:0x4fe0ff);
+    add(g,G.box,darkM,0,-.03,0,.034,.12,.05).rotation.x=.25;add(g,G.box,gunM,0,.055,-.09,big?.075:.055,.085,.36);add(g,G.box,darkM,0,.045,.19,.04,.075,.22);
+    if(big){const b=add(g,G.cyl,gunM,0,.06,-.4,.055,.36,.055);b.rotation.x=Math.PI/2;const c=add(g,G.cyl,darkM,0,.06,-.58,.063,.05,.063);c.rotation.x=Math.PI/2;const d=add(g,G.cyl,darkM,0,-.015,-.16,.06,.11,.06);d.rotation.x=Math.PI/2;}
+    else{add(g,G.box,darkM,0,.06,-.37,.046,.05,.24);const b=add(g,G.cyl,gunM,0,.066,-.55,.013,.16,.013);b.rotation.x=Math.PI/2;add(g,G.box,darkM,0,-.05,-.14,.03,.13,.06).rotation.x=-.2;}
+    for(const x of[-1,1])add(g,G.box,e,x*(big?.039:.029),.062,-.09,.003,.014,.2);add(g,G.box,darkM,0,.112,-.06,.02,.03,.1);add(g,G.box,e,0,.128,-.11,.006,.01,.006);g.userData.tip=big?.6:.63;for(const o of g.children)o.position.y+=.06;}
+  return g;
+}
 function fpBuildGun(w,h){
   fpArm.clear();const g=new THREE.Group();fpArm.add(g);const L=LOOKS[(h.look||0)%4],holo=h.race==='holo',suit=lam(holo?0x4fe0ff:new THREE.Color(L.suit).multiplyScalar(.62).getHex(),holo?{transparent:true,opacity:.55}:{}),glove=lam(holo?0x9ff0ff:0x23262e,holo?{transparent:true,opacity:.6}:{}),trim=bas(L.acc);
   const tube=(m,a,b,r0,r1)=>{const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,d.length(),18),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(o);return o;};
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),arm=(hx,hy,hz,ex,ey,ez)=>{const a=V(hx,hy,hz),e=V(ex,ey,ez),c=a.clone().lerp(e,.16);tube(suit,e,c,.075,.052);tube(trim,a.clone().lerp(e,.15),a.clone().lerp(e,.19),.055,.055);tube(glove,c,a,.045,.04);
     // a closed hand: the palm and four fingers across the grip
     add(g,G.ball,glove,hx,hy,hz,.046,.052,.05);for(let i=0;i<4;i++)add(g,G.ball,glove,hx-Math.sign(ex-hx||1)*.03,hy+.03-i*.021,hz-.03,.026,.0135,.026);};
-  if(WEAPON_MODEL[w]){
-    // the file has the grip at the origin, the barrel along -Y and the top along +Z
-    const t=new THREE.Group(),u=new THREE.Group();t.rotation.y=Math.PI;u.rotation.x=-Math.PI/2;t.add(u);g.add(t);const m=WEAPON_MODEL[w].clone(true);u.add(m);
-    const b=new THREE.Box3().setFromObject(m);g.userData.tip=-b.min.z;g.userData.top=b.max.y;}
-  else if(w==='saber'){const s=new THREE.Group();s.rotation.set(-.5,0,.35);g.add(s);add(s,G.cyl,gunM,0,0,0,.022,.26,.022);add(s,G.cyl,darkM,0,.13,0,.036,.03,.036);add(s,G.sc,trim,0,.66,0,.014,1,.014);for(const[r,o]of[[.026,.4],[.05,.16]])add(s,G.sc,bladeGlow(L.acc,o),0,.66,0,r,1.02,r);g.userData.tip=.3;}
-  else{
-    const big=w==='launcher',e=bas(big?0xff9a3a:0x4fe0ff);
-    add(g,G.box,darkM,0,-.03,0,.034,.12,.05).rotation.x=.25;add(g,G.box,gunM,0,.055,-.09,big?.075:.055,.085,.36);add(g,G.box,darkM,0,.045,.19,.04,.075,.22);
-    if(big){const b=add(g,G.cyl,gunM,0,.06,-.4,.055,.36,.055);b.rotation.x=Math.PI/2;const c=add(g,G.cyl,darkM,0,.06,-.58,.063,.05,.063);c.rotation.x=Math.PI/2;const d=add(g,G.cyl,darkM,0,-.015,-.16,.06,.11,.06);d.rotation.x=Math.PI/2;}
-    else{add(g,G.box,darkM,0,.06,-.37,.046,.05,.24);const b=add(g,G.cyl,gunM,0,.066,-.55,.013,.16,.013);b.rotation.x=Math.PI/2;add(g,G.box,darkM,0,-.05,-.14,.03,.13,.06).rotation.x=-.2;}
-    for(const x of[-1,1])add(g,G.box,e,x*(big?.039:.029),.062,-.09,.003,.014,.2);add(g,G.box,darkM,0,.112,-.06,.02,.03,.1);add(g,G.box,e,0,.128,-.11,.006,.01,.006);g.userData.tip=big?.6:.63;}
-  arm(.0,-.035,.012,.16,-.3,.5);if(w!=='pistol'&&w!=='saber')arm(-.03,.0,-.3,-.34,-.34,.34);
-  g.userData.at=w==='saber'?[.27,-.27,-.7]:WEAPONS[w].shoulder?[.3,-.2,-.62]:w==='pistol'?[.18,-.19,-.68]:[.2,-.22,-.66];fpArm.userData=g.userData;
+  const shape=fpShape(w,L.acc);g.add(shape);g.userData=shape.userData;
+  if(!fpSleeves(g,h,w)){arm(.0,-.0,.012,.16,-.3,.5);if(w!=='pistol'&&w!=='saber')arm(-.03,.06,-.3,-.34,-.34,.34);}
+  g.userData.at=w==='saber'?[.27,-.27,-.7]:WEAPONS[w].shoulder?[.3,-.2,-.62]:w==='pistol'?[.18,-.19,-.68]:[.2,-.27,-.66];fpArm.userData=g.userData;
+}
+
+/* ----- the crew member's own arms and body -----
+   Both come from the model that is drawn for them everywhere else, an uploaded one included. In first person only the triangles of the arms are kept.
+   In the other views the whole figure is there: its legs follow the walk and run clips, and its arms are bent to hold the weapon where the player aims. */
+const fpV=(x,y,z)=>new THREE.Vector3(x,y,z),fpQ=()=>new THREE.Quaternion(),fpAt=o=>o.getWorldPosition(fpV()),fpTurn=o=>o.getWorldQuaternion(fpQ());
+// Weapon frame (barrel -Y, top +Z) to view frame (ahead -Z, up +Y), for guns and for a raised saber.
+const FPGUN=fpQ().setFromEuler(new THREE.Euler(0,Math.PI,0)).multiply(fpQ().setFromEuler(new THREE.Euler(-Math.PI/2,0,0))),FPSABER=fpQ().setFromEuler(new THREE.Euler(-.5,0,.35)).multiply(fpQ().setFromEuler(new THREE.Euler(Math.PI,0,0)));
+// Finds both arms of a figure that stands as its file has it, unposed and facing +Z. Null if it has no such bones.
+function fpHands(g){
+  g.updateMatrixWorld(true);const out={};
+  for(const side of['right','left']){
+    const hand=findBone(g,new RegExp(side+'.?hand$','i'))||findBone(g,new RegExp('hand.?'+side[0]+'$','i')),fore=hand&&hand.parent,up=fore&&fore.parent;if(!up||!up.isBone||!up.parent)return null;
+    const rig=handRig(g,hand,side);let palm=rig&&rig.palm;
+    if(!palm){const inv=fpTurn(hand).invert(),fd=fpAt(hand).sub(fpAt(fore)).normalize(),ac=fpV(0,0,1);ac.addScaledVector(fd,-ac.dot(fd)).normalize();const pn=side==='right'?fpV().crossVectors(ac,fd):fpV().crossVectors(fd,ac);palm=gripAt(.09,fd.applyQuaternion(inv),ac.applyQuaternion(inv),pn.applyQuaternion(inv));}
+    out[side]={up,fore,hand,rig,palm,rest:[up,fore,hand].map(b=>b.quaternion.clone()),l1:fpAt(up).distanceTo(fpAt(fore)),l2:fpAt(fore).distanceTo(fpAt(hand))};}
+  return out;
+}
+const fpFace=(b,q)=>{b.quaternion.copy(fpTurn(b.parent).invert().multiply(q));b.updateMatrixWorld(true);},fpSwing=(b,from,to)=>fpFace(b,fpQ().setFromUnitVectors(from.normalize(),to.normalize()).multiply(fpTurn(b)));
+// Bends an arm so that the hand is at p, turned to q, with the elbow toward pole.
+function fpReach(A,p,q,pole){
+  [A.up,A.fore,A.hand].forEach((b,i)=>b.quaternion.copy(A.rest[i]));A.up.updateWorldMatrix(true,true);
+  const a=fpAt(A.up),dir=p.clone().sub(a),d=clamp(dir.length(),Math.abs(A.l1-A.l2)+.01,(A.l1+A.l2)*.995);dir.normalize();
+  const cos=clamp((A.l1*A.l1+d*d-A.l2*A.l2)/(2*A.l1*d),-1,1),out=pole.clone().addScaledVector(dir,-pole.dot(dir)).normalize(),elbow=a.clone().addScaledVector(dir,A.l1*cos).addScaledVector(out,A.l1*Math.sqrt(1-cos*cos));
+  fpSwing(A.up,fpAt(A.fore).sub(a),elbow.sub(a));const e=fpAt(A.fore),ax=a.addScaledVector(dir,d).sub(e).normalize();fpSwing(A.fore,fpAt(A.hand).sub(e),ax.clone());
+  // most of the turn of the wrist belongs to the forearm
+  const D=q.clone().multiply(fpTurn(A.hand).invert());let t=2*Math.atan2(D.x*ax.x+D.y*ax.y+D.z*ax.z,D.w);t-=TAU*Math.round(t/TAU);fpFace(A.fore,fpQ().setFromAxisAngle(ax,t*.6).multiply(fpTurn(A.fore)));fpFace(A.hand,q);
+}
+// The right hand round the grip of a weapon at p, turned q (in the weapon frame).
+function fpGrip(A,w,p,q,pole){const k=w==='saber'?A.palm.blade:A.palm,hq=q.clone().multiply(k.q.clone().invert());fpReach(A,p.clone().sub(k.at.clone().applyQuaternion(hq)),hq,pole);}
+// The left hand under the barrel, with p in its palm. fd: where its fingers point. pn: where its palm faces.
+function fpProp(A,p,fd,pn,pole){
+  const M=(f,n)=>{n=n.clone().addScaledVector(f,-n.dot(f)).normalize();return fpQ().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f,n,fpV().crossVectors(f,n)));},k=A.palm,hq=M(fd,pn).multiply(M(k.fd,k.pn).invert());
+  fpReach(A,p.clone().sub(k.fd.clone().multiplyScalar(k.kd*.75).addScaledVector(k.pn,k.kd*.3).applyQuaternion(hq)),hq,pole);
+}
+// The triangles of a skinned mesh that belong to the bones in keep.
+const fpCuts=new WeakMap();
+function fpCut(o,keep,key){
+  const src=o.geometry,had=fpCuts.get(src)||fpCuts.set(src,{}).get(src);if(had[key])return had[key];
+  const I=src.attributes.skinIndex,W=src.attributes.skinWeight,n=I.count,on=new Uint8Array(n),use=o.skeleton.bones.map(b=>keep.has(b)),get=['getX','getY','getZ','getW'];
+  for(let i=0;i<n;i++){let a=0,all=0;for(const f of get){const w=W[f](i);all+=w;if(use[I[f](i)])a+=w;}on[i]=a>all*.6?1:0;}
+  const ix=src.index,m=ix?ix.count:n,list=[];for(let i=0;i<m;i+=3){const a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;if(on[a]&&on[b]&&on[c])list.push(a,b,c);}
+  // what is left follows the arm alone, or it would be stretched back to where the chest is
+  const F=new Float32Array(n*4);for(let i=0;i<n;i++)if(on[i]){let a=0;get.forEach((f,k)=>{if(use[I[f](i)])a+=F[i*4+k]=W[f](i);});for(let k=0;k<4;k++)F[i*4+k]/=a;}
+  const g=new THREE.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,k==='skinWeight'?new THREE.BufferAttribute(F,4):src.attributes[k]);g.setIndex(list);if(Array.isArray(o.material))o.material.forEach((_,i)=>g.addGroup(0,list.length,i));return had[key]=g;
+}
+const fpOwn=h=>rigged(h)&&(ensurePack(h),!!packChar(h))&&PACKS[h.pack].type==='model';
+// Puts the arms of h round the weapon in view, which has its grip at the origin of g. False if the model has none to use.
+function fpSleeves(g,h,w){
+  if(!fpOwn(h))return false;const b=buildHero(Object.assign({},h,{unarmed:true,bare:false})),H=fpHands(b.g),two=w!=='pistol'&&w!=='saber',keep=new Set();
+  for(let i=mixers.length-1;i>=0;i--)if(mixers[i].g===b.g)mixers.splice(i,1);
+  if(!H)return false;const L=H.left,A=H.right;for(const a of two?[A,L]:[A])a.up.traverse(o=>keep.add(o));
+  brighten(b.g,h.race);for(const m of b.mats)if(m.color)m.color.multiplyScalar(.75);b.g.traverse(o=>{if(!o.isMesh)return;if(o.isSkinnedMesh)o.geometry=fpCut(o,keep,two?'both':'right');else{let p=o;while(p&&!keep.has(p))p=p.parent;if(!p)o.visible=false;}});
+  b.g.rotation.y=Math.PI;b.g.updateMatrixWorld(true);
+  // only the arms show, so each shoulder is moved to where its arm comes into view from below
+  const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=w==='saber'?FPSABER:FPGUN;
+  from(A,.17,-.3,.36);fpGrip(A,w,fpV(0,0,0),q,fpV(.35,-1,.1));if(A.rig)A.rig.apply(w==='saber'?'saber':'grip',1);
+  if(two){from(L,-.3,-.34,.12);fpProp(L,fpV(w==='plasma'?.03:.06,w==='plasma'?-.01:w==='rifle'?.09:.065,w==='rifle'?-.34:-.29),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));if(L.rig)L.rig.apply('hold',1);}
+  g.add(b.g);return true;
+}
+// The whole figure, for the views from outside. It is made again when the weapon, the view or the crew member changes.
+function fpBodyMake(){
+  if(!fp)return;const old=fp.body;if(old){floorG.remove(old.g);floorG.remove(old.flash);}fp.body=null;if(!fpView)return;
+  const h=fp.h,w=h.weapon,mount=!!WEAPONS[w].shoulder,own=fpOwn(h),b=buildHero(Object.assign({},h,{unarmed:own&&!mount,bare:false,still:false,calm:false})),H=own&&!mount?fpHands(b.g):null;
+  const B={g:b.g,pose:b.pose||(()=>{}),pace:b.pace||(()=>{}),H,turn:old?old.turn:0,down:false,flash:glow(0xffc070,.7,0),spine:H&&(findBone(b.g,/spine$/i)||findBone(b.g,/spine/i))};
+  if(H){const A=H.right,k=w==='saber'?A.palm.blade:A.palm,fix=new THREE.Group(),hold=new THREE.Group();fix.scale.setScalar(1/(A.hand.getWorldScale(fpV()).x||1));hold.position.copy(k.at);hold.quaternion.copy(k.q);const gun=fpShape(w,LOOKS[(h.look||0)%4].acc);gun.quaternion.copy(w==='saber'?FPSABER:FPGUN).invert();fix.add(hold);hold.add(gun);A.hand.add(fix);}
+  brighten(B.g,h.race);floorG.add(B.g);floorG.add(B.flash);fp.body=B;
+}
+function fpBodyStep(dt){
+  const F=fp,B=F.body;if(!B)return;const w=F.h.weapon,s=Math.sin(F.yaw),c=Math.cos(F.yaw),v=Math.hypot(F.vx,F.vz),go=v>.6&&!F.down&&!F.over;
+  // the legs turn toward where they are going, and step backwards when that is behind
+  let ang=go?Math.atan2(F.vx*c-F.vz*s,-(F.vx*s+F.vz*c)):0,back=false;if(Math.abs(ang)>1.75){back=true;ang-=Math.PI*Math.sign(ang);}
+  B.turn+=(-ang*.7-B.turn)*Math.min(1,dt*10);B.g.position.set(F.x,0,F.z);B.g.rotation.y=F.yaw+Math.PI+B.turn;
+  if(F.down||F.over&&!F.won){if(F.down&&!B.down){B.down=true;B.pose('down');}}else if(go)fpLegs(B,back?-v:v);else B.pose(w==='saber'?'ready_swing':'ready_gun',true);
+  B.flash.material.opacity=0;if(!B.H||F.down)return;
+  const H=B.H,A=H.right,L=H.left,sp=B.spine;
+  // the clip may not set the spine every frame, so its last turn is taken back first
+  if(sp){if(B.post&&sp.quaternion.equals(B.post))sp.quaternion.copy(B.pre);B.pre=sp.quaternion.clone();B.g.updateMatrixWorld(true);fpFace(sp,fpQ().setFromAxisAngle(fpV(0,1,0),-B.turn).multiply(fpTurn(sp)));B.post=sp.quaternion.clone();}
+  const G=fpGun(),low=F.load>0?Math.sin(Math.PI*clamp(F.load/G.load,0,1)):0,view=fpQ().setFromEuler(new THREE.Euler(clamp(F.pitch,-.9,.9)-low*.7-F.dip*.5+F.kick*.1,F.yaw,0,'YXZ')),to=(x,y,z)=>fpV(x,y,z).applyQuaternion(view),mid=fpAt(A.up).add(fpAt(L.up)).multiplyScalar(.5),size=(A.l1+A.l2)/.52;
+  const at=(w==='saber'?[.22,-.2,-.34]:w==='pistol'?[.06,-.02,-.46]:[.11,-.07,-.27]),q=view.clone();
+  if(F.swing>0){const k=Math.sin((1-F.swing)*Math.PI);q.multiply(fpQ().setFromEuler(new THREE.Euler(-k*1.1,k*.9,k*.7)));at[0]-=k*.3;}
+  const p=mid.clone().add(to(at[0]*size,at[1]*size,(at[2]+F.kick*.05)*size));q.multiply(w==='saber'?FPSABER:FPGUN);
+  fpGrip(A,w,p,q,to(.7,-1,.2));if(A.rig)A.rig.apply(w==='saber'?'saber':'grip',1);
+  if(w!=='saber'){const pistol=w==='pistol';fpProp(L,p.clone().add(pistol?to(-.02,-.05,.0):to(-.005,(w==='rifle'?.09:.065)-low*.12,-.26+low*.16)),to(.62,.3,-.72),to(.5,.85,.1),to(-.7,-1,.1));if(L.rig)L.rig.apply('brace',1);}
+  if(F.flash>0&&!G.reach){B.flash.material.opacity=.95;B.flash.position.copy(p).add(to(0,.05,-(fpArm.userData.tip||.4)-.05));B.flash.scale.setScalar(.3+R()*.2);}
+}
+function fpLook(n){fpView=(n+FPVIEWS.length)%FPVIEWS.length;store('fpview',fpView);fpBodyMake();toast(FPVIEWS[fpView].name,'',900);}
+// Where the line of the crosshair starts: the eyes, or a point beside the shoulder that the camera looks past. A wall at that side brings it in.
+function fpEye(){
+  const V=FPVIEWS[fpView];if(!V.back)return[fp.x,FPS.eye,fp.z];
+  const c=Math.cos(fp.yaw),s=Math.sin(fp.yaw),y=Math.min(V.up,fp.top-.3),side=Math.max(0,Math.min(V.side,fpCast(fp.x,FPS.eye,fp.z,c,0,-s,V.side+.25)-.25));return[fp.x+c*side,y,fp.z-s*side];
 }
 
 /* ----- enemies ----- */
 function fpFoe(kind){
   const F=FOES[kind],b=buildFoe(kind,false),look=foeLook(kind,false)||{},hp=Math.round(F.hp*FPS.hp),drone=isDrone(kind),c=PACKS.foes&&PACKS.foes.chars[F.char]||{};brighten(b.g,F.model==='mech'?'mech':look.race);
   const far=F.rng>1,bare=isBare(kind,false);
-  return{kind,name:F.name,g:b.g,mats:b.mats,pose:b.pose||(()=>{}),hp,max:hp,armor:F.armor,dmg:F.dmg,crit:F.crit,pierce:F.pierce||0,rng:F.rng,x:0,z:0,ox:(R()-.5)*1.7,oz:(R()-.5)*1.7,yaw:0,
+  return{kind,name:F.name,g:b.g,mats:b.mats,pose:b.pose||(()=>{}),pace:b.pace||(()=>{}),stun:0,hp,max:hp,armor:F.armor,dmg:F.dmg,crit:F.crit,pierce:F.pierce||0,rng:F.rng,x:0,z:0,ox:(R()-.5)*1.7,oz:(R()-.5)*1.7,yaw:0,
     r:F.model==='mech'?.8:F.model==='beast'?.65:drone?.55:.45,lo:drone?1.15:0,hi:drone?2.05:F.h*F.scale,speed:1.3+F.mov*.65,far,range:F.rng*FPS.range,stop:.5+R()*.4,hunter:drone||F.model==='beast',
     act:bare?'attack_punch':far?'attack_shoot':'attack_swing',ready:bare?'ready_fists':far?'ready_gun':'ready_swing',windup:far?.6:.45,lead:far?FIGHT.attack_shoot.hit:FIGHT.attack_swing.hit,rate:far?1.2:.9,
     wind:0,struck:false,cool:.4+R(),look:0,sees:false,seesPost:false,hunt:false,held:false,mad:0,flash:0,dead:false,t:R()*6,drone,big:F.model==='mech'};
 }
 function fpSpawn(kind){
-  const f=fp.ready[kind]||fpFoe(kind);delete fp.ready[kind];const k=fp.ways[fp.door++%fp.ways.length];f.x=k%map.W*CELL+(R()-.5);f.z=(k/map.W|0)*CELL+(R()-.5);f.g.position.set(f.x,0,f.z);floorG.add(f.g);fp.foes.push(f);
+  const f=fp.ready[kind]||fpFoe(kind);delete fp.ready[kind];for(const x of f.mix||[]){x.idle=0;if(!mixers.includes(x))mixers.push(x);}const k=fp.ways[fp.door++%fp.ways.length];f.x=k%map.W*CELL+(R()-.5);f.z=(k/map.W|0)*CELL+(R()-.5);f.g.position.set(f.x,0,f.z);floorG.add(f.g);fp.foes.push(f);
 }
 const fpPost=(x,z)=>fp.post.reduce((m,s)=>{const d=Math.hypot(Math.max(0,Math.abs(x-s.x)-s.hx),Math.max(0,Math.abs(z-s.z)-s.hz));return d<m.d?{d,s}:m;},{d:1e9,s:null});
 function fpLit(f,on){for(const m of f.mats){if(m.emissive){if(on)m.emissive.setScalar(.6);else m.emissive.setHex(m.userData.e||0);}else m.color.setHex(on?0xff7070:0xffffff);}}
@@ -3132,7 +3252,7 @@ function fpHurtFoe(f,d,crit){
   if(f.dead)return;d=Math.max(1,Math.round(d));f.hp-=d;f.mad=5;f.flash=.09;fpLit(f,true);fpFloat(f,d,crit);fp.mark=.12;fp.markBig=crit||f.hp<=0;
   if(f.hp<=0){f.dead=true;f.t=0;f.pose('down');sfx.die();burst(f.x,(f.lo+f.hi)/2,f.z,f.drone?0x4fe0ff:0xffb03a,18,4,.6);if(f.drone||f.big)sfx.boom();}
   // a hard hit throws off a blow that is on its way
-  else{tone('square',300,160,.05,.07);if(d>=f.max*.25&&!f.big){f.wind=0;f.cool=Math.max(f.cool,.45);f.pose('hit');}}
+  else{tone('square',300,160,.05,.07);if(d>=f.max*.25&&!f.big){f.wind=0;f.cool=Math.max(f.cool,.45);f.stun=.4;f.pose('hit');}}
 }
 function fpFloat(f,d,crit){v3.set(f.x,f.hi+.15,f.z).project(wCam);if(v3.z>1)return;const e=document.createElement('div');e.className='float'+(crit?' crit':'');e.textContent=d;e.style.left=(v3.x*.5+.5)*innerWidth+'px';e.style.top=(-v3.y*.5+.5)*innerHeight+'px';$('labels').append(e);setTimeout(()=>e.remove(),900);}
 function fpHurtMe(f,x,z,shot){
@@ -3146,6 +3266,8 @@ function fpHurtPost(n){
   if(k<=.25&&fp.warned>.25){fp.warned=.25;sfx.alarm();toast(fp.name+' is failing','Get them off it',1800);}else if(k<=.5&&fp.warned>.5){fp.warned=.5;sfx.alarm();toast(fp.name+' is at half strength','',1500);}
   if(k<=0){sfx.boom();burst(s.x,1.6,s.z,0xff8a3a,90,10,1);fp.shake=1;fpFinish(false);}
 }
+// Walks or runs a figure so that its feet keep up with the ground. v: units a second, below 0 for backwards.
+function fpLegs(b,v){b.pose(Math.abs(v)>2.6?'run':'walk',true);b.pace(v);}
 function fpFoeStep(f,dt){
   if(f.flash>0&&(f.flash-=dt)<=0)fpLit(f,false);f.t+=dt;
   if(f.dead){if(f.drone){f.g.position.y=Math.max(-1.1,f.g.position.y-dt*3.2);f.g.rotation.z+=dt*2;}else if(f.t>1.3)f.g.position.y-=dt*1.2;if(f.t>2.4)floorG.remove(f.g);return;}
@@ -3159,10 +3281,10 @@ function fpFoeStep(f,dt){
       if(f.far){const y=f.drone?(f.lo+f.hi)/2:1.35,s=Math.sin(f.yaw),c=Math.cos(f.yaw),x0=f.x+s*(f.r+.25),z0=f.z+c*(f.r+.25),ty=f.hunt?1.35:Math.min(1.3,post.s.h*.6),off=.035*Math.hypot(tx-x0,tz-z0);fpBolt(f,x0,y,z0,tx+(R()-.5)*off*2-x0,ty+(R()-.5)*off-y,tz+(R()-.5)*off*2-z0,17,0xff4a3a,.08);tone('sawtooth',900,220,.12,.08);}
       else{sfx.swing();if(D<reach+.55){if(f.hunt)fpHurtMe(f,f.x,f.z,false);else fpHurtPost(rollDmg(f,{armor:0},0).d);}}}}
   else if(clear&&D<reach){f.held=true;f.pose(f.ready);turn(Math.atan2(tx-f.x,tz-f.z),8);if(f.cool<=0){f.wind=f.windup;f.struck=false;}}
-  else{go=true;f.held=false;}
+  else{go=!((f.stun-=dt)>0);f.held=false;}
   if(go){
     let gx=tx,gz=tz;if(!(f.hunt&&f.sees&&dp<9)&&!(!f.hunt&&post.d<1.5)){const n=fpNext(f.hunt?fp.near:fp.field,f);if(n){gx=n[0]*CELL+f.ox;gz=n[1]*CELL+f.oz;}}
-    const a=Math.atan2(gx-f.x,gz-f.z);turn(a,7);f.x+=Math.sin(a)*f.speed*dt;f.z+=Math.cos(a)*f.speed*dt;f.pose(f.speed>3?'run':'walk');}
+    const a=Math.atan2(gx-f.x,gz-f.z);turn(a,7);f.x+=Math.sin(a)*f.speed*dt;f.z+=Math.cos(a)*f.speed*dt;fpLegs(f,f.speed);}
   for(const o of fp.foes)if(o!==f&&!o.dead){const x=f.x-o.x,z=f.z-o.z,d=Math.hypot(x,z),m=f.r+o.r+.15;if(d<m&&d>.001){f.x+=x/d*(m-d)*.5;f.z+=z/d*(m-d)*.5;}}
   if(dp<f.r+.6&&dp>.001){f.x-=dx/dp*(f.r+.6-dp);f.z-=dz/dp*(f.r+.6-dp);}
   fpPush(f,f.r*.9);f.g.position.set(f.x,f.drone?.05+Math.sin(f.t*3)*.1:0,f.z);f.g.rotation.y=f.yaw;
@@ -3188,10 +3310,10 @@ function fpBoltStep(b,dt){
 }
 // The enemy under the crosshair: {f, t, head}. The aim is a little kinder further away, and more so on a touch screen.
 function fpOver(yaw,pitch,slack){
-  const c=Math.cos(pitch),dx=-Math.sin(yaw)*c,dy=Math.sin(pitch),dz=-Math.cos(yaw)*c,wall=fpCast(fp.x,FPS.eye,fp.z,dx,dy,dz,90);let best=null;
-  for(const f of fp.foes){if(f.dead)continue;const x=f.x-fp.x,z=f.z-fp.z,t=(x*dx+z*dz)/(c*c||1);if(t<=0||t-f.r>wall||best&&t>best.t)continue;
-    const y=FPS.eye+dy*t,off=Math.hypot(dx*t-x,dz*t-z),up=Math.max(0,f.lo-y,y-f.hi);if(off<f.r+t*slack&&up<.05+t*slack*.7)best={f,t,head:!f.drone&&y>f.hi*.8&&off<f.r*.6};}
-  return{best,wall,dx,dy,dz};
+  const c=Math.cos(pitch),dx=-Math.sin(yaw)*c,dy=Math.sin(pitch),dz=-Math.cos(yaw)*c,[ex,ey,ez]=fpEye(),wall=fpCast(ex,ey,ez,dx,dy,dz,90);let best=null;
+  for(const f of fp.foes){if(f.dead)continue;const x=f.x-ex,z=f.z-ez,t=(x*dx+z*dz)/(c*c||1);if(t<=0||t-f.r>wall||best&&t>best.t)continue;
+    const y=ey+dy*t,off=Math.hypot(dx*t-x,dz*t-z),up=Math.max(0,f.lo-y,y-f.hi);if(off<f.r+t*slack&&up<.05+t*slack*.7)best={f,t,head:!f.drone&&y>f.hi*.8&&off<f.r*.6};}
+  return{best,wall,dx,dy,dz,x:ex,y:ey,z:ez};
 }
 const fpHand=()=>{const c=Math.cos(fp.yaw),s=Math.sin(fp.yaw);return[fp.x+c*.2-s*.7,FPS.eye-.16+Math.sin(fp.pitch)*.7,fp.z-s*.2-c*.7];};
 function fpShoot(){
@@ -3201,9 +3323,9 @@ function fpShoot(){
   if(G.reach){sfx.swing();fp.swing=1;for(const f of fp.foes){if(f.dead)continue;const x=f.x-fp.x,z=f.z-fp.z,d=Math.hypot(x,z);if(d<G.reach+f.r&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d>.55&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z)){const[d2,c]=roll(f,1);fpHurtFoe(f,d2,c);}}return;}
   fp.ammo[w]--;fp.flash=.05;fp.light=Math.max(fp.light||0,2.2);const steady=clamp(1-(h.st.aim-10)*.05,.5,1.4);
   if(w==='rifle'){tone('sawtooth',1150,300,.07,.09);noise(.04,.07,2600);}else if(G.blast){tone('sine',190,60,.22,.3);noise(.12,.2,900);}else sfx.shot();
-  if(G.blast){const o=fpOver(fp.yaw,fp.pitch,0),[x,y,z]=fpHand(),far=Math.min(o.wall,40),color=h.wcolor||0xff9a3a,tx=fp.x+o.dx*far-x,ty=FPS.eye+o.dy*far-y,tz=fp.z+o.dz*far-z;
+  if(G.blast){const o=fpOver(fp.yaw,fp.pitch,0),[x,y,z]=fpHand(),far=Math.min(o.wall,40),color=h.wcolor||0xff9a3a,tx=o.x+o.dx*far-x,ty=o.y+o.dy*far-y,tz=o.z+o.dz*far-z;
     fpBolt(h,x,y,z,tx,ty+(w==='launcher'?far*.05:0),tz,G.speed,color,w==='plasma'?.2:.12,{mine:true,fall:w==='launcher'?5:0,blast:G.blast+(h.rad>1&&w==='launcher'?1:0),color,dmg:f=>roll(f,1)[0]});}
-  else{const n=()=>(R()+R()-1)*G.spread*steady,o=fpOver(fp.yaw+n(),fp.pitch+n(),fp.assist),d=o.best?o.best.t:o.wall,x=fp.x+o.dx*d,y=o.best?clamp(FPS.eye+o.dy*d,o.best.f.lo,o.best.f.hi):FPS.eye+o.dy*d,z=fp.z+o.dz*d;fpTrail(x,y,z);
+  else{const n=()=>(R()+R()-1)*G.spread*steady,o=fpOver(fp.yaw+n(),fp.pitch+n(),fp.assist),d=o.best?o.best.t:o.wall,x=o.x+o.dx*d,y=o.best?clamp(o.y+o.dy*d,o.best.f.lo,o.best.f.hi):o.y+o.dy*d,z=o.z+o.dz*d;fpTrail(x,y,z);
     if(o.best){const[d2,c]=roll(o.best.f,o.best.head?1.6:1);burst(x,y,z,0xffc070,4,2.5,.25);fpHurtFoe(o.best.f,d2,c||o.best.head);}else if(o.wall<89)burst(x,y,z,0x9fe8ff,4,2,.25);}
   fp.pitch=clamp(fp.pitch+G.kick*.35,-1.2,1.2);if(fp.ammo[w]<=0)fpReload();
 }
@@ -3247,22 +3369,29 @@ async function fpRelief(){
 }
 async function fpPause(){
   if(!fp||fp.paused||fp.over||fp.down)return;const f=fp;f.paused=true;f.fire=false;f.keys.clear();f.stick=null;fpUnlock();
-  const n=await say('Paused',fpTouch?['Drag on the left to move and on the right to aim. Hold the round button to fire; you can keep aiming with the same thumb.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. R reloads, Q changes weapon, G throws a grenade and H drinks a potion. Space fires too.'],['Back to the fight','Give up']);
+  const n=await say('Paused',fpTouch?['Drag on the left to move and on the right to aim. Hold the round button to fire; you can keep aiming with the same thumb. View switches between first person, over the shoulder and third person.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. R reloads, Q changes weapon, G throws a grenade, H drinks a potion and V changes the view. Space fires too.'],['Back to the fight','Give up']);
   if(fp!==f)return;f.paused=false;if(n===1)fpFinish(false);
 }
 
 /* ----- the view, the readouts and the controls ----- */
-function fpAim(){wCam.position.set(fp.x,FPS.eye+Math.sin(fp.bob*2)*.035,fp.z);wCam.rotation.set(fp.pitch,fp.yaw,0);wCam.updateMatrixWorld();}
+function fpAim(dt=0){
+  const V=FPVIEWS[fpView];
+  if(!V.back)wCam.position.set(fp.x,FPS.eye+Math.sin(fp.bob*2)*.035,fp.z);
+  else{const[x,y,z]=fpEye(),c=Math.cos(fp.pitch),dx=Math.sin(fp.yaw)*c,dy=-Math.sin(fp.pitch),dz=Math.cos(fp.yaw)*c,room=Math.max(.1,fpCast(x,y,z,dx,dy,dz,V.back+.3)-.3);
+    // a wall behind pushes the camera in at once; it drifts back out
+    fp.back=Math.min(room,fp.back==null?room:fp.back+dt*5);wCam.position.set(x+dx*fp.back,y+dy*fp.back,z+dz*fp.back);if(fp.body)fp.body.g.visible=Math.hypot(wCam.position.x-fp.x,wCam.position.z-fp.z)>.8;}
+  wCam.rotation.set(fp.pitch,fp.yaw,0);wCam.updateMatrixWorld();
+}
 function fpFrame(dt){
   const F=fp;if(!F)return;if(!F.paused)fpStep(dt);if(fp!==F||!floorG)return;
   const h=F.h,u=fpArm.userData;F.kick*=Math.exp(-dt*13);F.dip*=Math.exp(-dt*9);F.hurt=Math.max(0,F.hurt-dt*1.6);F.shake=Math.max(0,(F.shake||0)-dt*1.8);F.light=Math.max(0,(F.light||0)-dt*28);F.flash=(F.flash||0)-dt;F.swing=Math.max(0,(F.swing||0)-dt*3.2);F.mark=(F.mark||0)-dt;
-  fpAim();if(F.down)wCam.position.y=Math.max(.5,FPS.eye-(1.6-F.down)*1.6);wCam.rotation.z=-F.lean*.012+(R()-.5)*F.shake*.05+(F.down?.5*Math.min(1,1.6-F.down):0);wCam.rotation.x+=(R()-.5)*F.shake*.05;
+  fpAim(dt);fpBodyStep(F.paused?0:dt);if(F.down&&!fpView)wCam.position.y=Math.max(.5,FPS.eye-(1.6-F.down)*1.6);wCam.rotation.z=-F.lean*.012+(R()-.5)*F.shake*.05+(F.down&&!fpView?.5*Math.min(1,1.6-F.down):0);wCam.rotation.x+=(R()-.5)*F.shake*.05;
   pos.yaw=F.yaw;torchL.position.copy(wCam.position);torchL.intensity=1+F.light;for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));for(const f of turners)f(dt);
   const G=fpGun(),[x,y,z]=u.at,low=F.load>0?Math.sin(Math.PI*clamp(F.load/G.load,0,1)):0,tall=wCam.aspect<1,w=tall?.5:1,bx=Math.cos(F.bob)*.008,by=-Math.abs(Math.sin(F.bob))*.012;
   fpArm.position.set(x*w+bx,y+(tall?.045:0)+by-F.dip*.35-low*.16,z-(tall?.2:0)+F.kick*(G.blast?.09:.045));fpArm.rotation.set(F.kick*(G.blast?.2:.09)-low*.55-F.dip*.6,-F.lean*.03+low*.25,F.lean*-.04);
   if(F.swing>0){const k=Math.sin((1-F.swing)*Math.PI);fpArm.rotation.set(-k*1.1,k*.9,k*.7);fpArm.position.x-=k*.3;}
   fpArm.visible=!F.down;fpFlash.material.opacity=F.flash>0?.95:0;fpFlash.position.set(fpArm.position.x,fpArm.position.y+(u.top?u.top*.5:.06),fpArm.position.z-(u.tip||.4)-.03);fpFlash.scale.setScalar(.22+R()*.12);
-  renderer.render(world,wCam);renderer.autoClear=false;renderer.clearDepth();renderer.render(fpScene,fpCam);renderer.autoClear=true;fpHud();
+  renderer.render(world,wCam);if(!fpView){renderer.autoClear=false;renderer.clearDepth();renderer.render(fpScene,fpCam);renderer.autoClear=true;}fpHud();
 }
 function fpHud(all){
   const F=fp,h=F.h,H=F.hud,G=fpGun(),set=(id,v,f)=>{if(all||H[id]!==v){H[id]=v;f($(id),v);}},txt=(id,v)=>set(id,v,(e,t)=>{e.textContent=t;}),bar=(id,v)=>set(id,Math.round(v*200)/200,(e,t)=>{e.style.transform='scaleX('+t+')';});
@@ -3310,12 +3439,12 @@ addEventListener('blur',()=>{if(state==='fps')fpPause();});document.addEventList
     const left=e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&![...hold.values()].some(o=>o.kind==='move');hold.set(e.pointerId,{kind:left?'move':'look',x:e.clientX,y:e.clientY});if(left){base.classList.add('on');base.style.cssText='left:'+(e.clientX-60)+'px;top:'+(e.clientY-60)+'px;bottom:auto';}});
   const fire=$('fpFire');fire.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();try{fire.setPointerCapture(e.pointerId);}catch(_){}hold.set(e.pointerId,{kind:'fire',x:e.clientX,y:e.clientY});if(fp&&!fp.paused)fp.fire=true;});
   for(const el of[pad,fire]){el.addEventListener('pointermove',move);for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,drop);}
-  for(const[id,fn]of[['fpSwap',()=>fpDraw(fp.wi+1)],['fpLoad',fpReload],['fpGren',fpGrenade],['fpPot',fpDrink]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
+  for(const[id,fn]of[['fpSwap',()=>fpDraw(fp.wi+1)],['fpLoad',fpReload],['fpGren',fpGrenade],['fpPot',fpDrink],['fpLook',()=>fpLook(fpView+1)]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
-  else if(c==='KeyR')fpReload();else if(c==='KeyQ'||c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+(c==='KeyQ'?-1:1));}else if(/^Digit[1-3]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyG')fpGrenade();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
+  else if(c==='KeyR')fpReload();else if(c==='KeyQ'||c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+(c==='KeyQ'?-1:1));}else if(/^Digit[1-3]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG')fpGrenade();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
   e.preventDefault();
 }
 addEventListener('keyup',e=>{if(fp)fp.keys.delete(e.code);});
@@ -3828,7 +3957,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={get fp(){return fp;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>
