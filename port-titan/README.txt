@@ -425,3 +425,9 @@ Change on 2026-12-24: fists, kicks, duels and distress calls.
 - The trigger "fly" runs when the ship has flown out into open space. In Act 2 of Brotherhood it brings three calls for help: from Juno, a new asteroid in SOL, from Mars
   after the first clue, and from Europa. They are optional, and pay a little money and reputation. Their floors are redwell, junodeep and underice.
 - New events go at the end of an act's list: a save remembers by position which events have run.
+
+Change on 2026-12-24: harder missiles and clearer friends in the blockade.
+- A red missile takes 25 from the hull (SHOT in blockade.js) and the warship's beam 35. A new try at a part takes 15% off for each try before it, down to 40%.
+- Each friend flies in with a blue ring and a name, and the button shows how long they stay (STAY). Mercury mends the whole hull, Jupiter's shield stops
+  everything within SHIELD of the Wren, Earth's jamming crackles on every enemy, and Neptune's blast goes off when the ship is halfway up.
+- Help that runs when a part ends goes on into the next one. A call that would be wasted (a whole hull, or nothing in sight) is not used up.
