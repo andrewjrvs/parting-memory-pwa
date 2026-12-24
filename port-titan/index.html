@@ -91,6 +91,7 @@ body.combat #pad{display:none}body.combat #acts{display:flex}
 body.space #bTL,body.space #bTR{visibility:hidden}
 body.shipfight #bottom,body.shipfight #map{display:none}
 #landBtn{pointer-events:auto}
+#shipBtn{pointer-events:auto;display:none}body.space #shipBtn{display:block}
 .plab{position:absolute;transform:translate(-50%,-150%);font-size:12px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;color:#cfe0ff}
 #shipUI{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;gap:8px;padding:26px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:linear-gradient(to top,rgba(7,10,20,.96) 78%,rgba(7,10,20,0))}
 #shipUI[hidden]{display:none}
@@ -119,6 +120,7 @@ body.shipfight #bottom,body.shipfight #map{display:none}
     <div id="ctl">
       <div id="hint"></div>
       <button id="landBtn" class="mini" hidden>Land</button>
+      <button id="shipBtn" class="mini">Look around the ship</button>
       <div id="pad">
         <button id="bTL" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M9 14H5V10M5 14c2-6 9-8 14-3"/></svg></button>
         <button id="bF" aria-label="Step forward"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
@@ -1691,6 +1693,31 @@ function placeSet(g,place,name){
     for(const yy of[3.1,5.4,7.9]){y(0x5a606c,0,yy,0,1.75,.34);y(0xc87a2a,0,yy+.2,0,1.8,.08);}y(0x7a808c,0,5.6,0,1.2,4.8);for(let i=0;i<6;i++){const a=i*TAU/6;y(0x8a3a1a,Math.cos(a)*1.3,5.6,Math.sin(a)*1.3,.13,4.6);}
     const bit=new THREE.Group();g.add(bit);const c=add(bit,G.cone,pm(0xb8c0cc),0,1.55,0,1.15,2.9,1.15);c.rotation.x=Math.PI;for(let i=0;i<14;i++){const u=i/14,a=u*TAU*2.4,r=.12+u*1.05;add(bit,G.box,pm(0xe08a3a),Math.cos(a)*r,.2+u*2.7,Math.sin(a)*r,.3,.16,.3).rotation.y=-a;}turners.push(()=>{bit.rotation.y=time*2.4;});
     sign(0,4.3,1.3,2.4,'#1a1008','#ffb45a');const s=glow(0xff7a2a,8,.7);s.position.y=.9;g.add(s);turners.push(()=>{s.material.opacity=.6+.2*Math.sin(time*7);});for(const x of[-1.75,1.75]){const l=glow(0xff3020,1.6,.8);l.position.set(x,8.3,1.75);g.add(l);}}
+  // The front of the ship: a window over a desk of instruments. The helm has two seats and the yokes as well, and "bow" is the same without them.
+  else if(place==='helm'||place==='bow'){
+    b(0x4a3626,0,.55,-1.72,4,1.1,.3);b(0x4a3626,0,3.2,-1.72,4,.6,.3);b(0xa87a4c,0,1.12,-1.62,4,.07,.16);b(0xa87a4c,0,2.88,-1.62,4,.07,.16);for(const x of[-1.93,0,1.93])b(0x6a4a34,x,2,-1.7,x?.16:.09,1.8,.2);
+    add(g,G.box,lam(0x9fd0ff,{transparent:true,opacity:.09,depthWrite:false}),0,2,-1.72,3.9,1.75,.03);
+    b(0x2a2e38,0,.42,-1.12,3.9,.84,.95);const top=b(0x3a4150,0,.93,-1.1,3.9,.08,1.05);top.rotation.x=.24;
+    for(const[x,w,c]of[[-1.35,.8,0x1c5a78],[0,1.1,0x1c5a78],[1.35,.8,0x6a4312]]){const e=b(0x101218,x,1.3,-1.4,w+.1,.52,.06),f=b(c,x,1.3,-1.36,w,.42,.02,'bas');e.rotation.x=f.rotation.x=-.2;for(let i=0;i<4;i++){const l=b(c===0x1c5a78?0x7fe4ff:0xffc870,x-w*.1+(i%2)*.06,1.17+i*.085,-1.325+i*-.017,w*(.75-.13*((i*3+(x>0?1:0))%4)),.03,.01,'bas');l.rotation.x=-.2;}}
+    for(let i=0;i<22;i++){const r=i%2,x=-1.8+(i>>1)*.36,o=b([0xffb03a,0x5fe08a,0x4fe0ff,0xff5a3a,0xe8e0d0][(i*7)%5],x,r?.9:1.0,r?-.75:-1.08,.13,.06,.1,'bas');o.rotation.x=.24;}
+    const s=glow(0x5fc8ff,2.6,.22);s.position.set(0,1.35,-1.1);g.add(s);turners.push(()=>{s.material.opacity=.2+.05*Math.sin(time*2.3+g.id);});
+    if(place==='helm')for(const x of[-.95,.95]){y(0x6a7484,x,.25,.55,.1,.5);y(0x20283a,x,.04,.55,.42,.08);b(0x7a4a2c,x,.58,.55,.82,.18,.8);b(0x8a5834,x,1.2,.98,.8,1.15,.16);b(0x8a5834,x,1.92,1,.46,.3,.14);for(const i of[-.47,.47])b(0x3a4150,x+i,.86,.6,.1,.08,.6);
+      const k=y(0x3a4150,x,1.0,-.38,.04,.55);k.rotation.x=.5;b(0x20242e,x,1.24,-.26,.5,.07,.07);for(const i of[-.25,.25])b(0x20242e,x+i,1.3,-.26,.07,.2,.07);}
+  }
+  // What drives a small ship: a bright core in a cage of coils, lying on its side.
+  else if(place==='drive'){
+    b(0x2a2420,0,.12,-.1,3.7,.24,2.9);for(const x of[-1.25,1.25]){b(0x4a3830,x,.6,-.1,.34,.9,2.1);b(0xffc020,x,.3,1.02,.36,.12,.05);}
+    const lie=(c,x,r,w,k)=>{const o=y(c,x,1.65,-.1,r,w,k);o.rotation.z=Math.PI/2;return o;};
+    for(const x of[-1.55,1.55]){lie(0x6a4a38,x,1.12,.42);lie(0xa87a4c,x*.86,1.2,.12);lie(0x3a4150,x*1.14,.7,.16);}
+    for(const x of[-.78,-.26,.26,.78]){const t=new THREE.Mesh(new THREE.TorusGeometry(1.02,.12,8,24),pm(0xc87a3a));t.position.set(x,1.65,-.1);t.rotation.y=Math.PI/2;g.add(t);}
+    for(let i=0;i<6;i++){const a=i*TAU/6+.5,o=lie(0x8a94a8,0,.055,2.7);o.position.y=1.65+Math.cos(a)*1.16;o.position.z=-.1+Math.sin(a)*1.16;}
+    const core=lam(0x8fe8ff,{transparent:true,opacity:.95,emissive:0x3aa8e0}),c=add(g,G.cyl,core,0,1.65,-.1,.5,2.5,.5);c.rotation.z=Math.PI/2;const s=glow(0x5fd0ff,5,.6);s.position.set(0,1.65,.3);g.add(s);
+    // a light that runs along the coils, over and over
+    const run=glow(0xe8fcff,1.9,.8);g.add(run);turners.push(()=>{const k=time*.9%1;run.position.set(-1.3+2.6*k,1.65,.75);run.material.opacity=.75*Math.sin(k*Math.PI);s.material.opacity=.5+.12*Math.sin(time*5);c.scale.x=c.scale.z=.48+.05*Math.sin(time*5);});
+    for(const x of[-1.1,1.1]){y(0x8a94a8,x,3.05,-1.1,.13,.9);const o=y(0x8a94a8,x,2.65,-1.45,.13,.9);o.rotation.x=Math.PI/2;}
+    b(0x2a2e38,0,.62,1.28,1.5,.8,.3);b(0xa87a4c,0,1.04,1.28,1.6,.06,.4);for(const x of[-.45,0,.45]){const d=y(0xe8e0d0,x,.72,1.44,.17,.03);d.rotation.x=Math.PI/2;const n=b(0xc02030,x+.03,.76,1.465,.025,.13,.01,'bas');n.rotation.z=-.5-x;}
+    for(let i=0;i<5;i++)b([0x5fe08a,0x5fe08a,0xffb03a,0x5fe08a,0x4fe0ff][i],-.5+i*.25,.42,1.44,.1,.06,.02,'bas');
+  }
   else if(place==='rocks'){for(let i=0;i<22;i++){const a=i*2.4,r=.3+(i%8)*.22,k=1.05-(i%4)*.13;const m=add(g,G.oct,pm([0x6a5242,0x57443a,0x7c6250][i%3]),Math.cos(a)*r*.9,.3+(1-r/2)*2.7*((i%5)/4),Math.sin(a)*r*.9,k,k*.85,k);m.rotation.set(i*1.3,i*.7,i);}for(const[x,r]of[[-.9,.5],[.7,-.65]]){const m=b(0x6a4a30,x,1.5,.8,.26,3.2,.26);m.rotation.z=r;}}
   else if(place==='light'){const top=clamp(+((map&&map.data||{}).height)||3.5,3.5,10);b(0xfff2c0,0,top-.08,0,.9,.1,.9,'bas');for(const[r,o]of[[1.9,.55],[1.2,.5]]){const d=disc(0xffeaa0,r,o);d.position.y=.05;g.add(d);}const e=new THREE.Mesh(new THREE.RingGeometry(1.72,1.86,32),bas(0xffe08a,{transparent:true,opacity:.8,depthWrite:false}));e.rotation.x=-Math.PI/2;e.position.y=.06;g.add(e);
     const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,1.8,top-.1,24,1,true),bas(0xffeaa8,{transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.y=top/2;g.add(m);}
@@ -1764,7 +1791,7 @@ function danceRig(root){
   return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','banquet','window','ropes','stands','burrow','rocks','barrier'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','banquet','window','ropes','stands','burrow','rocks','barrier','helm','bow','drive'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
   g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.material&&!o.material.map&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}});
@@ -2062,8 +2089,8 @@ function termScreen(title,lines,buttons){
 async function openTerminal(p){
   const name=p.name||'Terminal';sfx.pick();
   for(;;){
-    const n=unread(),act=p.letter&&findEvent('terminal',p.letter);
-    const pick=await termScreen(name,['Port network, public access.',n?(n===1?'You have 1 unread message.':'You have '+n+' unread messages.'):{dim:'No unread messages.'}],
+    const n=unread(),here=aboard(),act=!here&&p.letter&&findEvent('terminal',p.letter);
+    const pick=await termScreen(name,[here?hullText()+'. Port network in range.':'Port network, public access.',n?(n===1?'You have 1 unread message.':'You have '+n+' unread messages.'):{dim:'No unread messages.'}],
       [['Messages'+(n?' ('+n+' new)':''),'mail'],['Bank account','bank'],['Send a message','send']].concat(act?[[(p.action||'Use this terminal')+(p.rating?' (lock '+p.rating+')':''),'act']]:[]).concat(STORY.modelViewer?[['Model viewer','models']]:[]).concat([['Log off','off']]));
     if(pick==='off')break;
     if(pick==='models'){$('term').hidden=true;await openViewer();continue;}
@@ -2133,7 +2160,8 @@ function giveLoot(l,title){
 const hack=(p,k)=>checkSkill('lock',p.rating,'lock:'+(run?run.chapter:'')+':'+(map.id||'')+':'+(k==null?p.letter:k));
 const lockText=(p,c)=>'The lock is rated '+p.rating+'. '+(c.base?'Your best hacker is '+c.who.name+', at '+c.base:'Nobody in the crew can hack');
 async function interact(p,k){
-  const handled=run&&!site&&p.letter?await trigger('bump',p.letter):false;
+  if(aboard()&&await useAboard(p))return;
+  const handled=run&&!site&&!aboard()&&p.letter?await trigger('bump',p.letter):false;
   if(p.type==='door'){if(state!=='explore'||map.props.get(k)!==p||p.stay&&handled)return;if(p.locked&&!(p.flag&&run.flags[p.flag])){if(handled)return;
       if(!p.rating){sfx.bump();toast(p.name||'A locked door','It will not open yet');return;}
       const c=hack(p,k);if(!c.ok){sfx.bump();toast(p.name||'A locked door',lockText(p,c),3000);return;}
@@ -2162,7 +2190,7 @@ async function withBusy(fn){keepLive();busy=true;try{await fn();}finally{if(stat
 function floorMap(fid){const ch=chapterNow(),fl=ch&&(ch.floors||[]).find(f=>f.id===fid);if(!fl)return null;return run.floors[fid]||(run.floors[fid]=makeFloor(fl));}
 function placeFloor(fid){
   const m=floorMap(fid);if(!m)return false;state='explore';site=null;document.body.classList.add('game');document.body.classList.remove('space','combat','shipfight');
-  $('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').hidden=!(m.data.on&&!m.data.locked);run.loc={type:'floor',id:fid};enterLevel(m);return true;
+  $('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='Return to ship';$('leaveBtn').hidden=!(m.data.on&&!m.data.locked);run.loc={type:'floor',id:fid};enterLevel(m);return true;
 }
 // at: a letter on that floor, such as the door the crew came through. They arrive beside it with their backs to it.
 function standBy(c){
@@ -2766,10 +2794,26 @@ function openShop(b){
 $('landBtn').onclick=async()=>{const b=bodyAt(ship.x,ship.z);if(!b||state!=='space'||busy)return;if(run.sealed[b.id])return openPort(b);let handled=false;await withBusy(async()=>{handled=await trigger('land',b.id);});if(state==='space'&&!busy&&bodyAt(ship.x,ship.z)===b){if(b.gate){if(!handled)toast(b.name,'The gate is dark. Nothing answers');}else openPort(b);}};
 function enterSite(b){
   keepLive();
-  site=b;siteLv=1;depth=Math.max(2,Math.min(6,1+Math.ceil(plevel/2)));state='explore';document.body.classList.remove('space');$('landBtn').hidden=true;$('leaveBtn').hidden=false;$('labels').textContent='';
+  site=b;siteLv=1;depth=Math.max(2,Math.min(6,1+Math.ceil(plevel/2)));state='explore';document.body.classList.remove('space');$('landBtn').hidden=true;$('leaveBtn').textContent='Return to ship';$('leaveBtn').hidden=false;$('labels').textContent='';
   enterLevel(genMap(depth,siteName()));toast(map.name,'Search it, then return to the ship',3000);
 }
-$('leaveBtn').onclick=()=>{if(state!=='explore'||busy)return;if(site){const b=site;enterSpace();openPort(b);return;}const fl=map.data;if(!fl||!fl.on)return;withBusy(()=>gotoSpace(fl.on)).then(()=>{const b=BODIES.find(x=>x.id===fl.on);if(b&&state==='space')openPort(b);});};
+/* Inside the Wren. From open space the crew can walk round their own ship, a floor of the game's own (WREN in data.js) and no part of the story:
+   its letters never set off a story's events. run.loc stays on open space, so a save or a refresh made in here goes back to the controls. */
+const aboard=()=>!!map&&map.data===PT_DATA.WREN&&state!=='space';
+function goAboard(){
+  state='explore';site=null;document.body.classList.remove('space');$('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='To the controls';$('leaveBtn').hidden=false;const m=makeFloor(PT_DATA.WREN);m.seen.fill(1);enterLevel(m);
+}
+const takeControls=async()=>{await fade(true);enterSpace();await fade(false);};
+$('shipBtn').onclick=()=>{if(state!=='space'||busy||!$('port').hidden||!$('shop').hidden||!$('story').hidden)return;initAudio();sfx.pick();withBusy(async()=>{await fade(true);goAboard();await fade(false);});};
+const hullText=()=>{const k=ship.hull/ship.max;return'Hull '+ship.hull+' / '+ship.max+(k>=1?'. She is in good shape':k>.5?'. A few dents, nothing serious':'. She needs a dock, and soon');};
+// Things on the ship that say something when the crew bumps into them. Returns false for the rest.
+async function useAboard(p){
+  if(p.place==='helm'){if(await say('The controls',[hullText()+'.'],['Fly the ship','Look around some more'])===0)await takeControls();}
+  else if(p.place==='drive'){sfx.bump();toast(p.name,hullText(),2800);}
+  else if(p.place==='bunks'){sfx.bump();toast(p.name,'Room for the whole crew, and for a few guests',2800);}
+  else return false;return true;
+}
+$('leaveBtn').onclick=()=>{if(state!=='explore'||busy)return;if(aboard()){withBusy(takeControls);return;}if(site){const b=site;enterSpace();openPort(b);return;}const fl=map.data;if(!fl||!fl.on)return;withBusy(()=>gotoSpace(fl.on)).then(()=>{const b=BODIES.find(x=>x.id===fl.on);if(b&&state==='space')openPort(b);});};
 
 /* ---------- ship battles ---------- */
 const duel=new THREE.Scene();addSky(duel);duel.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,.9));{const l=new THREE.DirectionalLight(0xfff0d8,.9);l.position.set(-4,8,10);duel.add(l);}

@@ -346,3 +346,11 @@ Change on 2026-12-23: Holo programs are sealed off, and saves and crews are no l
 - runHolo() runs a program in a worker inside a sandboxed frame (HOLO_FRAME). The frame has its own origin and allows no connections, so a program can
   only answer with a move. Never run one in the page itself: a program can come with a crew or a save.
 - The menu's Copy save as text and Copy crew as text are gone, and so are the boxes to paste them. The story editor still copies and pastes stories.
+
+Change on 2026-12-23: a look around the ship.
+- In open space "Look around the ship" (shipBtn) puts the crew inside the Wren: goAboard(). The floor is WREN in data.js, the game's own and in no
+  story, so aboard() keeps its letters from setting off a story's events. The controls (or "To the controls") lead back to open space.
+- run.loc stays on open space meanwhile, so a save or a refresh made on board goes back to the controls, at the same spot among the planets.
+- The computer is an ordinary wall terminal: messages and the bank, with the state of the hull on its first line.
+- Three new places, for any story: helm (window, desk and two seats), bow (the same without seats, to stand beside it) and drive (a ship's engine
+  that fits under a normal ceiling). helm and bow look out over open edges (~) behind them.
