@@ -637,6 +637,11 @@ Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
 - To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
 - PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
 
+Change on 2026-12-25: Act Four's signal room answers a crew that started at Act Three.
+- An act's "begin" has to list every flag that later acts ask about, not only the ones its own act uses. Act Three's now says which four worlds the crew went to in Act Two
+  (Mercury, Mars, Jupiter and Neptune) and how each went. Without that none of the six lines in the signal room led anywhere.
+- mendWorlds() in index.html gives saves from before the same flags when they are loaded, since a save holds its own story.
+
 Change on 2026-12-25: a medkit.
 - "medkit" in WEAPONS: heals marks a weapon that is used on a hurt friend on the next tile (a diagonal counts) instead of an enemy. dmg is then the health it gives back, 8 to 12.
   derive() adds what a potion gets too: Wits, the Saturnian gift and Medicine (3 for every 20 points). A lucky roll adds more. It is never used up, but it takes the turn.
@@ -645,6 +650,14 @@ Change on 2026-12-25: a medkit.
 - Holo programs can return {do: 'heal', target: ally}, and the default program does when an ally close by is under half health. Holos made before keep their old program.
 - swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
 - The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.
+
+Change on 2026-12-25: prison doors.
+- A door in a floor's legend can have "look": "cell": bars, a lock with a lamp (red while it is locked), and it slides sideways into the wall instead of going up.
+  Any door of any story can use it, and the story editor has it under "Looks like". Brotherhood uses it for the two cell doors of Act Three.
+- The model is packs/props/celldoor.gltf.json, fetched the first time a floor has one. Made in Tripo, where only one side had a lock and hinges, so
+  tools/bothsides.py puts the front on both: node tools/foe_prep.mjs in.glb p.glb 9000 0, then tools/glbprop.py p.glb one.json 3.85 3.16 .45 -90 1024 1.7, then
+  tools/bothsides.py one.json packs/props/celldoor.gltf.json .015 3.7.
+- The frame that doorFrames() draws is 3.6 wide inside, and the hinges go into its posts. CELL_LAMP is where the lamp sits on the lock.
 
 Change on 2026-12-25: floors in first person, and the story Nine Decks.
 - "fps": true on a floor makes it a level that is walked and fought through in first person, with the enemies already there. It is the part of index.html from ROAM to roamPause().

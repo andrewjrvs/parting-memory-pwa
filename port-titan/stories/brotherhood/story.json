@@ -13362,7 +13362,16 @@
      "gotTrail",
      "smugglersHelp",
      "guardList",
-     "marsAllies"
+     "marsAllies",
+     "savedMiners",
+     "minersOwe",
+     "wonGracefully",
+     "noQuestions",
+     "followedSignal",
+     "doneMercury",
+     "doneMars",
+     "doneJupiter",
+     "doneNeptune"
     ],
     "looks": {
      "stranger": "leader-after"
@@ -14194,12 +14203,14 @@
       },
       "D": {
        "kind": "door",
+       "look": "cell",
        "name": "The cell door",
        "stay": true,
        "locked": true
       },
       "d": {
        "kind": "door",
+       "look": "cell",
        "name": "The next cell",
        "locked": true
       },
