@@ -541,3 +541,13 @@ Change on 2026-12-25: a pilot seat, a control desk and a ship's engine, and unus
 - bake() leaves alone whatever modelOr() added, so a place in BAKE can also use models.
 - The seat came out of Tripo facing another way, so its yaw is 0. The desk was made lower and less deep than its original, to stay under the window.
 - freeProps() lets go of a furniture model that is neither on this floor nor on the one before. Crates, med stations and terminals always stay.
+
+Change on 2026-12-25: detailed models for the twelfth drill, plants, mine objects, market stalls and café tables.
+- New in packs/props: drillframe, drillbit, tree, plant, rosebush, rockpile, crystals, minecart, stall, cafetable, cafechair. All are fetched the first time a floor has them.
+- The drill's frame has two legs. modelOr() shows it twice, crossed, for the four legs of "borer". The bit turns by itself, and also lies on the stands of "drill".
+- The crystals are white in their picture. tint() gives a model a colour, now or once it has loaded: "crystals" are orange, or pale blue on the comet, and "gems" take
+  the colour in the object's name, or else are three small clusters in three colours.
+- A rose bed has four places, and at one of them the bush has been eaten down to its stems.
+- The pots, bowls, sign and light of a stall are still drawn by the game, so its counter must stay 1.0 above the ground. A café chair's seat is at .66.
+- Leaves cannot be thinned out by foe_prep.mjs. The tree and the rose bush went through Tripo's own low-poly tool first.
+- glbprop.py can make a model's colours weaker (strength of colour).

@@ -1,6 +1,6 @@
 # Turns the model of an object, such as a crate, into a static, self-contained glTF JSON for packs/props:
 # front along +Z, centred on X and Z, standing on the ground, sized in game units (a tile is 4).
-# usage: glbprop.py in.glb out.json width height depth yaw [colour picture size, default 512] [brightness, default 1] [from:to]
+# usage: glbprop.py in.glb out.json width height depth yaw [colour picture size, default 512] [brightness, default 1] [from:to, or - for none] [strength of colour, default 1]
 #   yaw: degrees to turn it about the vertical so that its front is along +Z. A size of 0 follows from the others, so that nothing is stretched.
 #   brightness: above 1 lifts the dark parts of the colours, for a model that would be lost in a dim room.
 #   from:to: stretches the part below the height `from` until it reaches `to`, and lifts the rest. It makes a table taller, and not what stands on it.
@@ -9,7 +9,7 @@
 # Run tools/foe_prep.mjs on the .glb first, with yaw 0: it makes plain floats and takes the triangles down.
 import sys,json,struct,io,base64
 import numpy as np
-from PIL import Image
+from PIL import Image,ImageEnhance
 CT={5121:('u1',1),5123:('<u2',2),5125:('<u4',4),5126:('<f4',4)};NC={'SCALAR':1,'VEC2':2,'VEC3':3}
 src,dst=sys.argv[1:3];want=np.array([float(v) for v in sys.argv[3:6]]);yaw=np.radians(float(sys.argv[6]));big=int(sys.argv[7]) if len(sys.argv)>7 else 512;lift=float(sys.argv[8]) if len(sys.argv)>8 else 1
 raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=raw[20+n+8:];bvs=j['bufferViews']
@@ -21,7 +21,7 @@ p=j['meshes'][0]['primitives'][0];A=p['attributes'];pos=read(A['POSITION']).asty
 R=np.array([[np.cos(yaw),0,np.sin(yaw)],[0,1,0],[-np.sin(yaw),0,np.cos(yaw)]]);pos=pos@R.T
 lo,hi=pos.min(0),pos.max(0);size=hi-lo;given=want>0;assert given.any(),'give at least one size'
 k=np.where(given,want/size,(want[given]/size[given]).mean());pos=((pos-[(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])*k).astype('<f4')
-if len(sys.argv)>9:
+if len(sys.argv)>9 and sys.argv[9]!='-':
     a,b=map(float,sys.argv[9].split(':'));pos[:,1]=np.where(pos[:,1]<a,pos[:,1]*b/a,pos[:,1]+b-a)
 # shading: at each corner, the faces round the same point that lie within 40 degrees of this one, the larger ones counting for more
 spot=np.unique(np.round(pos,4),axis=0,return_inverse=True)[1].reshape(-1)[idx];tri=pos[idx].reshape(-1,3,3).astype('f8');face=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
@@ -45,6 +45,7 @@ for i,im in enumerate(j.get('images',[])):
     v=bvs[im['bufferView']];o=v.get('byteOffset',0);sz,q=role.get(i,(256,80));pic=Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB')
     if max(pic.size)>sz:pic=pic.resize((sz,sz),Image.LANCZOS)
     if lift!=1 and i==of(pb.get('baseColorTexture')):pic=pic.point([round(255*(v/255)**(1/lift)) for v in range(256)]*3)
+    if len(sys.argv)>10 and i==of(pb.get('baseColorTexture')):pic=ImageEnhance.Color(pic).enhance(float(sys.argv[10]))
     o=io.BytesIO();pic.save(o,'JPEG',quality=q,optimize=True);images.append({'uri':'data:image/jpeg;base64,'+base64.b64encode(o.getvalue()).decode()})
 while len(buf)%4:buf.append(0)
 out={'asset':{'version':'2.0','generator':'port-titan prop pack'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'name':'prop','mesh':0}],'meshes':[{'primitives':[prim]}],'materials':[mat],'textures':tex,'images':images,
