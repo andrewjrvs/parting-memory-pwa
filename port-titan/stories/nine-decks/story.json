@@ -2,10 +2,38 @@
  "kind": "story",
  "id": "nine-decks",
  "title": "Nine Decks",
- "blurb": "A liner is taken on her first night out, and the crew is at the bottom of her, in the laundry, with no weapons. Played in first person from start to finish. This is a first test level.",
+ "blurb": "A liner is taken on her first night out, and you are at the bottom of her, in the laundry, with no weapons. Nine decks, five acts and four endings, played in first person from start to finish.",
  "start": "act1",
  "maxCrew": 1,
  "weapons": "found",
+ "values": [
+  {
+   "id": "mercy",
+   "name": "Mercy",
+   "min": 0,
+   "max": 100,
+   "start": 40,
+   "levels": [
+    {
+     "id": "low",
+     "from": 0
+    },
+    {
+     "id": "medium",
+     "from": 25
+    },
+    {
+     "id": "high",
+     "from": 60
+    }
+   ]
+  }
+ ],
+ "surrender": {
+  "value": "mercy",
+  "spared": 3,
+  "struck": -12
+ },
  "characters": [
   {
    "id": "pim",
@@ -26,6 +54,90 @@
    "name": "Wick",
    "race": "terran",
    "gender": "m",
+   "figure": 1
+  },
+  {
+   "id": "mott",
+   "name": "Mott",
+   "race": "mercurian",
+   "gender": "f",
+   "figure": 2
+  },
+  {
+   "id": "quill",
+   "name": "Ines Quill",
+   "race": "uranian",
+   "gender": "f",
+   "figure": 2
+  },
+  {
+   "id": "abernathy",
+   "name": "Mrs. Abernathy",
+   "race": "terran",
+   "gender": "f",
+   "figure": 5
+  },
+  {
+   "id": "cook",
+   "name": "The cook",
+   "race": "jovian",
+   "gender": "f",
+   "figure": 2
+  },
+  {
+   "id": "orr",
+   "name": "Judge Orr",
+   "race": "saturnian",
+   "gender": "f",
+   "figure": 7
+  },
+  {
+   "id": "crane",
+   "name": "Aldous Crane",
+   "race": "venusian",
+   "gender": "m",
+   "figure": 7
+  },
+  {
+   "id": "teller",
+   "name": "Teller",
+   "race": "neptunian",
+   "gender": "m",
+   "figure": 1
+  },
+  {
+   "id": "perrin",
+   "name": "Sir Perrin Vole",
+   "race": "jovian",
+   "gender": "m",
+   "figure": 7
+  },
+  {
+   "id": "nell",
+   "name": "Nell",
+   "race": "terran",
+   "gender": "f",
+   "figure": 2
+  },
+  {
+   "id": "captain",
+   "name": "Captain Thole",
+   "race": "terran",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "rook",
+   "name": "Rook",
+   "race": "martian",
+   "gender": "m",
+   "figure": 4
+  },
+  {
+   "id": "hester",
+   "name": "Hester Vale",
+   "race": "terran",
+   "gender": "f",
    "figure": 1
   }
  ],
@@ -61,6 +173,14 @@
     {
      "id": "ride",
      "text": "Take the service lift"
+    },
+    {
+     "id": "fuse",
+     "text": "Put the fuse back in the mail room, at the east end. Your suitcase is in lost property"
+    },
+    {
+     "id": "back",
+     "text": "Go back to the service lift, and take it to Deck Three"
     }
    ],
    "foeLooks": {
@@ -308,6 +428,216 @@
        "kind": "mark"
       }
      }
+    },
+    {
+     "id": "deck2",
+     "name": "Deck Two",
+     "view": "archive",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 3.5,
+     "grid": [
+      "##################################",
+      "######b,X,,#######################",
+      "######,,,,,#######################",
+      "######,,,,+#########H,H,H#########",
+      "########q###########,,,,,#########",
+      "######,w,,,w,,,w,w##,,,,,##w,,,w,#",
+      "######,,,,,,,,,,,,##,,,,,##,,,,,,#",
+      "#,w,w#y,,,,,,,,,2,####r####,,,,,,#",
+      "#,,,,#,,AA,,,AA,,z#,,,,,f,#,,A,,,#",
+      "#LS,,d,,BB,,,BB,,,ex,,,,,,m,,B,,F#",
+      "#,,,,#,,,,,,,,,,,,#,,,,,,,#,,,,,,#",
+      "#T,,,#,a,,A,,,,,,,####o####,A,g,,#",
+      "######,,,,B,,,,C,n#,bw,,,,#,B,,,,#",
+      "######,,,,,,1,,,,,#,,,,,,,#,u,,,u#",
+      "######,u,,,,,u,,,u#,,,,,,,########",
+      "###################,,,,,K,########",
+      "##################################",
+      "##################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 1,
+       "name": "The service lift",
+       "sign": "LIFT",
+       "use": "Take the service lift"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 1,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "d": {
+       "kind": "door",
+       "name": "The door to the baggage hold"
+      },
+      "q": {
+       "kind": "door",
+       "name": "The purser's cage",
+       "locked": true,
+       "flag": "cagekey"
+      },
+      "e": {
+       "kind": "door",
+       "name": "The mail passage"
+      },
+      "r": {
+       "kind": "door",
+       "name": "A store room, with fresh straw on the step"
+      },
+      "o": {
+       "kind": "door",
+       "name": "Lost property"
+      },
+      "m": {
+       "kind": "door",
+       "name": "The mail room"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Trunks, with nine labels each"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Trunks, with nine labels each"
+      },
+      "A": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Cabin trunks"
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Cabin trunks"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cart",
+       "dir": 1,
+       "name": "A baggage cart"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "A man counting trunks",
+       "dir": 2,
+       "path": "12"
+      },
+      "1": {
+       "kind": "mark"
+      },
+      "2": {
+       "kind": "mark"
+      },
+      "n": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A woman with a rifle",
+       "dir": 3
+      },
+      "f": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody whistling",
+       "dir": 1
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "enforcer",
+        "trooper"
+       ],
+       "title": "Two of them, reading the mail",
+       "dir": 0
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "The purser's strongbox",
+       "loot": {
+        "items": [
+         "shotgun"
+        ],
+        "potions": 1,
+        "credits": 60
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Things that people have handed in"
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "The lost property desk",
+       "use": "Look through the lost property"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Boxes, packed in straw",
+       "use": "Open one of the boxes"
+      },
+      "F": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 3,
+       "name": "The fuse board",
+       "use": "Put the fuse back"
+      },
+      "x": {
+       "kind": "mark"
+      },
+      "y": {
+       "kind": "mark"
+      },
+      "z": {
+       "kind": "mark"
+      }
+     }
     }
    ],
    "events": [
@@ -341,7 +671,8 @@
        "title": "Pim",
        "text": "\"There's one of them outside. He's got his back to the door, the fool, he's watching the wrong end,\" says Pim. \"I'd hit him before he turns round. That's only my opinion. I'm in laundry.\"\n\n\"If you get by him, there's a telephone at the service lift. I'll be on the other end of it.\""
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -352,7 +683,8 @@
        "title": "Pim",
        "text": "\"Still here,\" says Pim. \"I've barred the hatch, and I've got the iron. Boilers, then cabins, then the lift. And let my people out.\""
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "win",
@@ -372,7 +704,8 @@
        "t": "goal",
        "id": "boiler"
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "step",
@@ -388,7 +721,8 @@
        "t": "goal",
        "id": "key"
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -400,7 +734,8 @@
        "title": "Cabin 3",
        "text": "\"Good evening,\" says a voice on the other side. \"I regret that we appear to have been locked in. There are eleven of us. The person with the key was in Cabin 4, and was not at all polite.\""
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -425,7 +760,8 @@
        "t": "goal",
        "id": "staff"
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -474,7 +810,8 @@
        "t": "goal",
        "id": "lift"
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -485,7 +822,8 @@
        "title": "Mr. Lumen",
        "text": "\"West end of the passage,\" says Mr. Lumen. \"Do mind the step. There isn't one, but people always feel that there ought to be.\""
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -496,7 +834,8 @@
        "title": "Wick",
        "text": "A boy of about fifteen is holding a tray in front of him like a shield. \"One of them said sorry,\" he says. \"When she locked us in. She said it twice.\""
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -564,7 +903,8 @@
        "t": "goal",
        "id": "ride"
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -576,7 +916,8 @@
        "title": "The service lift",
        "text": "The lift is somewhere else, as lifts are. There's a telephone next to it."
       }
-     ]
+     ],
+     "floor": "deck1"
     },
     {
      "when": "bump",
@@ -584,9 +925,6094 @@
      "ifFlag": "held",
      "do": [
       {
+       "t": "say",
+       "title": "The service lift",
+       "text": "The gate shuts, and the red light slides down past your feet. It's a comfortable, creaking, soup-colored sort of lift, and for the length of one deck nobody hits anybody."
+      },
+      {
+       "t": "goto",
+       "floor": "deck2"
+      }
+     ],
+     "floor": "deck1"
+    },
+    {
+     "when": "yield",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "On both knees",
+       "text": "It goes quiet, all at once. The gun is on the floor between you, and so are both knees, and there are two hands on top of a head that looks, now that you can see it, about as tired as yours.\n\nNobody says what happens next. That appears to be up to you."
+      }
+     ]
+    },
+    {
+     "when": "enter",
+     "key": "deck2",
+     "floor": "deck2",
+     "once": true,
+     "do": [
+      {
+       "t": "goal",
+       "id": "fuse"
+      },
+      {
+       "t": "say",
+       "title": "Deck Two",
+       "text": "The lift stops. It isn't where it was going. It thinks about that for a while, and then the light in it goes out.\n\nBeyond the gate there's a long, brown, dusty quiet, and a smell of leather. This is where the trunks live."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck2",
+     "ifNot": "fuse",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"That'll be the fuse,\" says Pim. \"Somebody's pulled it. The board's in the mail room, right at the other end, because the man who built this ship had never carried anything.\"\n\n\"Your suitcase will be in lost property,\" she says. \"Everybody's is. I don't know why they bother with labels.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck2",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"It's lit up again on my board,\" says Pim. \"Get in it before somebody has another idea.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "floor": "deck2",
+     "ifNot": "cagekey",
+     "do": [
+      {
+       "t": "say",
+       "title": "The purser's cage",
+       "text": "It's locked, with a proper lock. Through the bars there's a strongbox, and a card: KEY AT LOST PROPERTY. Under that, in another hand: AGAIN."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "floor": "deck2",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Lost property",
+       "text": "Eleven umbrellas, a wooden leg, one of every sort of glove. The key to the purser's cage, on a hook, with a tag that says NOT LOST.\n\nAnd your suitcase. It's been opened, and it's been closed again by somebody who folds better than you do."
+      },
+      {
+       "t": "say",
+       "title": "Your suitcase",
+       "text": "There's a sheet of paper on top that you didn't pack. It's the form for the prize. Your name is on it, and your address, and none of it is in your writing.\n\nWHY WOULD YOU LIKE TO TRAVEL ON THE EVENING STAR? it says. And underneath, in small, careful letters: Because somebody ought to be there who had nothing to do with it."
+      },
+      {
+       "t": "flag",
+       "name": "cagekey"
+      },
+      {
+       "t": "flag",
+       "name": "form"
+      },
+      {
+       "t": "give",
+       "title": "Your suitcase",
+       "potions": 2
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "deck2",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Boxes, packed in straw",
+       "text": "You were expecting guns. It's lamps.\n\nThey're small, and made of brass, the sort that people put in a window. Each one has a paper label tied to it with thread, and each label has a name. Harriet Moss. Ivo Lund. Baby Lund. The ink is all from one pen.\n\nYou count the boxes, and the rows, and do the sum. Two hundred and fourteen."
+      },
+      {
+       "t": "flag",
+       "name": "lamps"
+      },
+      {
+       "t": "toast",
+       "title": "Two hundred and fourteen lamps",
+       "text": "They came aboard at Neptune, with the flowers"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "deck2",
+     "do": [
+      {
+       "t": "say",
+       "title": "Boxes, packed in straw",
+       "text": "You put the lid back on. It seems polite."
+      }
+     ]
+    },
+    {
+     "when": "win",
+     "key": "g",
+     "floor": "deck2",
+     "once": true,
+     "do": [
+      {
+       "t": "toast",
+       "title": "That was the mail room",
+       "text": "The fuse board is on the east wall"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "floor": "deck2",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The fuse board",
+       "text": "The fuse is on the floor under the board, next to a cup of tea that's still warm. It goes back in with a clunk that you feel in your teeth.\n\nEverywhere behind you, one after another, lamps wake up. So does everybody else."
+      },
+      {
+       "t": "flag",
+       "name": "fuse"
+      },
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "goal",
+       "id": "back"
+      },
+      {
+       "t": "fight",
+       "title": "Somebody has noticed the lights",
+       "at": "x",
+       "group": [
+        "trooper",
+        "trooper"
+       ]
+      },
+      {
+       "t": "toast",
+       "title": "More of them",
+       "text": "They are coming through the baggage hold"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "floor": "deck2",
+     "do": [
+      {
+       "t": "say",
+       "title": "The fuse board",
+       "text": "It hums. You leave it alone."
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "z",
+     "floor": "deck2",
+     "once": true,
+     "ifFlag": "fuse",
+     "do": [
+      {
+       "t": "fight",
+       "title": "The way back",
+       "at": "y",
+       "group": [
+        "enforcer",
+        "marksman"
+       ]
+      },
+      {
+       "t": "heal"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck2",
+     "ifNot": "fuse",
+     "do": [
+      {
+       "t": "say",
+       "title": "The service lift",
+       "text": "It's dark in there, and it isn't going anywhere. There's a telephone in the corner."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck2",
+     "do": [
+      {
+       "t": "say",
+       "title": "The service lift",
+       "text": "You pull the gate shut. Pim is still talking when the telephone goes out of reach.\n\n\"...and mind yourself on Three,\" it says, getting smaller. \"There's no lights on Three. There's no anything on Three. I've been ringing them all night, and somebody keeps picking up and not saying a word.\""
+      },
+      {
+       "t": "chapter",
+       "id": "act2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "act2",
+   "title": "Act Two: The Engine Deck",
+   "intro": "No lamps and no lifts above here until the engines answer.",
+   "start": {
+    "floor": "deck3"
+   },
+   "begin": {
+    "flags": [
+     "staff",
+     "key",
+     "fuse",
+     "cagekey",
+     "form",
+     "lamps"
+    ],
+    "items": [
+     "pistol",
+     "rifle",
+     "saber",
+     "shotgun"
+    ],
+    "potions": 1,
+    "grenades": 2,
+    "level": 3
+   },
+   "goals": [
+    {
+     "id": "power",
+     "text": "Turn on the water in the pump room, to the north, and the breaker in the battery room, to the south"
+    },
+    {
+     "id": "water",
+     "text": "Turn on the water, in the pump room to the north"
+    },
+    {
+     "id": "breaker",
+     "text": "Throw the breaker, in the battery room to the south"
+    },
+    {
+     "id": "bulkhead",
+     "text": "Go west through the bulkhead, and up the stairs"
+    },
+    {
+     "id": "chief",
+     "text": "Cross the engine hall, and find the chief engineer in the control room"
+    },
+    {
+     "id": "valve1",
+     "text": "Turn the first valve, on the north wall of the engine hall"
+    },
+    {
+     "id": "valve2",
+     "text": "Turn the second valve, on the south wall"
+    },
+    {
+     "id": "valve3",
+     "text": "Turn the third valve, by the control room"
+    },
+    {
+     "id": "handle",
+     "text": "Pull the big handle"
+    },
+    {
+     "id": "up",
+     "text": "Take the passenger lift to Deck Five"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "race": "terran",
+     "gender": "m",
+     "figure": 2
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 2
+    },
+    "enforcer": {
+     "race": "martian",
+     "gender": "m",
+     "figure": 2
+    }
+   },
+   "floors": [
+    {
+     "id": "deck3",
+     "name": "Deck Three",
+     "view": "camp",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 3.5,
+     "dark": {},
+     "tough": 1.1,
+     "grid": [
+      "######################################",
+      "#####################w,,,f,,f,########",
+      "############n,,,,,X##,,t,,,,,V########",
+      "############,,,M,,,##,,,,,,,,,########",
+      "############,,,,,,,######p############",
+      "############o,,,C,+#w,,,,,,,,,w#######",
+      "############,,,,,,,#,,,,,,1,,,,#######",
+      "####,f,,f,,####m####,,,,,,,,,,,#######",
+      "####,,,,,,,#,,,,,w,#,,,D,,,,D,,#,,T,,#",
+      "####,,,,,,,#,,,,,,,#,,,,,,,,,,,#,,,,,#",
+      "###Z,,g,,,,jv,,,,,,k,s,,,,u,,,,d,,,SL#",
+      "####,,,,,,,#,,,,i,,#,,,,,,,,,,,#,,,,,#",
+      "####,,,,,,,#,,c,,,,#,,,E,,,,E,,#,c,,,#",
+      "####,,,,,,,#########,,,,,,,,,,,#######",
+      "####################,,,,,,2,,,,#######",
+      "####################c,,,,,,,,,c#######",
+      "#########################b############",
+      "#####################,,,,,,,,,########",
+      "#####################,,h,,,,,W########",
+      "#####################,,,,,,,,,########",
+      "#####################c,,,,,,,c########",
+      "######################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 3
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 3,
+       "name": "The service lift",
+       "sign": "LIFT",
+       "use": "Try the lift"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Spare parts"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Spare parts"
+      },
+      "d": {
+       "kind": "door",
+       "name": "The door to the machine hall"
+      },
+      "p": {
+       "kind": "door",
+       "name": "The pump room"
+      },
+      "b": {
+       "kind": "door",
+       "name": "The battery room"
+      },
+      "k": {
+       "kind": "door",
+       "name": "The workshop passage"
+      },
+      "m": {
+       "kind": "door",
+       "name": "The stokers' mess"
+      },
+      "j": {
+       "kind": "door",
+       "name": "The bulkhead",
+       "locked": true,
+       "flag": "both"
+      },
+      "Z": {
+       "kind": "door",
+       "name": "The stairs to Deck Four",
+       "stay": true
+      },
+      "D": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drive",
+       "dir": 2,
+       "name": "A pump the size of a bus, not pumping"
+      },
+      "E": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drive",
+       "dir": 0,
+       "name": "A pump the size of a bus, not pumping"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Tanks"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 3,
+       "name": "The water main, a wheel as wide as you are",
+       "use": "Turn the wheel"
+      },
+      "W": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 3,
+       "name": "The main breaker, a handle with a red knob",
+       "use": "Throw the breaker"
+      },
+      "s": {
+       "kind": "foes",
+       "group": [
+        "sentry"
+       ],
+       "title": "Something that ticks",
+       "dir": 1,
+       "path": "12"
+      },
+      "1": {
+       "kind": "mark"
+      },
+      "2": {
+       "kind": "mark"
+      },
+      "t": {
+       "kind": "foes",
+       "group": [
+        "drone",
+        "drone"
+       ],
+       "title": "Something that hums",
+       "dir": 1
+      },
+      "h": {
+       "kind": "foes",
+       "group": [
+        "shock",
+        "drone"
+       ],
+       "title": "Something that spits",
+       "dir": 1
+      },
+      "i": {
+       "kind": "foes",
+       "group": [
+        "welder"
+       ],
+       "title": "A light that has nobody behind it",
+       "dir": 0
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "loader"
+       ],
+       "title": "The baggage loader, a long way from the baggage",
+       "dir": 1
+      },
+      "M": {
+       "kind": "prop",
+       "look": "person",
+       "who": "mott",
+       "dir": 2
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Mott's lunch box",
+       "loot": {
+        "items": [
+         "pistols"
+        ],
+        "potions": 1,
+        "grenades": 1
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "n": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "Bunks"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "stove",
+       "dir": 1,
+       "name": "A stove, and a kettle that never quite boils"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "Three cups, and a game of cards that nobody has finished"
+      },
+      "u": {
+       "kind": "mark"
+      },
+      "v": {
+       "kind": "mark"
+      }
+     }
+    },
+    {
+     "id": "deck4",
+     "name": "Deck Four",
+     "view": "jupiter",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 7,
+     "dark": {
+      "ifNot": "power"
+     },
+     "tough": 1.2,
+     "grid": [
+      "##########################################",
+      "##########################################",
+      "############################,C,,,,X#######",
+      "#######,f,,,,1,C,,,,f,,,,,,#,,,,,o,#######",
+      "#######,,,,,,,,,,,p,,,,,,,,x,,,,,,,#######",
+      "#######,,,,,,,,,,,,,,,,,,,,#,,,,,,,#######",
+      "#######,,,,e,,,,,,,c,,,e,,,#,,,,,,+#######",
+      "#######,,,,,,,,,,,,C,,,,,,3###############",
+      "#,,,T,#,,a,,,m,,,,,,,,,,,,,#,,,h,H,h,#####",
+      "#,,,,,#,,,,,,,,,,#,,,,,,,,,#,,,,,,,,,#####",
+      "Y,S,,,d,q,,,,,,,,N,,,,,,,,,k,,,,,,,,,#####",
+      "#,,,,,#,,,,,,,,,,#,,,,,,,,,#,,v,,Q,,L#####",
+      "#,,,,,#,,,,,,,,,,,,,,,,,,b,#,,,,,,,,,#####",
+      "#######,,,,,,,,,,,,,g,,,,,,#,,,,,,,,,#####",
+      "#######,,n,E,,c,,,,,,,,E,,,#,,,c,,,,,#####",
+      "#######,,,,,,,C,,,,,,,,,,,,###############",
+      "#######,,,,,,,,,,,,,,,,,r,,###############",
+      "#######,F,,,,,,,F,,,,2,,,,c###############",
+      "##########################################",
+      "##########################################",
+      "##########################################",
+      "##########################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "Y": {
+       "kind": "door",
+       "name": "The stairs down",
+       "stay": true
+      },
+      "d": {
+       "kind": "door",
+       "name": "The door to the engines"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "N": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "warpcore",
+       "dir": 1,
+       "name": "The heart of the ship, asleep"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "engine",
+       "dir": 2,
+       "name": "A piston as tall as a house",
+       "sign": "PORT"
+      },
+      "E": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "engine",
+       "dir": 0,
+       "name": "A piston as tall as a house",
+       "sign": "STARBOARD"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Tanks"
+      },
+      "F": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 0,
+       "name": "Tanks"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Tools, put away properly"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Tools, put away properly"
+      },
+      "k": {
+       "kind": "door",
+       "name": "The control room"
+      },
+      "x": {
+       "kind": "door",
+       "name": "The stokers' lockers"
+      },
+      "Q": {
+       "kind": "prop",
+       "look": "person",
+       "who": "quill",
+       "dir": 3
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The big handle",
+       "use": "Pull the big handle"
+      },
+      "h": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "Dials"
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 3,
+       "name": "The passenger lift",
+       "sign": "LIFT",
+       "use": "Take the lift"
+      },
+      "1": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The first valve",
+       "use": "Turn the first valve"
+      },
+      "2": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 0,
+       "name": "The second valve",
+       "use": "Turn the second valve"
+      },
+      "3": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 3,
+       "name": "The third valve",
+       "use": "Turn the third valve"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "A man with a lamp",
+       "dir": 2,
+       "path": "mn"
+      },
+      "m": {
+       "kind": "mark"
+      },
+      "n": {
+       "kind": "mark"
+      },
+      "b": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A woman with a rifle",
+       "dir": 3
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "enforcer",
+        "trooper"
+       ],
+       "title": "Two of them, being told about pistons",
+       "dir": 2
+      },
+      "o": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody going through the lockers",
+       "dir": 2
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Locker 9",
+       "loot": {
+        "items": [
+         "machinegun"
+        ],
+        "grenades": 2
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "p": {
+       "kind": "mark"
+      },
+      "q": {
+       "kind": "mark"
+      },
+      "r": {
+       "kind": "mark"
+      },
+      "v": {
+       "kind": "mark"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Three",
+       "text": "Somebody has turned the dark on.\n\nThat's what it feels like. It isn't that there's no light. It's that there's a great deal of something else. You have the lamp from the lift, and it shows you about as much as you'd see of a cathedral with a match."
+      },
+      {
+       "t": "goal",
+       "id": "power"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck3",
+     "ifNot": "both",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"It's not broken down,\" says Pim. \"It's been turned off. Neatly. The water's off at the pump room, north side, and the breaker's off in the battery room, south side. The bulkhead won't lift till both of them are on.\"\n\n\"And there's machines loose,\" she says. \"They don't get angry, and they don't get tired, and they can't see much further than you can. So put your back to something.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck3",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Lovely,\" says Pim. \"I've got hot water. West, now, past the workshop. There's an old stoker called Mott who'll be in the mess, because Mott is always in the mess.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck3",
+     "do": [
+      {
+       "t": "say",
+       "title": "The service lift",
+       "text": "This is as far as it goes until somebody wakes the engines."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "floor": "deck3",
+     "ifNot": "water",
+     "do": [
+      {
+       "t": "say",
+       "title": "The water main",
+       "text": "It takes both arms and a word you didn't know you knew. Then something the size of a whale turns over in its sleep, somewhere under the floor."
+      },
+      {
+       "t": "flag",
+       "name": "water"
+      },
+      {
+       "t": "flag",
+       "name": "both",
+       "ifFlag": "breaker"
+      },
+      {
+       "t": "goal",
+       "id": "breaker",
+       "ifNot": "both"
+      },
+      {
+       "t": "goal",
+       "id": "bulkhead",
+       "ifFlag": "both"
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "fight",
+       "title": "It woke something up",
+       "at": "u",
+       "group": [
+        "drone",
+        "sentry"
+       ],
+       "ifNot": "breaker"
+      },
+      {
+       "t": "fight",
+       "title": "Now they all know",
+       "at": "u",
+       "group": [
+        "shock",
+        "sentry",
+        "drone"
+       ],
+       "ifFlag": "breaker"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "floor": "deck3",
+     "ifNot": "breaker",
+     "do": [
+      {
+       "t": "say",
+       "title": "The main breaker",
+       "text": "There's a note tied to the handle. I.Q., it says. DO NOT, and then nothing, as if the person writing it had been unable to think of a reason that they liked.\n\nYou do."
+      },
+      {
+       "t": "flag",
+       "name": "breaker"
+      },
+      {
+       "t": "flag",
+       "name": "both",
+       "ifFlag": "water"
+      },
+      {
+       "t": "goal",
+       "id": "water",
+       "ifNot": "both"
+      },
+      {
+       "t": "goal",
+       "id": "bulkhead",
+       "ifFlag": "both"
+      },
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "fight",
+       "title": "It woke something up",
+       "at": "u",
+       "group": [
+        "drone",
+        "sentry"
+       ],
+       "ifNot": "water"
+      },
+      {
+       "t": "fight",
+       "title": "Now they all know",
+       "at": "u",
+       "group": [
+        "shock",
+        "sentry",
+        "drone"
+       ],
+       "ifFlag": "water"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "floor": "deck3",
+     "do": [
+      {
+       "t": "say",
+       "title": "The water main",
+       "text": "It's on. You can hear it going to wherever water goes."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "floor": "deck3",
+     "do": [
+      {
+       "t": "say",
+       "title": "The main breaker",
+       "text": "It's on. The note turns round on its string."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "j",
+     "floor": "deck3",
+     "ifNot": "both",
+     "do": [
+      {
+       "t": "say",
+       "title": "The bulkhead",
+       "text": "Two lamps over it, and both of them red. One says WATER and the other says POWER. Below that, somebody has scratched: AND PATIENCE."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "floor": "deck3",
+     "ifNot": "mott",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mott",
+       "text": "An old Mercurian is playing cards by the light of the stove, against two empty chairs. One of the chairs is winning.\n\n\"Machines won't come in here,\" she says. \"I had a word with them. Sit, if you're sitting.\""
+      },
+      {
+       "t": "choice",
+       "title": "Mott",
+       "text": "She looks you over, the way that you'd look at a boiler.",
+       "options": [
+        {
+         "label": "\"Who set the machines loose?\"",
+         "flag": "askedmachines"
+        },
+        {
+         "label": "\"Is it warm in here, or is that me?\"",
+         "flag": "askedwarm"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Mott",
+       "text": "\"The chief did,\" says Mott. \"Ines Quill. Nobody made her. She came down here with a list and did it herself, one after the other, and she patted each of them on the head. She said it was so nobody would get hurt.\"\n\nShe turns over a card. \"Best engineer I ever saw. She was on the other ship's plans, you know. Before.\"",
+       "ifFlag": "askedmachines"
+      },
+      {
+       "t": "say",
+       "title": "Mott",
+       "text": "\"It's you,\" says Mott. \"But it's a kind thing to say about a stove. Have my lunch box. There's something in it that I took off a passenger once, two of them, and I never had the wrists.\"\n\nShe turns over a card. \"When you see the chief, don't shout. She's been shouted at. It doesn't go in.\"",
+       "ifFlag": "askedwarm"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "mott"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "M",
+     "floor": "deck3",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mott",
+       "text": "\"The left-hand chair cheats,\" says Mott."
+      }
+     ]
+    },
+    {
+     "when": "win",
+     "key": "g",
+     "floor": "deck3",
+     "once": true,
+     "do": [
+      {
+       "t": "toast",
+       "title": "That was the last of the baggage",
+       "text": "The stairs are behind it"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Z",
+     "floor": "deck3",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stairs to Deck Four",
+       "text": "Iron stairs, going up into a red glow, and a sound that isn't there yet. It's like standing next to somebody very large who is holding their breath."
+      },
+      {
+       "t": "goto",
+       "floor": "deck4"
+      }
+     ]
+    },
+    {
+     "when": "enter",
+     "key": "deck4",
+     "floor": "deck4",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Four",
+       "text": "The engines of the Evening Star are four pistons and a heart, and none of it is moving. The quiet has a weight. You can hear people talking a long way off, in low voices, the way that people do in church."
+      },
+      {
+       "t": "goal",
+       "id": "chief"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stairs down",
+       "text": "Down there it's dark, and Mott is losing to a chair."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Four's the engines,\" says Pim. \"The control room's right across, on the far side. If anybody can wake her up, it's Ines Quill.\"\n\nThere's a pause, with an iron in it. \"I always liked Ines,\" says Pim. \"She sends her own sheets down folded.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Q",
+     "floor": "deck4",
+     "ifNot": "report",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "The chief engineer is sitting at the desk with her hands flat on it. She's Uranian, and thin, and there's grease on her that must be older than you are. Nobody's guarding her. It takes you a moment to see what's wrong with that.\n\n\"I turned them off,\" says Ines Quill. \"Nobody held a gun to me. I thought that I'd better say so before you were kind.\""
+      },
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "\"There was another ship,\" she says. \"The same plans. The Morning Star. She had a crack in the reactor casing as long as my arm, and three of us reported it. We were thanked. She sailed on the Tuesday.\"\n\nShe opens a drawer, and takes out a sheet of paper in a cover that's gone soft. \"That's the report. That's the date. That's the stamp that says he read it. I've had it for twenty years. I don't think I'm the right person to have it any more.\""
+      },
+      {
+       "t": "flag",
+       "name": "report"
+      },
+      {
+       "t": "toast",
+       "title": "The report on the Morning Star",
+       "text": "Three names, one date and a stamp"
+      },
+      {
+       "t": "choice",
+       "title": "Ines Quill",
+       "text": "\"You want your lift,\" says Ines Quill. \"There's a slow way. Three valves, by hand, in order, and she wakes up like a cat. Nobody hears a thing. Or there's that,\" and she looks at the big handle, \"which is how they do it in films.\"",
+       "options": [
+        {
+         "label": "\"Show me the slow way.\"",
+         "flag": "slow"
+        },
+        {
+         "label": "\"There isn't time. I'll pull the handle.\"",
+         "flag": "fast"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "\"First by the north wall,\" she says. \"Second by the south. Third over here, by the door. In that order, or she'll sulk.\" She almost smiles. \"There are two more of them down there now, looking for the others. They're only children. Walk softly.\"",
+       "ifFlag": "slow"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": 8,
+       "ifFlag": "slow"
+      },
+      {
+       "t": "spawn",
+       "at": "p",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody calling a name",
+       "ifFlag": "slow"
+      },
+      {
+       "t": "spawn",
+       "at": "r",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody with a lamp",
+       "ifFlag": "slow"
+      },
+      {
+       "t": "goal",
+       "id": "valve1",
+       "ifFlag": "slow"
+      },
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "\"No,\" says Ines Quill. \"There never is.\" She gets up, and goes to stand in the corner, with her back to it.",
+       "ifFlag": "fast"
+      },
+      {
+       "t": "goal",
+       "id": "handle",
+       "ifFlag": "fast"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Q",
+     "floor": "deck4",
+     "ifFlag": "power",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "\"Hester Vale,\" says Ines Quill, when you ask her who. \"Up on Nine. Her little girl drew the ship. She made eleven of them, one for everybody in the family, with faces in the windows. I've seen the one that came back.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Q",
+     "floor": "deck4",
+     "ifFlag": "slow",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "\"North, then south, then here,\" says Ines Quill. \"Listen to her. She'll tell you when.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Q",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "Ines Quill",
+       "text": "She looks at the handle, and then at you, and says nothing at all, quite loudly."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "deck4",
+     "ifNot": "report",
+     "do": [
+      {
+       "t": "say",
+       "title": "The big handle",
+       "text": "It's red, and it's big, and there's a chair next to it, and a woman in the chair who'd clearly like you not to."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "deck4",
+     "ifFlag": "slow",
+     "ifNot": "power",
+     "do": [
+      {
+       "t": "say",
+       "title": "The big handle",
+       "text": "You let go of it again. You said the slow way."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "deck4",
+     "ifFlag": "fast",
+     "ifNot": "power",
+     "do": [
+      {
+       "t": "say",
+       "title": "The big handle",
+       "text": "It comes down all at once. The whole deck jumps. The lamps go white, and the heart of the ship goes from nothing to everything like a slammed door, and four pistons as tall as houses all start shouting at each other.\n\nThey'll have heard it on Nine. They'll have heard it on Neptune.",
+       "button": "Hold on to something"
+      },
+      {
+       "t": "flag",
+       "name": "power"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -4
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "fight",
+       "title": "Everybody on the deck",
+       "at": "v",
+       "group": [
+        "trooper",
+        "trooper"
+       ]
+      },
+      {
+       "t": "fight",
+       "title": "And everybody from the stairs",
+       "at": "v",
+       "group": [
+        "enforcer",
+        "marksman"
+       ]
+      },
+      {
+       "t": "fight",
+       "title": "And whoever was asleep",
+       "at": "v",
+       "group": [
+        "trooper",
+        "enforcer",
+        "trooper"
+       ]
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goal",
+       "id": "up"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "The big handle",
+       "text": "She's awake. Once is enough."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "1",
+     "floor": "deck4",
+     "ifFlag": "slow",
+     "ifNot": "v1",
+     "do": [
+      {
+       "t": "say",
+       "title": "The first valve",
+       "text": "It turns as if it had been waiting. Far down in the floor there's one low note, and then the ship seems to think better of it. Not yet."
+      },
+      {
+       "t": "flag",
+       "name": "v1"
+      },
+      {
+       "t": "goal",
+       "id": "valve2"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "2",
+     "floor": "deck4",
+     "ifFlag": "v1",
+     "ifNot": "v2",
+     "do": [
+      {
+       "t": "say",
+       "title": "The second valve",
+       "text": "The note comes back, and this time there's another one under it. The nearest piston lets out a breath, and moves by the width of a hand."
+      },
+      {
+       "t": "flag",
+       "name": "v2"
+      },
+      {
+       "t": "goal",
+       "id": "valve3"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "3",
+     "floor": "deck4",
+     "ifFlag": "v2",
+     "ifNot": "power",
+     "do": [
+      {
+       "t": "say",
+       "title": "The third valve",
+       "text": "She wakes up like a cat. The lamps come up slowly, from brown to gold. The great heart in the middle of the hall goes round once, twice, and settles down to it, and all round you four tall things begin to nod to each other like old friends at a concert.\n\nNobody shouts. Nobody comes. Behind the glass of the control room, Ines Quill has her hand over her mouth."
+      },
+      {
+       "t": "flag",
+       "name": "power"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goal",
+       "id": "up"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "1",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "A valve",
+       "text": "It's a valve. It has a number on it, and a good deal of dignity. You leave it as it is."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "2",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "A valve",
+       "text": "It's a valve. It has a number on it, and a good deal of dignity. You leave it as it is."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "3",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "A valve",
+       "text": "It's a valve. It has a number on it, and a good deal of dignity. You leave it as it is."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck4",
+     "ifNot": "power",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "This one has a mirror, and a little velvet seat. It won't go anywhere without the engines."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck4",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "It has a mirror, and a little velvet seat, and it plays you eight bars of a waltz. You look at yourself in the mirror, and you see the lift's point of view.\n\nFIVE, says a small gold voice. PROMENADE. PLEASE MIND YOUR HATS."
+      },
+      {
+       "t": "chapter",
+       "id": "act3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "act3",
+   "title": "Act Three: Dinner for Two Hundred",
+   "intro": "The passengers are in the dining room, at the tables, with the soup going cold.",
+   "start": {
+    "floor": "deck5"
+   },
+   "begin": {
+    "flags": [
+     "staff",
+     "key",
+     "fuse",
+     "cagekey",
+     "form",
+     "lamps",
+     "mott",
+     "report",
+     "slow",
+     "power"
+    ],
+    "items": [
+     "pistol",
+     "rifle",
+     "saber",
+     "shotgun",
+     "pistols",
+     "machinegun"
+    ],
+    "potions": 2,
+    "grenades": 3,
+    "level": 5
+   },
+   "goals": [
+    {
+     "id": "passkey",
+     "text": "Find a passkey. The steward's desk is in the linen room, the first door on the north side"
+    },
+    {
+     "id": "plan",
+     "text": "Get the key to the landing from the owner's suite. Look into the other cabins on the way"
+    },
+    {
+     "id": "landing",
+     "text": "Unlock the grand landing at the east end, and go up to dinner"
+    },
+    {
+     "id": "dinner",
+     "text": "Free the dining room, and talk to the judge at the top table"
+    },
+    {
+     "id": "crane",
+     "text": "Decide what to do with Aldous Crane"
+    },
+    {
+     "id": "up6",
+     "text": "Take the lift to Deck Seven. It is past the smoking room"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "race": "terran",
+     "gender": "m",
+     "figure": 2
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 2
+    },
+    "enforcer": {
+     "race": "martian",
+     "gender": "m",
+     "figure": 2
+    }
+   },
+   "floors": [
+    {
+     "id": "deck5",
+     "name": "Deck Five",
+     "view": "salon",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 3.5,
+     "tough": 1.3,
+     "grid": [
+      "############################################",
+      "############################################",
+      "############################################",
+      "#####Pw,P,w#vE,,AH#,u,E,v#,uE,Nz############",
+      "#####,,,,,,#,,,,,,#,,,,,,#,,,,,,############",
+      "#####,,,,,,#,,C,,,#,,C,,,#Q,C,,,###v,,,,,,v#",
+      "#####,,,,K,#,n,,,,#,,,,x,#,,,,y,###,,,,,,,,#",
+      "#vT,####1######2######3######4#####,,,I,,f,#",
+      "#,,,#,,,,,,,a,,,,,,,,,,,,,,,,,,,,b#,,,,,,,,#",
+      "#LS,d====p========s=====q======t==9,,e,,F,,i",
+      "#,,,#,,,,,,,,,,,,,,,,c,,,,,,,,,,,,#,,,,,,,,#",
+      "#v,,####5######6######7######8#####,,,,m,,,#",
+      "#####,Y,,,,#,O,,,H#,D,,H,#,,,,,j###,,,,,,,,#",
+      "#####,,,,,J#,,,,,,#,,,,,,#,C,,,,###v,,,,,,v#",
+      "#####,,B,,,#,C,,,X#,,C,,+#,,g,,,############",
+      "#####v,,,GU#,,G,U,#,,G,U,#v,G,U,############",
+      "############################################",
+      "############################################",
+      "############################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 1,
+       "name": "The passenger lift",
+       "sign": "LIFT",
+       "use": "Take the lift"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "d": {
+       "kind": "door",
+       "name": "The promenade"
+      },
+      "1": {
+       "kind": "door",
+       "name": "The linen room"
+      },
+      "2": {
+       "kind": "door",
+       "name": "Suite 2. Somebody is singing"
+      },
+      "3": {
+       "kind": "door",
+       "name": "Suite 3"
+      },
+      "4": {
+       "kind": "door",
+       "name": "Suite 4, the owner's",
+       "locked": true,
+       "flag": "passkey"
+      },
+      "5": {
+       "kind": "door",
+       "name": "Suite 5. It has your name on it"
+      },
+      "6": {
+       "kind": "door",
+       "name": "Suite 6"
+      },
+      "7": {
+       "kind": "door",
+       "name": "Suite 7"
+      },
+      "8": {
+       "kind": "door",
+       "name": "Suite 8"
+      },
+      "9": {
+       "kind": "door",
+       "name": "The grand landing",
+       "locked": true,
+       "flag": "plan"
+      },
+      "=": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "p": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "q": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "s": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "t": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody walking up and down",
+       "dir": 1,
+       "path": "pq"
+      },
+      "b": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A woman with a rifle, sitting on a gilt chair",
+       "dir": 3
+      },
+      "c": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody trying door handles",
+       "dir": 1
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Towels, folded in threes"
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "The steward's desk",
+       "use": "Look in the steward's desk"
+      },
+      "A": {
+       "kind": "prop",
+       "look": "person",
+       "who": "abernathy",
+       "dir": 2,
+       "place": "bench"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "A fern with opinions"
+      },
+      "n": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "piano",
+       "dir": 2,
+       "name": "A small piano, for a small cabin"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "A bed that somebody has left in a hurry"
+      },
+      "U": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 0,
+       "name": "A bed that nobody has slept in"
+      },
+      "x": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "The professor's desk",
+       "use": "Look at the professor's papers"
+      },
+      "y": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "The owner's desk",
+       "use": "Look in the owner's desk"
+      },
+      "z": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "exhibit",
+       "dir": 2,
+       "name": "A medal, in a glass case",
+       "use": "Read the card on the medal"
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "A table for two, set for one"
+      },
+      "Y": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 0,
+       "name": "A writing desk",
+       "use": "Look at your own desk"
+      },
+      "O": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 0,
+       "name": "The judge's writing desk",
+       "use": "Look at the judge's letter"
+      },
+      "D": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 0,
+       "name": "A dressing table",
+       "use": "Look through the jewelry box"
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Somebody's hunting case",
+       "loot": {
+        "potions": 1,
+        "grenades": 2
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "A bathroom cabinet"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "A small table, with grapes"
+      },
+      "E": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bench",
+       "dir": 2,
+       "name": "A bench, and somebody's luggage"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bench",
+       "dir": 0,
+       "name": "A bench, and somebody's luggage"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Novels, all of them about sailors"
+      },
+      "J": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "tank",
+       "dir": 2,
+       "name": "A fish tank. The fish have the best cabin on the ship"
+      },
+      "N": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banner",
+       "dir": 2,
+       "name": "Curtains"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Laundry, on its way to Pim"
+      },
+      "Q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "exhibit",
+       "dir": 1,
+       "name": "A model of the ship"
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "enforcer"
+       ],
+       "title": "Two of them, eating the pillow chocolates",
+       "dir": 0
+      },
+      "j": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A box of pillow chocolates",
+       "loot": {
+        "potions": 2,
+        "credits": 40
+       }
+      },
+      "e": {
+       "kind": "foes",
+       "group": [
+        "enforcer"
+       ],
+       "title": "One on the landing",
+       "dir": 3
+      },
+      "f": {
+       "kind": "foes",
+       "group": [
+        "marksman",
+        "trooper"
+       ],
+       "title": "And the one with the rifle behind her",
+       "dir": 3
+      },
+      "F": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "statue",
+       "dir": 3,
+       "name": "The Spirit of Punctuality"
+      },
+      "m": {
+       "kind": "mark"
+      },
+      "i": {
+       "kind": "door",
+       "name": "The stairs to dinner",
+       "stay": true
+      },
+      "I": {
+       "kind": "mark",
+       "place": "chandelier"
+      }
+     }
+    },
+    {
+     "id": "deck6",
+     "name": "Deck Six",
+     "view": "salon",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 7,
+     "tough": 1.35,
+     "grid": [
+      "############################################",
+      "############################################",
+      "############################################",
+      "##,,,,,,,,,,m,,,,,,,,,,,m,,,M###############",
+      "##,,,,,,h,,,,,,,,,,,g,,,,,,,,###############",
+      "##,,,,,,,,,,,,,,,,,,,,,,,,,,,###############",
+      "##,,,####rrrrrrrrrrrrrrrrrrr,###############",
+      "##,,,##v,,,,,,,,,,,,,,,,,,,,,###############",
+      "##,,,##,4,,,,,,G,,,,,,,,G,,,,#v,,,+,T,v#####",
+      "###n###,,,,,,,,,w,,,F,,,,,,i,#,,,,,,,,,#####",
+      "#v,,,,#,,a,t,,,,,,,,,,t,,,,,,#,,,,,,,,,#####",
+      "#,,,,,#,,,,,,,,,,,,,,,,,,,,,,#,,,,,,,,,#####",
+      "Y,S,,,fj,,,,,,I,,,,,I,,,,,,c,o,,,,,,,,L#####",
+      "#,,,,,#,,,,E,,B,,,,,,,,,G,2,,#,,,,,,,,,#####",
+      "#v,,,,#,,1,,,,,,O,A,,,,,,,,,,#,,,x,,,,,#####",
+      "###k###,,,,,,,,,,b,,,,,,,,,,,#v,,,,,,,,#####",
+      "##,,,##,,,,u,,,,,,,,,,,u,,E,,######,########",
+      "##,,,##,,,,,,G,,,F,,e,,,,,,3,######s########",
+      "##,,,##v,,,,,,,,,,,,,,,,,,,,v####,,,,,,#####",
+      "##,,,#############K##############,,D,,,#####",
+      "##,,,z,,Q,,,,,Q,,,,,,,z##########,,,,,,#####",
+      "##,,,,,,,,,,y,,,,,,,,,,##########W,,,,W#####",
+      "##,,,,,,,,,,,,,,,,,,,C,#####################",
+      "##,,,X,,q,,,q,,,q,,,,,,#####################",
+      "############################################",
+      "############################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "Y": {
+       "kind": "door",
+       "name": "The marble stairs",
+       "stay": true
+      },
+      "f": {
+       "kind": "door",
+       "name": "The front door of the dining room"
+      },
+      "n": {
+       "kind": "door",
+       "name": "The musicians' gallery"
+      },
+      "k": {
+       "kind": "door",
+       "name": "The kitchens"
+      },
+      "K": {
+       "kind": "door",
+       "name": "A swing door, with a round window"
+      },
+      "o": {
+       "kind": "door",
+       "name": "The smoking room"
+      },
+      "s": {
+       "kind": "door",
+       "name": "The strong room",
+       "stay": true
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rail",
+       "dir": 0,
+       "name": "The rail of the gallery"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "person",
+       "place": "banquet",
+       "dir": 2,
+       "name": "Table nine",
+       "race": "terran",
+       "gender": "f",
+       "figure": 8,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 7
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 7
+        }
+       ]
+      },
+      "u": {
+       "kind": "prop",
+       "look": "person",
+       "place": "banquet",
+       "dir": 2,
+       "name": "Table four",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 7,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 8
+        },
+        {
+         "race": "neptunian",
+         "gender": "m",
+         "figure": 7
+        }
+       ]
+      },
+      "w": {
+       "kind": "prop",
+       "look": "person",
+       "place": "banquet",
+       "dir": 2,
+       "name": "Table twelve",
+       "race": "saturnian",
+       "gender": "f",
+       "figure": 7,
+       "with": [
+        {
+         "race": "neptunian",
+         "gender": "m",
+         "figure": 7
+        },
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 8
+        }
+       ]
+      },
+      "E": {
+       "kind": "prop",
+       "look": "person",
+       "place": "banquet",
+       "dir": 2,
+       "name": "Table six",
+       "race": "terran",
+       "gender": "f",
+       "figure": 8,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 7
+        }
+       ]
+      },
+      "F": {
+       "kind": "prop",
+       "look": "person",
+       "place": "banquet",
+       "dir": 2,
+       "name": "Table seven",
+       "race": "neptunian",
+       "gender": "m",
+       "figure": 7,
+       "with": [
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 7
+        }
+       ]
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banquet",
+       "dir": 2,
+       "name": "A table where everybody has gone under the cloth"
+      },
+      "O": {
+       "kind": "prop",
+       "look": "person",
+       "who": "orr",
+       "dir": 1
+      },
+      "A": {
+       "kind": "prop",
+       "look": "person",
+       "who": "crane",
+       "dir": 3
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banquet",
+       "dir": 2,
+       "name": "The top table"
+      },
+      "i": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "piano",
+       "dir": 3,
+       "name": "The piano, with the lid shut"
+      },
+      "I": {
+       "kind": "mark",
+       "place": "chandelier"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "A palm that has seen a lot of weddings"
+      },
+      "j": {
+       "kind": "mark"
+      },
+      "1": {
+       "kind": "mark"
+      },
+      "2": {
+       "kind": "mark"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "The one at the front door",
+       "dir": 2
+      },
+      "B": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "The one with the list",
+       "dir": 3,
+       "path": "12"
+      },
+      "c": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A woman with a rifle",
+       "dir": 3
+      },
+      "e": {
+       "kind": "foes",
+       "group": [
+        "enforcer"
+       ],
+       "title": "The one with the long blade",
+       "dir": 0
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A rifle at the rail",
+       "dir": 2
+      },
+      "h": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody asleep behind a cello",
+       "dir": 1
+      },
+      "y": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "trooper"
+       ],
+       "title": "Two of them, tasting the soup",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "stove",
+       "dir": 0,
+       "name": "Soup for two hundred"
+      },
+      "Q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "stove",
+       "dir": 2,
+       "name": "Soup for two hundred"
+      },
+      "C": {
+       "kind": "prop",
+       "look": "person",
+       "who": "cook",
+       "dir": 3
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A drawer of kitchen knives",
+       "loot": {
+        "items": [
+         "knives"
+        ],
+        "potions": 1
+       }
+      },
+      "z": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Plates"
+      },
+      "M": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "An instrument case with no instrument in it",
+       "loot": {
+        "grenades": 3,
+        "potions": 1
+       }
+      },
+      "m": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "stands",
+       "dir": 2,
+       "name": "Chairs for an orchestra"
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 3,
+       "name": "The passenger lift",
+       "sign": "LIFT",
+       "use": "Take the lift"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "Brandy, and bandages"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "x": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "Armchairs, and ash"
+      },
+      "W": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Silver, in felt"
+      },
+      "D": {
+       "kind": "mark"
+      },
+      "3": {
+       "kind": "mark"
+      },
+      "4": {
+       "kind": "mark"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Five",
+       "text": "There's carpet. It goes on being carpet for longer than you'd think was possible. There are gilt numbers on the doors, and a smell of lilies, and at the far end somebody has shot a clock.\n\nThis is the ship that you were promised. You've got soot on it already."
+      },
+      {
+       "t": "goal",
+       "id": "passkey"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck5",
+     "ifNot": "passkey",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"They're all in the dining room, on Six,\" says Pim. \"Two hundred of them, sat at the tables with their hands on the cloth. The soup went out at eight. Nobody's been told that they can start.\"\n\n\"The stairs are at the far end, and that lot will have locked the landing,\" she says. \"But there's a steward's desk in the linen room. A steward's desk has everything.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Read their letters,\" says Pim. \"I'd never say that, as a rule. I iron their things, and I don't look in the pockets. But I'd look tonight.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "It would like you to know that this floor is Five, and that there are hats."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The steward's desk",
+       "text": "A passkey on a ribbon, a sewing kit, and a list in very exact handwriting. SUITE 4, MR. CRANE. Do not disturb. Do not disagree. Has the other key to the landing, and will not lend it."
+      },
+      {
+       "t": "flag",
+       "name": "passkey"
+      },
+      {
+       "t": "goal",
+       "id": "plan"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The steward's desk",
+       "text": "A sewing kit. You feel that Mr. Lumen would know if you'd touched it."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "floor": "deck5",
+     "ifNot": "abernathy",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mrs. Abernathy",
+       "text": "A very old lady in a very large hat is sitting on her luggage, singing. She stops when the verse does.\n\n\"I told them that I'd come to dinner when I'd finished,\" says Mrs. Abernathy. \"That was at eight. It's a long song.\""
+      },
+      {
+       "t": "choice",
+       "title": "Mrs. Abernathy",
+       "text": "\"You're the other one who didn't pay,\" she says. \"I won my ticket, too. Isn't it funny? I never win things.\"",
+       "options": [
+        {
+         "label": "\"Did you ever have anything to do with a ship called the Morning Star?\"",
+         "flag": "askedabernathy"
+        },
+        {
+         "label": "\"Stay in here, and keep singing.\"",
+         "flag": "leftabernathy"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Mrs. Abernathy",
+       "text": "She folds her hands. They're good hands, with ink in them that must have gone in fifty years ago.\n\n\"I typed it,\" says Mrs. Abernathy. \"I was in the pool. They gave me a page that said it was a crack, and an hour later they gave me a page that said it was a comet. I said, which one? And the gentleman said, dear, just the last one.\"\n\n\"So I typed the last one. I've always been very quick.\"",
+       "ifFlag": "askedabernathy"
+      },
+      {
+       "t": "say",
+       "title": "Mrs. Abernathy",
+       "text": "\"It has nineteen verses,\" says Mrs. Abernathy, \"and in the last one everybody drowns. But it's a cheerful tune.\"",
+       "ifFlag": "leftabernathy"
+      },
+      {
+       "t": "give",
+       "title": "Mrs. Abernathy's cough mixture",
+       "potions": 2
+      },
+      {
+       "t": "flag",
+       "name": "abernathy"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mrs. Abernathy",
+       "text": "\"Verse eleven,\" says Mrs. Abernathy. \"Things begin to go wrong for the captain.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "x",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The professor's papers",
+       "text": "COMETS AND OTHER MISFORTUNES, a lecture by Professor A. Lisle, with slides. There are forty copies, and under them there's a letter from the Corona Line, twenty years old, thanking him for his opinion.\n\nIt says how much the opinion was worth. It's more than the comet weighed."
+      },
+      {
+       "t": "flag",
+       "name": "ev1"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "x",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The professor's papers",
+       "text": "You put the letter in your pocket. The slides are all of the same comet."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "z",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "A medal, in a glass case",
+       "text": "TO ALDOUS CRANE, says the card, FOR HIS COURAGE IN A TIME OF LOSS. It's dated eleven days after the Morning Star. It's a very handsome medal. There isn't a mark on it, and there's a cloth next to the case."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "y",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The owner's desk",
+       "text": "Everything is in a leather folder, because nobody has ever told him no. A bill for a casing that was never fitted. A sheet of figures: the cost of turning her round, and the cost of not. He's underlined the second one. It was cheaper.\n\nThe key to the landing is in a dish with some mints."
+      },
+      {
+       "t": "flag",
+       "name": "ev2"
+      },
+      {
+       "t": "flag",
+       "name": "plan"
+      },
+      {
+       "t": "goal",
+       "id": "landing"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "y",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The owner's desk",
+       "text": "You take the last mint as well."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Your own suite",
+       "text": "You'd nearly forgotten that you had one. There are flowers, and a card. It isn't from the line.\n\nI'm sorry about your holiday, it says. When it's over, please would you tell it the way it was. H.V."
+      },
+      {
+       "t": "flag",
+       "name": "card"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "Your own suite",
+       "text": "The bed's been turned down. There's a chocolate on it. It seems a very long time ago."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The judge's writing desk",
+       "text": "There's a letter that begins I ought to have, and stops. Under it there are nine more. They all begin I ought to have. One of them gets as far as a comma.\n\nThe paper says The Honorable Sabine Orr, and the wastepaper basket is full."
+      },
+      {
+       "t": "flag",
+       "name": "ev3"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The judge's writing desk",
+       "text": "I ought to have. You know how she feels."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The jewelry box",
+       "text": "There are pearls in it, and a policy. The company that insured the Morning Star paid out in nine days, and never sent anybody to look. The lady who signed for it got a corner office, and, by the look of these, a good deal of the sea."
+      },
+      {
+       "t": "flag",
+       "name": "ev4"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The jewelry box",
+       "text": "You leave the pearls. They look like a lot of teeth."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "9",
+     "floor": "deck5",
+     "ifNot": "plan",
+     "do": [
+      {
+       "t": "say",
+       "title": "The grand landing",
+       "text": "It's locked, and it's walnut. Somebody on the other side is humming the same song as the old lady, but not as well."
+      }
+     ]
+    },
+    {
+     "when": "meet",
+     "key": "e",
+     "floor": "deck5",
+     "once": true,
+     "do": [
+      {
+       "t": "fight",
+       "title": "Up the stairs, two at a time",
+       "at": "m",
+       "group": [
+        "trooper"
+       ]
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "i",
+     "floor": "deck5",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stairs to dinner",
+       "text": "The stairs are marble, and shallow, so that people in long clothes can come down them slowly and be looked at. You go up them the other way.\n\nThere's a coat rail at the top, and a pile of clean napkins. You take one. You couldn't say why."
+      },
+      {
+       "t": "goto",
+       "floor": "deck6"
+      }
+     ]
+    },
+    {
+     "when": "enter",
+     "key": "deck6",
+     "floor": "deck6",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Six",
+       "text": "There are three ways into the dining room. The front door is in front of you. The gallery is to the north, up where the band sits. The kitchens are to the south, and you can smell them.\n\nIt's full of people in there. Whatever you do, do it carefully. A stray shot is a real one."
+      },
+      {
+       "t": "goal",
+       "id": "dinner"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "The marble stairs",
+       "text": "You've only just come up them."
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "j",
+     "floor": "deck6",
+     "once": true,
+     "do": [
+      {
+       "t": "choice",
+       "title": "The front door",
+       "text": "Two hundred faces turn round, very slightly, without anybody moving their heads. Five of the hijackers are in here with them. The one at the door says, \"Who are you?\"\n\nYou still have the napkin.",
+       "options": [
+        {
+         "label": "Hold it up. \"Table nine. I went to wash my hands.\"",
+         "flag": "napkin",
+         "skill": "persuasion",
+         "rating": 15
+        },
+        {
+         "label": "Hold it up, and put your gun on the floor",
+         "flag": "gundown"
+        },
+        {
+         "label": "Drop the napkin",
+         "flag": "dropped"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The front door",
+       "text": "\"Table nine,\" says the one at the door, and looks at the list, and looks at the other one. They've both been awake for two days. \"Tell the kitchen that they can start,\" one of them says to the other. \"This is horrible.\"\n\nThey go out together, past you, quite quickly. It's the best lie that you've ever told.",
+       "ifFlag": "napkin"
+      },
+      {
+       "t": "remove",
+       "key": "a",
+       "ifFlag": "napkin"
+      },
+      {
+       "t": "remove",
+       "key": "B",
+       "ifFlag": "napkin"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": 6,
+       "ifFlag": "napkin"
+      },
+      {
+       "t": "say",
+       "title": "The front door",
+       "text": "You put it down, slowly, on the carpet. Nobody has done that tonight. The one at the door is about twenty, and she looks at the gun, and then at you, and then at the door behind you.\n\n\"I've got a sister,\" she says, to nobody. She walks out past you, and she doesn't run until she's round the corner. You pick the gun up again. The others haven't decided yet.",
+       "ifFlag": "gundown"
+      },
+      {
+       "t": "remove",
+       "key": "a",
+       "ifFlag": "gundown"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": 4,
+       "ifFlag": "gundown"
+      },
+      {
+       "t": "toast",
+       "title": "Mind the guests",
+       "text": "",
+       "ifFlag": "dropped"
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "t",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "flag",
+       "name": "hitguest"
+      },
+      {
+       "t": "toast",
+       "title": "That was a passenger",
+       "text": "They are sitting very still, and it did not help"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "t",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Table nine",
+       "text": "\"We did have a reservation,\" says a gentleman, without moving his lips. \"I only mention it.\""
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "u",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "flag",
+       "name": "hitguest"
+      },
+      {
+       "t": "toast",
+       "title": "That was a passenger",
+       "text": "They are sitting very still, and it did not help"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Table four",
+       "text": "\"Is it over?\" says somebody. \"Only I've been holding this spoon since eight.\""
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "w",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "flag",
+       "name": "hitguest"
+      },
+      {
+       "t": "toast",
+       "title": "That was a passenger",
+       "text": "They are sitting very still, and it did not help"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "w",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Table twelve",
+       "text": "\"We've been told to think about what we've done,\" says a lady in a great many diamonds. \"I've been through the whole list twice, and I can't think what they mean.\" She sounds as if she can."
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "E",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "flag",
+       "name": "hitguest"
+      },
+      {
+       "t": "toast",
+       "title": "That was a passenger",
+       "text": "They are sitting very still, and it did not help"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "E",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Table six",
+       "text": "\"Don't look at me,\" says somebody, looking at you. \"I only sold them the paint.\""
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "F",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "flag",
+       "name": "hitguest"
+      },
+      {
+       "t": "toast",
+       "title": "That was a passenger",
+       "text": "They are sitting very still, and it did not help"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Table seven",
+       "text": "\"Are you the entertainment?\" says a gentleman, with a good deal of hope."
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "O",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "toast",
+       "title": "Careful",
+       "text": "That was very nearly somebody"
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "A",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "toast",
+       "title": "Careful",
+       "text": "That was very nearly somebody"
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "C",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "toast",
+       "title": "Careful",
+       "text": "That was very nearly somebody"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "floor": "deck6",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The cook",
+       "text": "\"Leek and potato,\" says the cook, who's sitting on an upturned pan with her arms folded. \"Four hours. And they sat there and let it go cold, on purpose, so that it'd mean something.\"\n\nShe nods at the swing door. \"Two in the middle, one with a rifle by the piano, one with a sword by this door here. She's got her back to it. And don't you dare break the window.\""
+      },
+      {
+       "t": "heal"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "The cook",
+       "text": "\"I'm heating it up again,\" says the cook. \"Somebody's going to eat this.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck6",
+     "ifFlag": "names",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"I can hear plates,\" says Pim. \"Is that plates? Oh, that's lovely. Are they eating?\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Don't talk to me,\" says Pim. \"You've got two hundred people in there. Go on.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "floor": "deck6",
+     "ifNot": "names",
+     "do": [
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "A large, pink, well-ironed man looks up at you as if you'd brought the wrong wine. \"At last,\" says Aldous Crane. \"I'm Crane. This is my ship. There's a boat on the top deck. You'll take me to it.\"\n\nThe woman next to him says, quite quietly, \"Sit down, Aldous.\" He's already sitting down."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "floor": "deck6",
+     "ifNot": "names",
+     "do": [
+      {
+       "t": "say",
+       "title": "Judge Orr",
+       "text": "The woman at the top table is small, and straight, and very old. In front of her there's a sheet of paper, and somebody has put her glasses on top of it.\n\n\"They wanted me to read this aloud,\" says Judge Sabine Orr. \"I've been saying that I couldn't see it.\"\n\nThen the doors go."
+      },
+      {
+       "t": "fight",
+       "title": "They have come back for the judge",
+       "at": "3",
+       "group": [
+        "enforcer",
+        "trooper"
+       ]
+      },
+      {
+       "t": "fight",
+       "title": "And from the front",
+       "at": "4",
+       "group": [
+        "trooper",
+        "marksman"
+       ]
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "say",
+       "title": "Judge Orr",
+       "text": "It's quiet again. Somebody puts down a spoon.\n\nJudge Orr picks up the glasses, and puts them on. She stands, which takes a while, and two hundred people watch her do it.\n\n\"Aldous Crane,\" she reads. \"Who was told about the crack, and did the sum. Arthur Lisle, who was paid to say that it was a comet. Constance Dunmore, who paid out in nine days, so that nobody would look.\""
+      },
+      {
+       "t": "say",
+       "title": "Judge Orr",
+       "text": "She goes on for some time. It's a neat list. Everybody on it did one small thing, and was thanked.\n\n\"She called for help for eleven hours,\" reads the judge. \"There was a ship two hours away. Nobody was sent, because sending somebody would have meant saying why.\"\n\nShe turns over the page, and there's one more name. \"Sabine Orr,\" she reads. \"Who closed the file.\"\n\nShe takes off the glasses. \"Well,\" she says. \"I could see it after all.\""
+      },
+      {
+       "t": "flag",
+       "name": "names"
+      },
+      {
+       "t": "toast",
+       "title": "The list of names",
+       "text": "214 on one side of it, and 31 on the other"
+      },
+      {
+       "t": "say",
+       "title": "Judge Orr",
+       "text": "\"I'll say it again,\" says the judge, \"to anybody. In a court, if there's one that'll have me. I should like that written down, please, before I'm brave enough to change my mind.\"\n\nYou write it down on the napkin. She signs it."
+      },
+      {
+       "t": "flag",
+       "name": "confession"
+      },
+      {
+       "t": "goal",
+       "id": "crane"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "O",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "Judge Orr",
+       "text": "\"I had nineteen drafts,\" says Judge Orr. \"It was only ever one sentence.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "floor": "deck6",
+     "ifNot": "cranedone",
+     "do": [
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "\"Very moving,\" says Aldous Crane. His face is shining. \"I'll buy it. The list, the napkin, all of it. What does a person like you make in a year? Say it in a big voice.\""
+      },
+      {
+       "t": "choice",
+       "title": "Aldous Crane",
+       "text": "The whole room is looking at you. Some of them have picked up their knives, and not for the soup.",
+       "options": [
+        {
+         "label": "Let him go with the others. He gets a lawyer, like anybody",
+         "flag": "cranefree"
+        },
+        {
+         "label": "Lock him in the strong room, with the silver",
+         "flag": "cranelocked"
+        },
+        {
+         "label": "Send him up to Hester Vale",
+         "flag": "cranegiven"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "\"Sensible,\" says Crane, and he's off, faster than you'd have thought, with his napkin still tucked in his collar. He doesn't wait for the others. He doesn't look at the judge. Somewhere above you a door shuts.",
+       "ifFlag": "cranefree"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "There's a room off the smoking room where they keep the forks. It has a very good door. \"You'll regret this,\" says Crane, through it. \"I'm a regrettable man. No, wait.\"\n\nThe cook hangs the key round her neck, next to her thermometer.",
+       "ifFlag": "cranelocked"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "One of the hijackers is sitting on the floor by the piano, with her hands on her head. You help her up. \"Take him to her,\" you say. \"To Hester. Not to anybody else.\"\n\nShe looks at him for a long time. \"Come on, Mr. Crane,\" she says. \"Mind the step.\"",
+       "ifFlag": "cranegiven"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": 4,
+       "ifFlag": "cranegiven"
+      },
+      {
+       "t": "remove",
+       "key": "A"
+      },
+      {
+       "t": "flag",
+       "name": "cranedone"
+      },
+      {
+       "t": "goal",
+       "id": "up6"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "s",
+     "floor": "deck6",
+     "ifFlag": "cranelocked",
+     "do": [
+      {
+       "t": "say",
+       "title": "The strong room",
+       "text": "\"I can offer you a directorship,\" says the door."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "s",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "The strong room",
+       "text": "Forks, says the label, and Other."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck6",
+     "ifNot": "cranedone",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "You could go up now. But there are two hundred people behind you, and one of them has something to read out."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck6",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "Behind you, all at once, two hundred spoons begin.\n\nSEVEN, says the lift. OBSERVATION, CORRESPONDENCE, AND THE STARS."
+      },
+      {
+       "t": "chapter",
+       "id": "act4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "act4",
+   "title": "Act Four: Off the Chart",
+   "intro": "The ship isn't going to Mercury.",
+   "start": {
+    "floor": "deck7"
+   },
+   "begin": {
+    "flags": [
+     "staff",
+     "key",
+     "fuse",
+     "cagekey",
+     "form",
+     "lamps",
+     "mott",
+     "report",
+     "slow",
+     "power",
+     "names",
+     "confession",
+     "cranedone",
+     "cranefree"
+    ],
+    "items": [
+     "pistol",
+     "rifle",
+     "saber",
+     "shotgun",
+     "pistols",
+     "machinegun",
+     "knives"
+    ],
+    "potions": 3,
+    "grenades": 4,
+    "level": 6
+   },
+   "goals": [
+    {
+     "id": "radio",
+     "text": "Find the radio room, at the east end, and knock"
+    },
+    {
+     "id": "teller",
+     "text": "Talk to Teller, and hold the radio room"
+    },
+    {
+     "id": "up7",
+     "text": "Take the lift to Deck Eight"
+    },
+    {
+     "id": "stage",
+     "text": "Get across the theater, to the actor on the stage"
+    },
+    {
+     "id": "garden",
+     "text": "Go through the stage door, to the winter garden"
+    },
+    {
+     "id": "findcrane",
+     "text": "Find Aldous Crane before Rook does"
+    },
+    {
+     "id": "nine",
+     "text": "Take the staff stairs to Deck Nine"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "race": "terran",
+     "gender": "m",
+     "figure": 2
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 2
+    },
+    "enforcer": {
+     "race": "martian",
+     "gender": "m",
+     "figure": 2
+    }
+   },
+   "floors": [
+    {
+     "id": "deck7",
+     "name": "Deck Seven",
+     "view": "kestrel",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 3.5,
+     "tough": 1.5,
+     "grid": [
+      "########################################",
+      "#######h,,,,,,h##############,,,,#######",
+      "#######,,,G,b,,##############,y,,#######",
+      "#######,,,,,,,,##############,,,,#######",
+      "#######,,,,,,,,###############,#########",
+      "##########n##############+,i,,,,,,i,,###",
+      "######h,,,,,,,,h#########,,,,,,,,,,,,###",
+      "######,,,,,,,,,,#########,,,,,,,o,,,,###",
+      "#,,T,#,,f,,,f,1,#########,,,,J,,,,,,,###",
+      "#,,,,#,,,,,,,,,,#,,,,,,,#,,,,,,,,,,,,###",
+      "#LS,,d,,,,a,,,,,e,,x,,c,r,,,,,,,,,P,R###",
+      "#,,,,#,,,,,,,,,,#,,,,,,,#,,,,,,,,,,,,###",
+      "#,,,,#,,F,,,F,,g#########,,,,J,,,,,,,###",
+      "######,2,,,,,,,,#########j,,,,,,o,,,,###",
+      "######H,,,,,,,H,#########,,,,,,,,,,,,###",
+      "########p################H,,,,,,,,,H,###",
+      "######,,,,,w##################,#########",
+      "######,,,,,,#################,,,,#######",
+      "######,,,,,,#################,z,,#######",
+      "######X,,W,W#################W,,W#######",
+      "########################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 1,
+       "name": "The passenger lift",
+       "sign": "LIFT",
+       "use": "Take the lift"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "d": {
+       "kind": "door",
+       "name": "The signals office"
+      },
+      "n": {
+       "kind": "door",
+       "name": "The chart room"
+      },
+      "p": {
+       "kind": "door",
+       "name": "The post office"
+      },
+      "e": {
+       "kind": "door",
+       "name": "The passage to the radio room"
+      },
+      "r": {
+       "kind": "door",
+       "name": "The radio room",
+       "locked": true,
+       "flag": "let"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "A desk, with forty telegrams that say HAVING A LOVELY TIME"
+      },
+      "F": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 0,
+       "name": "A desk, with forty telegrams that say HAVING A LOVELY TIME"
+      },
+      "h": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Log books"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 0,
+       "name": "A bank of switches"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody reading other people's telegrams",
+       "dir": 1,
+       "path": "12"
+      },
+      "1": {
+       "kind": "mark"
+      },
+      "2": {
+       "kind": "mark"
+      },
+      "b": {
+       "kind": "foes",
+       "group": [
+        "marksman",
+        "trooper"
+       ],
+       "title": "Two of them, with a chart upside down",
+       "dir": 2
+      },
+      "c": {
+       "kind": "foes",
+       "group": [
+        "enforcer"
+       ],
+       "title": "One of them, knocking on a door",
+       "dir": 1
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "Somebody with a rifle, bored",
+       "dir": 3
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "globe",
+       "dir": 2,
+       "name": "The chart table",
+       "use": "Look at the course"
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A signal gun, and its rockets",
+       "loot": {
+        "items": [
+         "launcher"
+        ],
+        "grenades": 2
+       }
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Mail for Mercury"
+      },
+      "W": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Mail for Mercury"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "person",
+       "who": "teller",
+       "dir": 3
+      },
+      "R": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 3,
+       "name": "The radio",
+       "use": "Use the radio"
+      },
+      "i": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "Valves, glowing orange"
+      },
+      "j": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 1,
+       "name": "Batteries"
+      },
+      "J": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Batteries"
+      },
+      "o": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "Batteries"
+      },
+      "x": {
+       "kind": "mark"
+      },
+      "y": {
+       "kind": "mark"
+      },
+      "z": {
+       "kind": "mark"
+      }
+     }
+    },
+    {
+     "id": "theater",
+     "name": "Deck Eight: the theater",
+     "view": "salon",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 7,
+     "tough": 1.55,
+     "grid": [
+      "######################################",
+      "######################################",
+      "######################################",
+      "######################################",
+      "#######,b,,b,,b,,b,,b,,b,,b###########",
+      "#######,,,,,5,,,,,a,,,,,,,,###########",
+      "#######,,,s,,s,,s,,s,,s,,,,#w,b,,b,w##",
+      "#######,,,s,,s,,s,,s,,s,,,,#,j,,,,,,##",
+      "#v,T,v#,,,s,,s,,s,,s,,s,,,,,,e,,W,k,##",
+      "#,,,,,#,,,,,,,,,,,I,,,,g,,,#,,,,,,,m##",
+      "#LS,,,d==1====2====3====4==#,,V,,,,,Z#",
+      "#,,,,,#,,,,,,,,,,,I,,,,,,,,#,,,,,,,,##",
+      "#v,,,v#,,,s,,s,,s,,s,,s,,,,,,,,h,,j,##",
+      "#######,,,s,,s,,s,,s,,s,,,,#,,,,,,,,##",
+      "#######,,,s,,s,,s,,s,,s,,,,#+,B,,B,X##",
+      "#######,,,,,6,c,,,,,,,,,,,,###########",
+      "#######,B,,B,,B,,B,,B,,B,,B###########",
+      "######################################",
+      "######################################",
+      "######################################",
+      "######################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 1,
+       "name": "The passenger lift",
+       "sign": "LIFT"
+      },
+      "d": {
+       "kind": "door",
+       "name": "The stalls"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "A palm"
+      },
+      "s": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "stands",
+       "dir": 3,
+       "name": "The stalls"
+      },
+      "=": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "I": {
+       "kind": "mark",
+       "place": "chandelier"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banner",
+       "dir": 2,
+       "name": "A curtain"
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "banner",
+       "dir": 0,
+       "name": "A curtain"
+      },
+      "1": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "2": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "3": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "4": {
+       "kind": "mark",
+       "place": "carpet",
+       "dir": 1
+      },
+      "5": {
+       "kind": "mark"
+      },
+      "6": {
+       "kind": "mark"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "trooper"
+       ],
+       "title": "Rook's people, in the good seats",
+       "dir": 3
+      },
+      "c": {
+       "kind": "foes",
+       "group": [
+        "enforcer"
+       ],
+       "title": "Rook's people, in the cheap seats",
+       "dir": 3
+      },
+      "e": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A rifle in the wings",
+       "dir": 3
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody walking the aisle",
+       "dir": 3,
+       "path": "14"
+      },
+      "h": {
+       "kind": "foes",
+       "group": [
+        "marksman",
+        "enforcer"
+       ],
+       "title": "And one who likes the scenery",
+       "dir": 3
+      },
+      "V": {
+       "kind": "prop",
+       "look": "person",
+       "who": "perrin",
+       "dir": 3
+      },
+      "W": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "The vicarage, as far as anybody can see from the front"
+      },
+      "j": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "A plant, painted on one side"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "piano",
+       "dir": 2,
+       "name": "A piano. In act three there is a body in it"
+      },
+      "m": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "board",
+       "dir": 3,
+       "name": "The plot, with string"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Books, painted on"
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Props: weapons, various",
+       "loot": {
+        "items": [
+         "sword"
+        ],
+        "potions": 2
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "The nurse in act two is a real nurse"
+      },
+      "Z": {
+       "kind": "door",
+       "name": "The stage door, to the winter garden",
+       "stay": true
+      }
+     }
+    },
+    {
+     "id": "garden",
+     "name": "Deck Eight: the winter garden",
+     "view": "winter",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 5,
+     "tough": 1.65,
+     "grid": [
+      "######################################",
+      "######################################",
+      "######################################",
+      "######+...b.....#.r...b.......########",
+      "######.......t..#.........t...########",
+      "######..t.........6t..........########",
+      "######....####.......#####....########",
+      "######....rrrr.......rrr...tp.########",
+      "######.r......a.t.............#v,,T,,#",
+      "#v,,v#...#....3...g......c....#,,,,,,#",
+      "#,,,,#...#..##......#.........#,,,,,,#",
+      "Y,S,,d..4.......f...#.....q...u,,,,,,Z",
+      "#,,,,#......##......#.t.#.....#,,,,,,#",
+      "#v,,v#........2...1.....#.....#,,,,,,#",
+      "######.r.#.rr...t.......#...H.#v,,,,,#",
+      "######...#...rr......rr..7....########",
+      "######...#...####....###.....A########",
+      "######........e...............########",
+      "######..t...t....5..t...rr.t..########",
+      "######..........#.............########",
+      "######X..R......#.r....R......########",
+      "######################################",
+      "######################################",
+      "######################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "Y": {
+       "kind": "door",
+       "name": "The stage door",
+       "stay": true
+      },
+      "d": {
+       "kind": "door",
+       "name": "The garden gate"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "Ferns"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "tree",
+       "dir": 2,
+       "name": "An orange tree, a long way from anything"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "roses",
+       "dir": 2,
+       "name": "Roses"
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fountain",
+       "dir": 2,
+       "name": "A fountain, with a fish in it"
+      },
+      "b": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bench",
+       "dir": 2,
+       "name": "A bench"
+      },
+      "R": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bench",
+       "dir": 0,
+       "name": "A bench"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "pool",
+       "dir": 2,
+       "name": "The lily pond"
+      },
+      "p": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "statue",
+       "dir": 3,
+       "name": "The Spirit of Moderation"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "trooper"
+       ],
+       "title": "Rook's people, looking under the roses",
+       "dir": 0
+      },
+      "c": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A rifle by the pond",
+       "dir": 3
+      },
+      "e": {
+       "kind": "foes",
+       "group": [
+        "enforcer"
+       ],
+       "title": "Somebody cutting down a tree, for no reason",
+       "dir": 0
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Walking round the fountain",
+       "dir": 2,
+       "path": "123"
+      },
+      "1": {
+       "kind": "mark",
+       "roof": false
+      },
+      "2": {
+       "kind": "mark",
+       "roof": false
+      },
+      "3": {
+       "kind": "mark",
+       "roof": false
+      },
+      "A": {
+       "kind": "prop",
+       "look": "person",
+       "who": "crane",
+       "dir": 3
+      },
+      "H": {
+       "kind": "prop",
+       "look": "person",
+       "who": "nell",
+       "dir": 3,
+       "place": "talk"
+      },
+      "4": {
+       "kind": "mark",
+       "roof": false
+      },
+      "5": {
+       "kind": "mark",
+       "roof": false
+      },
+      "6": {
+       "kind": "mark",
+       "roof": false
+      },
+      "7": {
+       "kind": "mark",
+       "roof": false
+      },
+      "u": {
+       "kind": "door",
+       "name": "The staff stairs",
+       "locked": true,
+       "flag": "saved"
+      },
+      "Z": {
+       "kind": "door",
+       "name": "The stairs to Deck Nine",
+       "stay": true
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "The gardener's shed, in a box",
+       "loot": {
+        "potions": 2,
+        "grenades": 3
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "Aloe, mostly"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Seven",
+       "text": "The windows start here. There's nothing in them but stars, and all of them are in the wrong place.\n\nA voice comes out of the wall. It's a woman's voice, and it isn't loud. \"This is Hester Vale,\" it says. \"I'm on the bridge. You've been letting people out. I don't mind that. But please don't touch the radio. It wouldn't be the first time that nobody came.\""
+      },
+      {
+       "t": "goal",
+       "id": "radio"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck7",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"There's a radio man,\" says Pim. \"Teller. He's older than the radio. He's locked himself in at the end there, and he won't pick up for them, and he won't pick up for me.\"\n\n\"I'll have one more try,\" she says. \"You just knock.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "floor": "deck7",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The course",
+       "text": "The chart is lit from underneath. A gold line leaves Neptune, and swings in toward Mercury, with a picture of a lady in a sun hat at the end.\n\nThe ship isn't on it. The ship is a small white dot a very long way off to one side, and in front of the dot there's a cross, in pencil. No name. Just a date, twenty years ago tonight."
+      },
+      {
+       "t": "flag",
+       "name": "course"
+      },
+      {
+       "t": "toast",
+       "title": "The ship is not going to Mercury",
+       "text": ""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "floor": "deck7",
+     "do": [
+      {
+       "t": "say",
+       "title": "The course",
+       "text": "The dot is a good deal closer to the cross."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "r",
+     "floor": "deck7",
+     "ifNot": "let",
+     "do": [
+      {
+       "t": "say",
+       "title": "The radio room",
+       "text": "You knock. Nothing happens for a while. It's a listening sort of nothing.\n\n\"Three knocks,\" says an old voice at last. \"They all do four. You're from the laundry.\"\n\nA bolt goes back, and then another, and then what sounds like a wardrobe."
+      },
+      {
+       "t": "flag",
+       "name": "let"
+      },
+      {
+       "t": "goal",
+       "id": "teller"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "floor": "deck7",
+     "ifNot": "sent",
+     "do": [
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "He's a Neptunian, and he's as thin as a coat hanger, and he has headphones on. He doesn't take them off. You get the feeling that he hasn't for some time.\n\n\"I was on nights at Triton,\" says Teller. \"Twenty years ago. I heard her. The Morning Star. She called for eleven hours, very polite, every ten minutes. They told me to log it as weather.\"\n\nHe looks up. \"So I logged it as weather.\""
+      },
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "\"They want me to sit in the dark and think about it,\" he says. \"I've done that. I'd sooner send it. All of it, the whole eleven hours, I kept the tapes. It'll take five minutes to warm up, and the needle will jump on Nine the second I start, and they'll come through all three doors.\"\n\n\"Or you could just call for help,\" says Teller. \"It's your neck.\""
+      },
+      {
+       "t": "choice",
+       "title": "What does the message say?",
+       "text": "He puts one finger on the key, as if it were somebody's shoulder.",
+       "options": [
+        {
+         "label": "\"Send the truth. The tapes, the names, everything, to everybody.\"",
+         "flag": "truth"
+        },
+        {
+         "label": "\"We are hijacked. Send a patrol.\" And nothing about why",
+         "flag": "mayday"
+        },
+        {
+         "label": "\"Ask what Mr. Crane would pay for it not to be sent.\"",
+         "flag": "sold"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "He takes off the headphones. It leaves a dent. \"Right,\" says Teller. \"Right.\" He has the tapes in a biscuit tin. He's had them there for twenty years, under the biscuits.",
+       "ifFlag": "truth"
+      },
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "\"That's sensible,\" says Teller. He looks a little smaller. \"That's what they'll want to hear.\" There's a biscuit tin next to the radio. He moves it out of sight.",
+       "ifFlag": "mayday"
+      },
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "He asks. It doesn't take long, and there's a number, and the number is enormous. \"They were always quick with a number,\" says Teller. He writes it on a telegram, and gives it to you by the corner. \"I'll send for a patrol, then. That's free.\"",
+       "ifFlag": "sold"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": 6,
+       "ifFlag": "truth"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -8,
+       "ifFlag": "sold"
+      },
+      {
+       "t": "pay",
+       "amount": 5000,
+       "note": "From the Corona Line, for your discretion",
+       "ifFlag": "sold"
+      },
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "toast",
+       "title": "The needle has jumped on Nine",
+       "text": "Hold the radio room"
+      },
+      {
+       "t": "fight",
+       "title": "One door",
+       "at": "x",
+       "group": [
+        "trooper",
+        "trooper"
+       ]
+      },
+      {
+       "t": "toast",
+       "title": "Two minutes",
+       "text": "\"Lovely signal,\" says Teller"
+      },
+      {
+       "t": "fight",
+       "title": "Two doors",
+       "at": "y",
+       "group": [
+        "enforcer",
+        "trooper"
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The voice from the wall",
+       "text": "\"Please don't,\" says Hester Vale. She sounds tired, and quite near. \"I asked nicely. I know what you'll say. You'll say that somebody has to stop. I've been waiting for somebody to stop for twenty years.\""
+      },
+      {
+       "t": "fight",
+       "title": "Three doors",
+       "at": "z",
+       "group": [
+        "marksman",
+        "trooper"
+       ]
+      },
+      {
+       "t": "fight",
+       "title": "All of them",
+       "at": "x",
+       "group": [
+        "enforcer",
+        "trooper",
+        "marksman"
+       ]
+      },
+      {
+       "t": "sound",
+       "name": "win"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "sent"
+      },
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "\"Gone,\" says Teller. He holds up one of the headphones, and you put your ear to it. It's eleven hours long, but you only need the start. It's a man's voice, very calm, saying the name of a ship, and saying please.\n\n\"Every set from here to Mercury,\" says Teller. He's crying, and he hasn't noticed. \"They can log THAT as weather.\"",
+       "ifFlag": "truth"
+      },
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "\"Gone,\" says Teller. \"There's a patrol at Uranus. They say nine hours.\" He puts the headphones back on. \"It's quicker than last time,\" he says.",
+       "ifNot": "truth"
+      },
+      {
+       "t": "say",
+       "title": "The voice from the wall",
+       "text": "\"Rook,\" says Hester Vale, from the wall, not to you. \"Rook, no. Put that down. That isn't what we said. Rook...\"\n\nThere's a noise like a chair. Then a different voice, young, and very pleasant. \"New plan,\" it says. \"We're not reading anything to anybody. I'm going to go and find Mr. Crane.\""
+      },
+      {
+       "t": "flag",
+       "name": "rook"
+      },
+      {
+       "t": "goal",
+       "id": "up7"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "floor": "deck7",
+     "ifFlag": "sent",
+     "do": [
+      {
+       "t": "say",
+       "title": "Teller",
+       "text": "\"He'll be going through the theater,\" says Teller. \"Rook. It's the only way up. Hester's sensible. That one's just young.\"\n\nHe offers you a biscuit. They're terrible."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "floor": "deck7",
+     "do": [
+      {
+       "t": "say",
+       "title": "The radio",
+       "text": "\"Eleven hours,\" says Teller. \"Every ten minutes. I used to say good night to them.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck7",
+     "ifNot": "sent",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "CORRESPONDENCE, says the lift, a little sadly. There's still a door at the far end that nobody has knocked on properly."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "deck7",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "EIGHT, says the lift. THEATER AND WINTER GARDEN. TONIGHT: A MURDER AT THE VICARAGE.\n\nIt's quiet for a moment. LATE ADMISSION AT THE MANAGEMENT'S DISCRETION, it says."
+      },
+      {
+       "t": "goto",
+       "floor": "theater"
+      }
+     ]
+    },
+    {
+     "when": "enter",
+     "key": "theater",
+     "floor": "theater",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Eight",
+       "text": "There's a play on. There has been a play on since seven o'clock, because nobody told the actors to stop.\n\nMost of them got away in the interval. One of them is still out there, in a dog collar, on his own, doing all the parts."
+      },
+      {
+       "t": "goal",
+       "id": "stage"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "theater",
+     "do": [
+      {
+       "t": "say",
+       "title": "The passenger lift",
+       "text": "NO READMISSION, says the lift."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "theater",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"He's gone up through the theater with about ten of them,\" says Pim. \"The rest are still Hester's. You can tell which is which. Hester's lot say sorry.\"\n\nThere's a voice behind her. \"Mr. Lumen says to tell you that there's a stage door,\" says Pim. \"He says do please go round the scenery, and not through it.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "floor": "theater",
+     "ifNot": "vole",
+     "do": [
+      {
+       "t": "say",
+       "title": "Sir Perrin Vole",
+       "text": "\"...and THAT, Inspector, is where I was on the night of the... is this an interval?\" says Sir Perrin Vole. He's a large Jovian in a small dog collar, and he's gone hoarse. \"I daren't stop. As long as I'm talking, they sit down.\"\n\nHe looks out at the seats. \"They were a very good house, you know,\" he says. \"Before.\""
+      },
+      {
+       "t": "choice",
+       "title": "Sir Perrin Vole",
+       "text": "\"The young man came through here,\" he says. \"The pleasant one. He asked me where a person would hide, if he were a coward and rather large.\"",
+       "options": [
+        {
+         "label": "\"What did you tell him?\"",
+         "flag": "askedvole"
+        },
+        {
+         "label": "\"Who did it? In the play?\"",
+         "flag": "askedplay"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Sir Perrin Vole",
+       "text": "\"The winter garden,\" says Sir Perrin. \"I was in the middle of a speech. It simply came out.\" He takes off the dog collar and looks at it. \"There's a sword in the props. It's real. The insurance people were furious. Do take it.\"",
+       "ifFlag": "askedvole"
+      },
+      {
+       "t": "say",
+       "title": "Sir Perrin Vole",
+       "text": "\"Everybody,\" says Sir Perrin. \"That's the twist. They each did a little bit.\" He's quiet for a moment. \"It got rather a silence tonight,\" he says. \"There's a sword in the props, by the way, and it's real. Do take it.\"",
+       "ifFlag": "askedplay"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "flag",
+       "name": "vole"
+      },
+      {
+       "t": "goal",
+       "id": "garden"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "floor": "theater",
+     "do": [
+      {
+       "t": "say",
+       "title": "Sir Perrin Vole",
+       "text": "\"I shall do the curtain call,\" says Sir Perrin. \"Somebody ought to.\""
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "V",
+     "floor": "theater",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "toast",
+       "title": "He is acting",
+       "text": "You are not"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Z",
+     "floor": "theater",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stage door",
+       "text": "It's warm on the other side, and it smells of earth. You'd forgotten about earth."
+      },
+      {
+       "t": "goto",
+       "floor": "garden"
+      }
+     ]
+    },
+    {
+     "when": "enter",
+     "key": "garden",
+     "floor": "garden",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The winter garden",
+       "text": "Somebody has put a garden in the sky. There's a glass roof, and past the glass there's everything else, and under it there are orange trees, and gravel, and a fountain with one bewildered fish.\n\nThere are people with guns going through the roses."
+      },
+      {
+       "t": "goal",
+       "id": "findcrane"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stage door",
+       "text": "\"...is where I was on the NIGHT of the...\" says somebody, faintly."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "floor": "garden",
+     "ifNot": "saved",
+     "do": [
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "He's behind the last orange tree, and most of him shows.",
+       "ifFlag": "cranefree"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "He's behind the last orange tree, and most of him shows. There's a fork in his hand. The strong room, it turns out, has a very good door and a very poor wall.",
+       "ifFlag": "cranelocked"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "He's behind the last orange tree, and most of him shows. The hijacker you sent him up with is standing in front of him with her arms out. She hasn't got a gun. \"Hester said talk,\" she says to you. \"Rook said something else. I'm with Hester.\"",
+       "ifFlag": "cranegiven"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "\"There are more of them coming,\" says Crane. \"That boy looked at me. Nobody's ever looked at me like that. He told me their names. His mother's, and his father's.\" He seems to be waiting for you to tell him that it isn't fair."
+      },
+      {
+       "t": "toast",
+       "title": "Rook knows where he is",
+       "text": "Keep between him and the trees"
+      },
+      {
+       "t": "fight",
+       "title": "Through the gate",
+       "at": "4",
+       "group": [
+        "trooper",
+        "trooper",
+        "enforcer"
+       ]
+      },
+      {
+       "t": "fight",
+       "title": "And over the roses",
+       "at": "5",
+       "group": [
+        "marksman",
+        "trooper"
+       ]
+      },
+      {
+       "t": "fight",
+       "title": "And round the other side",
+       "at": "6",
+       "group": [
+        "enforcer",
+        "marksman",
+        "trooper"
+       ]
+      },
+      {
+       "t": "sound",
+       "name": "win"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "The last of them sits down on the gravel. The fish goes round.\n\n\"You could have let them,\" says Crane, after a while. It isn't thanks. It's more as if you'd shown him a sum that didn't come out. \"I would have.\""
+      },
+      {
+       "t": "flag",
+       "name": "saved"
+      },
+      {
+       "t": "goal",
+       "id": "nine"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "He's looking up through the glass. \"I never came and saw it,\" says Aldous Crane. \"The place. They asked me if I'd like to.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "garden",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Nell",
+       "text": "A hijacker is standing by the pond with her hands where you can see them. She's about sixty, and she's wearing somebody's good coat.\n\n\"Sorry,\" she says. \"I'm Nell. I was the one with the key. I'm Hester's, not his. My brother was a stoker on the Morning Star. He used to send me the labels off jam.\"\n\n\"Hester doesn't want anybody dead,\" says Nell. \"She wants them to stand in it. That's all. Just to go and stand in it, and say.\""
+      },
+      {
+       "t": "flag",
+       "name": "nell"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "say",
+       "title": "Nell",
+       "text": "\"If she won't listen,\" says Nell, \"tell her that the lamps are all right. I packed them myself. None of them got broken.\""
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "A",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "toast",
+       "title": "Careful",
+       "text": "That was very nearly somebody"
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "H",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -6
+      },
+      {
+       "t": "toast",
+       "title": "Careful",
+       "text": "That was very nearly somebody"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Nine's the bridge,\" says Pim. \"I don't know what to tell you about Nine. I've never been above Four. I know what sort of sheets they have.\"\n\n\"Come back down after,\" she says. \"I've kept your place.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "u",
+     "floor": "garden",
+     "ifNot": "saved",
+     "do": [
+      {
+       "t": "say",
+       "title": "The staff stairs",
+       "text": "It's locked from this side, and Crane has the key, and he's somewhere in here behind a tree."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Z",
+     "floor": "garden",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stairs to Deck Nine",
+       "text": "The last stairs are narrow, and white, and there's a rope. CREW ONLY, says a sign.\n\nWell, you've been doing their job all night."
+      },
+      {
+       "t": "chapter",
+       "id": "act5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "act5",
+   "title": "Act Five: The Bridge",
+   "intro": "Something has come up in the bow window.",
+   "start": {
+    "floor": "deck9"
+   },
+   "begin": {
+    "flags": [
+     "staff",
+     "key",
+     "fuse",
+     "cagekey",
+     "form",
+     "lamps",
+     "mott",
+     "report",
+     "slow",
+     "power",
+     "names",
+     "confession",
+     "cranedone",
+     "cranefree",
+     "course",
+     "let",
+     "truth",
+     "sent",
+     "vole",
+     "nell",
+     "saved"
+    ],
+    "items": [
+     "pistol",
+     "rifle",
+     "saber",
+     "shotgun",
+     "pistols",
+     "machinegun",
+     "knives",
+     "launcher",
+     "sword"
+    ],
+    "potions": 4,
+    "grenades": 5,
+    "level": 8
+   },
+   "goals": [
+    {
+     "id": "captain",
+     "text": "Find the captain. His cabin is on the north side of the passage"
+    },
+    {
+     "id": "rook",
+     "text": "Go through to the bridge"
+    },
+    {
+     "id": "hester",
+     "text": "Talk to Hester Vale"
+    },
+    {
+     "id": "across",
+     "text": "Talk to Hester Vale again, when you are ready to go"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "race": "terran",
+     "gender": "m",
+     "figure": 2
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 2
+    },
+    "enforcer": {
+     "race": "martian",
+     "gender": "m",
+     "figure": 2
+    }
+   },
+   "floors": [
+    {
+     "id": "deck9",
+     "name": "Deck Nine",
+     "view": "kestrel",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 5,
+     "adrift": {
+      "model": "corvette",
+      "at": [
+       46,
+       9
+      ],
+      "up": 9,
+      "size": 5,
+      "turn": 100,
+      "roll": 24
+     },
+     "tough": 1.8,
+     "grid": [
+      "####################################",
+      "####################################",
+      "####################################",
+      "#######ht,,h,tq###,,i,,,i,,,i,,~~~~~",
+      "#######,C,,,b,,###,,,,,,,,,,,,,~~~~~",
+      "#######,,,,r,,,###,,,,u,,,,,,,w~~~~~",
+      "#######,,,,,,,+###,,,,,,,D,,,,w~~~~~",
+      "#,,T,#####n#######,,,,,,,,,,,,w~~~~~",
+      "#,,,,#,,,,,,,,,,,#,,,,,,,,,,,,w~~~~~",
+      "Y,S,,d,,,,,,,,,a,k,j,,,,x,,,V,W~~~~~",
+      "#,,,,#,,,,,,,,,,,#,,,,,,,,,,,,w~~~~~",
+      "#,,,,#####o#######,,,,,,,,,,,,w~~~~~",
+      "#######Xt,,,B,t###,,,,,,,D,,,,w~~~~~",
+      "#######,,G,,c,,###,,,,u,,,,,,,w~~~~~",
+      "#######,,,,,,,,###,,,,,,,,,,,,,~~~~~",
+      "#######H,,,,,,H###,,I,,,I,,,I,,~~~~~",
+      "####################################",
+      "####################################",
+      "####################################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "Y": {
+       "kind": "door",
+       "name": "The stairs down",
+       "stay": true
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "d": {
+       "kind": "door",
+       "name": "The officers' passage"
+      },
+      "n": {
+       "kind": "door",
+       "name": "The captain's cabin",
+       "locked": false
+      },
+      "o": {
+       "kind": "door",
+       "name": "The chart room"
+      },
+      "k": {
+       "kind": "door",
+       "name": "The bridge",
+       "locked": true,
+       "flag": "bridge"
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "enforcer",
+        "trooper"
+       ],
+       "title": "Two at the door of the bridge",
+       "dir": 3
+      },
+      "b": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "marksman"
+       ],
+       "title": "Rook's people, in the captain's chairs",
+       "dir": 0
+      },
+      "c": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody drawing on the charts",
+       "dir": 2
+      },
+      "C": {
+       "kind": "prop",
+       "look": "person",
+       "who": "captain",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 0,
+       "name": "The captain's desk"
+      },
+      "h": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Log books, going back to the first voyage"
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "The captain's bunk"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "globe",
+       "dir": 0,
+       "name": "The chart table",
+       "use": "Look at the chart"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 0,
+       "name": "Charts"
+      },
+      "X": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "The officers' locker",
+       "loot": {
+        "grenades": 3,
+        "potions": 3
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "Coffee, still warm"
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "plant",
+       "dir": 2,
+       "name": "A plant that has crossed the equator of everything"
+      },
+      "u": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "globe",
+       "dir": 0,
+       "name": "Where everything is, and where it was"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bow",
+       "dir": 3,
+       "name": "The bow window",
+       "use": "Look out of the window"
+      },
+      "W": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "helm",
+       "dir": 3,
+       "name": "The wheel"
+      },
+      "D": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 1,
+       "name": "The first mate's desk"
+      },
+      "i": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 2,
+       "name": "Lights, all green"
+      },
+      "I": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 0,
+       "name": "Lights, all green"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "person",
+       "who": "hester",
+       "dir": 3
+      },
+      "j": {
+       "kind": "mark"
+      },
+      "x": {
+       "kind": "mark"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Deck Nine",
+       "text": "It's very quiet, and very clean. There's a mat to wipe your feet on, and you do.\n\nThe floor is humming. She's slowing down. Wherever it was that the Evening Star was going, she's nearly there."
+      },
+      {
+       "t": "goal",
+       "id": "captain"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "floor": "deck9",
+     "do": [
+      {
+       "t": "say",
+       "title": "The stairs down",
+       "text": "You've come up eight decks. You aren't going back for your hat."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "deck9",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"We've all gone up to look,\" says Pim. \"The staff, and the guests, all of us, at the windows on Seven. Nobody said to. There's something out there, love. It hasn't got its lamps on.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "floor": "deck9",
+     "ifNot": "bridge",
+     "do": [
+      {
+       "t": "say",
+       "title": "The captain",
+       "text": "Captain Osric Thole is tied to his own chair, with his own ties. He has a black eye, and beautiful manners.\n\n\"The code for the bridge is my wife's birthday,\" he says, \"and I'm ashamed to say that I had to look it up. It's in the drawer.\"\n\n\"I was third mate on the Morning Star,\" says the captain. \"I had a cold, that Tuesday. They sent me home.\""
+      },
+      {
+       "t": "flag",
+       "name": "bridge"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goal",
+       "id": "rook"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "floor": "deck9",
+     "do": [
+      {
+       "t": "say",
+       "title": "The captain",
+       "text": "\"Go on,\" says the captain. \"I'll untie myself. I taught them the knots.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "floor": "deck9",
+     "do": [
+      {
+       "t": "say",
+       "title": "The chart",
+       "text": "The white dot and the pencil cross are on top of each other."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "floor": "deck9",
+     "ifNot": "bridge",
+     "do": [
+      {
+       "t": "say",
+       "title": "The bridge",
+       "text": "There's a panel of buttons, and it wants four numbers. Behind the door, two people are arguing. One of them is winning, because he isn't listening."
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "j",
+     "floor": "deck9",
+     "ifNot": "rookdown",
+     "do": [
+      {
+       "t": "say",
+       "title": "Rook",
+       "text": "The whole front of the bridge is glass, and the glass is full of her.\n\nThe Morning Star is lying on her side in the dark, with no lamps, and her back broken. She's the same ship. She has the same windows. Somebody drew them once, with a face in every one."
+      },
+      {
+       "t": "say",
+       "title": "Rook",
+       "text": "There's a woman at the wheel, with gray hair. She doesn't turn round. Between you and her there's a young man in a red scarf, with a very pleasant face.\n\n\"You're the one from the laundry,\" says Rook. \"You know what they did. You've read it, you've got it in your pocket. And you still stood in front of him.\"\n\n\"Rook,\" says Hester Vale.\n\n\"No,\" says Rook. \"I'm finishing this. Then him. Then the lot of them, with the ship on top.\""
+      },
+      {
+       "t": "duel",
+       "title": "Rook",
+       "text": "He takes off the scarf, and hangs it on the back of a chair. He does it carefully. Somebody must have made it for him.",
+       "floor": "deck9",
+       "at": "x",
+       "foe": "captain-martian",
+       "who": "rook",
+       "health": 120
+      },
+      {
+       "t": "flag",
+       "name": "rookdown"
+      },
+      {
+       "t": "choice",
+       "title": "Rook",
+       "text": "He's on the floor, with one hand on his ribs. The gun is by your foot. He looks about twelve. \"Go on, then,\" says Rook.",
+       "options": [
+        {
+         "label": "Kick the gun away, and give him the scarf",
+         "flag": "rookspared"
+        },
+        {
+         "label": "Hit him again",
+         "flag": "rookstruck"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Rook",
+       "text": "He looks at the scarf for a while. Then he puts it on, and puts his face in it, and that's the end of Rook, really. What's left is somebody called Daniel, who was six.",
+       "ifFlag": "rookspared"
+      },
+      {
+       "t": "say",
+       "title": "Rook",
+       "text": "It doesn't make the noise that you thought it would. Hester Vale turns round at last, and looks at you, and you see her write something down behind her eyes.",
+       "ifFlag": "rookstruck"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": 12,
+       "ifFlag": "rookspared"
+      },
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -25,
+       "ifFlag": "rookstruck"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goal",
+       "id": "hester"
+      }
+     ]
+    },
+    {
+     "when": "shot",
+     "key": "V",
+     "floor": "deck9",
+     "do": [
+      {
+       "t": "value",
+       "id": "mercy",
+       "amount": -10
+      },
+      {
+       "t": "toast",
+       "title": "Hester Vale did not move",
+       "text": "She did not even look round"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "w",
+     "floor": "deck9",
+     "do": [
+      {
+       "t": "say",
+       "title": "The bow window",
+       "text": "There's a hole in her side that you could sail a small boat through. The edges are bent outward. You don't have to be an engineer. It wasn't a comet."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "floor": "deck9",
+     "ifNot": "stopped",
+     "do": [
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "She has one hand on the wheel. There's a paper in the other, soft as cloth, with three colors of crayon on it.\n\n\"She was nine,\" says Hester Vale. \"Tamsin. She went ahead with her aunt. I had one more week of work. It was a treat. She wrote to me from Uranus, to say that the soup was orange.\""
+      },
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "\"I could go straight ahead,\" she says. \"It'd be quick. We'd all be in the same place, then, and they'd have to send somebody.\" Her knuckles are white. \"I wasn't going to. I had lamps. But nobody has said it. Four years, and all those tickets, and not one of them has come up here and said it.\""
+      },
+      {
+       "t": "choice",
+       "title": "Hester Vale",
+       "text": "The Morning Star gets a little bigger in the glass.",
+       "options": [
+        {
+         "label": "\"Judge Orr has said it. She read out every name. Listen, she signed it.\"",
+         "flag": "showed",
+         "ifFlag": "confession",
+         "ifValue": {
+          "mercy": [
+           "medium",
+           "high"
+          ]
+         }
+        },
+        {
+         "label": "\"It's been sent. All eleven hours. Every set from here to Mercury.\"",
+         "flag": "told",
+         "ifFlag": "truth"
+        },
+        {
+         "label": "\"There's a log over there. Let me go across and get it.\"",
+         "flag": "offered",
+         "ifValue": {
+          "mercy": [
+           "medium",
+           "high"
+          ]
+         }
+        },
+        {
+         "label": "\"Take your hand off the wheel, or I'll shoot.\"",
+         "flag": "forced"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "You give her the napkin. She reads it twice. There's soup on it.\n\n\"That's her name,\" says Hester Vale. \"That's her own name, she's put it last.\" Her hand comes off the wheel one finger at a time.",
+       "ifFlag": "showed"
+      },
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "She doesn't believe you. Then the speaker over the wheel crackles, and it's a man's voice, very calm, saying the name of a ship, and saying please. After that there's another voice, from somewhere near Saturn. \"We hear you,\" it says. \"Morning Star, we hear you. Oh, God. We hear you.\"\n\nHester Vale sits down on the floor.",
+       "ifFlag": "told"
+      },
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "\"You'd go in there?\" says Hester Vale. She looks at you as if you'd offered to carry something. \"None of us could. We came all this way, and we got to the window, and none of us could.\"",
+       "ifFlag": "offered"
+      },
+      {
        "t": "end",
-       "title": "To be continued",
-       "text": "The gate shuts, and the red light slides down past your feet. Six decks to go, or seven, depending on who's counting.\n\nThis is the end of the test level of Nine Decks."
+       "title": "Two wrecks",
+       "text": "She nods, as if you'd told her the time. \"There,\" says Hester Vale. \"I did wonder if there'd be anybody.\"\n\nShe doesn't let go. You do shoot. It makes no difference at all to the wheel.\n\nThe Evening Star reaches her sister at four minutes past three. It's logged, afterwards, as a comet.",
+       "lost": true,
+       "ifFlag": "forced",
+       "ifValue": {
+        "mercy": "low"
+       }
+      },
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "\"All right,\" says Hester Vale. She lets go, and puts her hands up, and the drawing goes up with them. \"All right. You've done your job.\"\n\nShe isn't being unkind. That's what makes it hard to stand there.",
+       "ifFlag": "forced"
+      },
+      {
+       "t": "flag",
+       "name": "stopped"
+      },
+      {
+       "t": "goal",
+       "id": "across"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "floor": "deck9",
+     "ifFlag": "stopped",
+     "do": [
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "\"There's a boat at the laundry hatch,\" says Hester Vale. \"It was for me.\"",
+       "ifNot": "forced"
+      },
+      {
+       "t": "say",
+       "title": "Hester Vale",
+       "text": "She's looking past you, at the glass. \"There's a boat at the laundry hatch,\" she says. \"I don't suppose that you'd want it.\"",
+       "ifFlag": "forced"
+      },
+      {
+       "t": "choice",
+       "title": "The Morning Star",
+       "text": "She's a hundred yards away. There's nobody over there to hit. There might be a log.",
+       "options": [
+        {
+         "label": "Take the boat across",
+         "flag": "across"
+        },
+        {
+         "label": "Turn the ship round, and go home",
+         "flag": "home"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The laundry hatch",
+       "text": "Pim holds the hatch. She's brought a flask, and a coat, and she does up the top button of the coat without asking you.\n\n\"It's the same ship,\" says Pim. \"You know your way round her. You've been hitting people on her all night.\" She stops. \"That's the laundry, over there,\" she says. \"Across from mine. I used to think about her. Whoever she was.\"",
+       "ifFlag": "across"
+      },
+      {
+       "t": "chapter",
+       "id": "wreck",
+       "ifFlag": "across"
+      },
+      {
+       "t": "say",
+       "title": "The boat deck",
+       "text": "Judge Orr is on the stairs with a blanket round her. \"There'll be a hearing,\" she says. \"I've written to them. I got past the comma.\"",
+       "ifFlag": "truth"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "Mr. Crane goes home in a patrol boat, between two officers. One of them had an uncle on the Morning Star. It's a long way to Mercury, and nobody offers him a mint.",
+       "ifFlag": "truth",
+       "ifNot": "leftlog"
+      },
+      {
+       "t": "say",
+       "title": "The hijackers",
+       "text": "The ones who gave up are sitting in the promenade, in a row, with cups of tea. Somebody has given them the good cups. When you go by, they stand up.",
+       "ifValue": {
+        "mercy": "high"
+       }
+      },
+      {
+       "t": "end",
+       "title": "A quiet settlement",
+       "text": "You have the book, and nobody has heard the call. It turns out that a book can be bought. It isn't a small sum, and every family gets the same, and there's a line at the bottom that says that nobody did anything.\n\nThey sign. They're tired. Hester Vale signs last, and she keeps the pen.\n\nEverybody lives. You'd be surprised how quietly.",
+       "ifFlag": "log",
+       "ifNot": "truth"
+      },
+      {
+       "t": "end",
+       "title": "A quiet settlement",
+       "text": "Everybody has heard the call. But a call is only a voice, and there are people whose job it is to say that voices are sad, and prove nothing. Was there a log? they ask you, very kindly. Did you go and look?\n\nCrane pays. The line changes its name. In the spring somebody puts up a stone with the right number on it, and none of the names.\n\nEverybody lives. The Morning Star is still out there, with her lamps out.",
+       "ifFlag": "truth",
+       "ifNot": "across"
+      },
+      {
+       "t": "end",
+       "title": "A quiet settlement",
+       "text": "Everybody has heard the call. But a call is only a voice, and there are people whose job it is to say that voices are sad, and prove nothing. Was there a log? They ask you that very kindly.\n\nCrane pays. The line changes its name. In the spring somebody puts up a stone with the right number on it, and none of the names.\n\nEverybody lives. You think about the table, and the square with no dust.",
+       "ifFlag": "truth",
+       "ifNot": "log"
+      },
+      {
+       "t": "end",
+       "title": "Heroes",
+       "text": "They give you a medal. Aldous Crane pins it on himself, and there's a band.\n\nFOR COURAGE, it says, IN THE RECOVERY OF THE EVENING STAR. The hijackers were very dangerous people, says the paper, and nobody is sure what they wanted. The lamps are sold, with the rest of the lost property.\n\nIt's a very handsome medal. You keep a cloth next to it. You know exactly what it's for.",
+       "ifNot": "truth"
+      },
+      {
+       "t": "say",
+       "title": "Two hundred and fourteen lamps",
+       "text": "Nobody plans it. The woman with the key opens the first box, and then the cook's there, and Mott, and a lady in a great many diamonds. They take the boats across, back and forth, all night, and they put a lamp in every window that's left.\n\nThe hijackers hold the ladders. The guests hand things up. Judge Orr does the low ones."
+      },
+      {
+       "t": "say",
+       "title": "Mr. Lumen",
+       "text": "Mr. Lumen goes over in the last boat, by himself, and he's gone for some time.\n\nWhen he comes back, he stops in front of you, and gives you the small, exact bow. \"There was a step,\" he says. And then, in quite a different voice, a cat's, as far as you can tell: \"And I remember every one of them.\""
+      },
+      {
+       "t": "end",
+       "title": "The names are read",
+       "text": "It takes Hester Vale forty minutes. She reads them from the book, over Teller's radio, to every set from here to Mercury, and after each one she stops for as long as it takes to say please.\n\nThen the ones on the other list come up, one at a time, and stand where she's standing, and say what they did.\n\nIn the window behind her the Morning Star has her lamps on. There's a face in every one, if you know how to look.\n\nYou go down to the laundry. Pim's kept your place. She has found your suitcase, and she's ironed everything in it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wreck",
+   "title": "The Morning Star",
+   "intro": "There's air in her, of a sort. Pim checked it twice.",
+   "start": {
+    "floor": "morning"
+   },
+   "begin": {
+    "flags": [
+     "staff",
+     "key",
+     "fuse",
+     "cagekey",
+     "form",
+     "lamps",
+     "mott",
+     "report",
+     "slow",
+     "power",
+     "names",
+     "confession",
+     "cranedone",
+     "cranefree",
+     "course",
+     "let",
+     "truth",
+     "sent",
+     "vole",
+     "nell",
+     "saved",
+     "bridge",
+     "rookdown",
+     "rookspared",
+     "showed",
+     "stopped",
+     "across"
+    ],
+    "items": [
+     "pistol",
+     "rifle",
+     "saber",
+     "shotgun",
+     "pistols",
+     "machinegun",
+     "knives",
+     "launcher",
+     "sword"
+    ],
+    "potions": 6,
+    "grenades": 6,
+    "level": 9
+   },
+   "goals": [
+    {
+     "id": "log",
+     "text": "Find the ship's log. The last people aboard were in Cabin 3"
+    },
+    {
+     "id": "phone",
+     "text": "Answer the telephone, at the west end of the passage"
+    },
+    {
+     "id": "leave",
+     "text": "Go back to the laundry hatch, and take the boat home"
+    }
+   ],
+   "foeLooks": {},
+   "floors": [
+    {
+     "id": "morning",
+     "name": "The Morning Star",
+     "view": "wreck",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 3.5,
+     "dark": {},
+     "grid": [
+      "##############################",
+      "#w,w,,k#######e,,e,,,e########",
+      "#,,P,,,#######,,,,,,,,########",
+      "H,S,,,,d,,x,,,,,,,,,,,########",
+      "#,,,,,,#######,,e,,e,n########",
+      "#2,,,1,#######,,,,,,,,########",
+      "##############,,,,,,,,########",
+      "##################q###########",
+      "##########,,,,,,,m,,,,,,,,####",
+      "###,,,,v,j,,,,,,,,,,,,,,,,####",
+      "###T,,,,,###r#####s#####t#####",
+      "###L,,,,,#,,,,,##,,,W##,,,,###",
+      "###,,,,,3#,,,,4##,,,,##,,,,###",
+      "###,,,,,,#B,,,B##B,GB##BK,,###",
+      "###,,,,,3#####################",
+      "##############################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "d": {
+       "kind": "door",
+       "name": "The laundry door"
+      },
+      "q": {
+       "kind": "door",
+       "name": "The door to the crew cabins"
+      },
+      "j": {
+       "kind": "door",
+       "name": "The door to the service lift"
+      },
+      "r": {
+       "kind": "door",
+       "name": "Cabin 2"
+      },
+      "s": {
+       "kind": "door",
+       "name": "Cabin 3"
+      },
+      "t": {
+       "kind": "door",
+       "name": "Cabin 4"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Towels. They are still folded in threes"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Laundry baskets"
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 0,
+       "name": "Bunks, with the blankets gone"
+      },
+      "e": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "A boiler, cold"
+      },
+      "1": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 0,
+       "name": "Towels. They are still folded in threes"
+      },
+      "2": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Laundry baskets"
+      },
+      "3": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 3,
+       "name": "Laundry baskets"
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 3,
+       "name": "Bunks, with the blankets gone"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "An ironing board. The iron is standing on its end",
+       "use": "Look at the iron"
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 2,
+       "name": "A desk",
+       "use": "Look in the desk"
+      },
+      "W": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 2,
+       "name": "Bunks, and a wall of small drawings",
+       "use": "Look at the drawings"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cafe",
+       "dir": 0,
+       "name": "A table, with a book on it",
+       "use": "Take the book"
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 1,
+       "name": "The ship's telephone",
+       "use": "Answer the telephone"
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 1,
+       "name": "The service lift",
+       "sign": "LIFT"
+      },
+      "m": {
+       "kind": "mark"
+      },
+      "v": {
+       "kind": "mark"
+      },
+      "x": {
+       "kind": "mark"
+      },
+      "n": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 3,
+       "name": "The place where the crack is",
+       "use": "Look at the wall"
+      },
+      "H": {
+       "kind": "door",
+       "name": "The hatch, and the boat",
+       "stay": true
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The Morning Star",
+       "text": "There's no sound at all. You hadn't known how much noise your own ship made, just by being all right.\n\nYou're in the laundry. The door's in the same place. The shelves are in the same place. The towels are folded in threes."
+      },
+      {
+       "t": "goal",
+       "id": "log"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "The iron",
+       "text": "It's standing on its end, the way that you'd put it down if you were called away for a minute, and were careful."
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "x",
+     "floor": "morning",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The boiler passage",
+       "text": "This is where the man had his back to you. There's nobody here now, and there wasn't then. You walk on the outsides of your feet anyway."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "floor": "morning",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The wall",
+       "text": "It starts at the floor, and it goes up past your head, and it's as wide as your arm. You put your arm in it. Somebody has drawn round the end with chalk, and written a date, and three sets of initials. I.Q. is the last.\n\nThe date's a week before the Tuesday."
+      },
+      {
+       "t": "flag",
+       "name": "crack"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "The wall",
+       "text": "It's still there. That's rather the point of it."
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "m",
+     "floor": "morning",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The crew passage",
+       "text": "All the cabin doors are shut, except that they aren't locked. On your ship, somebody was knocking here."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "floor": "morning",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A desk",
+       "text": "There's a sheet of paper, and three crayons. It's a ship, with a lot of windows, and a face in every one. The name on this one is EVENING STAR. FROM ME TO YOU, IN CASE YOU GET HERE FIRST.\n\nShe'd only done half of the windows."
+      },
+      {
+       "t": "flag",
+       "name": "drawing"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "A desk",
+       "text": "You leave the crayons. She'll have known where she put them."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "floor": "morning",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A wall of small drawings",
+       "text": "Somebody ran out of paper, and somebody else said that it was all right, just this once, to use the wall. There's a cat. There's a sun. There's a tall gentleman in a steward's jacket, taking a bow, and he's been colored in very carefully.\n\nMr. Lumen, it says. He does voices."
+      },
+      {
+       "t": "flag",
+       "name": "lumenwall"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "A wall of small drawings",
+       "text": "The cat has a hat on."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "floor": "morning",
+     "ifNot": "found",
+     "do": [
+      {
+       "t": "say",
+       "title": "The log",
+       "text": "This was the last warm room. You can tell. They'd brought all the blankets in here, and all the lamps, and put them in a ring.\n\nThe book is on the table, shut, with a pencil next to it. It's the ship's log. For eleven hours somebody kept it, in a neat sort of hand, every ten minutes. Called again. No reply. Sang."
+      },
+      {
+       "t": "say",
+       "title": "The log",
+       "text": "The last page isn't an entry. It's a list. It's everybody. Two hundred and fourteen names, and each one has signed for themselves, except for where somebody has held the pencil for a baby.\n\nUnder it, in the neat hand: We should like it known that nobody was unkind."
+      },
+      {
+       "t": "flag",
+       "name": "found"
+      },
+      {
+       "t": "goal",
+       "id": "phone"
+      },
+      {
+       "t": "sound",
+       "name": "talk"
+      },
+      {
+       "t": "toast",
+       "title": "Somewhere down the passage",
+       "text": "A telephone is ringing"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "The table",
+       "text": "There's a square on it with no dust, where the book was."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "morning",
+     "ifFlag": "found",
+     "ifNot": "answered",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Hello?\" says the telephone. It's a long way off. \"It's Aldous Crane. They've let me use the... Look. I can see your lamp, in the windows. I know what you've got.\"\n\n\"I'll give you anything,\" he says. \"I'll give you the line. All of it. You can paint your name on the side. Just leave it on the table. They're dead. It isn't as if they'd mind.\""
+      },
+      {
+       "t": "choice",
+       "title": "The telephone",
+       "text": "The book is heavier than it looks. It has a ribbon in it.",
+       "options": [
+        {
+         "label": "Hang up, and bring it home",
+         "flag": "log"
+        },
+        {
+         "label": "\"Say that again. The part about the line.\"",
+         "flag": "leftlog"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "You put it back on its hook. It rings again almost at once. It goes on ringing for quite a long time, politely, about every ten seconds, and nobody comes.",
+       "ifFlag": "log"
+      },
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "You go back, and put the book on the table, in the square with no dust. It fits exactly.\n\n\"Good,\" says Crane. \"Good. You see? Everybody has a number.\" He sounds so relieved. He sounds almost fond of you.",
+       "ifFlag": "leftlog"
+      },
+      {
+       "t": "flag",
+       "name": "answered"
+      },
+      {
+       "t": "goal",
+       "id": "leave"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "It isn't connected to anything. The wire's been cut for twenty years."
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "v",
+     "floor": "morning",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The west end of the passage",
+       "text": "You trip. There's a step.\n\nOn your ship there isn't one. People always feel that there ought to be, he said. He'd been told to forget the Morning Star, and he'd done as he was told, all of it, except for the step."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "floor": "morning",
+     "do": [
+      {
+       "t": "say",
+       "title": "The service lift",
+       "text": "The gate's open. There's a small brown suitcase in it, with a label, all ready to go up."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "morning",
+     "ifNot": "answered",
+     "do": [
+      {
+       "t": "say",
+       "title": "The hatch",
+       "text": "The boat's still there, with Pim's flask in it. You haven't got what you came for."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "H",
+     "floor": "morning",
+     "ifFlag": "answered",
+     "do": [
+      {
+       "t": "say",
+       "title": "The hatch",
+       "text": "You shut the hatch behind you as quietly as you can. It's a thing that you do in a house at night, when there are people asleep.\n\nAcross the way, all the windows of the Evening Star are lit, and there's somebody standing in every one."
+      },
+      {
+       "t": "say",
+       "title": "The boat deck",
+       "text": "Judge Orr is on the stairs with a blanket round her. \"There'll be a hearing,\" she says. \"I've written to them. I got past the comma.\"",
+       "ifFlag": "truth"
+      },
+      {
+       "t": "say",
+       "title": "Aldous Crane",
+       "text": "Mr. Crane goes home in a patrol boat, between two officers. One of them had an uncle on the Morning Star. It's a long way to Mercury, and nobody offers him a mint.",
+       "ifFlag": "truth",
+       "ifNot": "leftlog"
+      },
+      {
+       "t": "say",
+       "title": "The hijackers",
+       "text": "The ones who gave up are sitting in the promenade, in a row, with cups of tea. Somebody has given them the good cups. When you go by, they stand up.",
+       "ifValue": {
+        "mercy": "high"
+       }
+      },
+      {
+       "t": "end",
+       "title": "A quiet settlement",
+       "text": "You have the book, and nobody has heard the call. It turns out that a book can be bought. It isn't a small sum, and every family gets the same, and there's a line at the bottom that says that nobody did anything.\n\nThey sign. They're tired. Hester Vale signs last, and she keeps the pen.\n\nEverybody lives. You'd be surprised how quietly.",
+       "ifFlag": "log",
+       "ifNot": "truth"
+      },
+      {
+       "t": "end",
+       "title": "A quiet settlement",
+       "text": "Everybody has heard the call. But a call is only a voice, and there are people whose job it is to say that voices are sad, and prove nothing. Was there a log? they ask you, very kindly. Did you go and look?\n\nCrane pays. The line changes its name. In the spring somebody puts up a stone with the right number on it, and none of the names.\n\nEverybody lives. The Morning Star is still out there, with her lamps out.",
+       "ifFlag": "truth",
+       "ifNot": "across"
+      },
+      {
+       "t": "end",
+       "title": "A quiet settlement",
+       "text": "Everybody has heard the call. But a call is only a voice, and there are people whose job it is to say that voices are sad, and prove nothing. Was there a log? They ask you that very kindly.\n\nCrane pays. The line changes its name. In the spring somebody puts up a stone with the right number on it, and none of the names.\n\nEverybody lives. You think about the table, and the square with no dust.",
+       "ifFlag": "truth",
+       "ifNot": "log"
+      },
+      {
+       "t": "end",
+       "title": "Heroes",
+       "text": "They give you a medal. Aldous Crane pins it on himself, and there's a band.\n\nFOR COURAGE, it says, IN THE RECOVERY OF THE EVENING STAR. The hijackers were very dangerous people, says the paper, and nobody is sure what they wanted. The lamps are sold, with the rest of the lost property.\n\nIt's a very handsome medal. You keep a cloth next to it. You know exactly what it's for.",
+       "ifNot": "truth"
+      },
+      {
+       "t": "say",
+       "title": "Two hundred and fourteen lamps",
+       "text": "Nobody plans it. The woman with the key opens the first box, and then the cook's there, and Mott, and a lady in a great many diamonds. They take the boats across, back and forth, all night, and they put a lamp in every window that's left.\n\nThe hijackers hold the ladders. The guests hand things up. Judge Orr does the low ones."
+      },
+      {
+       "t": "say",
+       "title": "Mr. Lumen",
+       "text": "Mr. Lumen goes over in the last boat, by himself, and he's gone for some time.\n\nWhen he comes back, he stops in front of you, and gives you the small, exact bow. \"There was a step,\" he says. And then, in quite a different voice, a cat's, as far as you can tell: \"And I remember every one of them.\""
+      },
+      {
+       "t": "end",
+       "title": "The names are read",
+       "text": "It takes Hester Vale forty minutes. She reads them from the book, over Teller's radio, to every set from here to Mercury, and after each one she stops for as long as it takes to say please.\n\nThen the ones on the other list come up, one at a time, and stand where she's standing, and say what they did.\n\nIn the window behind her the Morning Star has her lamps on. There's a face in every one, if you know how to look.\n\nYou go down to the laundry. Pim's kept your place. She has found your suitcase, and she's ironed everything in it."
       }
      ]
     }

@@ -748,3 +748,14 @@ Change on 2026-12-25: how guns and blades are held and swung in first person, an
   A crew member without a model of their own type (a skin pack) still shows one plain sleeve.
 - In first person floors, defenses and duels, a bolt that comes near from ahead during the first three quarters of a swing of the arc saber flies back to who
   fired it (fpParry(), FPPARRY): one and a half times the damage it would have done. A longsword does not do this.
+
+Change on 2026-12-25: the rest of Nine Decks, and what it needed.
+- The story now runs from Deck One to the bridge, and on to a second ship: five acts, a sixth for the wreck, eleven floors and four endings. It is written in
+  tools/ninedecks.py, which draws the rooms and makes stories/nine-decks/story.json. Change that script and not the JSON: run it from port-titan, and then
+  "python3 tools/library.py stamp nine-decks". It stops if furniture stands in the open that belongs at a wall, or if a letter can't be reached.
+- "surrender" on a story: in first person, a badly hurt soldier may give up (roamYields(), roamYield()). They kneel with their hands on their heads and what
+  they held is on the floor (roamLay()). ROAM.yield and ROAM.meek say when and how often. Events "yield" and "struck", and "shot" for a person that the crew hits.
+- "dark" on a floor turns the lamps off while its conditions hold (isDark(), setDark()). The crew has a lamp, and enemies see half as far (ROAM.dim).
+- "tough" on a floor makes its enemies stronger. "adrift" puts a dead ship outside (shipAdrift()).
+- "begin" on an act can give items, potions and grenades. New views: salon, winter and wreck.
+- People with a "place" are as solid as their furniture in first person. Enemies no longer push against furniture when the player stands close behind it.

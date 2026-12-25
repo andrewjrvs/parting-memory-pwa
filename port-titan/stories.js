@@ -128,9 +128,9 @@ const readValues=raw=>withId(raw).filter(v=>ID.test(v.id)&&!BAD_IDS.includes(v.i
 // The level a number is in: the last one it has reached. Below them all counts as the first.
 const levelOf=(d,n)=>d.levels.reduce((a,l)=>n>=l.from?l:a,d.levels[0]).id;
 const wants=w=>(Array.isArray(w)?w:[w]).filter(x=>typeof x==='string');
-// How a crew that starts at this act arrives, as if it had played the acts before: flags that are on, global values, looks, credits and level.
+// How a crew that starts at this act arrives, as if it had played the acts before: flags that are on, global values, looks, credits, level, and what they carry.
 const readBegin=raw=>{const b=obj(raw)?raw:{},nums=o=>Object.fromEntries(Object.entries(obj(o)?o:{}).filter(([,v])=>typeof v==='number')),n=(v,d,hi)=>Math.max(d,Math.min(hi,Math.round(+v)||d));
-  return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20)};};
+  return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20),items:wants(b.items||[]).slice(0,40),potions:n(b.potions,0,99),grenades:n(b.grenades,0,99)};};
 // How many people a crew can have in this story, the captain included.
 const crewMax=st=>{const n=st&&st.maxCrew;return typeof n==='number'&&n>=1?Math.min(LIMITS.crew,Math.floor(n)):4;};
 // A floor's map and letters. named is the floor whose name goes in a message, since what "ships" holds for another ship has none of its own.

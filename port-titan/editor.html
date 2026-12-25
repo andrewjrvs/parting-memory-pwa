@@ -438,10 +438,10 @@ function stepFields(s){
 }
 function vEvent(){
   const w=E.when,steps=E.do||(E.do=[]),add={t:'say'};
-  const keyField=w==='start'||w==='fly'?null:w==='land'?fPick(E,'key','Which world',worlds()):w==='enter'?fPick(E,'key','Which floor',floorOpts()):w==='read'?fText(E,'key','Message id',{ph:'the id given in the message step'}):fPick(E,'key',w==='terminal'?'Which wall terminal':w==='bump'?'Which object or door':w==='step'?'Which marked tile':'Which enemies',letters(E.floor));
+  const keyField=['start','fly','yield','struck'].includes(w)?null:w==='land'?fPick(E,'key','Which world',worlds()):w==='enter'?fPick(E,'key','Which floor',floorOpts()):w==='read'?fText(E,'key','Message id',{ph:'the id given in the message step'}):fPick(E,'key',w==='terminal'?'Which wall terminal':w==='bump'?'Which object or door':w==='step'?'Which marked tile':w==='shot'?'Which people':'Which enemies',letters(E.floor));
   view.replaceChildren(
     sect('When',fPick(E,'when','This event runs when',Object.entries(D.TRIGGERS),{re:1}),
-      w==='bump'||w==='step'||w==='meet'||w==='win'||w==='terminal'?h('div',{class:'two'},fPick(E,'floor','On floor',[['','Any floor'],...floorOpts()],{re:1}),keyField):keyField,
+      w==='bump'||w==='step'||w==='meet'||w==='win'||w==='terminal'||w==='shot'?h('div',{class:'two'},fPick(E,'floor','On floor',[['','Any floor'],...floorOpts()],{re:1}),keyField):keyField,
       h('div',{class:'three'},fText(E,'ifFlag','Only if this flag is on',{ph:'for example: saved'}),fText(E,'ifNot','Only if this flag is off'),fPick(E,'ifGoal','Only while the goal is',[['','Any goal'],...C.goals.map(g=>[g.id,g.text||g.id])])),
       fLevels(E),fCrew(E),fBool(E,'once','Run only once',false),
       h('p',{class:'hint'},'Flags are names you make up. A choice turns one on, and later events and steps can depend on it. Enemies placed by an event answer to the letter of the tiles they were placed on.'),
@@ -485,7 +485,7 @@ function check(st){
       if(e.when==='land'){if(!wIds.includes(e.key))out.push(en+' points at a world that does not exist.');}
       else if(e.when==='enter'){if(!fIds.includes(e.key))out.push(en+' points at a floor that does not exist.');}
       else if(e.when==='read'){if(!e.key)out.push(en+' needs a message id.');}
-      else if(e.when!=='start'&&e.when!=='fly'&&!all[e.key])out.push(en+' points at the letter "'+(e.key||'')+'", which is not in any legend.');
+      else if(!['start','fly','yield','struck'].includes(e.when)&&!all[e.key])out.push(en+' points at the letter "'+(e.key||'')+'", which is not in any legend.');
       if(e.floor&&!fIds.includes(e.floor))out.push(en+' is limited to a floor that does not exist.');
       if(!(e.do||[]).length)out.push(en+' has no steps.');
       (e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);
