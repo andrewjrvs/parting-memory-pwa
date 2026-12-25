@@ -734,7 +734,7 @@ const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'r
 // Models of objects. Each file is packs/props/<kind>.gltf.json, standing on the ground at the middle of its tile with the front along +Z. An object keeps its
 // simple shape until its model has loaded, or for good if there is none. Those in PROP_TYPES are types of object and load with the game; the furniture that
 // placeSet() asks for with modelOr() is fetched the first time a floor has it.
-const PROP_TYPES=['crate','med','terminal'],PROP_AT={piano:[0,0,-.52]},PROP_MODEL={},propJobs={};let getProp=null;const wantProp=k=>loadWeapons().then(()=>getProp&&getProp(k)).catch(()=>{});
+const PROP_TYPES=['crate','med','terminal'],PROP_AT={piano:[0,0,-.52],controldesk:[0,0,-.87]},PROP_MODEL={},propJobs={};let getProp=null;const wantProp=k=>loadWeapons().then(()=>getProp&&getProp(k)).catch(()=>{});
 function loadWeapons(){
   return weaponsReady||(weaponsReady=(async()=>{try{await needGLTF();}catch(e){return;}
     const one=async(dir,file,into,name)=>{try{const key=dir+'-'+WEAPON_REV+'-'+file;let text=await modelStore.get(key),g=null;
@@ -1985,26 +1985,26 @@ function placeSet(g,place,name){
   else if(place==='helm'||place==='bow'){
     b(0x4a3626,0,.55,-1.72,4,1.1,.3);b(0x4a3626,0,3.2,-1.72,4,.6,.3);b(0xa87a4c,0,1.12,-1.62,4,.07,.16);b(0xa87a4c,0,2.88,-1.62,4,.07,.16);for(const x of[-1.93,0,1.93])b(0x6a4a34,x,2,-1.7,x?.16:.09,1.8,.2);
     add(g,G.box,lam(0x9fd0ff,{transparent:true,opacity:.09,depthWrite:false}),0,2,-1.72,3.9,1.75,.03);
-    b(0x2a2e38,0,.42,-1.12,3.9,.84,.95);const top=b(0x3a4150,0,.93,-1.1,3.9,.08,1.05);top.rotation.x=.24;
+    modelOr(g,'controldesk',simple(()=>{b(0x2a2e38,0,.42,-1.12,3.9,.84,.95);const top=b(0x3a4150,0,.93,-1.1,3.9,.08,1.05);top.rotation.x=.24;
     for(const[x,w,c]of[[-1.35,.8,0x1c5a78],[0,1.1,0x1c5a78],[1.35,.8,0x6a4312]]){const e=b(0x101218,x,1.3,-1.4,w+.1,.52,.06),f=b(c,x,1.3,-1.36,w,.42,.02,'bas');e.rotation.x=f.rotation.x=-.2;for(let i=0;i<4;i++){const l=b(c===0x1c5a78?0x7fe4ff:0xffc870,x-w*.1+(i%2)*.06,1.17+i*.085,-1.325+i*-.017,w*(.75-.13*((i*3+(x>0?1:0))%4)),.03,.01,'bas');l.rotation.x=-.2;}}
-    for(let i=0;i<22;i++){const r=i%2,x=-1.8+(i>>1)*.36,o=b([0xffb03a,0x5fe08a,0x4fe0ff,0xff5a3a,0xe8e0d0][(i*7)%5],x,r?.9:1.0,r?-.75:-1.08,.13,.06,.1,'bas');o.rotation.x=.24;}
+    for(let i=0;i<22;i++){const r=i%2,x=-1.8+(i>>1)*.36,o=b([0xffb03a,0x5fe08a,0x4fe0ff,0xff5a3a,0xe8e0d0][(i*7)%5],x,r?.9:1.0,r?-.75:-1.08,.13,.06,.1,'bas');o.rotation.x=.24;}}));
     const s=glow(0x5fc8ff,2.6,.22);s.position.set(0,1.35,-1.1);g.add(s);turners.push(()=>{s.material.opacity=.2+.05*Math.sin(time*2.3+g.id);});
-    if(place==='helm')for(const x of[-.95,.95]){y(0x6a7484,x,.25,.55,.1,.5);y(0x20283a,x,.04,.55,.42,.08);b(0x7a4a2c,x,.58,.55,.82,.18,.8);b(0x8a5834,x,1.2,.98,.8,1.15,.16);b(0x8a5834,x,1.92,1,.46,.3,.14);for(const i of[-.47,.47])b(0x3a4150,x+i,.86,.6,.1,.08,.6);
-      const k=y(0x3a4150,x,1.0,-.38,.04,.55);k.rotation.x=.5;b(0x20242e,x,1.24,-.26,.5,.07,.07);for(const i of[-.25,.25])b(0x20242e,x+i,1.3,-.26,.07,.2,.07);}
+    if(place==='helm')for(const x of[-.95,.95]){modelOr(g,'pilotseat',simple(()=>{y(0x6a7484,0,.25,0,.1,.5);y(0x20283a,0,.04,0,.42,.08);b(0x7a4a2c,0,.58,0,.82,.18,.8);b(0x8a5834,0,1.2,-.43,.8,1.15,.16);b(0x8a5834,0,1.92,-.45,.46,.3,.14);for(const i of[-.47,.47])b(0x3a4150,i,.86,-.05,.1,.08,.6);}),.95).position.set(x,0,.62);g.children[g.children.length-1].rotation.y=Math.PI-x*.12;
+      const k=y(0x5a5e66,x,1.08,-.4,.035,.36);k.rotation.x=.5;y(0x2a2624,x,.96,-.46,.09,.08);const c=y(0x2a2624,x,1.24,-.31,.03,.46);c.rotation.z=Math.PI/2;const m=y(0xa8673c,x,1.24,-.31,.075,.1);m.rotation.x=Math.PI/2;for(const i of[-.23,.23]){y(0x8a4a2c,x+i,1.3,-.31,.04,.2);y(0x2a2624,x+i,1.41,-.31,.03,.04);}}
   }
-  // What drives a small ship: a bright core in a cage of coils, lying on its side.
+  // What drives a small ship: a long engine lying on its side, with a light that runs along its coils.
   else if(place==='drive'){
-    b(0x2a2420,0,.12,-.1,3.7,.24,2.9);for(const x of[-1.25,1.25]){b(0x4a3830,x,.6,-.1,.34,.9,2.1);b(0xffc020,x,.3,1.02,.36,.12,.05);}
+    modelOr(g,'shipengine',simple(()=>{b(0x2a2420,0,.12,-.1,3.7,.24,2.9);for(const x of[-1.25,1.25]){b(0x4a3830,x,.6,-.1,.34,.9,2.1);b(0xffc020,x,.3,1.02,.36,.12,.05);}
     const lie=(c,x,r,w,k)=>{const o=y(c,x,1.65,-.1,r,w,k);o.rotation.z=Math.PI/2;return o;};
     for(const x of[-1.55,1.55]){lie(0x6a4a38,x,1.12,.42);lie(0xa87a4c,x*.86,1.2,.12);lie(0x3a4150,x*1.14,.7,.16);}
     for(const x of[-.78,-.26,.26,.78]){const t=new THREE.Mesh(new THREE.TorusGeometry(1.02,.12,8,24),pm(0xc87a3a));t.position.set(x,1.65,-.1);t.rotation.y=Math.PI/2;g.add(t);}
     for(let i=0;i<6;i++){const a=i*TAU/6+.5,o=lie(0x8a94a8,0,.055,2.7);o.position.y=1.65+Math.cos(a)*1.16;o.position.z=-.1+Math.sin(a)*1.16;}
-    const core=lam(0x8fe8ff,{transparent:true,opacity:.95,emissive:0x3aa8e0}),c=add(g,G.cyl,core,0,1.65,-.1,.5,2.5,.5);c.rotation.z=Math.PI/2;const s=glow(0x5fd0ff,5,.6);s.position.set(0,1.65,.3);g.add(s);
-    // a light that runs along the coils, over and over
-    const run=glow(0xe8fcff,1.9,.8);g.add(run);turners.push(()=>{const k=time*.9%1;run.position.set(-1.3+2.6*k,1.65,.75);run.material.opacity=.75*Math.sin(k*Math.PI);s.material.opacity=.5+.12*Math.sin(time*5);c.scale.x=c.scale.z=.48+.05*Math.sin(time*5);});
+    const core=lam(0x8fe8ff,{transparent:true,opacity:.95,emissive:0x3aa8e0}),c=add(g,G.cyl,core,0,1.65,-.1,.5,2.5,.5);c.rotation.z=Math.PI/2;
     for(const x of[-1.1,1.1]){y(0x8a94a8,x,3.05,-1.1,.13,.9);const o=y(0x8a94a8,x,2.65,-1.45,.13,.9);o.rotation.x=Math.PI/2;}
     b(0x2a2e38,0,.62,1.28,1.5,.8,.3);b(0xa87a4c,0,1.04,1.28,1.6,.06,.4);for(const x of[-.45,0,.45]){const d=y(0xe8e0d0,x,.72,1.44,.17,.03);d.rotation.x=Math.PI/2;const n=b(0xc02030,x+.03,.76,1.465,.025,.13,.01,'bas');n.rotation.z=-.5-x;}
-    for(let i=0;i<5;i++)b([0x5fe08a,0x5fe08a,0xffb03a,0x5fe08a,0x4fe0ff][i],-.5+i*.25,.42,1.44,.1,.06,.02,'bas');
+    for(let i=0;i<5;i++)b([0x5fe08a,0x5fe08a,0xffb03a,0x5fe08a,0x4fe0ff][i],-.5+i*.25,.42,1.44,.1,.06,.02,'bas');}));
+    const s=glow(0x5fd0ff,4.4,.4);s.position.set(0,1.5,.5);g.add(s);const run=glow(0xe8fcff,1.3,.8);g.add(run);
+    turners.push(()=>{const k=time*.9%1;run.position.set(-1.2+2.4*k,1.3,.75);run.material.opacity=.75*Math.sin(k*Math.PI);s.material.opacity=.45+.12*Math.sin(time*5);});
   }
   else if(place==='rocks'){for(let i=0;i<22;i++){const a=i*2.4,r=.3+(i%8)*.22,k=1.05-(i%4)*.13;const m=add(g,G.oct,pm([0x6a5242,0x57443a,0x7c6250][i%3]),Math.cos(a)*r*.9,.3+(1-r/2)*2.7*((i%5)/4),Math.sin(a)*r*.9,k,k*.85,k);m.rotation.set(i*1.3,i*.7,i);}for(const[x,r]of[[-.9,.5],[.7,-.65]]){const m=b(0x6a4a30,x,1.5,.8,.26,3.2,.26);m.rotation.z=r;}}
   else if(place==='light'){const top=clamp(+((map&&map.data||{}).height)||3.5,3.5,10);b(0xfff2c0,0,top-.08,0,.9,.1,.9,'bas');for(const[r,o]of[[1.9,.55],[1.2,.5]]){const d=disc(0xffeaa0,r,o);d.position.y=.05;g.add(d);}const e=new THREE.Mesh(new THREE.RingGeometry(1.72,1.86,32),bas(0xffe08a,{transparent:true,opacity:.8,depthWrite:false}));e.rotation.x=-Math.PI/2;e.position.y=.06;g.add(e);
@@ -2089,7 +2089,8 @@ function danceRig(root){
 const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','rocks','barrier','helm','bow','drive'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
-  g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.material&&!o.material.map&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}});
+  // whatever modelOr put there stays apart, since its simple shapes go when the model has loaded
+  const walk=o=>{if(o.userData.own)return;if(o.isMesh&&!o.isSkinnedMesh&&o.material&&!o.material.map&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}o.children.forEach(walk);};g.children.forEach(walk);
   const shapes=BAKED[key]||(BAKED[key]=[...by.values()].map(list=>{const P=[],Q=[];for(const o of list){const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld));P.push(...q.attributes.position.array);Q.push(...q.attributes.normal.array);}
     const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));return b;}));
   const mats=[...by.keys()];for(const o of gone)o.parent.remove(o);mats.forEach((m,i)=>g.add(new THREE.Mesh(shapes[i],m)));
@@ -2115,9 +2116,22 @@ function placeMesh(c,p){
       let off=dx*dx+dz*dz<36?turn(Math.atan2(dx,dz)-dir-c.rotation.y-rest):0;if(doing==='work')off=clamp(off,-.6,.6);g.rotation.y+=turn(rest+off-g.rotation.y)*Math.min(1,dt*4);});}});
   if(redo.length)c.userData.recast=()=>redo.forEach(f=>f());
 }
+// Furniture models leave the memory once neither this floor nor the one before has them. They come back from the browser's own store, without a download.
+let propsHere=new Set(),propsBefore=new Set(),floorOf=null;
+function freeProps(){
+  for(const k in PROP_MODEL){if(PROP_TYPES.includes(k)||propsHere.has(k)||propsBefore.has(k))continue;
+    PROP_MODEL[k].traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();const m=o.material;for(const t in m)if(m[t]&&m[t].isTexture)m[t].dispose();m.dispose();});delete PROP_MODEL[k];delete propJobs[k];}
+}
+// What shines on a model is drawn by the game: the candle flames of the banquet table, and what is on the screens of the control desk.
+const PROP_LIT={
+  galatable(h){for(const[x,y]of[[-.125,1.69],[0,1.75],[.125,1.69]])add(h,G.ball,pm(0xffc860,'bas'),x,y,0,.022,.05,.022);},
+  controldesk(h){for(const[x,yy,z,w,t,c,l]of[[-1.285,1.29,-.228,.72,.06,0x1c5a78,0x7fe4ff],[0,1.33,-.246,.8,0,0x1c5a78,0x7fe4ff],[1.285,1.29,-.228,.72,-.06,0x6a4312,0xffc870]]){
+    const s=new THREE.Group();s.position.set(x,yy,z-.87);s.rotation.set(-.29,t,0,'YXZ');h.add(s);add(s,G.box,pm(c,'bas'),0,0,0,w,.3,.01);
+    for(let i=0;i<4;i++)add(s,G.box,pm(l,'bas'),-w*.1+(i%2)*.05,-.1+i*.066,.01,w*(.75-.13*((i*3+(x>0?1:0))%4)),.022,.006);}}
+};
 // Shows an object's model, or draw() until it has loaded. The scale is optional.
 function modelOr(parent,kind,draw,sx=1,sy=sx,sz=sx){
-  const h=new THREE.Group();parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(kind==='galatable')for(const[x,y]of[[-.125,1.69],[0,1.75],[.125,1.69]])add(h,G.ball,pm(0xffc860,'bas'),x,y,0,.022,.05,.022);};
+  propsHere.add(kind);const h=new THREE.Group();h.userData.own=true;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}};
   if(PROP_MODEL[kind]){put();return h;}draw(h);wantProp(kind).then(()=>{if(PROP_MODEL[kind])put();});return h;
 }
 // The way an object on tile k faces: away from a wall and towards open floor, or else south.
@@ -2165,6 +2179,7 @@ function openEdges(W,H,open){
 }
 function buildWorld(){
   if(floorG){world.remove(floorG);floorG.traverse(o=>{if(o.isInstancedMesh)o.dispose();});markers.forEach(m=>m.clear());}
+  if(floorOf!==map){floorOf=map;propsBefore=propsHere;propsHere=new Set();}
   for(const g of floorShips){const i=shipHolders.indexOf(g);if(i>=0)shipHolders.splice(i,1);}floorShips=[];
   setView(viewNow());
   floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];shipTraffic();
@@ -2199,6 +2214,7 @@ function buildWorld(){
         const s=glow(0x4fe0ff,3,.45);s.position.set(0,1.8,.5);f.add(s);g.add(f);}
       p.mesh=g;g.position.set(x*CELL,0,z*CELL);floorG.add(g);continue;}
     p.mesh=propMesh(p);p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
+  freeProps();
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
 function doorFrames(){

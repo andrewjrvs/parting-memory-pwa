@@ -527,3 +527,10 @@ Change on 2026-12-25: a gala chair, a banquet table and a grand piano.
 - People sit where they always did, so a new chair needs its seat .66 above the ground and the front of its back about .2 behind the middle, and a new table a
   cloth 1.03 high and 2.04 across. PROP_AT holds the offset of a model that does not stand in the middle, so that the piano's keys reach the player.
 - The chair came out of Tripo turned, so its yaw is -143.5. glbprop.py can now make a table taller without stretching what stands on it (from:to).
+
+Change on 2026-12-25: a pilot seat, a control desk and a ship's engine, and unused furniture models are freed.
+- "helm", "bow" and "drive" in placeSet() use them, on Wren and in Europa's heat plant. The window, the yokes and the moving lights are still drawn by the game.
+- PROP_LIT draws what shines on a model: the text on the desk's screens, and the candle flames of the banquet table.
+- bake() leaves alone whatever modelOr() added, so a place in BAKE can also use models.
+- The seat came out of Tripo facing another way, so its yaw is 0. The desk was made lower and less deep than its original, to stay under the window.
+- freeProps() lets go of a furniture model that is neither on this floor nor on the one before. Crates, med stations and terminals always stay.
