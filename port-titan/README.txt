@@ -731,7 +731,7 @@ Fix on 2026-12-25: wrists in first person bent up to 99 degrees with a saber, sw
 
 Change on 2026-12-25: one first-person layout for touch, upright and on its side, and a full screen button.
 - The layout of a phone on its side is now the one for every touch screen (body.touch), with a short media query for portrait at its end. There the view,
-  menu and full screen buttons go under the map and the weapons, the potions go above the left stick, and --lift moves both sticks up. .lie shows with touch
+  menu and full screen buttons go under the map, the weapons go above the right stick and the potions above the left one, and --lift moves both sticks up. .lie shows with touch
   and .up with a mouse.
 - The box at the top left (#fpTop) shows only the goal. A tap opens it (.open) for the name of the deck, Auto lock, Auto fire and Zone. #fpTogB is gone. When
   defending a place and in duels, the health bar and the wave stay visible, because they change all the time.

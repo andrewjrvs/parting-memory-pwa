@@ -214,15 +214,17 @@ body.touch #fpArms{position:absolute;right:var(--r);bottom:var(--b);height:30px;
 body.touch #fpMe{left:var(--l);bottom:var(--b);width:var(--me);height:30px;padding:0 10px;display:flex;align-items:center;gap:9px;white-space:nowrap}body.touch #fpMe .hb{flex:1;order:1;margin:0}body.touch #fpMe span{order:2}body.touch #fpName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
 body.touch #fpBtns #fpPot{position:absolute;left:calc(var(--l) + var(--me) + 8px);bottom:var(--b);height:38px;min-height:38px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:15px}body.touch #fpPot[hidden]{display:none}body.touch #fpPot .lie{width:20px;height:20px;fill:#7dffa8}
 body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(--b) + var(--lift) + 38px)}
-/* Held upright: the three buttons go under the weapons and the map, and the potions above the left stick. */
+/* Held upright: the map goes in the corner with the three buttons under it, the weapons above the right stick, and the potions above the left one. */
 @media (orientation:portrait){
-body.touch.fps{--w:calc(100% - 192px - env(safe-area-inset-left) - env(safe-area-inset-right));--me:min(250px,100vw - 194px);--lift:28px}
-body.touch #fpTop>#fpPost{-webkit-line-clamp:4}
+body.touch.fps{--w:calc(100% - 112px - env(safe-area-inset-left) - env(safe-area-inset-right));--me:min(250px,100vw - 194px);--lift:28px}
+body.touch #fpTop.open{width:calc(var(--w) - 80px)}body.touch.roam #fpTop>#fpPost{-webkit-line-clamp:3}body.touch:not(.roam) #fpTop>#fpPost{-webkit-line-clamp:1}
+body.touch.fps #map{right:var(--r)}body.touch #fpBtns #fpSwap{top:auto;right:calc(var(--r) + 52px);bottom:calc(var(--b) + var(--lift) + 164px);width:64px}
 body.touch #fpBtns #fpLook,body.touch.fps #menuBtn,body.touch.fps.canfull #fsBtn{left:auto;top:calc(var(--t) + 88px);right:calc(var(--r) + 100px)}
 body.touch.fps #menuBtn{right:calc(var(--r) + 42px)}body.touch.fps.canfull #fsBtn{right:var(--r);width:36px}
 body.touch #fpBtns #fpPot{left:calc(var(--l) - 4px);bottom:calc(var(--b) + var(--lift) + 154px);width:52px;height:52px;padding:0;border-radius:50%;justify-content:center;gap:3px}
 body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overflow:ellipsis}
 }
+@media (orientation:portrait) and (max-height:700px){body.touch.fps{--lift:0px}}
 </style>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
