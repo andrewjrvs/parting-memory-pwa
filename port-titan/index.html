@@ -2225,7 +2225,10 @@ function bake(g,key){
   const mats=[...by.keys()];for(const o of gone)o.parent.remove(o);mats.forEach((m,i)=>g.add(new THREE.Mesh(shapes[i],m)));
 }
 function placeMesh(c,p){
-  const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
+  const set=new THREE.Group(),d=p.dir==null?2:p.dir&3,dir=facing(d);set.rotation.y=dir;c.add(set);
+  // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
+  const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
+  else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
   if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which

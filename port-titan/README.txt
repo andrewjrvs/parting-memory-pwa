@@ -227,7 +227,7 @@ Change on 2026-12-23: ports that look different, markets, and other ships.
 - viewPlates() in index.html draws the walls and the ground of each world. setView() puts them on, and VIEWS has the colours of the lamps.
 - Two new characters in a floor's grid: a comma is floor with a roof, a tilde has neither floor nor wall and shows the view past a railing (openEdges()).
   A letter gets a roof if the floor beside it has one, unless its place is in TALL in data.js. WALLED lists the places that need a wall behind them.
-- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners.
+- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners. A rail stands behind its place, so its dir points away from the view. Next to an open edge (~) the edge's own railing takes its place.
 - The shop step opens the shop with its own title and stock. Prices are the game's own.
 - A goto step can say at: a letter on the new floor. The crew arrives beside it (standBy()).
 - shipTraffic() moors two ships outside the walls and flies others past, on every floor of a story unless it has "traffic": false. A ship in a legend
