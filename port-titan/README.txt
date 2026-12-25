@@ -534,3 +534,10 @@ Change on 2026-12-25: models that are no longer needed leave the memory.
 - A model comes back from the browser's own store in about a tenth of a second, without a download. One that the browser could not store (modelStore.has) is never let go.
 - placeNo counts the places. A model loaded or drawn some new way must go through needChar(), buildModel() or wantShip(), which note when it was last used.
 - dropFloor() also stops the animations of the people on the old floor, which used to run on unseen, and clears their figures out of the visited map.
+
+Change on 2026-12-25: a pilot seat, a control desk and a ship's engine, and unused furniture models are freed.
+- "helm", "bow" and "drive" in placeSet() use them, on Wren and in Europa's heat plant. The window, the yokes and the moving lights are still drawn by the game.
+- PROP_LIT draws what shines on a model: the text on the desk's screens, and the candle flames of the banquet table.
+- bake() leaves alone whatever modelOr() added, so a place in BAKE can also use models.
+- The seat came out of Tripo facing another way, so its yaw is 0. The desk was made lower and less deep than its original, to stay under the window.
+- freeProps() lets go of a furniture model that is neither on this floor nor on the one before. Crates, med stations and terminals always stay.
