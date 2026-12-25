@@ -433,7 +433,7 @@ Change on 2026-12-24: harder missiles and clearer friends in the blockade.
 - Help that runs when a part ends goes on into the next one. A call that would be wasted (a whole hull, or nothing in sight) is not used up.
 
 Change on 2026-12-24: Mia, one Terran woman in five outfits, for any story.
-- packs/terrans has mia-gown-f, mia-brotherhood-f, mia-yoga-f, mia-jumpsuit-f and mia-judge-f, figures 10 to 14. No story uses her yet, Brotherhood included.
+- packs/terrans has mia-gown-f, mia-brotherhood-f, mia-yoga-f, mia-jumpsuit-f and mia-judge-f, figures 10 to 14. In Brotherhood she sits alone at a table at the Vane gala.
   She is in no other pack: ensurePack() draws the Terran model whatever origin and gender a character with these figures has.
 - A story changes her clothes by giving her several characters, one for each figure. She is 28, with brown eyes and dirty blonde hair, down with the gown and in a bun
   otherwise.
@@ -452,6 +452,21 @@ Change on 2026-12-25: small phones.
 - The last styles in index.html, under "Small phones", are for screens narrower than 420, 375 and 341 pixels. Keep them after the other styles.
 - A grid column of 1fr grows to fit its widest word and pushes the box off the screen. Use minmax(0,1fr) in forms and lists.
 - .screen.mid is centred "safe", so the top of a page that is taller than the screen can still be reached.
+
+Change on 2026-12-24: Mia's secret mission, and a second ship for the crew.
+- The Kestrel is part of the game, for any story, as Mia is. The step "ship" gives her to the crew. CRAFT in data.js holds the ships the crew can fly and what each is good for:
+  hull, guns, armor, aim, handy and mend. myShip in index.html is the one they fly, setCraft() changes it, and saves keep it. A new game starts with the Wren.
+- Stories go on saying "the Wren": named() puts the name of the crew's ship in its place wherever text is shown. If a line only fits one ship, give it a condition.
+- tools/kestrel.py builds her model from curves and paints her, with no model file to start from. Her five pictures in packs/blockade are drawn from above, like the Wren's.
+  In the blockade shooter she has her own hull, and her shots are worth CRAFT's guns.
+- To add another ship: a line in CRAFT, <id>.gltf.json in packs/ships, and <id>0 to <id>4.webp in packs/blockade, named in load() there too.
+- "danger" on a floor, 1 to 12, makes its enemies tougher: each step is a fifth more health and a point more damage, for more experience. Every fight won on such a floor saves the game.
+- "tasks" on a floor, a list of {text, and any conditions}, stand in for the act's goal while the crew is there. A side mission needs no goal of its own.
+- New place: gems. A colour in the object's name (violet, green, blue, red) colours the stones.
+- In Brotherhood, Act 2, Mia sends the crew to Loki Deep on Io, three floors: loki1, loki2 and loki3. The flags are miaJob, gemA to gemC and hasKestrel.
+  In 25 trial runs without potions or grenades, a well armed crew of level 8 or 9 won the last fight 16 times.
+- People at a dressed table (banquet) sit back in their chairs with their hands on the cloth: "dine" in DO, index.html. In a gown whose skirt goes all the way round (cloth: closed),
+  the skirt bones carry the legs and shoes too, so a seated woman's skirt goes with her thighs and shins (sit and settle in clothRig) instead of being worked out as cloth.
 
 Change on 2026-12-25: a crew starts with its captain, and people are made step by step.
 - A new crew is one person, the captain, and more can join up to the story's limit. The limit is 4 with the captain, or "maxCrew" in the story, from 1 to
