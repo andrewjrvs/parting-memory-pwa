@@ -619,3 +619,11 @@ Change on 2026-12-25: a beach, and mini-games that a story brings with it.
 - tools/beach.py writes the story "A Day at Halcyon Beach", five coves with all 90 swimsuit figures. Its poses are in tools/beach_moves.py, and its mini-game is tools/beach/volleyball.js:
   two against two in first person. LEVEL there is how good the others are. The player wears the swimsuit of their look, runs by Agility, hits by Might and is more exact by Aim.
 - Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.
+
+Change on 2026-12-25: the overhead map circles where to go next.
+- waypoints.js is new. A story says its goal only in words, so find() works the place out from the act's events: which one moves the story past this goal, and what has to
+  happen before it can run (a flag, a value, an unlocked door, another floor, a flight). It circles the first thing on that way. Stories need nothing extra, and old saves work.
+- The circle shows even where the crew has not been yet. If the place is on another floor, it is round the way there; in open space, round the worlds to land on.
+  Several circles mean that any of them will do. A floor's "tasks" come before the goal: the place is then where the flag in "ifNot" gets turned on.
+- An event with "goal", "chapter" or "end" is what counts as moving on. A goal that no event leads away from gets no circle.
+- spots() in index.html says what is on the floor now, and circle() draws. The test for a new story: play it by going only where the circles are.
