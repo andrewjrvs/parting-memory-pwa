@@ -465,3 +465,5 @@ Change on 2026-12-24: Mia's secret mission, and a second ship for the crew.
 - New place: gems. A colour in the object's name (violet, green, blue, red) colours the stones.
 - In Brotherhood, Act 2, Mia sends the crew to Loki Deep on Io, three floors: loki1, loki2 and loki3. The flags are miaJob, gemA to gemC and hasKestrel.
   In 25 trial runs without potions or grenades, a well armed crew of level 8 or 9 won the last fight 16 times.
+- People at a dressed table (banquet) sit back in their chairs with their hands on the cloth: "dine" in DO, index.html. In a gown whose skirt goes all the way round (cloth: closed),
+  the skirt bones carry the legs and shoes too, so a seated woman's skirt goes with her thighs and shins (sit and settle in clothRig) instead of being worked out as cloth.
