@@ -404,7 +404,7 @@ Change on 2026-12-24: new touch controls and more weapons in the first person de
 - GUNS has the sword, twin knives, twin pistols and machine gun too. heavy is the harder blow after a longer hold, or with the right mouse button. auto keeps firing
   while the thumb is down. A pair is drawn once in each hand, and fpRest() says how each weapon is held.
 - A grenade has its own button: holding it draws the path and where it lands (fpArcStep), and letting go throws it.
-- "lend" can list several weapons. With three or more, Swap opens a list to pick from.
+- "lend" can list several weapons, which are picked on the weapon wheel (fpRing).
 
 Change on 2026-12-24: running a blockade, an arcade shooter.
 - The step "blockade" opens blockade.js over the page: seven short parts, drawn on a 2D canvas, the last against a warship called "title". runBlockade() in
@@ -698,3 +698,8 @@ Change on 2026-12-25: a machine gun no longer fires while the player only looks 
 Change on 2026-12-25: Nine Decks is for one person.
 - "maxCrew": 1 in its story.json. A saved crew with more people than a story takes is asked about on its card (pickTeam() in index.html): who goes, or which
   ones when the story takes several. The saved crew is not changed.
+
+Change on 2026-12-25: a weapon wheel in first person.
+- Holding Weapons opens fpRing round the thumb: slide towards a weapon and let go. A tap leaves it open to tap one, and with two weapons takes the other.
+  With a mouse, holding Q opens it in the middle of the screen. The fight goes on meanwhile.
+- open() uses the part of the ring that fits on the screen, and a wider ring when there are many weapons, so where a weapon is shown is where the thumb goes.
