@@ -650,3 +650,9 @@ Change on 2026-12-25: a medkit.
 - Holo programs can return {do: 'heal', target: ally}, and the default program does when an ally close by is under half health. Holos made before keep their old program.
 - swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
 - The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.
+
+Change on 2026-12-25: Old Marrow and Grandmother Brandt have models of their own in Brotherhood.
+- Both were made in Tripo from text and rigged there with its mixamo skeleton. They borrow the shared clips. "models" in story.json sets how tall they stand:
+  1.85 for Old Marrow and 1.45 for Grandmother Brandt, who is small for a Jovian. The other Martians and Jovians are as they were.
+- Steps: tools/tripo_unpack.mjs, tools/turn.py, tools/simplify.mjs with 26000, tools/glbpack.py -size 2048, then tools/story_model.mjs.
+- tools/library.py stamp now also reads the story's models, pictures and mini-games again, so a new one only has to be in its folder and named in story.json.

@@ -2,7 +2,7 @@
 
     python3 tools/library.py add STORY.zip      adds the story, or replaces the version that is there
     python3 tools/library.py remove ID          takes it out
-    python3 tools/library.py stamp ID           after changing its story.json here: gives it a new version
+    python3 tools/library.py stamp ID           after changing its story.json, models or pictures here: gives it a new version
     python3 tools/library.py list               shows what is there
 
 It writes stories/library.json, which the game reads, and stories/<id>/ with the story, its models and its pictures.
@@ -67,6 +67,13 @@ def stamp(sid, stories):
         sys.exit(f'The library has no story with the id {sid}.')
     text = (SHELF / sid / 'story.json').read_bytes()
     story = json.loads(text.decode('utf-8-sig'))
+    entry['models'] = []
+    for m in (story.get('models') or []) + (story.get('pictures') or []) + (story.get('minigames') or []):
+        file = SHELF / sid / (m['file'] + '.json')
+        if not file.exists():
+            sys.exit(f'The story names {m["file"]}, but {file.name} is not in its folder.')
+        data = file.read_bytes()
+        entry['models'].append({'file': m['file'], 'key': key(base64.b64decode(json.loads(data)['glb'])), 'bytes': len(data)})
     entry.update(title=story.get('title') or 'Untitled story', blurb=story.get('blurb') or '', bytes=len(text),
                  version=key(','.join([key(text)] + sorted({m['key'] for m in entry['models']})).encode()))
     print(f'{entry["title"]}: version {entry["version"][:8]}')

@@ -143,6 +143,20 @@
    "file": "models/scientist.glb",
    "height": 1.8,
    "gender": "f"
+  },
+  {
+   "id": "old-marrow",
+   "name": "Old Marrow",
+   "file": "models/old-marrow.glb",
+   "height": 1.85,
+   "gender": "m"
+  },
+  {
+   "id": "grandmother-brandt",
+   "name": "Grandmother Brandt",
+   "file": "models/grandmother-brandt.glb",
+   "height": 1.45,
+   "gender": "f"
   }
  ],
  "characters": [
@@ -392,6 +406,7 @@
    "race": "martian",
    "gender": "m",
    "figure": 2,
+   "model": "old-marrow",
    "combat": {
     "weapon": "fists",
     "health": 44,
@@ -418,7 +433,8 @@
    "name": "Grandmother Brandt",
    "race": "jovian",
    "gender": "f",
-   "figure": 3
+   "figure": 3,
+   "model": "grandmother-brandt"
   },
   {
    "id": "gatekeeper",
