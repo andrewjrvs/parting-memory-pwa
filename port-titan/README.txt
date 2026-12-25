@@ -626,3 +626,6 @@ Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
 - A canvas that is shown or drawn itself is painted again on its "contextrestored" event: the small map, and painted() in blockade.js.
 - To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
 - PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
+
+- Fixed: people who lie down in a story animation floated when they had long hair, a bun or a ring around the head, because those counted as what the body rests on. solid() in
+  rigOf() (moves.js) now lets the head count as far as a skull reaches, and an arm as far as an arm is thick.
