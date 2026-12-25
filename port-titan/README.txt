@@ -513,3 +513,10 @@ Change on 2026-12-25: objects can have models, starting with the supply crate, t
 - propFacing() turns these objects away from the wall behind them and towards open floor.
 - To add one: node tools/foe_prep.mjs in.glb p.glb 5000 0, then python3 tools/glbprop.py p.glb packs/props/<type>.gltf.json width height depth yaw.
   Made in Tripo, whose fronts were along +X, so the yaw is -90. The crate has 3452 triangles, since a floor can hold sixty of them, and the others 5000.
+
+Change on 2026-12-25: a gala chair, a banquet table and a grand piano.
+- These three are fetched the first time a floor has them, not with the game. In placeSet(), simple(draw) turns the shapes a place was drawn with into the stand-in
+  for its model, and galaChair() is one chair, at the tables and at the piano.
+- People sit where they always did, so a new chair needs its seat .66 above the ground and the front of its back about .2 behind the middle, and a new table a
+  cloth 1.03 high and 2.04 across. PROP_AT holds the offset of a model that does not stand in the middle, so that the piano's keys reach the player.
+- The chair came out of Tripo turned, so its yaw is -143.5. glbprop.py can now make a table taller without stretching what stands on it (from:to).
