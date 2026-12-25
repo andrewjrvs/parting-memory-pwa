@@ -1,11 +1,12 @@
 """Writes the story "A Day at Halcyon Beach": python3 tools/beach.py OUT.zip
 Five beaches, one for each look, with all 90 swimsuit figures (figures 16 to 20 of nine origins, women and men), and a volleyball court on each.
-The poses and the volleyball moves are in beach_moves.py beside this file."""
+The poses and the volleyball moves are in beach_moves.py beside this file, and the match itself is the mini-game beach/volleyball.js."""
 import json, sys, zipfile
 from pathlib import Path
 
 import beach_moves
 
+GAME = 'minigames/volleyball.js'  # its place in the zip
 ORIGINS = ['mercurian', 'venusian', 'terran', 'martian', 'jovian', 'saturnian', 'uranian', 'neptunian', 'holo']
 BEACHES = [
     ('driftwood', 'Driftwood Cove', 16, 1, 'The first cove of Halcyon Beach. Nobody is in a hurry.'),
@@ -91,7 +92,7 @@ def events(i):
     won = 'won-' + fid
     join = lambda text: [{'t': 'choice', 'title': name + ' volleyball', 'text': text, 'options': [{'label': 'Join the game', 'flag': 'join'}, {'label': 'Keep watching', 'flag': 'watch'}]},
                          {'t': 'flag', 'name': 'watch', 'value': False},
-                         {'t': 'volley', 'ifFlag': 'join', 'at': 'V', 'title': name + ' volleyball', 'points': 7, 'level': level, 'reward': 20 * level + 10, 'flag': won,
+                         {'t': 'minigame', 'game': 'volleyball', 'ifFlag': 'join', 'at': 'V', 'title': name + ' volleyball', 'settings': f'points=7, level={level}', 'reward': 20 * level + 10, 'flag': won,
                           'text': 'First to seven, two points clear. ' + a + ' is your partner, against ' + b + ' and ' + c + '.'},
                          {'t': 'flag', 'name': 'join', 'value': False}]
     text = d + ' waves {you all|you} over. "I need a rest. Somebody take my place!"\n\n' + ['They play for fun here.', 'They play for fun here, and they keep a table of the results.', 'They play well, and they talk about angles.', 'They play well, and nobody calls for the ball.', 'They play to win.'][i]
@@ -108,6 +109,7 @@ def story():
     for i in range(5):
         ev += events(i)
     return {'kind': 'story', 'id': 'halcyon-beach', 'title': 'A Day at Halcyon Beach', 'blurb': 'A day off on Earth: five coves, 90 people in their swimsuits, and a volleyball court on every beach where you can play in first person.', **moves,
+            'minigames': [{'id': 'volleyball', 'name': 'Beach volleyball', 'file': GAME}],
             'chapters': [{'id': 'beach', 'title': 'A day off', 'start': {'floor': 'driftwood'}, 'goals': [{'id': 'play', 'text': 'Enjoy the day. Join a volleyball game on any beach'}], 'goal': 'play', 'bodies': [], 'floors': [floor(i) for i in range(5)], 'events': ev}]}
 
 
@@ -117,4 +119,5 @@ if __name__ == '__main__':
     assert len(ppl) == len(set(ppl)) == 90, len(set(ppl))
     with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('story.json', json.dumps(s, ensure_ascii=False, indent=1))
+        z.write(Path(__file__).parent / 'beach' / 'volleyball.js', GAME)
     print('90 people on five beaches,', Path(sys.argv[1]).stat().st_size, 'bytes')

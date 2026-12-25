@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Port Titan</title>
 <meta name="claude:search" content="Port Titan is a science fiction party role-playing game for phones, in the style of a classic Gold Box dungeon crawler. You roll a crew of four from the peoples of the eight planets, explore in first-person 3D, fight turn-based battles on a grid, and fly your ship around a solar system map. Stories are built from acts, floors and events, and a separate story editor page lets you write your own. Stories can also be added from a zip with their own character models. Games, crews and stories are saved in the browser.">
@@ -30,6 +31,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 <style>
 #hud{position:fixed;inset:0;z-index:3;pointer-events:none;display:none}
+/* a story's mini-game (minigames.js): the frame, and what the page around it shows on top */
+#mini{position:fixed;inset:0;z-index:3;background:#02030a}
+#mini iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#mini.wait{z-index:5}#mini.wait iframe{opacity:0}
+#miniWait{display:none;position:absolute;left:24px;right:24px;top:45%;text-align:center;font:600 18px var(--display)}
+#mini.wait #miniWait{display:block}
+#miniLeave{position:absolute;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:40px;height:40px;padding:0;border-radius:4px;border:1px solid var(--line);background:var(--panel)}
+#miniLeave svg{display:block;width:18px;height:18px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+body.game.minigame #hud{display:none}
+#kitUI{position:absolute;inset:0}
+body.kit #top,body.kit #bottom,body.kit #labels{display:none}
 body.game #hud{display:block}
 #top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #info{font-size:14px;line-height:1.3;padding:6px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--line);max-width:min(64vw,320px)}
@@ -164,6 +176,7 @@ body.touch #fpTog{display:grid}
 body.touch #fpBtns kbd{display:none}
 @media (orientation:landscape) and (max-height:560px){#fpKit{grid-template-columns:auto auto;align-items:end}#fpArms{grid-column:2;grid-row:1}#fpBtns,#fpList{grid-column:1;grid-row:2}#fpAim{grid-column:2;grid-row:2}#fpStick{bottom:calc(78px + env(safe-area-inset-bottom))}body.fps #map{width:88px;height:88px}}
 </style>
+<div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
   <div id="top">
     <div id="info"><b id="infoA">Port Titan</b><span id="infoB"></span><span id="infoC"></span><span id="infoD" hidden></span></div>
@@ -569,7 +582,8 @@ body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBt
 <script src="moves.js"></script>
 <script src="stories.js"></script>
 <script src="blockade.js"></script>
-<script src="volley.js"></script>
+<script src="minigames.js"></script>
+<script src="beachball.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -2130,7 +2144,7 @@ function placeSet(g,place,name){
   else if(place==='parasol'){const c=[[0xe04a3a,0xfff4e0],[0x2f86c8,0xfff4e0],[0xf0a828,0xfff4e0]][g.id%3];y(0xf0e8d8,0,1.45,-.5,.045,2.9);for(let i=0;i<8;i++){const o=new THREE.Mesh(new THREE.ConeGeometry(1.95,.62,3,1,true,i*TAU/8,TAU/8),pm(c[i%2]));o.material.side=THREE.DoubleSide;o.position.set(0,2.95,-.5);g.add(o);}add(g,G.ball,pm(c[0]),0,3.28,-.5,.07);
     for(const x of[-.95,.95]){b(c[0],x,.6,.1,.72,.06,.72);const o=b(c[0],x,1.02,-.4,.72,.9,.05);o.rotation.x=-.28;for(const s of[-.36,.36]){b(0xc89a5a,x+s,.3,.4,.05,.62,.05);b(0xc89a5a,x+s,.55,-.42,.05,1.1,.05).rotation.x=-.24;b(0xc89a5a,x+s,.86,.02,.07,.04,.8);}}
     b(0x3a86b8,0,.2,.1,.46,.4,.34);b(0xf4f8ff,0,.42,.1,.48,.06,.36);y(0xf4a030,.08,.56,.1,.05,.22);}
-  else if(place==='beachvolley')VOLLEY.court(g);
+  else if(place==='beachvolley')BEACHBALL.court(g);
   else if(place==='courtside');// sand that belongs to the court: nobody walks on it
   else if(place==='palm'){let px=0;for(let i=0;i<7;i++){const o=y(i%2?0x9a7448:0x8a663e,px,.35+i*.68,0,.2-i*.012,.74);o.rotation.z=-.05-i*.025;px+=.05+i*.03;}for(let i=0;i<9;i++){const a=i*TAU/9,f=new THREE.Group();f.position.set(px,4.95,0);f.rotation.y=a;g.add(f);for(let k=0;k<4;k++){const o=add(f,G.box,pm([0x3f8a3a,0x57a044][(i+k)%2]),.4+k*.6-k*k*.05,.16-k*k*.13,0,.86,.04,.66-k*.13);o.rotation.z=-.06-k*.24;}}for(let i=0;i<3;i++)add(g,G.ball,pm(0x6a4a2a),px+Math.cos(i*2.1)*.22,4.72,Math.sin(i*2.1)*.22,.15);}
   else if(place==='surfboards'){for(let i=0;i<4;i++){const c=[0xf4d040,0x3fb0c8,0xe8603a,0xf4f0e4][i],o=add(g,G.ball,pm(c),-1.2+i*.8,1.35,-.35,.3,1.35,.05);o.rotation.x=-.12;const s=b([0xe8603a,0xf4f0e4,0xf4f0e4,0x2f6fb8][i],-1.2+i*.8,1.35,-.3,.05,2.2,.02);s.rotation.x=-.12;}b(0x9a7448,0,1.1,-.5,3.5,.09,.09);for(const x of[-1.7,1.7])b(0x9a7448,x,.75,-.5,.1,1.5,.1);}
@@ -2212,7 +2226,7 @@ function bake(g,key){
 }
 function placeMesh(c,p){
   const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
-  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person')return;
+  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
@@ -2220,8 +2234,8 @@ function placeMesh(c,p){
     turners.push(()=>{for(let i=0;i<crowd.length;i++){const g=crowd[i],n=c.id*3+(i>>1)*5,t=time+100+(c.id%7)*BEAT*3+(c.id%3)*.05,p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2,.85+(n%4)*.12);}});}
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
-  if(p.place==='beachvolley'){p.court=set;turners.push(VOLLEY.rally(set,crowd,()=>!!set.userData.off));}
-  turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=!!set.userData.off||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
+  if(p.place==='beachvolley')turners.push(BEACHBALL.rally(set,crowd));
+  turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
     const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true});
@@ -2731,7 +2745,7 @@ async function runSteps(steps){
     else if(s.t==='shipfight'){const i=ENEMIES.findIndex(e=>e.ship===s.ship);if(!await shipFight(i<0?0:i,{title:s.title,mend:s.mend}))return;}
     else if(s.t==='ship'){if(PT_DATA.CRAFT[s.id]){setCraft(s.id);drawParty();if(!s.quiet){sfx.win();toast('The '+craft().name+' is yours','Hull '+ship.max+(craft().guns>1?', and guns that hit '+craft().guns+' times as hard':''),4200);}}else toast('Story error','There is no ship called '+s.id);}
     else if(s.t==='blockade')await runBlockade(s);
-    else if(s.t==='volley')await runVolley(s);
+    else if(s.t==='minigame')await runMinigame(s);
     else if(s.t==='defend'){await defend(s);if(state==='title')return;}
     else if(s.t==='duel'){if(!await fpDuel(s)||state==='title')return;}
     else if(s.t==='give'){const l={potions:s.potions|0,grenades:s.grenades|0,credits:s.credits|0,items:(s.items||[]).filter(i=>WEAPONS[i]||ARMORS[i])};
@@ -3451,31 +3465,40 @@ async function runBlockade(s){
   toast(end.won?'The blockade is broken':'You slipped past','+'+cr+' credits in salvage'+(up?'. Level '+plevel+': everyone gets '+PTS.RULES.per+' skill points':''),3000);await wait(.8);
 }
 
-/* ---------- beach volleyball ----------
-   The story step "volley" is a match of two against two in first person, on the court that is the place "beachvolley" (volley.js). Whoever plays wears the
-   swimsuit of their look, runs by Agility, hits harder by Might and is more exact by Aim. Losing costs nothing. "flag" is turned on by a win. */
-const SWIM={0:15,1:16,2:17,14:18,3:19};
-async function runVolley(s){
-  const p=[...map.props.values()].find(o=>o.place==='beachvolley'&&(!s.at||o.letter===s.at));
-  if(!p||!p.court||p.type!=='person'||p.with.length<2){toast('Story error','A volleyball game needs a court on this floor with three people or more on it');return;}
-  if(autoPlay){if(s.flag)run.flags[s.flag]=true;return;}
-  const side=n=>who=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true,called:who.name||(castOf(who.who)||{}).called||n}),cast=[p,...p.with].map((w,i)=>side(['Your partner','Left','Right','Four'][i])(w));
-  let i=0;if(party.length>1)i=await say(s.title||'Beach volleyball',paras(s.text).concat('Who plays?'),party.map(h=>({label:h.name,note:RACES[h.race].label+', agility '+h.st.agi+', might '+h.st.mig+', aim '+h.st.aim})));
-  else if(s.text)await say(s.title||'Beach volleyball',paras(s.text),['Play']);
-  const h=party[i],me=ownModel(h)?Object.assign({},h,{unarmed:true,calm:true}):{race:h.race,gender:h.gender,look:SWIM[h.look]==null?15:SWIM[h.look],unarmed:true,calm:true},n=k=>clamp((h.st[k]-6)/12,0,1),fl=run.loc.id,at={x:pos.x,z:pos.z,dir:pos.dir};
-  busy=true;initAudio();await fade(true);await Promise.race([Promise.all([me,...cast.slice(0,3)].map(w=>needChar(w,true)).filter(Boolean)),wait(20)]);
-  const set=p.court,root=new THREE.Group();set.userData.off=true;root.position.copy(p.mesh.position);root.rotation.y=set.rotation.y;floorG.add(root);state='volley';$('labels').textContent='';$('hint').textContent='';
-  let won=false;
-  for(;;){
-    const done=VOLLEY.play({root,me,mate:cast[0],foes:[cast[1],cast[2]],names:[h.name,cast[0].called,cast[1].called,cast[2].called],points:clamp(s.points|0||7,3,21),level:clamp((s.level|0||1)-1,0,2),speed:4.6+n('agi')*1.8,power:n('mig'),touch:n('aim'),moves:s.moves});
-    await fade(false);const end=await done;won=end.won;await wait(.4);
-    const again=await say(won?'You win '+end.us+' to '+end.them:'They win '+end.them+' to '+end.us,[won?'High fives all round.':'They shake hands over the net.'],['Play again','Back to the beach']);await fade(true);VOLLEY.close();if(won&&s.flag)run.flags[s.flag]=true;
-    const paid='volley-paid-'+fl;if(won&&s.reward>0&&!run.flags[paid]){run.flags[paid]=true;credits+=s.reward|0;toast('+'+(s.reward|0)+' credits',"The winners' pot",2200);}
-    if(again)break;
-  }
-  floorG.remove(root);set.userData.off=false;state='explore';Object.assign(pos,{x:at.x,z:at.z,dir:at.dir,px:at.x*CELL,pz:at.z*CELL,yaw:-at.dir*Math.PI/2});reveal();drawParty();await fade(false);
+/* ---------- a story's own mini-games ----------
+   The story step "minigame" plays one of story.minigames, a script that came with the story. It runs in a box of its own: minigames.js says why and how.
+   This page chooses who plays, asks about another game, turns on "flag" and pays "reward" for a win. Losing costs nothing. */
+const standIn=(who,called)=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true,called:who.name||(castOf(who.who)||{}).called||called||''});
+async function minigameFile(kind,name){
+  if(kind==='file'){const r=await fetch(name);return r.ok?r.arrayBuffer():null;}
+  // the downloaded models that this browser keeps, and the models of the story itself
+  if(kind==='kept')return /^[\w.-]+\.json$/.test(name)?modelStore.get(name):null;
+  if(kind==='model'&&(STORY.models||[]).some(m=>m.key===name))return TALES.files.get(name)||((await DB.get('packs',PTF.FILE+name))||{}).data||null;
+  return null;
 }
-
+async function runMinigame(s){
+  const g=(STORY.minigames||[]).find(m=>m&&m.id===s.game),title=s.title||(g&&g.name)||'Mini-game',at=s.at?[...map.props].find(([,o])=>o.letter===s.at):null;
+  if(!g||!PTF.KEY.test(g.key||'')){toast('Story error','There is no mini-game called '+(s.game||''));return;}
+  if(s.at&&!at){toast('Story error','The mini-game needs something lettered '+s.at+' on this floor');return;}
+  if(state!=='explore'||!run.loc||run.loc.type!=='floor')return;if(autoPlay){if(s.flag)run.flags[s.flag]=true;return;}
+  let code;try{code=new TextDecoder('utf-8',{fatal:true}).decode(TALES.files.get(g.key)||(await DB.get('packs',PTF.FILE+g.key)).data);}catch(e){toast(title,'The file for this mini-game is not in this browser',3200);return;}
+  let i=0;if(party.length>1)i=await say(title,paras(s.text).concat('Who plays?'),party.map(h=>({label:h.name,note:RACES[h.race].label+', agility '+h.st.agi+', might '+h.st.mig+', aim '+h.st.aim})));
+  else if(s.text)await say(title,paras(s.text),['Play']);
+  // The frame is told about whoever plays and how far this story is, and draws only the few people nearest to the place, to save memory on a phone.
+  const h=party[i],W=map.W,k0=at?at[0]:kk(pos.x,pos.z),far=k=>Math.hypot(k%W-k0%W,(k/W|0)-(k0/W|0)),near=[];let n=0;for(const[k,o]of[...map.props].filter(([k,o])=>o.type==='person'&&k!==k0).sort((a,b)=>far(a[0])-far(b[0]))){if(n>=4)break;near.push(k);n+=1+(o.with||[]).length;}
+  const save=snapshot('minigame','');Object.assign(save,{party:[pack(h)],stash:[],credits:0,bank:0,potions:0,grenades:0,holo:''});Object.assign(save.run,{inbox:[],away:[]});const own=h.custom?await OWN.give(h.custom).catch(()=>null):null;
+  const box=$('mini'),paid='minigame-paid-'+run.loc.id+'-'+g.id;let G=null,o=null,end=null;busy=true;initAudio();await fade(true);$('miniWait').textContent='Getting '+title+' ready…';box.classList.add('wait');box.hidden=false;state='minigame';document.body.classList.add('minigame');
+  $('miniLeave').onclick=()=>{if(G)G.leave();else if(o&&o.quit)o.quit();};
+  try{
+    o={code,box,file:minigameFile,data:{save,near,at:at?k0:null,settings:PT_MINIGAMES.settings(s.settings),own:own?{id:h.custom,name:own.name,data:own.data}:null}};G=await PT_MINIGAMES.host(o);
+    for(;;){
+      const going=G.play();box.classList.remove('wait');await fade(false);end=await going;if(end.left)break;if(end.broken)throw new Error(end.broken);
+      if(end.won&&s.flag)run.flags[s.flag]=true;const pay=end.won&&s.reward>0&&!run.flags[paid]?s.reward|0:0;if(pay){run.flags[paid]=true;credits+=pay;}
+      const more=await say(end.title||(end.won?'You win':'Better luck next time'),paras(end.text).concat(pay?'You are given '+pay+' credits.':[]),['Play again','Go on']);await fade(true);if(more)break;
+    }
+  }catch(e){if(!e.left){$('fade').classList.add('on');box.hidden=true;await say(title,['The mini-game stopped working. That is a fault in this story, and nothing of yours was lost.',String(e.message||e)],['Go on']);}}
+  finally{await fade(true);if(G)G.close();box.hidden=true;state='explore';document.body.classList.remove('minigame');reveal();drawParty();await fade(false);}
+}
 /* ---------- first person defense ----------
    The story step "defend" turns a floor into a shooter for as long as it takes: the player picks one of the crew, moves freely and holds the
    thing on the tiles lettered "guard" against "waves" of enemies who come in on the tiles lettered "from". Everything runs in fpStep(), on its own clock.
@@ -4111,12 +4134,9 @@ function fpKey(e){
 }
 addEventListener('keyup',e=>{if(fp)fp.keys.delete(e.code);});
 
-const VOLLEY=PT_VOLLEY({THREE,$,clamp,R,G,add,lam,bas,pm,canvasTex,ease,world,wCam,renderer,fpScene,fpCam,mixers,buildHero,needChar,brighten,fpHands,fpProp,fpCut,fpOwn,burst,updParticles,tone,noise,sfx,toast,say,store,named,initAudio,turners:()=>turners,
-  torch(){torchL.position.copy(wCam.position);torchL.intensity=.35;},
-  thud(v,hard){noise(.05,.3*v,hard?1600:900);tone('sine',hard?210:260,90,.09,.4*v);},
-  near(set,b){const p=set.localToWorld(new THREE.Vector3(b.u,b.y,b.v));return state==='explore'&&p.distanceTo(wCam.position)<26;},
-  // a story animation on a figure (moves.js): once, from a moment in it, or over and over. 0 if the story has none by that name
-  playStory:(b,id,from,then)=>b.move?b.move(id,{once:true,then,at:from}):0,loopStory:(b,id)=>b.move?b.move(id,{}):0});
+// The people at the place "beachvolley" and the ball they keep in the air
+const BEACHBALL=PT_BEACHBALL({THREE,R,add,G,lam,bas,pm,canvasTex,playStory:(b,id,from,then)=>b.move?b.move(id,{once:true,then,at:from}):0,loopStory:(b,id)=>b.move?b.move(id,{}):0,
+  thud(set,b){const p=set.localToWorld(new THREE.Vector3(b.u,b.y,b.v));if(state!=='explore'||p.distanceTo(wCam.position)>26)return;noise(.05,.105,900);tone('sine',260,90,.09,.14);}});
 
 /* ---------- crew creation ---------- */
 const stage=new THREE.Scene();addSky(stage);stage.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));{const l=new THREE.DirectionalLight(0xfff0d8,.8);l.position.set(3,6,8);stage.add(l);}
@@ -4575,7 +4595,7 @@ async function drawLibrary(mine){
   const box=$('library'),top=$('updates');let bad=false;try{shelf=await PTF.readLibrary();}catch(e){bad=!shelf;}
   const fresh=newer(mine),list=(shelf||[]).filter(e=>!fresh.includes(e)&&!ownCopy(e,mine).some(s=>s.version===e.version));box.textContent=top.textContent='';top.hidden=!fresh.length;box.hidden=!bad&&!(shelf||[]).length;
   const head=(b,t)=>{const h=document.createElement('h3');h.textContent=t;b.append(h);};
-  const put=(b,e,label,say)=>{const here=new Set(ownCopy(e,mine).flatMap(s=>[...s.models||[],...s.pictures||[]].map(m=>m.key)));
+  const put=(b,e,label,say)=>{const here=new Set(ownCopy(e,mine).flatMap(s=>[...s.models||[],...s.pictures||[],...s.minigames||[]].map(m=>m.key)));
     card(b,e.title,say+' Download: '+megabytes(e.bytes+e.models.reduce((n,m)=>n+(here.has(m.key)?0:m.bytes),0))+'.',[[label,()=>addFromLibrary(e)]]);};
   if(fresh.length){head(top,'Updates');for(const e of fresh)put(top,e,'Update','A newer version is ready.');}
   if(!box.hidden){
@@ -4603,6 +4623,7 @@ async function addStory(file,entry,over){
     if(entry)file=await PTF.fetchStory(entry,keptModel,(n,all)=>tell('Downloading "'+entry.title+'": '+(n/1e6).toFixed(1)+' of '+megabytes(all)));
     const{story,files,notes,version}=await PTF.readZip(file),list=story.models||[];
     for(let i=0;i<list.length;i++){const m=list[i];tell('Checking model '+(i+1)+' of '+list.length+': '+m.name+'…');try{const got=await OWN.read(files.get(m.key),m.file.split('/').pop(),{height:m.height,gender:m.gender});if(/^Its bones|^It has no skeleton/.test(got.note))notes.push(m.name+': '+got.note);}catch(e){throw new Error(m.name+': '+(e&&e.message||'that model could not be read.'));}}
+    if((story.minigames||[]).length)notes.unshift('It brings its own mini-game, which runs walled off from your saves and the internet.');
     if(entry&&(version!==entry.version||story.id!==entry.id))throw new Error('The library is being updated. Try again in a few minutes.');
     story.from=story.id;story.version=version;if(entry)story.library=true;else delete story.library;
     const twin=(await DB.all('stories')).find(s=>s.id===story.from||s.from===story.from),save=async id=>{
@@ -4766,7 +4787,7 @@ $('potBtn').onclick=async()=>{if(!cur||acting||!cur.hero||cur.auto||potions<1||c
 $('endBtn').onclick=()=>{if(cur&&!acting&&cur.hero&&!cur.auto)finish();};
 addEventListener('keydown',e=>{
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
-  if(state==='fps')return fpKey(e);if(state==='volley')return VOLLEY.key(e);
+  if(state==='fps')return fpKey(e);if(state==='minigame')return GUEST&&GUEST.key(e);
   if(state==='explore'){const c=e.code;if(c==='KeyW'||c==='ArrowUp')step(1,0);else if(c==='KeyS'||c==='ArrowDown')step(-1,0);else if(c==='KeyA'||c==='ArrowLeft')turnBtn(-1);else if(c==='KeyD'||c==='ArrowRight')turnBtn(1);else if(c==='KeyQ')step(0,-1);else if(c==='KeyE')step(0,1);else return;e.preventDefault();}
   else if(state==='viewer'){const c=e.code;if(c==='ArrowLeft')viewStep(-1);else if(c==='ArrowRight')viewStep(1);else if(c==='Escape')$('vwClose').click();else return;e.preventDefault();}
   else if(state==='space'){const c=e.code;if(c==='KeyW'||c==='ArrowUp')spaceMove(0,-1);else if(c==='KeyS'||c==='ArrowDown')spaceMove(0,1);else if(c==='KeyA'||c==='ArrowLeft')spaceMove(-1,0);else if(c==='KeyD'||c==='ArrowRight')spaceMove(1,0);else return;e.preventDefault();}
@@ -4829,17 +4850,35 @@ function resize(){
   wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();fpCam.aspect=w/h;fpCam.updateProjectionMatrix();
 }
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
-const wasPlaying=readLive(),loadingPacks=loadPacks();resize();showTitle();loadWeapons();if(wasPlaying)resumeLive(wasPlaying);
+// This page as the inside of that box: the same floor without its menus, for the one mini-game.
+const KIT=window.PT_KIT||null;
+if(KIT){DB.ok=false;DB.get=async(n,id)=>n==='packs'&&String(id).startsWith(PTF.FILE)?{data:await KIT.ask('model',id.slice(PTF.FILE.length))}:undefined;Object.assign(modelStore,{get:key=>KIT.ask('kept',key),put:async()=>true,drop:async()=>{}});}
+const wasPlaying=KIT?null:readLive(),loadingPacks=loadPacks();resize();if(!KIT){showTitle();loadWeapons();}if(wasPlaying)resumeLive(wasPlaying);
+const GUEST=KIT&&PT_MINIGAMES.guest({
+  async open(d){
+    document.body.classList.add('kit');KIT.near=new Set(d.near);if(d.own){OWN.list=[{id:d.own.id,name:d.own.name}];OWN.files[d.own.id]={data:d.own.data};}await loadingPacks;applySave(d.save);$('toast').classList.remove('show');if(state!=='explore')throw new Error('The floor could not be built.');
+    const u=document.createElement('div');u.id='kitUI';$('hud').insertBefore(u,$('toast'));KIT.ui=u;state='minigame';},
+  async kit(d){
+    const p=d.at==null?null:map.props.get(d.at),root=new THREE.Group(),h=party[0],me=Object.assign({},h,{unarmed:true,calm:true,own:!!ownModel(h),stats:h.st}),people=p&&p.type==='person'?[p,...p.with||[]].map((w,i)=>standIn(w,'Player '+(i+2))):[];
+    if(p){root.position.copy(p.mesh.position);root.rotation.y=facing(p.dir==null?2:p.dir);}else{root.position.set(pos.px,0,pos.pz);root.rotation.y=pos.yaw;}floorG.add(root);root.updateMatrixWorld(true);
+    return{THREE,$,ui:KIT.ui,root,me,people,settings:d.settings,scene:world,camera:wCam,renderer,handScene:fpScene,handCamera:fpCam,mixers,clamp,R,ease,G,add,lam,bas,pm,canvasTex,buildHero,needChar,brighten,fpHands,fpProp,fpCut,fpOwn,burst,tone,noise,sfx,toast,say,named,initAudio,
+      // loads the models of these people, and never waits longer than it has to
+      ready:l=>Promise.race([Promise.all(l.map(w=>needChar(w,true)).filter(Boolean)),wait(20)]),
+      // one picture of the floor from the camera, and then the player's own hands over it
+      render(dt,hands){updParticles(dt);torchL.position.copy(wCam.position);torchL.intensity=.35;for(const f of turners)f(dt);renderer.render(world,wCam);if(hands){renderer.autoClear=false;renderer.clearDepth();renderer.render(fpScene,fpCam);renderer.autoClear=true;}},
+      // a story animation on a figure (moves.js): once, from a moment in it, or over and over. 0 if the story has none by that name
+      playStory:(b,id,from,then)=>b.move?b.move(id,{once:true,then,at:from}):0,loopStory:(b,id)=>b.move?b.move(id,{}):0};}
+});
 let last=performance.now(),time=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
-  frameNo++;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused||VOLLEY.match&&VOLLEY.match.paused?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
+  frameNo++;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused||state==='minigame'&&(!GUEST||GUEST.paused)?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
   else if(state==='create')CREATE.frame(dt);
   else if(state==='viewer')viewFrame(dt);
   else if(state==='fps')fpFrame(dt);
-  else if(state==='volley')VOLLEY.frame(dt);
+  else if(state==='minigame'){if(GUEST)GUEST.frame(dt);} // the frame draws it
   else if(state==='combat'){
     pinchStep();glideZoom(dt);camYaw+=(yawTo-camYaw)*(1-Math.exp(-dt*12));if(Math.abs(yawTo-camYaw)<.0005)camYaw=yawTo;pitch+=(pitchTo-pitch)*(1-Math.exp(-dt*12));if(Math.abs(pitchTo-pitch)<.0005)pitch=pitchTo;placeCam();if(cur!==poseCur){const o=poseCur;poseCur=cur;idle(o);idle(cur);}
     updParticles(dt);flashL.intensity=Math.max(0,flashL.intensity-dt*10);ring.scale.setScalar(1+Math.sin(time*5)*.06);
@@ -4864,7 +4903,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={VOLLEY,wCam,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={wCam,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>

@@ -1,12 +1,10 @@
-// Port Titan beach volleyball: a game of two against two in first person, and the players who keep a rally going on a beach.
-// Used by index.html, which hands over what it needs from the game: PT_VOLLEY(X) returns {play, rally, frame, key, ...}.
-//
-// The story step {"t": "volley", "at": "V", "points": 7, "level": 1, "flag": "wonVolley", "reward": 40} plays on the court that the letter "at" stands for:
-// a person with the place "beachvolley". The first person there is the partner of whoever plays, the next two are the opponents and the fourth sits out.
+// Beach volleyball, two against two in first person: the mini-game of the story "A Day at Halcyon Beach", which tools/beach.py puts into the story's zip.
+// It uses nothing but the kit that PT_MINIGAME hands over (minigames.js, README.txt), and plays on the place "beachvolley" that the step names with "at".
+// The first person there is the partner of whoever plays, the next two are the opponents and the fourth sits out.
+// Settings: points (to win, 7) and level (how good the others are, 1 to 3).
 //
 // Everything runs in the court's own frame: u to the right, v away from the net (the player's half is v > 0) and y up, in world units, four to a tile.
-// The court reaches two and a half tiles from its middle along v, and one and a half along u, sand around the lines included. Keep those tiles free.
-window.PT_VOLLEY=X=>{
+PT_MINIGAME(X=>{
 'use strict';
 const{THREE,$,clamp,R}=X,TAU=Math.PI*2;
 // L and W: half the court, along and across. net: its height. r: the ball. g: gravity, lighter than real so that there is time to run.
@@ -39,16 +37,6 @@ function ballMesh(){
 }
 const spot=(r0,r1,c,o)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,36),X.bas(c,{transparent:true,opacity:o,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.05;return m;};
 
-/* ---------- the court: net, posts and lines. It fills more than its own tile ---------- */
-function court(g){
-  const b=(c,x,y,z,w,h,d)=>X.add(g,X.G.box,X.pm(c),x,y,z,w,h,d),line=(x,z,w,d)=>b(0x2f6fc4,x,.03,z,w,.02,d);
-  for(const s of[-1,1]){line(s*C.W,0,.09,C.L*2);line(0,s*C.L,C.W*2+.09,.09);
-    X.add(g,X.G.sc,X.pm(0xe8c64a),s*(C.W+.55),1.35,0,.09,2.7,.09);X.add(g,X.G.sc,X.pm(0x3a4458),s*(C.W+.55),.45,0,.17,.9,.17);b(0xd83a3a,s*C.W,C.net+.3,0,.035,.8,.035);}
-  const net=X.canvasTex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='rgba(250,250,250,.95)';c.lineWidth=5;c.strokeRect(0,0,w,h);});net.wrapS=net.wrapT=THREE.RepeatWrapping;net.repeat.set(54,7);
-  const wide=(C.W+.55)*2,m=new THREE.Mesh(new THREE.PlaneGeometry(wide,1.05),X.bas(0xffffff,{map:net,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.position.y=C.net-.53;g.add(m);
-  b(0xf4c430,0,C.net-.02,0,wide,.1,.03);b(0xf4c430,0,C.net-1.06,0,wide,.07,.03);
-}
-
 /* ---------- somebody on the court ----------
    b is what buildHero returns. The group g stands on the sand at (u, v) and turns; the figure inside it plays the clips. */
 function figure(who,moves){
@@ -66,41 +54,14 @@ function act(F,moves={}){
   return F;
 }
 
-/* ---------- a rally on the beach that never ends ----------
-   set is the place's own group and crowd its people, two on each side. They bump, set and spike in turn, and the ball always gets there. */
-function rally(set,crowd,off){
-  const ball=ballMesh(),shade=spot(0,.2,0x2a1c08,.35),b={u:0,v:2,y:1,vu:0,vv:0,vy:0};set.add(ball,shade);
-  const home=[[-1.5,2.4],[1.6,5.2],[1.5,-2.4],[-1.6,-5.2]],P=[];let left=0,next=null,n=0,side=0;
-  const man=i=>{const g=crowd[i];if(!g)return null;let p=P[i];if(!p||p.b!==g.userData.b){p=P[i]=Object.assign(p||{u:home[i][0],v:home[i][1],to:home[i].slice()},{b:g.userData.b,g});act(p);p.want='';p.busy=0;}return p;};
-  // who hits next, where, how high, and what they do
-  const plan=()=>{const s=side?-1:1,a=side?2:0,k=n%3,i=a+(k===1?1:0),u=(R()-.5)*(k?2.4:5),hit={i,move:['bump','set','spike'][k],u,v:s*(k===0?3+3*R():k===1?1.7:1.5),h:[.95,2.25,3][k],t:0};
-    if(++n%3===0)side^=1;return hit;};
-  const send=()=>{const h=next=plan(),t=h.move==='bump'?drive(b,h.u,h.v,8.4):lob(b,h.u,h.v,h.h,h.move==='set'?4.3+R():4.7+R()*.6);
-    // a hard ball is met on its way down, a little before it would land
-    h.t=left=h.move==='bump'?Math.max(.3,dropTo(b,h.h)):t;const at=fly(b,left);h.u=at.u;h.v=at.v;const p=man(h.i);if(p){const s=Math.sign(h.v);p.to=[at.u+(h.move==='set'?0:.12),at.v+s*(h.move==='bump'?.5:.3)];p.due=h;p.done=false;}};
-  let on=false;
-  return dt=>{
-    const show=!off()&&!!crowd[0]&&crowd[0].visible;ball.visible=shade.visible=show;if(!show)return;if(!on){on=true;send();}
-    left-=dt;if(left<=0){const k=fly(b,0);b.u=k.u;b.v=k.v;const h=next;b.u=h.u;b.v=h.v;b.y=h.h;b.vy=b.vu=b.vv=0;X.near(set,b)&&X.thud(.35);const p=P[h.i];if(p){p.to=home[h.i].slice();p.due=null;}send();}
-    else{b.u+=b.vu*dt;b.v+=b.vv*dt;b.y+=b.vy*dt-C.g*dt*dt/2;b.vy-=C.g*dt;}
-    ball.position.set(b.u,b.y,b.v);ball.rotation.x+=dt*5;shade.position.set(b.u,.05,b.v);
-    for(let i=0;i<4;i++){const p=man(i);if(!p)continue;const du=p.to[0]-p.u,dv=p.to[1]-p.v,d=Math.hypot(du,dv),need=p.due?d/Math.max(.12,left-.12):2.2,go=d>.08?Math.min(6.5,Math.max(1.6,need)):0,k=d>.01?Math.min(1,go*dt/d):0;p.u+=du*k;p.v+=dv*k;
-      const lead=p.due?MOVES[p.due.move][1]:0;if(p.due&&!p.done&&left<=lead){p.done=true;p.play(p.due.move,lead-left);}
-      const y=p.due&&p.due.move==='spike'&&left<.4?Math.sin((.4-left)/.8*Math.PI):p.air>0?Math.sin(p.air/.8*Math.PI):0;p.air=p.due&&p.due.move==='spike'&&left<.4?.4:Math.max(0,(p.air||0)-dt);
-      p.g.position.set(p.u,y*.62,p.v);const face=p.v>0?Math.PI:0,run=d>.5&&go>2.6?Math.atan2(du,dv):face,turn=((run-p.g.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;p.g.rotation.y+=turn*Math.min(1,dt*9);p.step(dt,p.busy>0?0:go);}
-  };
-}
-
 /* ---------- the game ---------- */
 let M=null; // the match that is on
 let touch=matchMedia('(pointer:coarse)').matches,noLock=false,heldAt=0;
-const opt={follow:X.store('vbfollow'),view:X.store('vbview')==='1'};
+const opt={follow:null,view:false};
 const follows=()=>opt.follow==null||opt.follow===''?touch:opt.follow==='1';
 const css=document.createElement('style');css.textContent=`
-#vb{position:absolute;inset:0;display:none;font-size:14px}
-body.volley #vb{display:block}
-body.volley #bottom,body.volley #info,body.volley .side{display:none}
-body.volley #toast{top:24%;font-size:clamp(20px,5.5vw,34px)}
+#vb{position:absolute;inset:0;font-size:14px}
+#toast{top:24%;font-size:clamp(20px,5.5vw,34px)}
 #vbPad{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #vbTop{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));width:min(calc(100% - 24px),360px);padding:7px 12px 8px;border-radius:4px;background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2px 10px}
 #vbTop b{font-family:var(--display);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -130,11 +91,12 @@ body.touch #vb kbd{display:none}
 #vbHit i{position:absolute;left:18px;top:18px;width:72px;height:72px;border-radius:50%;border:3px solid var(--amber);background:rgba(255,140,50,.55);display:grid;place-items:center;font:700 17px var(--display);font-style:normal}
 #vbHit.now i{background:var(--amber);color:#1c1204;box-shadow:0 0 0 6px rgba(255,176,58,.4)}
 body.touch #vbHit{display:block}
+@media (max-width:479px){#vbTop{left:calc(56px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));width:auto;transform:none}}
 @media (orientation:landscape) and (max-height:560px){#vbOpt{left:auto;transform:none;right:calc(12px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:92px;grid-template-columns:1fr}#vbTop{width:320px}#vbKit{grid-template-columns:auto auto;align-items:end}#vbPow{bottom:30px}#vbStick{bottom:calc(24px + env(safe-area-inset-bottom))}#vbCall{font-size:13px}}`;
 document.head.append(css);
 {const d=document.createElement('div');d.id='vb';d.innerHTML='<div id="vbPad"></div><div id="vbDot"></div><div id="vbFind" hidden><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 27 25 15 19 3 25z"/></svg></div><div id="vbTop"><b id="vbUs"></b><span id="vbScore" aria-live="polite"></span><b id="vbThem"></b><span id="vbCall"></span></div><div id="vbOpt"><button id="vbFol">Follow ball<kbd>T</kbd></button><button id="vbView">View<kbd>V</kbd></button><button id="vbStop">Pause<kbd>P</kbd></button></div><div id="vbPow" hidden><i></i></div><div id="vbStick" aria-hidden="true"><i></i></div>'
   +'<div id="vbKit"><div id="vbBtns"><button id="vbOver">Over the net<kbd>Right click</kbd></button><button id="vbJump">Jump<kbd>Space</kbd></button></div><div id="vbHit" aria-hidden="true"><i>Hit</i></div></div>';
-$('hud').insertBefore(d,$('hud').firstChild);}
+X.ui.append(d);}
 
 /* ----- the player's own arms, in first person ----- */
 // Where the hands are: [seconds, right hand, left hand], each hand [place, where the fingers point, where the palm faces], seen from the eyes. x is outward for both.
@@ -146,7 +108,7 @@ const HANDS={
   block:[[0,[[.18,.1,-.56],[-.1,1,-.1],[0,0,-1]]],[.15,[[.15,.27,-.58],[-.1,1,-.15],[0,-.1,-1]]],[.7,[[.15,.27,-.58],[-.1,1,-.15],[0,-.1,-1]]]],
   hold:[[0,[[.24,-.3,-.56],[-.3,.7,-.6],[-.5,.2,-.6]],[[.1,-.3,-.62],[-.15,.1,-1],[-.1,1,.1]]]]};
 HANDS.serve=HANDS.spike;
-const arms=new THREE.Group();arms.visible=false;X.fpScene.add(arms);
+const arms=new THREE.Group();arms.visible=false;X.handScene.add(arms);
 let hands=null;
 function armsMake(h){
   arms.clear();hands=null;if(!X.fpOwn(h))return;const b=X.buildHero(Object.assign({},h,{unarmed:true,bare:false})),H=X.fpHands(b.g);
@@ -158,7 +120,7 @@ function armsMake(h){
 const v3=(a,m,w=1)=>new THREE.Vector3(a[0]*m*w,a[1],a[2]);
 function armsStep(){
   arms.visible=!opt.view&&!!hands;if(!arms.visible)return;
-  const K=HANDS[M.hand]||HANDS.ready,t=M.handT;let i=0;while(i<K.length-1&&K[i+1][0]<=t)i++;const a=K[i],b=K[Math.min(i+1,K.length-1)],k=b===a?0:X.ease(clamp((t-a[0])/(b[0]-a[0]),0,1)),w=X.wCam.aspect<1?.62:1,bob=M.me.go>.6?Math.sin(M.t*11)*.012:Math.sin(M.t*2)*.004;
+  const K=HANDS[M.hand]||HANDS.ready,t=M.handT;let i=0;while(i<K.length-1&&K[i+1][0]<=t)i++;const a=K[i],b=K[Math.min(i+1,K.length-1)],k=b===a?0:X.ease(clamp((t-a[0])/(b[0]-a[0]),0,1)),w=X.camera.aspect<1?.62:1,bob=M.me.go>.6?Math.sin(M.t*11)*.012:Math.sin(M.t*2)*.004;
   if(b===a&&M.hand!=='ready'&&M.hand!=='hold'&&M.hand!=='block'){M.hand='ready';M.handT=0;}
   for(const m of[1,-1]){const A=m>0?hands.right:hands.left,p=a[m>0?1:2]||a[1],q=b[m>0?1:2]||b[1],now=[0,1,2].map(j=>{const s=v3(p[j],m,j?1:w),e=v3(q[j],m,j?1:w);return s.lerp(e,k);});
     // what was shown a moment ago is followed rather than jumped away from
@@ -176,12 +138,12 @@ function play(o){
   return new Promise(end=>{
     M={o,me,mate,men:[me,mate,f1,f2],us:0,them:0,phase:'serve',serving:me,turn:{1:0,'-1':0},b:{u:0,v:0,y:1,vu:0,vv:0,vy:0},last:0,who:null,count:0,t:0,rest:0,power:-1,yaw:0,pitch:0,aim:{u:0,v:-5},press:0,over:0,hand:'ready',handT:0,shown:{},soft:1,stick:null,look:null,keys:new Set(),lookX:0,lookY:0,paused:false,done:false,end,call:'',hud:{},trail:[],
       ball:ballMesh(),shade:spot(0,.24,0x2a1c08,.45),land:spot(.34,.46,0xffc030,.95),mark:spot(.3,.42,0x4fe0ff,.9),dot:spot(0,.09,0x4fe0ff,.9),lv:LEVEL[clamp(o.level|0,0,2)]};
-    o.root.add(M.ball,M.shade,M.land,M.mark,M.dot);armsMake(o.me);document.body.classList.add('volley');$('vbUs').textContent=o.names[0]+' and '+o.names[1];$('vbThem').textContent=o.names[2]+' and '+o.names[3];
+    o.root.add(M.ball,M.shade,M.land,M.mark,M.dot);armsMake(o.me);$('vbUs').textContent=o.names[0]+' and '+o.names[1];$('vbThem').textContent=o.names[2]+' and '+o.names[3];
     show();toServe(me);
   });
 }
 function close(){
-  if(!M)return;unlock();for(const p of M.men)M.o.root.remove(p.g);M.o.root.remove(M.ball,M.shade,M.land,M.mark,M.dot);arms.clear();hands=null;arms.visible=false;document.body.classList.remove('volley');M=null;
+  if(!M)return;unlock();for(const p of M.men)M.o.root.remove(p.g);M.o.root.remove(M.ball,M.shade,M.land,M.mark,M.dot);arms.clear();hands=null;arms.visible=false;M=null;
 }
 const mates=p=>M.men.find(q=>q!==p&&q.side===p.side),team=s=>M.men.filter(q=>q.side===s);
 function toServe(p){
@@ -189,9 +151,10 @@ function toServe(p){
   for(const q of M.men){q.to=q.home.slice();q.plan=null;q.wait=0;q.y=q.vy=0;}if(!p.human&&M.t){M.me.u=M.me.home[0];M.me.v=M.me.home[1];}p.to=[p.side*1.2,p.side*(C.L+.7)];
   if(p.human){p.u=p.to[0];p.v=p.to[1];hand('hold');M.yaw=0;M.pitch=-.05;}else hand('ready');
 }
+const thud=(v,hard)=>{X.noise(.05,.3*v,hard?1600:900);X.tone('sine',hard?210:260,90,.09,.4*v);};
 // Somebody hits the ball: whoever did, how it was done, and what is heard and seen.
 function hit(p,move,hard){
-  const b=M.b;if(M.last!==p.side||M.phase==='serve')M.count=0;M.count++;M.last=p.side;M.who=p;M.phase='rally';M.touched=M.t;M.hard=!!hard;X.thud(hard?1:.6,hard);const w=M.o.root.localToWorld(new THREE.Vector3(b.u,b.y,b.v));X.burst(w.x,w.y,w.z,0xffe9b8,hard?14:5,hard?3:1.6,.35);
+  const b=M.b;if(M.last!==p.side||M.phase==='serve')M.count=0;M.count++;M.last=p.side;M.who=p;M.phase='rally';M.touched=M.t;M.hard=!!hard;thud(hard?1:.6,hard);const w=M.o.root.localToWorld(new THREE.Vector3(b.u,b.y,b.v));X.burst(w.x,w.y,w.z,0xffe9b8,hard?14:5,hard?3:1.6,.35);
   if(p.human){hand(move==='dive'?'bump':move,move==='bump'||move==='set'?.12:.08);if(hard)M.shake=.5;}
   // everyone thinks again about who takes it
   for(const q of M.men){q.plan=null;q.wait=q.side!==p.side?(hard?M.lv.late*(q.side>0?.7:1):.12):.05;}M.press=M.over=0;
@@ -309,7 +272,7 @@ function look(dt){
     const dx=-Math.sin(M.yaw),dz=-Math.cos(M.yaw),e=C.eye+me.y;if(M.pitch<-.03&&dz<-.1){const t=e/Math.tan(-M.pitch);if(me.v+dz*t<-.4)M.aim.v=me.v+dz*t;}if(dz<-.1)M.aim.u=me.u+dx*(M.aim.v-me.v)/dz;}
   M.lookX=M.lookY=0;M.aim.u=clamp(M.aim.u,-C.W+.25,C.W-.25);M.aim.v=clamp(M.aim.v,-C.L+.3,-1.2);
   const p=new THREE.Vector3(me.u,C.eye+me.y+Math.sin(M.t*11)*(me.go>.6&&!me.y?.03:0),me.v);if(opt.view){p.y=2.5+me.y*.6;p.x+=Math.sin(M.yaw)*3.4+.4*Math.cos(M.yaw);p.z+=Math.cos(M.yaw)*3.4;}
-  X.wCam.position.copy(M.o.root.localToWorld(p));X.wCam.rotation.set(M.pitch+(R()-.5)*M.shake*.03,M.yaw+M.o.root.rotation.y,0);X.wCam.updateMatrixWorld();
+  X.camera.position.copy(M.o.root.localToWorld(p));X.camera.rotation.set(M.pitch+(R()-.5)*M.shake*.03,M.yaw+M.o.root.rotation.y,0);X.camera.updateMatrixWorld();
 }
 function draw(dt){
   const b=M.b,me=M.me;look(dt);M.soft=1-Math.exp(-dt*26);armsStep();
@@ -317,7 +280,7 @@ function draw(dt){
   M.shade.position.set(b.u,.05,b.v);M.shade.scale.setScalar(clamp(1.5-b.y*.12,.6,1.5));
   const t=M.phase==='rally'?dropTo(b,C.r):-1,at=t>0&&fly(b,t),mineNow=mine()&&at&&at.v>0&&whose(1)===me;M.land.visible=!!at&&at.v>-.2;if(at){M.land.position.set(at.u,.06,at.v);M.land.scale.setScalar(.8+clamp(t,0,2)*.75);M.land.material.color.setHex(mineNow?0x4fe0ff:0xffc030);}
   M.mark.visible=M.dot.visible=serveNow||mine()&&(at&&at.v>0);M.mark.position.set(M.aim.u,.06,M.aim.v);M.dot.position.copy(M.mark.position);
-  X.updParticles(dt);X.torch();for(const f of X.turners())f(dt);X.renderer.render(X.world,X.wCam);if(!opt.view&&hands){X.renderer.autoClear=false;X.renderer.clearDepth();X.renderer.render(X.fpScene,X.fpCam);X.renderer.autoClear=true;}
+  X.render(dt,!opt.view&&!!hands);
   hud(serveNow);
 }
 function hud(serveNow){
@@ -325,7 +288,7 @@ function hud(serveNow){
   txt('vbScore',M.us+' : '+M.them);txt('vbCall',X.named(M.call));$('vbCall').className=M.call.startsWith('You')?'mine':'';
   set('vbPow',serveNow&&M.power>=0?Math.round(M.power*100):null,(e,v)=>{e.hidden=v==null;if(v!=null)e.firstChild.style.left=v+'%';});set('vbHit',M.can?'now':'',(e,v)=>{e.className=v;});set('vbDot',!follows(),(e,v)=>{e.hidden=!v;});
   // an arrow at the edge of the screen for a ball that is out of sight
-  const p=M.ball.getWorldPosition(new THREE.Vector3()).project(X.wCam),w=innerWidth,h=innerHeight,behind=p.z>1;let x=p.x,y=p.y;if(behind){x=-x;y=-y;}const out=M.phase==='rally'&&(behind||Math.abs(x)>1.04||Math.abs(y)>1.04);
+  const p=M.ball.getWorldPosition(new THREE.Vector3()).project(X.camera),w=innerWidth,h=innerHeight,behind=p.z>1;let x=p.x,y=p.y;if(behind){x=-x;y=-y;}const out=M.phase==='rally'&&(behind||Math.abs(x)>1.04||Math.abs(y)>1.04);
   set('vbFind',out?[Math.round(Math.atan2(x*w,y*h)*30)/30,Math.round(clamp(x/Math.max(Math.abs(x),Math.abs(y)),-1,1)*50),Math.round(clamp(y/Math.max(Math.abs(x),Math.abs(y)),-1,1)*50)].join(' '):'',(e,v)=>{e.hidden=!v;if(!v)return;const[a,q,r]=v.split(' ');e.style.transform='translate('+(w/2+q/50*(w/2-30))+'px,'+(h/2-r/50*(h/2-140))+'px) rotate('+a+'rad)';});
 }
 function frame(dt){if(!M)return;if(!M.paused){const n=Math.ceil(dt/.02);for(let i=0;i<n&&M&&!M.paused;i++){step(dt/n);if(M)tell();}}if(M)draw(M.paused?0:dt);}
@@ -350,8 +313,8 @@ function key(e){
 }
 addEventListener('keyup',e=>{if(!M)return;M.keys.delete(e.code);if(e.code==='KeyF'||e.code==='Enter')release();});
 function show(){$('vbFol').setAttribute('aria-pressed',follows());$('vbView').setAttribute('aria-pressed',opt.view);}
-function setFollow(){opt.follow=follows()?'0':'1';X.store('vbfollow',opt.follow);show();X.toast(follows()?'The view follows the ball':'You turn the view yourself','',1200);}
-function setView(){opt.view=!opt.view;X.store('vbview',opt.view?'1':'0');show();}
+function setFollow(){opt.follow=follows()?'0':'1';show();X.toast(follows()?'The view follows the ball':'You turn the view yourself','',1200);}
+function setView(){opt.view=!opt.view;show();}
 const canvas=X.renderer.domElement,locked=()=>!!M&&document.pointerLockElement===canvas;
 function unlock(){if(document.pointerLockElement===canvas)document.exitPointerLock();}
 function lock(){
@@ -372,5 +335,15 @@ addEventListener('blur',()=>{if(M)pause();});document.addEventListener('visibili
   const drop=e=>{const o=held.get(e.pointerId);if(!o)return;held.delete(e.pointerId);if(o.left){base.style.cssText='';knob.style.transform='';if(M)M.stick=null;return;}ring.firstElementChild.style.transform='';if(!M)return;M.look=null;if(e.type==='pointercancel'){M.power=-1;return;}if(M.phase==='serve')release();else down(o.over);};
   for(const n of['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,drop);
   for(const[id,fn]of[['vbOver',()=>down(true)],['vbJump',()=>jump(M.me)],['vbFol',setFollow],['vbView',setView],['vbStop',pause]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();X.initAudio();if(!idle())fn();});}
-return{C,MOVES,court,rally,play,close,frame,key,pause,step,tell,get match(){return M;}};
-};
+/* ----- who plays -----
+   The player wears the swimsuit of their look, unless they are a model of the user's own. They run by Agility, hit harder by Might and are more exact by Aim. */
+const SWIM={0:15,1:16,2:17,14:18,3:19},hero=X.me,me=hero.own?hero:{race:hero.race,gender:hero.gender,look:SWIM[hero.look]==null?15:SWIM[hero.look],unarmed:true,calm:true};
+const at=k=>clamp((hero.stats[k]-6)/12,0,1),P=X.people,names=[hero.name,...P.map((p,i)=>p.called)];
+if(P.length<3)throw new Error('Volleyball needs a court with three people or more on it.');
+const load=()=>X.ready([me,...P.slice(0,3)]);
+async function start(){
+  const end=await play({root:X.root,me,mate:P[0],foes:[P[1],P[2]],names,points:clamp(X.settings.points|0||7,3,21),level:clamp((X.settings.level|0||1)-1,0,2),speed:4.6+at('agi')*1.8,power:at('mig'),touch:at('aim')});
+  setTimeout(()=>X.end({won:end.won,title:end.won?'You win '+end.us+' to '+end.them:'They win '+end.them+' to '+end.us,text:end.won?'High fives all round.':'They shake hands over the net.'}),400);
+}
+return{load,start,frame,key,close,get paused(){return!!M&&M.paused;},play,pause,step,tell,get match(){return M;}};
+});

@@ -173,7 +173,7 @@ function vStory(){
       items(S.systems||[],y=>y.name||y.id,y=>(y.bodies||[]).length+' worlds',y=>{Y=y;go('system');},{move:true}),
       h('div',{class:'row'},btn('Add an empty system',()=>{(S.systems||(S.systems=[])).push(Y={id:uid('sys',S.systems),name:'New system',sun:'#ffd860',bodies:[]});dirty();go('system');},'alt'),
         btn('Add a copy of the Sol system',()=>{const y=JSON.parse(JSON.stringify(D.SOL));S.systems=S.systems||[];if(S.systems.some(x=>x.id===y.id)){const n=uid('sys',S.systems);y.bodies.forEach(b=>{b.id=n+'-'+b.id;});y.id=n;y.name='Sol system (copy)';}S.systems.push(Y=y);dirty();go('system');},'alt'))),
-    valueSect(),castSect(),moveSect(),modelSect(),pictureSect(),
+    valueSect(),castSect(),moveSect(),modelSect(),pictureSect(),minigameSect(),
     sect('Skill trees',h('p',{class:'hint'},'Every story has all '+PTS.CORE.length+' core skills, and nothing here can change or remove them. A tree you add appears next to them while this story is played.'),
       items(S.skillTrees||[],t=>t.name||t.id,t=>(t.skills||[]).length+((t.skills||[]).length===1?' skill':' skills'),t=>{T=t;go('tree');}),
       (S.skillTrees||[]).length>=12?h('p',{class:'hint'},'A story can have up to 12 trees.'):h('div',{class:'row'},btn('Add a skill tree',()=>{const l=S.skillTrees||(S.skillTrees=[]);l.push(T={id:uid('tree',l),name:'New tree',blurb:'',skills:[newSkill('s1')]});dirty();go('tree');}))),
@@ -236,6 +236,18 @@ function pictureSect(){
     l.map((p,i)=>{const file=h('small',{class:'hint'},p.file||'No file yet');if(p.key)modelData(p.key).then(d=>{file.textContent=d?p.file+', '+Math.ceil(d.byteLength/1024)+' KB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
       return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},p.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,p)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,fText(p,'alt','What it shows, for players who cannot see it'));}),
     l.length>=PTF.LIMITS.pictures?null:h('div',{class:'row'},btn('Add a picture',()=>pickModel(f=>{const name=f.name.replace(/\.[a-z0-9]+$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34)||'picture',p={id:l.some(x=>x.id===name)?uid(name,l):name,alt:''};take(f,p,()=>(S.pictures||(S.pictures=[])).push(p));}),'alt')),msg);
+}
+// Mini-games: scripts for the step "minigame", as story.minigames (see minigames.js)
+let playMsg='';
+function minigameSect(){
+  const msg=h('p',{class:'warn',role:'status'},playMsg),l=S.minigames||[];playMsg='';
+  const read=async(f,m)=>{if(f.size>PTF.LIMITS.minigame)throw new Error('That file is over 2 MB.');const u=new Uint8Array(await f.arrayBuffer());PTF.checkMinigame(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
+    if(!kept)memModels.set(key,u.buffer);m.key=key;m.file=f.name;return kept?'':'This browser would not store the mini-game, so it will be gone when you close the editor. Save the story as a .zip first.';};
+  const take=(f,m,add)=>read(f,m).then(t=>{playMsg=t;if(add)add();dirty();if(path==='story')render();},e=>{msg.textContent=e&&e.message||'That file could not be read.';});
+  return sect('Mini-games',h('p',{class:'hint'},'Games of your own, each one a .js script. The step "Play one of the story\'s mini-games" starts one. It runs in a box of its own and cannot reach saved games, other stories or the internet.'),
+    l.map((m,i)=>{const file=h('small',{class:'hint'},m.file||'No file yet');if(m.key)modelData(m.key).then(d=>{file.textContent=d?m.file+', '+Math.ceil(d.byteLength/1024)+' KB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
+      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},m.name||m.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,m)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,fText(m,'name','Name'));}),
+    l.length>=PTF.LIMITS.minigames?null:h('div',{class:'row'},btn('Add a .js',()=>pickModel(f=>{const m={id:uid('minigame',l),name:f.name.replace(/\.js$/i,'').replace(/[_\s-]+/g,' ').trim().slice(0,40)||'Mini-game'};take(f,m,()=>(S.minigames||(S.minigames=[])).push(m));}),'alt')),msg);
 }
 // How a character fights beside the crew. Nothing is kept until something is changed.
 function castCombat(c){
@@ -414,7 +426,7 @@ function stepFields(s){
     if(type==='system')return fPick(s,k,label,systems().map(y=>[y.id,y.name||y.id]));
     if(type==='value')return fPick(s,k,label,valueOpts());if(type==='how')return fPick(s,k,label,[['','Add the points'],['set','Set it to this many']]);
     if(type==='names')return fNames(s,k,label,'clue-one, clue-two');
-    if(type==='allies')return fAllies(s,label);if(type==='foe')return fPick(s,k,label,Object.entries(D.FOES));if(type==='who')return fPick(s,k,label,(s.t==='duel'?[['','Nobody in particular']]:[]).concat(castOpts()));if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
+    if(type==='allies')return fAllies(s,label);if(type==='foe')return fPick(s,k,label,Object.entries(D.FOES));if(type==='who')return fPick(s,k,label,(s.t==='duel'?[['','Nobody in particular']]:[]).concat(castOpts()));if(type==='minigame')return fPick(s,k,label,[['','None yet'],...(S.minigames||[]).map(m=>[m.id,m.name||m.id])]);if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
     if(type==='anim')return fAnim(s,k,label,'Back to what they do by themselves')||h('p',{class:'hint'},'This story has no animations yet. Add them on the story page.');
     if(type==='sound')return fPick(s,k,label,D.SOUNDS.map(x=>[x,x]));
     if(type==='opts'){const os=Array.isArray(s[k])?s[k]:(s[k]=[]);return h('div',{class:'f'},h('span',{},label),os.map((o,i)=>h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fText(o,'label','Answer '+(i+1))),h('div',{style:'flex:1;min-width:100px'},fText(o,'flag','Turns on flag')),h('div',{style:'flex:1;min-width:130px'},fPick(o,'skill','Skill it needs',[['','None'],...PTS.build(S.skillTrees).list.filter(x=>x.id!=='luck').map(x=>[x.id,x.name])],{re:1})),o.skill?h('div',{style:'width:90px'},fText(o,'rating','Points',{num:1})):null,sure('Delete',()=>{os.splice(i,1);dirty();render();}))).flatMap((row,i)=>(S.values||[]).length||os[i].add||os[i].ifValue?[h('div',{class:'sub'},row,fPoints(os[i]),fLevels(os[i]))]:[row]),

@@ -1,5 +1,5 @@
 """The beach's own animations, in the format of moves.js: lying in the sun, and playing volleyball.
-x is to the character's left, y is up and z the way they face. The volleyball moves meet the ball at the moments that MOVES in volley.js names,
+x is to the character's left, y is up and z the way they face. The volleyball moves meet the ball at the moments that MOVES in beach/volleyball.js names,
 and the players leave the ground by the game's own rules, so nothing here jumps except the cheer."""
 
 
