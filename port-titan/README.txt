@@ -627,3 +627,6 @@ Change on 2026-12-25: the overhead map circles where to go next.
   Several circles mean that any of them will do. A floor's "tasks" come before the goal: the place is then where the flag in "ifNot" gets turned on.
 - An event with "goal", "chapter" or "end" is what counts as moving on. A goal that no event leads away from gets no circle.
 - spots() in index.html says what is on the floor now, and circle() draws. The test for a new story: play it by going only where the circles are.
+
+- Fixed: people who lie down in a story animation floated when they had long hair, a bun or a ring around the head, because those counted as what the body rests on. solid() in
+  rigOf() (moves.js) now lets the head count as far as a skull reaches, and an arm as far as an arm is thick.
