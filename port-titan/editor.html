@@ -178,20 +178,13 @@ function vStory(){
       (S.skillTrees||[]).length>=12?h('p',{class:'hint'},'A story can have up to 12 trees.'):h('div',{class:'row'},btn('Add a skill tree',()=>{const l=S.skillTrees||(S.skillTrees=[]);l.push(T={id:uid('tree',l),name:'New tree',blurb:'',skills:[newSkill('s1')]});dirty();go('tree');}))),
     sect('Check and share',h('div',{class:'row'},btn('Check this story for problems',()=>{const p=check(S);probs.replaceChildren(p.length?h('ul',{class:'problems warn'},p.map(x=>h('li',{},x))):h('p',{class:'ok'},'No problems found.'));},'alt'),
       btn('Copy story as text',()=>{const t=JSON.stringify(S);out.value=t;out.hidden=false;const done=ok=>{cmsg.textContent=ok?'Copied.':'Select the text below and copy it.';};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}},'alt'),
-      btn('Save story as a .zip',async()=>{cmsg.textContent='Making the zip…';try{const z=await PTF.writeZip(S,k=>modelData(k)),ok=await saveFile(((S.title||'story').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'story')+'.zip',z);cmsg.textContent=ok?'Saved. Add it in any browser with Start a new story, then Add a story.':'Not saved.';}catch(e){cmsg.textContent=e&&e.message||'The zip could not be saved.';}},'alt')),probs,cmsg,out,
+      btn('Save story as a .zip',async()=>{cmsg.textContent='Making the zip…';try{const z=await PTF.writeZip(S,k=>modelData(k)),ok=await PTF.saveFile(((S.title||'story').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'story')+'.zip',z);cmsg.textContent=ok?'Saved. Add it in any browser with Start a new story, then Add a story.':'Not saved.';}catch(e){cmsg.textContent=e&&e.message||'The zip could not be saved.';}},'alt')),probs,cmsg,out,
       h('p',{class:'hint'},'To play it, close the editor and choose Start a new story. The text holds everything except the files of custom models and pictures. The .zip holds those too.')));
 }
 /* ---------- custom models and characters (see stories.js) ---------- */
 const memModels=new Map(),castOpts=()=>(S.characters||[]).map(c=>[c.id,c.name||c.id]),modelOpts=()=>(S.models||[]).map(m=>[m.id,m.name||m.id]);
 const RACEOPTS=Object.entries(D.ORIGINS),FIGURES=[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier'],['5','5 Clerk'],['6','6 Clerk, second'],['7','7 Noble, court dress'],['8','8 Noble, second (woman in a ball gown)'],['9','9 Soldier, common army'],['10','10 Mia, ball gown'],['11','11 Mia, Brotherhood uniform'],['12','12 Mia, yoga outfit'],['13','13 Mia, jumpsuit'],['14','14 Mia, judge']],GENDERS=[['f','Female'],['m','Male']];
 async function modelData(key){if(memModels.has(key))return memModels.get(key);if(!DB.ok)return null;try{const db=await DB.open();return await new Promise(res=>{const r=db.transaction('packs').objectStore('packs').get(PTF.FILE+key);r.onsuccess=()=>res(r.result?r.result.data:null);r.onerror=()=>res(null);});}catch(e){return null;}}
-// The page may not start a download itself, so it asks the app around it. Opened as a plain web page, it can.
-async function saveFile(filename,data){
-  let api=null;for(const w of[window,window.parent])try{if(!api&&w.claude&&w.claude.use)api=w.claude;}catch(e){}
-  if(!api){const a=h('a',{href:URL.createObjectURL(data),download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;}
-  const d=await api.use('downloads');if(!d)throw new Error('This view cannot save files. Open the game on claude.ai in a browser and try again.');
-  try{await d.save({filename,data});return true;}catch(e){if(e&&e.code==='declined')return false;throw new Error(e&&e.code==='rate_limited'?'Too many saves at once. Wait a moment and try again.':'This view could not save the file. Open the game on claude.ai in a browser and try again.');}
-}
 function pickModel(fn){const i=h('input',{type:'file',hidden:true});document.body.append(i);i.oncancel=()=>i.remove();i.onchange=()=>{const f=i.files[0];i.remove();if(f)fn(f);};i.click();}
 async function readModel(f,m,msg){
   try{if(!/\.glb$/i.test(f.name))throw new Error('Pick a file that ends in .glb.');if(f.size>PTF.LIMITS.model)throw new Error('That file is over 60 MB.');msg.textContent='Reading '+f.name+'…';

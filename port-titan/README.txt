@@ -493,6 +493,13 @@ Change on 2026-12-25: stories that fit a crew of one.
 - With nobody to choose between, a defense or a duel shows only the captain, without "Who goes?".
 - After changing a stories/<id>/story.json by hand: python3 tools/library.py stamp <id>, so that players are offered the update.
 
+Change on 2026-12-25: a saved game can be downloaded and added again.
+- Saved games has a Download button on each save and "Add a saved game" under the list. The zip holds save.json, the story with its models and pictures, and the
+  models the player uploaded for the crew. The game's own models are not in it. writeSave() and readSave() in stories.js describe the format and check what comes in.
+- An added save gets an id of its own, so it never replaces one that is there. A downloaded autosave comes back as an ordinary save.
+- A file that is missing is left out and named in the message, and the character goes back to its origin and look.
+- PTF.saveFile() hands a file to the player, for the game and the editor.
+
 Change on 2026-12-25: hands close properly in first person and in battle.
 - THUMB in index.html says which way each joint of the thumb points in a fist, on a gun, and round a saber, sword or knife. The other fingers curl by GRIP.
 - A skeleton whose fingers end at the third joint, with no bone at the tip, now bends that joint too.
