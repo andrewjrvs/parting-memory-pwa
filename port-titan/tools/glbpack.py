@@ -1,4 +1,4 @@
-# Shrinks a rigged .glb and writes it as one self-contained glTF JSON file.
+# Shrinks a rigged .glb and writes it as one self-contained glTF JSON file. -size 2048 keeps a larger colour picture.
 import sys,json,struct,io,base64,hashlib
 import numpy as np
 from PIL import Image
@@ -75,11 +75,12 @@ def convert(src,dst):
             sm2.append(ns);ch2.append({'sampler':len(sm2)-1,'target':c['target']})
         an['channels']=ch2;an['samplers']=sm2
     sizes={0:1024,1:1024,2:512}
-    mat=j['materials'][0];role={}
+    role={}
     tex=j.get('textures',[])
     def src_of(t):return tex[t['index']]['source'] if t else None
-    p=mat.get('pbrMetallicRoughness',{})
-    role[src_of(p.get('baseColorTexture'))]=(1024,86);role[src_of(mat.get('normalTexture'))]=(1024,84);role[src_of(p.get('metallicRoughnessTexture'))]=(512,80)
+    for mat in j['materials']:
+        p=mat.get('pbrMetallicRoughness',{})
+        role[src_of(p.get('baseColorTexture'))]=(int(sys.argv[sys.argv.index('-size')+1]) if '-size' in sys.argv else 1024,86);role[src_of(mat.get('normalTexture'))]=(1024,84);role[src_of(p.get('metallicRoughnessTexture'))]=(512,80)
     for k,im in enumerate(j.get('images',[])):
         v=bvs[im['bufferView']];data=B[v.get('byteOffset',0):v.get('byteOffset',0)+v['byteLength']];size,q=role.get(k,(512,80))
         pic=Image.open(io.BytesIO(data)).convert('RGB')

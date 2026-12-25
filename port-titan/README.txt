@@ -431,3 +431,12 @@ Change on 2026-12-24: harder missiles and clearer friends in the blockade.
 - Each friend flies in with a blue ring and a name, and the button shows how long they stay (STAY). Mercury mends the whole hull, Jupiter's shield stops
   everything within SHIELD of the Wren, Earth's jamming crackles on every enemy, and Neptune's blast goes off when the ship is halfway up.
 - Help that runs when a part ends goes on into the next one. A call that would be wasted (a whole hull, or nothing in sight) is not used up.
+
+Change on 2026-12-24: the charmer, one Terran woman in five outfits, for a story.
+- packs/terrans has charmer-gown-f, charmer-brotherhood-f, charmer-yoga-f, charmer-jumpsuit-f and charmer-judge-f, figures 10 to 14. No story uses her yet.
+  She is in no other pack: ensurePack() draws the Terran model whatever origin and gender a character with these figures has.
+- A story changes her clothes by giving her several characters, one for each figure. She has brown eyes and dirty blonde hair, down with the gown and in a bun otherwise.
+- Made in Tripo like the nobles. The face is the gown model's, laid onto the head of the yoga model, and that head sits on the other three. Those three have
+  two pictures, one for the outfit and one for the head. The Brotherhood uniform is trooper-f's own body and beret.
+- The gown went through tools/gown.py with -legs 0 -still -one -lining, then hair.py -clear -back -split. The judge's robe is a skirt too, with -legs .055 -still.
+- tools/glbpack.py now sizes the pictures of every material, and -size 2048 keeps a larger colour picture (the gown and the yoga outfit).

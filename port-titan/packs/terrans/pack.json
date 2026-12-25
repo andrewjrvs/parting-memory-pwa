@@ -6,7 +6,7 @@
  "name": "Terrans",
  "author": "Port Titan",
  "lazy": true,
- "revision": 5,
+ "revision": 6,
  "characters": [
   {
    "id": "colonist-m",
@@ -689,6 +689,196 @@
     ],
     "celebrate": [
      "cheer"
+    ]
+   }
+  },
+  {
+   "id": "charmer-gown-f",
+   "name": "Charmer, ball gown",
+   "gender": "f",
+   "model": "charmer-gown-f.gltf.json",
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "charmer-brotherhood-f",
+   "name": "Charmer, Brotherhood uniform",
+   "gender": "f",
+   "model": "charmer-brotherhood-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "charmer-yoga-f",
+   "name": "Charmer, yoga outfit",
+   "gender": "f",
+   "model": "charmer-yoga-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "charmer-jumpsuit-f",
+   "name": "Charmer, jumpsuit",
+   "gender": "f",
+   "model": "charmer-jumpsuit-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "clap"
+    ]
+   }
+  },
+  {
+   "id": "charmer-judge-f",
+   "name": "Charmer, judge",
+   "gender": "f",
+   "model": "charmer-judge-f.gltf.json",
+   "anims": {
+    "wait": [
+     "wait"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
     ]
    }
   }
