@@ -47,7 +47,9 @@ function load() {
 }
 const pic = k => IMG[k === 'gunboat' ? k : 'raider-' + k];
 const ok = i => i && i.complete && i.naturalWidth;
-function dot(size, stops) { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), r = size / 2, q = x.createRadialGradient(r, r, 0, r, r, r); stops.forEach(([p, col]) => q.addColorStop(p, col)); x.fillStyle = q; x.fillRect(0, 0, size, size); return c; }
+// a picture that is painted once. A phone can restart its graphics process, which empties every canvas, so it is painted again then
+function painted(w, h, draw) { const c = document.createElement('canvas'), x = c.getContext('2d'), go = () => draw(x); c.width = w; c.height = h; go(); c.addEventListener('contextrestored', go); return c; }
+const dot = (size, stops) => painted(size, size, x => { const r = size / 2, q = x.createRadialGradient(r, r, 0, r, r, r); stops.forEach(([p, col]) => q.addColorStop(p, col)); x.fillStyle = q; x.fillRect(0, 0, size, size); });
 const GLOW = {
   red: dot(64, [[0, '#fff'], [.22, '#ffd0b0'], [.36, '#ff3a2c'], [.55, 'rgba(229,38,46,.4)'], [1, 'rgba(229,38,46,0)']]),
   blue: dot(64, [[0, 'rgba(230,250,255,1)'], [.3, 'rgba(120,215,250,.8)'], [1, 'rgba(60,150,230,0)']]),
@@ -55,8 +57,7 @@ const GLOW = {
   halo: dot(256, [[0, 'rgba(190,235,255,.75)'], [.35, 'rgba(110,190,235,.32)'], [1, 'rgba(40,100,160,0)']])
 };
 // the tail of the comet: a beam that widens and fades, with soft edges
-const TAIL = document.createElement('canvas'); TAIL.width = 200; TAIL.height = 260;
-{ const x = TAIL.getContext('2d'); for (let y = 0; y < 260; y++) { const u = 1 - y / 260, w = 34 + 66 * u, a = (1 - u) ** 1.3 * .75, q = x.createLinearGradient(100 - w, 0, 100 + w, 0); for (const [p, k] of [[0, 0], [.25, .25], [.5, 1], [.75, .25], [1, 0]]) q.addColorStop(p, `rgba(${215 - 90 * u | 0},${243 - 50 * u | 0},255,${a * k})`); x.fillStyle = q; x.fillRect(0, y, 200, 1); } }
+const TAIL = painted(200, 260, x => { for (let y = 0; y < 260; y++) { const u = 1 - y / 260, w = 34 + 66 * u, a = (1 - u) ** 1.3 * .75, q = x.createLinearGradient(100 - w, 0, 100 + w, 0); for (const [p, k] of [[0, 0], [.25, .25], [.5, 1], [.75, .25], [1, 0]]) q.addColorStop(p, `rgba(${215 - 90 * u | 0},${243 - 50 * u | 0},255,${a * k})`); x.fillStyle = q; x.fillRect(0, y, 200, 1); } });
 // drawn nose up; a is the way it is heading
 function sprite(i, x, y, size, a = -Math.PI / 2, alpha = 1) {
   if (!ok(i)) return; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.globalAlpha *= alpha; g.drawImage(i, -size / 2, -size / 2, size, size); g.restore();

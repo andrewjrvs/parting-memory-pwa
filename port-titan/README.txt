@@ -227,7 +227,7 @@ Change on 2026-12-23: ports that look different, markets, and other ships.
 - viewPlates() in index.html draws the walls and the ground of each world. setView() puts them on, and VIEWS has the colours of the lamps.
 - Two new characters in a floor's grid: a comma is floor with a roof, a tilde has neither floor nor wall and shows the view past a railing (openEdges()).
   A letter gets a roof if the floor beside it has one, unless its place is in TALL in data.js. WALLED lists the places that need a wall behind them.
-- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners.
+- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners. A rail stands behind its place, so its dir points away from the view. Next to an open edge (~) the edge's own railing takes its place.
 - The shop step opens the shop with its own title and stock. Prices are the game's own.
 - A goto step can say at: a letter on the new floor. The crew arrives beside it (standBy()).
 - shipTraffic() moors two ships outside the walls and flies others past, on every floor of a story unless it has "traffic": false. A ship in a legend
@@ -629,3 +629,10 @@ Change on 2026-12-25: the overhead map circles where to go next.
   Several circles mean that any of them will do. A floor's "tasks" come before the goal: the place is then where the flag in "ifNot" gets turned on.
 - An event with "goal", "chapter" or "end" is what counts as moving on. A goal that no event leads away from gets no circle.
 - spots() in index.html says what is on the floor now, and circle() draws. The test for a new story: play it by going only where the circles are.
+
+Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
+- A phone can restart its graphics process, for example while the game is in the background. The browser restores the 3D picture, but every 2D canvas comes back empty.
+  Walls, floors, glows and skies are painted on canvases, so they turned black. canvasTex() now makes a texture from a copy of the pixels. Never make one from a canvas.
+- A canvas that is shown or drawn itself is painted again on its "contextrestored" event: the small map, and painted() in blockade.js.
+- To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
+- PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
