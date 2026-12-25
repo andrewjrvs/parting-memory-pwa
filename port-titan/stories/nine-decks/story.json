@@ -4,6 +4,7 @@
  "title": "Nine Decks",
  "blurb": "A liner is taken on her first night out, and the crew is at the bottom of her, in the laundry, with no weapons. Played in first person from start to finish. This is a first test level.",
  "start": "act1",
+ "maxCrew": 1,
  "weapons": "found",
  "characters": [
   {

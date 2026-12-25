@@ -472,7 +472,7 @@ Change on 2026-12-24: Mia's secret mission, and a second ship for the crew.
 
 Change on 2026-12-25: a crew starts with its captain, and people are made step by step.
 - A new crew is one person, the captain, and more can join up to the story's limit. The limit is 4 with the captain, or "maxCrew" in the story, from 1 to
-  LIMITS.crew (6): crewMax() in stories.js, "Largest crew" in the editor. A saved crew that is too big for a story leaves its last members out.
+  LIMITS.crew (6): crewMax() in stories.js, "Largest crew" in the editor. For a saved crew that is too big for a story, pickTeam() asks who goes along.
 - The captain is the crew member with cap: true, and has 5 more Leadership. PTS.val() adds it (LEAD in skills.js), and h.sk holds only the points that were
   spent, which is what PTS.own() reads. oneCaptain() makes the first of an older crew the captain.
 - CREATE in index.html is the whole screen: five steps for each person (PAGES), the crew on deck (deckPage()) and the figures (VIEW). The page is drawn again
@@ -694,3 +694,7 @@ Change on 2026-12-25: a story that needs a newer version of the game says so.
 Change on 2026-12-25: a machine gun no longer fires while the player only looks round.
 - On a touch screen the thumb that aims also fired the rifle and the machine gun for as long as it was down. fpTrigger() now lets it fire on an enemy in the
   crosshair, or at nobody if the thumb has stayed put (fp.turned, FPTOUCH.still and drag) or a second finger is down. Letting go after a look does not fire them either.
+
+Change on 2026-12-25: Nine Decks is for one person.
+- "maxCrew": 1 in its story.json. A saved crew with more people than a story takes is asked about on its card (pickTeam() in index.html): who goes, or which
+  ones when the story takes several. The saved crew is not changed.
