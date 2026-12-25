@@ -628,3 +628,8 @@ Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
 - A canvas that is shown or drawn itself is painted again on its "contextrestored" event: the small map, and painted() in blockade.js.
 - To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
 - PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
+
+Change on 2026-12-25: Act Four's signal room answers a crew that started at Act Three.
+- An act's "begin" has to list every flag that later acts ask about, not only the ones its own act uses. Act Three's now says which four worlds the crew went to in Act Two
+  (Mercury, Mars, Jupiter and Neptune) and how each went. Without that none of the six lines in the signal room led anywhere.
+- mendWorlds() in index.html gives saves from before the same flags when they are loaded, since a save holds its own story.
