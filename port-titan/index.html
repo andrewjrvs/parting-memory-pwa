@@ -566,6 +566,7 @@ body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBt
 <script src="data.js"></script>
 <script src="skills.js"></script>
 <script src="outfit.js"></script>
+<script src="moves.js"></script>
 <script src="stories.js"></script>
 <script src="blockade.js"></script>
 <script>
@@ -1497,7 +1498,19 @@ function buildModel(h){
   // mode: 'loop' repeats, 'once' is a one-off action, 'cycle' is one of several stance clips played in turn, 'frozen' holds the first frame
   let now=null,nowMode='',shot=null,cyc=null,cycWant='',want='wait',isDown=false;
   const play=(clip,mode)=>{const a=act(clip);if(mode==='loop'&&a===now&&nowMode==='loop')return;a.reset();a.timeScale=mode==='frozen'?0:mode==='once'?Math.max(1,clip.duration/1.6):1;a.setLoop(mode==='loop'&&!c.held.has(clip)?THREE.LoopRepeat:THREE.LoopOnce,Infinity);a.clampWhenFinished=true;a.play();if(now&&now!==a)a.crossFadeFrom(now,.15,false);now=a;nowMode=mode;shot=mode==='once'?a:null;cyc=mode==='cycle'?a:null;};
-  const rest=()=>{const list=find(want);
+  // The story's own animations (moves.js): tale holds the ones this figure does until it is given another stance, in turn if there are several.
+  let tale=null;
+  const tell=(clip,{speed=1,fade,at=0,loop=false}={})=>{const a=act(clip);if(a===now&&!loop&&now)now.stop();a.reset();a.timeScale=speed;a.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);a.clampWhenFinished=true;a.time=at;a.play();if(now&&now!==a){const was=now;a.crossFadeFrom(was,fade==null?(clip.loop?.6:.15):fade,false);}now=a;nowMode='tale';cyc=null;shot=null;};
+  const taleOf=id=>{if(!c.skinned)return null;const list=[].concat(id).slice(0,100).map(x=>PT_MOVES.find(STORY,x)).filter(Boolean);return list.length&&cut(list[0])?{list,i:0,speed:1}:null;};
+  const cut=a=>PT_MOVES.clip(STORY,a,c.gltf.scene);
+  const tellNext=(at=0,fade)=>{const k=cut(tale.list[tale.i%tale.list.length]);if(!k){tale=null;return rest();}tell(k,{speed:tale.speed,loop:tale.list.length===1&&k.loop,at,fade});tale.act=now;};
+  // move(id or list, {once, then, speed, fade, at}) gives the seconds it takes, or 0 if this figure cannot do it. once plays it a single time and goes on to
+  // then: another of the story's animations, or a stance such as 'wait'. at is how far into it to begin, in seconds; it may be more than its length.
+  const move=(id,o={})=>{const T=taleOf(id);if(!T)return 0;const speed=clamp(+o.speed||1,.1,5),len=PT_MOVES.seconds,long=T.list.reduce((a,k)=>a+len(k),0)/speed;isDown=false;T.speed=speed;
+    if(o.once){if(o.then!=null){tale=taleOf(o.then);if(!tale)want=actName(o.then);}const at=clamp((+o.at||0)*speed,0,len(T.list[0]));tell(cut(T.list[0]),{speed,fade:o.fade,at});shot=now;return(len(T.list[0])-at)/speed;}
+    tale=T;let at=((+o.at||0)*speed)%(long*speed);while(at>len(T.list[T.i])&&T.i<T.list.length-1)at-=len(T.list[T.i++]);tellNext(Math.max(0,at),o.fade);return long;};
+  const moving=()=>now&&nowMode==='tale'?now.getClip().story:'';
+  const rest=()=>{if(tale){if(tale.act!==now)tellNext();return;}const list=find(want);
     if(!list){if(c.rest)play(c.rest,'frozen');else shot=null;return;}
     // someone at a place in a story (calm) leaves out the stretching and warming up that the crew does between turns
     if(want==='wait'&&h.calm){const quiet=list.filter(k=>!/stretch|warm|scratch/i.test(k.name));play((quiet.length?quiet:list)[0],quiet.length?'loop':'frozen');return;}
@@ -1505,21 +1518,21 @@ function buildModel(h){
     if(list.length<2){play(list[0],'loop');return;}
     if(cyc&&cyc===now&&cycWant===want)return;
     const others=list.filter(k=>!now||act(k)!==now),pickFrom=others.length?others:list;cycWant=want;play(pickFrom[Math.floor(Math.random()*pickFrom.length)],'cycle');};
-  mixer.addEventListener('finished',e=>{if(isDown)return;if(e.action===shot){shot=null;rest();}else if(e.action===cyc){cyc=null;rest();}});
+  mixer.addEventListener('finished',e=>{if(isDown)return;if(e.action===shot){shot=null;rest();}else if(tale&&e.action===tale.act){if(tale.list.length>1){tale.i++;tellNext();}}else if(e.action===cyc){cyc=null;rest();}});
   // cut: walk at once, even if a shot or a flinch is still playing
   const pose=(name,cut)=>{
     if(cut&&!isDown)shot=null;const run=name==='run';name=run?'walk':actName(name);
     // some weapons are held and used in a way of their own
     if(!empty&&WEAPONS[h.weapon]&&WEAPONS[h.weapon].moves){const k=/^ready_(gun|swing)$/.test(name)?0:/^attack_(shoot|swing)$/.test(name)?1:-1;if(k>=0)name=WEAPONS[h.weapon].moves[k];}
-    if(STANCE[name]){want=name;if(!shot&&!isDown)rest();return;}
+    if(STANCE[name]){want=name;tale=null;if(!shot&&!isDown)rest();return;}
     if(isDown&&name!=='down')return;
-    if(name==='walk'){const list=find('walk');if(list&&!shot){const isRun=k=>/run|jog|sprint/i.test(k.name);play(list.find(k=>isRun(k)===run)||list[0],'loop');}return;}
+    if(name==='walk'){tale=null;const list=find('walk');if(list&&!shot){const isRun=k=>/run|jog|sprint/i.test(k.name);play(list.find(k=>isRun(k)===run)||list[0],'loop');}return;}
     const list=find(name);if(!list)return;if(name==='down')isDown=true;const clip=list[Math.floor(Math.random()*list.length)];if(name==='attack_shoot'&&!clip.built)kick=0;play(clip,'once');
   };
   // Sets the walk or run that is playing to the speed the figure moves at, in units a second. Below 0 is backwards.
   const pace=v=>{if(now&&nowMode==='loop'&&!isDown)now.timeScale=Math.sign(v)*clamp(Math.abs(v)/strideOf(c,now.getClip()),.5,1.8);};
   // The model viewer asks for one certain clip of an action (k). after is the stance to go back to when it is over.
-  const demo=(clip,k,after)=>{isDown=false;cyc=null;want=after||'wait';if(k==='attack_shoot'&&!clip.built)kick=0;play(clip,STANCE[k]||k==='walk'?'loop':'once');if(k==='down')shot=null;};
+  const demo=(clip,k,after)=>{isDown=false;cyc=null;tale=null;want=after||'wait';if(k==='attack_shoot'&&!clip.built)kick=0;play(clip,STANCE[k]||k==='walk'?'loop':'once');if(k==='down')shot=null;};
   let wl=0,hw=0,kick=9;const brace={ready_gun:1,attack_shoot:1,ready_swing:1,attack_swing:1,attack_slash:1,ready_rifle:1,attack_rifle:1,attack_burst:1,attack_pump:1},pair=isPair(h.weapon),blade=isBlade(h.weapon);
   // Shooting: the clip bows the head, so the neck and head are turned back up to level while it plays,
   // and each shot kicks the chest, forearm and hand back a little (RECOIL, in degrees) and lets them settle.
@@ -1554,7 +1567,7 @@ function buildModel(h){
   const throwTime=()=>{const l=find('attack_throw');return nade&&l?Math.min(l[0].duration,1.6)*THROW.at:0;},handAt=left=>{const b=left?lh:hand;return b?b.getWorldPosition(new THREE.Vector3()):null;};
   // shirt and pants in other colors. dress: the crew screen wants to change them later
   const outfit=h.shirt||h.pants||h.dress?dressUp(g,h):null;if(outfit)outfit.set(h);
-  return{g,mats,arms:[],pose,demo,pace,throwTime,handAt,outfit};
+  return{g,mats,arms:[],pose,demo,move,moving,pace,throwTime,handAt,outfit};
 }
 async function registerPack(def,srcOf){
   if(def&&def.format==='port-titan-character-pack'&&def.type==='model'){
@@ -1724,6 +1737,7 @@ const CELL=4,DX=[0,1,0,-1],DZ=[-1,0,1,0];
 /* What is around a floor: the sky, the light and the colour of the ground. The world the floor is on decides, or the floor's own "view".
    sky: colours from straight up to the horizon, then below it. tint: the plates of the floor and the walls, as red, green and blue where 1 is the usual colour. */
 const VIEWS={
+  studio:{lamps:[0xfff0d0,0xffe2b0],sky:['#1a1420','#4a3040','#c07850','#ffd8a0'],below:'#6a4a3a',draw:'cave',stars:0,fog:0xd8c8b0,near:30,far:95,hemi:[0xfff6ea,0x9a7a60,1.05],sun:[0xfff0d8,.5],tint:[1.3,1.15,.95],home:'saturn',roof:0xe8dcc8},
   saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
   council:{lamps:[0xffdca0,0xffc870],sky:['#02040a','#060a18','#0c1228','#1a2040'],below:'#0a1024',draw:'cave',stars:0,fog:0x2a1c18,near:14,far:80,hemi:[0xffe8cc,0x6a4a3a,1],sun:[0xfff0d8,.55],tint:[1.5,1.15,.95],home:'saturn',roof:0x9a8470},
   wren:{lamps:[0xffd9a0,0xffb870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x1a120c,near:14,far:70,hemi:[0xffe6c4,0x5a4030,1],sun:[0xffe8c8,.5],tint:[1.35,1.15,.95],home:'saturn',roof:0x8e7a64},
@@ -1757,6 +1771,8 @@ function viewPlates(id){
     venus(g,w,h){g.fillStyle='#e6d3ae';g.fillRect(0,0,w,h);speck(g,w,h,500,.05);for(const x of[0,128]){g.fillStyle='#b98f52';g.beginPath();g.moveTo(x+16,220);g.lineTo(x+16,92);g.arc(x+64,92,48,Math.PI,0);g.lineTo(x+112,220);g.fill();const k=g.createLinearGradient(0,44,0,220);k.addColorStop(0,'#7a3550');k.addColorStop(1,'#4a2038');g.fillStyle=k;g.beginPath();g.moveTo(x+24,220);g.lineTo(x+24,92);g.arc(x+64,92,40,Math.PI,0);g.lineTo(x+104,220);g.fill();
         g.strokeStyle='rgba(240,205,130,.55)';g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.arc(x+64,120+i*30,12+i*2,0,TAU);g.stroke();}}
       g.fillStyle='#d9a441';g.fillRect(0,0,w,14);g.fillRect(0,220,w,8);g.fillStyle='#fff2c8';g.fillRect(0,16,w,4);g.fillStyle='#c8ad7c';g.fillRect(0,228,w,28);},
+    studio(g,w,h){g.fillStyle='#e6dac6';g.fillRect(0,0,w,h);speck(g,w,h,300,.03);const k=g.createLinearGradient(0,24,0,168);k.addColorStop(0,'#fff2d8');k.addColorStop(.6,'#f2cfa4');k.addColorStop(1,'#d8a888');for(const x of[14,142]){g.fillStyle='#8a6444';g.fillRect(x-5,19,110,154);g.fillStyle=k;g.fillRect(x,24,100,144);g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.moveTo(x+14,168);g.lineTo(x+54,24);g.lineTo(x+76,24);g.lineTo(x+36,168);g.fill();g.fillStyle='#8a6444';g.fillRect(x+48,24,4,144);g.fillRect(x,94,100,4);}
+      g.fillStyle='#a87c54';g.fillRect(0,206,w,50);for(let i=0;i<8;i++){g.fillStyle=i%2?'#b0845a':'#a27650';g.fillRect(i*32+1,210,30,42);}g.fillStyle='#7a5638';g.fillRect(0,204,w,5);g.fillStyle='#7a5638';g.fillRect(0,0,w,7);},
     wren(g,w,h){g.fillStyle='#5a4634';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const x=i*64;g.fillStyle=['#8a7258','#82694e','#907860','#866e54'][i];g.fillRect(x+2,12,60,150);shade(g,x+2,12,60,150);rivets(g,'#c8a878',[[x+9,20],[x+55,20],[x+9,154],[x+55,154]],2.5);}for(const[x,y,c]of[[20,60,'#e8e0c8'],[88,44,'#7ab0c8'],[104,84,'#e0b0a0'],[214,58,'#c8d8a0']]){g.save();g.translate(x,y);g.rotate(.1*(N()-.5));g.fillStyle=c;g.fillRect(0,0,30,24);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(4,6,20,2);g.fillRect(4,12,14,2);g.fillStyle='#c83a2a';g.fillRect(13,-2,4,4);g.restore();}
       g.fillStyle='#b8783a';g.fillRect(0,168,w,9);g.fillStyle='#3a5a5c';g.fillRect(0,180,w,60);for(let x=0;x<w;x+=16){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x,180,2,60);}g.fillStyle='#2a2018';g.fillRect(0,240,w,16);g.fillStyle='#c88a4a';g.fillRect(0,3,w,5);speck(g,w,h,500,.07);},
     kestrel(g,w,h){g.fillStyle='#6c7688';g.fillRect(0,0,w,h);for(const x of[0,128]){const k=g.createLinearGradient(0,10,0,166);k.addColorStop(0,'#c4ccd6');k.addColorStop(1,'#a4aebc');g.fillStyle=k;g.fillRect(x+3,12,122,152);shade(g,x+3,12,122,152);g.fillStyle='rgba(40,52,74,.16)';g.fillRect(x+16,26,96,124);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x+20,30,88,116);rivets(g,'#dfe6ee',[[x+10,20],[x+118,20],[x+10,156],[x+118,156]],2.5);}
@@ -1789,6 +1805,7 @@ function viewPlates(id){
     mercury(g,w,h){g.fillStyle='#4c3a30';g.fillRect(0,0,w,h);g.fillStyle='#241a16';for(let y=0;y<16;y++)for(let x=0;x<8;x++)g.fillRect(x*32+(y%2)*16+4,y*16+5,22,6);g.fillStyle='#7a5a44';g.fillRect(0,0,w,7);g.fillRect(0,0,7,h);speck(g,w,h,500,.1);},
     venus(g,w,h){g.fillStyle='#d9c49c';g.fillRect(0,0,w,h);g.fillStyle='#b58d68';for(const[x,y]of[[128,128],[0,0],[256,0],[0,256],[256,256]]){g.beginPath();g.moveTo(x,y-90);g.lineTo(x+90,y);g.lineTo(x,y+90);g.lineTo(x-90,y);g.fill();}g.strokeStyle='#e8d29a';g.lineWidth=4;g.strokeRect(0,0,w,h);for(let i=0;i<16;i++){g.strokeStyle='rgba(255,250,235,.25)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}},
     council(g,w,h){g.fillStyle='#b8ac9c';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#c8bcaa':'#5a6480';g.fillRect(x*128+2,y*128+2,124,124);g.fillStyle='#d9a441';g.beginPath();g.moveTo(x*128,y*128-11);g.lineTo(x*128+11,y*128);g.lineTo(x*128,y*128+11);g.lineTo(x*128-11,y*128);g.fill();}for(let i=0;i<18;i++){g.strokeStyle='rgba(255,250,235,.16)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}speck(g,w,h,400,.05);},
+    studio(g,w,h){g.fillStyle='#a07850';g.fillRect(0,0,w,h);for(let i=0;i<8;i++)for(let j=-1;j<2;j++){const k=.92+.16*N(),y=j*170+(i%3)*57;g.fillStyle=`rgb(${198*k|0},${154*k|0},${106*k|0})`;g.fillRect(i*32+.7,y+1,30.6,168);for(let n=0;n<4;n++){g.fillStyle='rgba(110,70,36,.16)';g.fillRect(i*32+3+25*N(),y+3,1.2,164);}}},
     wren(g,w,h){g.fillStyle='#4a3626';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){const k=.88+.24*N();g.fillStyle=`rgb(${134*k|0},${98*k|0},${66*k|0})`;g.fillRect(i*32+1,0,30,h);for(let n=0;n<4;n++){g.fillStyle='rgba(40,22,10,.25)';g.fillRect(i*32+3+25*N(),0,1.3,h);}}speck(g,w,h,600,.08);},
     kestrel(g,w,h){g.fillStyle='#343f58';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#4a5674':'#525f7e';g.fillRect(x*128+2,y*128+2,124,124);}speck(g,w,h,2600,.07);g.strokeStyle='rgba(224,124,52,.3)';g.lineWidth=3;g.strokeRect(9,9,w-18,h-18);},
     comet(g,w,h){g.fillStyle='#3c687c';g.fillRect(0,0,w,h);for(let i=0;i<80;i++){const x=24+N()*208,y=24+N()*208,r=5+20*N();g.fillStyle=N()<.5?'rgba(8,30,46,.3)':'rgba(150,210,230,.16)';g.beginPath();g.ellipse(x,y,r,r*.6,N()*3,0,TAU);g.fill();}for(let i=0;i<10;i++){let x=N()*w,y=N()*h;g.strokeStyle='rgba(20,80,110,.4)';g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=50*N()-25;y+=50*N()-25;g.lineTo(x,y);}g.stroke();}speck(g,w,h,900,.1);},
@@ -1903,7 +1920,7 @@ function makeFloor(fl){
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
         if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
-        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[]});}
+        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
@@ -1918,11 +1935,15 @@ function makeFloor(fl){
    dir is the way the place faces, 0 to 3 as for the start tile. with holds up to three others, who take the free spots. doing changes what someone does.
    "look": "scenery" with a place is the furniture alone. Everything stands inside one tile, 4 units wide, and +z is the front.
    A spot is [x, z, the way they face in degrees, what they do]. The first is for the person the crew talks to. */
-const SPOTS={talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'],[0,-.95,0,'stand'],[.1,1.05,180,'stand']],stall:[[0,-.75,0,'work'],[-1.15,1.45,165,'stand'],[1.2,1.5,195,'stand'],[-1.55,-.7,20,'stand']],shop:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],
+const SPOTS={mat:[[0,0,0,'stand']],talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'],[0,-.95,0,'stand'],[.1,1.05,180,'stand']],stall:[[0,-.75,0,'work'],[-1.15,1.45,165,'stand'],[1.2,1.5,195,'stand'],[-1.55,-.7,20,'stand']],shop:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],
   cafe:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[1.5,-1.35,-50,'stand']],window:[[0,-.7,0,'work']],spar:[[0,.85,180,'spar'],[0,-.85,0,'spar']],desk:[[0,-.85,0,'work'],[1.2,1.3,200,'stand'],[-1.5,-.6,40,'stand']],bench:[[-.65,-.25,0,'sit'],[.55,-.25,0,'sit'],[1.6,.5,-60,'stand']],
   cones:[[-.35,-.1,20,'work'],[.95,-.55,-60,'stand'],[-1.2,-1.1,60,'carry']],queue:[[-1.3,0,90,'stand'],[-.2,.08,90,'stand'],[.85,-.05,90,'stand'],[1.5,-1.4,-120,'stand']],crates:[[.45,.75,15,'carry'],[-1.1,.9,60,'stand']],press:[[0,-.75,0,'work'],[1.25,-.55,-30,'stand']],plant:[[.9,.8,0,'stand']],flags:[[.6,.4,0,'stand']],exhibit:[[1.35,.9,-140,'stand'],[-1.3,.95,140,'stand']],
   racks:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],stands:[[-1.15,-.05,0,'sit',.05],[.2,-.85,0,'sit',.6],[1.2,-.05,0,'sit',.05],[-.75,-1.5,0,'sit',1.15]],rail:[[-.8,-.75,180,'stand'],[.7,-.8,165,'stand'],[1.6,-.2,-120,'stand']],
   dance:[[0,.45,180,'dance'],[0,-.45,0,'follow'],[0,.45,180,'dance'],[0,-.45,0,'follow']],banquet:[[-1.3,0,90,'dine'],[1.3,0,-90,'dine'],[0,-1.3,0,'dine'],[0,1.3,180,'dine']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']]};
+// Someone in a story with "anim" does one of its animations, or a list of them in turn, instead of what the place asks for. The step anim changes it for everyone with a
+// letter, and run.anims remembers that: {"floor:letter": {id, at}}, at being the moment it began, so that they all move together. Returns false if there is nothing to do.
+const animOf=(p,who)=>{const o=run&&run.anims&&map&&run.anims[(map.id||'')+':'+p.letter];return o&&o.id?o:who.anim?{id:who.anim}:null;};
+function doAnim(b,p,who,n){const o=animOf(p,who);return!!(o&&b.move&&b.move(o.id,{at:o.at==null?time+n*2.7:Math.max(0,time-o.at),fade:o.at==null?0:.8}));}
 const facing=d=>Math.atan2(DX[(d|0)&3],DZ[(d|0)&3]);
 const PM={};const pm=(c,o)=>{const k=c+(o||'');return PM[k]||(PM[k]=o==='bas'?bas(c):lam(c));};
 // a small sign with the name of the place
@@ -2092,6 +2113,7 @@ function placeSet(g,place,name){
   else if(place==='burrow'){add(g,G.ball,pm(0x6a4a2c),0,.05,-.2,1.6,.95,1.4);add(g,G.ball,pm(0x5a3e24),-1.1,.05,.7,.7,.4,.6);for(const[x,yy,z,r]of[[0,.42,1.02,.42],[-1.1,.2,1.2,.24],[1.0,.45,.72,.26]])add(g,G.ball,pm(0x0c0806,'bas'),x,yy,z,r,r,.12);for(let i=0;i<10;i++){const a=i*2.4;add(g,G.cone,pm([0x4f7a34,0x6a9440][i%2]),Math.cos(a)*1.5,.18,Math.sin(a)*1.4,.1,.36,.1);}for(const[x,z]of[[.8,1.5],[-.4,1.6],[1.5,1.1]]){add(g,G.ball,pm(0xc8304e),x,.08,z,.1,.07,.1);}}
   else if(place==='roses'){b(0xd8c8a4,0,.2,0,3.6,.4,1.7);b(0x4a3424,0,.41,0,3.4,.04,1.5);for(let i=0;i<4;i++){const x=-1.28+i*.85,z=(i%2)*.2-.1;if((g.id+i)%4===0){for(const[u,h]of[[-.2,.7],[.05,.85],[.22,.55]])y(0x3f6a30,x+u,.4+h/2,z+u*.6,.03,h);continue;}
       const h=modelOr(g,'rosebush',simple(()=>{y(0x3f6a30,0,.2,0,.05,.4);add(g,G.ball,pm(0x3f7a38),0,.55,0,.44,.44,.44);for(const[u,v,w]of[[.2,.9,.14],[-.2,.8,.2],[.05,.65,.4]])add(g,G.ball,pm([0xd2304e,0xf0a0b0,0xfff0e0][i%3]),u,v,w,.13);}));h.position.set(x,.4,z);h.rotation.y=(g.id+i)*2.4;}}
+  else if(place==='mat'){const c=[0x2f8f8a,0x8a5aa8,0xc8674a,0x4a78b8,0x7a9a48,0xb84a78][g.id%6];b(c,0,.012,0,1.15,.024,3.1);b(0xffffff,0,.0125,1.4,1.15,.025,.05);b(0xffffff,0,.0125,-1.4,1.15,.025,.05);if(g.id%3===0){y(0xd8e4e8,1.25,.17,1.1,.075,.34);y(0x2a3a44,1.25,.37,1.1,.045,.06);}else if(g.id%3===1)b(0x9a7a5a,-1.25,.1,1.1,.4,.2,.26);}
   else if(place==='exhibit'){b(0x20283a,0,.5,0,1.5,1,1.1);b(0xd9a441,0,1.02,0,1.6,.06,1.2);add(g,G.box,lam(0xbfe8ff,{transparent:true,opacity:.2,depthWrite:false}),0,1.55,0,1.4,1,1.0);y(0xd9a441,0,1.12,0,.5,.12);add(g,G.ball,pm(0x7fc4ff),0,1.5,0,.26);sign(0,.55,.56,1.4,'#0c1018','#ffd9a0');const s=glow(0xffe2a0,2.4,.5);s.position.set(0,1.7,0);g.add(s);}
 }
 // What people do with their bodies: [bone, direction] in their own frame, x to their left and z forward. The rest of the skeleton keeps breathing.
@@ -2168,7 +2190,7 @@ function bake(g,key){
 function placeMesh(c,p){
   const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
   if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person')return;
-  const spots=SPOTS[p.place]||SPOTS.talk,redo=[],crowd=[];if(p.place==='dance'){
+  const spots=SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
     const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),n=c.id*3+j*5,o=k*(.26+.02*(c.id%4))+off+j*Math.PI,a=-k*(.7+.05*(n%5))+.28*Math.sin(k*.35+n)+off+(i%2)*Math.PI,r=two?1.5:.35;return[Math.cos(o)*r+Math.sin(a)*.36,Math.sin(o)*r+Math.cos(a)*.36,a+Math.PI];},ways=[0,1,2,3].map(path);
@@ -2179,11 +2201,12 @@ function placeMesh(c,p){
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
     const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true});
-    const put=()=>{g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');holdPose(b,doing,g,up==null?.66:.56);};put();
-    const ld=needChar(as());if(ld)ld.then(ok=>{if(ok&&c.parent)put();});if(castOf(who.who))redo.push(put);
+    const put=()=>{g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
+    const ld=needChar(as());if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;if(castOf(who.who))redo.push(put);
     // someone on their feet looks up when the crew comes close
-    if(doing==='stand'||doing==='work'&&!i){const turn=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI,v=new THREE.Vector3();turners.push(dt=>{if(i||!c.parent||!g.visible)return;g.getWorldPosition(v);const dx=wCam.position.x-v.x,dz=wCam.position.z-v.z;
+    if(doing==='stand'||doing==='work'&&!i){const turn=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI,v=new THREE.Vector3();turners.push(dt=>{if(i||!c.parent||!g.visible||animOf(p,who))return;g.getWorldPosition(v);const dx=wCam.position.x-v.x,dz=wCam.position.z-v.z;
       let off=dx*dx+dz*dz<36?turn(Math.atan2(dx,dz)-dir-c.rotation.y-rest):0;if(doing==='work')off=clamp(off,-.6,.6);g.rotation.y+=turn(rest+off-g.rotation.y)*Math.min(1,dt*4);});}});
+  c.userData.reanim=()=>crowd.forEach((g,i)=>{if(!g.userData.anim)return;if(!g.userData.anim())again[i]();});
   if(redo.length)c.userData.recast=()=>redo.forEach(f=>f());
 }
 // Furniture models leave the memory once neither this floor nor the one before has them. They come back from the browser's own store, without a download.
@@ -2227,7 +2250,8 @@ function propMesh(p){
     // A person can be drawn as one of the bundled character models: race, gender and figure (look 1 to 4) in the floor legend.
     // Or as one of the story's characters: who. That is looked up each time, since a story can change a character's look.
     const whoNow=()=>castOf(p.who)?Object.assign(castOf(p.who),{unarmed:true}):MODEL_PACK[p.race]?{race:p.race,gender:p.gender==='m'?'m':'f',look:clamp((p.figure|0)-1,0,LAST_LOOK),unarmed:true}:{race:'terran',gender:'f',look:2,unarmed:true};
-    let who=whoNow();const put=()=>{c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');};put();
+    let who=whoNow();const put=()=>{c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');
+      c.userData.still=doAnim(b,p,p,c.id);b.g.position.y=c.userData.still?clamp(+p.raise||0,0,4):0;if(c.userData.still)c.rotation.y=facing(p.dir==null?2:p.dir);};put();c.userData.reanim=put;
     const ld=needChar(who);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});c.userData.face=true;
     c.userData.recast=()=>{who=whoNow();put();};}
   return c;
@@ -2692,6 +2716,7 @@ async function runSteps(steps){
     else if(s.t==='message'){const id=s.id||('msg'+(inbox().length+1));if(!inbox().some(m=>m.id===id)){inbox().push({id,from:s.from||'',subject:s.subject||'',text:s.text||'',flag:s.flag||'',read:false});updateMail();if(!s.quiet){sfx.pick();toast('New message',(s.from?'From '+s.from+'. ':'')+'Read it at any terminal',3600);}}}
     else if(s.t==='pay'){const n=s.amount|0;if(n){bank=Math.max(0,bank+n);if(!s.quiet){sfx.pick();toast(n>0?'Account credited':'Account charged',(n>0?'+':'')+n+' credits'+(s.note?'. '+s.note:''),3400);}}}
     else if(s.t==='look')await changeLook(s.who,s.model);
+    else if(s.t==='anim')changeAnim(s.floor,s.at,s.anim);
     else if(s.t==='sound'){if(sfx[s.name])sfx[s.name]();}
     else if(s.t==='seal'){if(s.body)run.sealed[s.body]=s.value!==false?(s.text||'The port is closed to you'):null;}
     else if(s.t==='system'){await fade(true);keepTh();loadSystem(s.id);ship.x=0;ship.z=0;enterSpace(s.at||null);await fade(false);toast(systemDef(run.system).name,'A new sky',3000);autosave();}
@@ -2701,6 +2726,11 @@ async function runSteps(steps){
   }
 }
 // Draws a character with another of the story's models from now on, on every floor and in every act. No model goes back to their first look.
+// The step anim: everybody with one of these letters begins it at the same moment. Without an animation they go back to what the floor gives them.
+function changeAnim(floor,letters,id){
+  const f=floor||(map&&map.id)||'';run.anims=run.anims||{};for(const l of String(letters||'').replace(/[\s,]/g,'')){if([].concat(id||[]).some(x=>PT_MOVES.find(STORY,x)))run.anims[f+':'+l]={id,at:time};else delete run.anims[f+':'+l];}
+  if(map&&map.id===f)for(const p of new Set(map.props.values()))if(p.mesh&&p.mesh.userData.reanim&&String(letters||'').includes(p.letter))p.mesh.userData.reanim();
+}
 async function changeLook(id,model){
   if(!castOf(id))return toast('Story error','There is no character called '+id);if(model)run.looks[id]=String(model);else delete run.looks[id];
   const ld=needChar(castOf(id),true);if(ld)await ld;if(state!=='explore'||!map)return;
@@ -2709,7 +2739,7 @@ async function changeLook(id,model){
 }
 async function startChapter(id){
   const ch=STORY.chapters.find(c=>c.id===id);if(!ch)return toast('Story error','There is no act called '+id);
-  busy=true;await fade(true);rejoin();run.chapter=id;run.floors={};run.goal=ch.goals&&ch.goals[0]?ch.goals[0].id:null;
+  busy=true;await fade(true);rejoin();run.chapter=id;run.floors={};run.anims={};run.goal=ch.goals&&ch.goals[0]?ch.goals[0].id:null;
   {const want=ch.system&&systemDef(ch.system).id===ch.system?ch.system:(run.system||systemDef().id);if(want!==run.system||(!BODIES.length&&(systemDef(want).bodies||[]).length)){keepTh();loadSystem(want);}}
   for(const b of ch.bodies||[])if(b&&b.id&&!BODIES.find(x=>x.id===b.id)){run.bodies.push({sys:run.system,def:b});makeBody(b,true,run.th[run.system]);}
   const st=ch.start||{},fid=st.floor||(!st.space&&ch.floors&&ch.floors[0]&&ch.floors[0].id);
@@ -4319,6 +4349,8 @@ function viewMoves(c){
   if(!c){const e=VW.list[VW.i];if(e&&VW.b&&!VW.mix.length)row.textContent='This model has no animations.';return;}
   const said=n=>{n=n.replace(/\.\d+$/,'').replace(/[_|]+/g,' ').trim().slice(0,24);return n[0].toUpperCase()+n.slice(1);};
   for(const k in VIEW_ACTS)(c.clips[k]||[]).forEach((clip,i,all)=>VW.moves.push({k,clip,name:all.length<2?VIEW_ACTS[k]:k==='wait'||k==='walk'||k==='celebrate'?said(clip.name):VIEW_ACTS[k]+' '+(i+1)}));
+  // and what the story brings: its animations are built for a model when they are first played
+  if(STORY&&c.skinned&&PT_MOVES.rigOf(c.gltf.scene))for(const a of(STORY.animations||[]).slice(0,120))VW.moves.push({k:'story',id:a.id,name:a.name||a.id,loop:a.loop});
   if(!VW.moves.length){row.textContent='This model has no animations.';return;}
   // the same move carries on from one model to the next, as far as the next one has it
   const id=m=>m.k+'/'+m.name;VW.now=VW.moves.find(m=>id(m)===VW.move)||VW.moves.find(m=>m.k===VW.move.split('/')[0])||VW.moves[0];
@@ -4329,6 +4361,7 @@ function viewMoves(c){
 }
 function viewPlay(){
   const m=VW.now,b=VW.b;if(!b||!b.demo||!VW.moves.includes(m))return;const e=VW.list[VW.i],gun=e.h.foe?e.h.weapon:VW.arm;
+  if(m.k==='story'){const len=b.move(m.id);VW.up2=0;VW.again=len&&!m.loop?len+1:0;VW.t=0;return;}
   b.demo(m.clip,m.k,m.k==='down'?'wait':VIEW_AFTER[m.k]||(gun?movesOf(gun,true)[0]:'ready_fists'));
   // one-off moves are played again after a short rest; a fall stays down a little first. once: how long the move takes, as play() in buildModel runs it
   const once=!STANCE[m.k]&&m.k!=='walk',len=once?Math.min(m.clip.duration,1.6):0;VW.up2=m.k==='down'?len+1.4:0;VW.again=once?len+(m.k==='down'?2.6:1):0;VW.t=0;
@@ -4556,7 +4589,7 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
   initAudio();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,PT_STORIES.crewMax(STORY)).map(m=>hydrate(m,true));oneCaptain(party);
   stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;setCraft('wren');ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
-  run={chapter:null,goal:null,flags:{},values:{},looks:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
+  run={chapter:null,goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   $('fade').classList.add('on');show(null);document.body.classList.add('game');state='explore';
   // Starting at a later act: the crew is taken to have done what its "begin" says, and to have grown as much.
@@ -4565,9 +4598,11 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
   return startChapter(at?from:STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
 }
 const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+' · level '+plevel;
+// A save holds how long ago each animation of run.anims began, since the clock starts again with the page.
+const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
@@ -4599,7 +4634,7 @@ for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{if(ev===
 function applySave(g){
   try{
     if(!g||g.kind!=='game'||!g.story||!Array.isArray(g.story.chapters)||!Array.isArray(g.party)||!g.run)throw new Error('bad');
-    STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});
+    STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
     run.bodies=(run.bodies||[]).map(e=>e&&e.def?e:{sys:systemDef(run.system).id,def:e});if(!run.th)run.th={[systemDef(run.system).id]:g.th||{}};
     const ch=chapterNow();if(!ch)throw new Error('chapter');
     loadSystem(run.system);
@@ -4748,7 +4783,7 @@ function frame(now){
     wCam.position.set(pos.px,1.75,pos.pz);wCam.rotation.set(0,pos.yaw,0);quake(dt);
     torchL.position.copy(wCam.position);
     for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));
-    for(const m of markers)m.rotation.y=Math.atan2(wCam.position.x-m.position.x,wCam.position.z-m.position.z);
+    for(const m of markers)if(!m.userData.still)m.rotation.y=Math.atan2(wCam.position.x-m.position.x,wCam.position.z-m.position.z);
     for(const f of turners)f(dt);
     renderer.render(world,wCam);
   }
