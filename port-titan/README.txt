@@ -645,3 +645,9 @@ Change on 2026-12-25: a medkit.
 - Holo programs can return {do: 'heal', target: ally}, and the default program does when an ally close by is under half health. Holos made before keep their old program.
 - swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
 - The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.
+
+Change on 2026-12-25: prison doors.
+- A door in a floor's legend can have "look": "cell": bars, a lock with a lamp (red while it is locked), and it slides sideways into the wall instead of going up.
+  Any door of any story can use it, and the story editor has it under "Looks like". Brotherhood uses it for the two cell doors of Act Three.
+- The model is packs/props/celldoor.gltf.json, fetched the first time a floor has one. tools/celldoor.py builds it from nothing, so change the numbers there and run it again.
+- It fills the frame that doorFrames() draws: 3.6 wide and 3.16 high. CELL_LAMP is where the lamp sits on the lock.

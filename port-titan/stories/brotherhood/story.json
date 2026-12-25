@@ -14194,12 +14194,14 @@
       },
       "D": {
        "kind": "door",
+       "look": "cell",
        "name": "The cell door",
        "stay": true,
        "locked": true
       },
       "d": {
        "kind": "door",
+       "look": "cell",
        "name": "The next cell",
        "locked": true
       },
