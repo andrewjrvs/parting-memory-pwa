@@ -1580,10 +1580,10 @@ function buildModel(h){
   // Rigged hands: find the palm from the finger bones, seat the weapon in it, and curl the fingers round the grip.
   // The clips from the model maker leave the fingers almost straight, so the curl is added after the mixer each frame.
   const gripR=hand&&flip&&(!h.unarmed||h.bare)?handRig(m,hand,'right'):null,lh=gripR?findBone(m,/left.?hand$/i):null,gripL=lh?handRig(m,lh,'left'):null;
-  if(hand&&!empty&&!mounted){g.updateMatrixWorld(true);const ws=hand.getWorldScale(new THREE.Vector3()).x||1,fix=new THREE.Group(),hold=new THREE.Group();fix.scale.setScalar(1/ws);fix.add(hold);hand.add(fix);held=fix;
+  if(hand&&!empty&&!mounted){g.updateMatrixWorld(true);const ws=hand.getWorldScale(new THREE.Vector3()).x||1,fix=new THREE.Group(),hold=new THREE.Group();fix.scale.setScalar(1/ws);fix.add(hold);hand.add(fix);held=fix;fix.name='held';
     const seat=(to,palm,w)=>{const own=w==='grenade'?palm.ball:w==='knives'?palm.knife:isKit(w)?palm.kit:null,p=own||(isBlade(w)?palm.blade:palm);to.position.copy(p.at);to.quaternion.copy(p.q);const k=new THREE.Group();k.position.set(0,.62,own||isBlade(w)?-.03:0);to.add(k);weaponMesh(k,w,bas(0x4fe0ff),-.62);};
     if(gripR){seat(hold,gripR.palm,h.weapon||'pistol');
-      if(gripL&&isPair(h.weapon)){const f2=new THREE.Group(),h2=new THREE.Group();f2.scale.setScalar(1/(lh.getWorldScale(new THREE.Vector3()).x||1));f2.add(h2);lh.add(f2);seat(h2,gripL.palm,h.weapon);held2=f2;}
+      if(gripL&&isPair(h.weapon)){const f2=new THREE.Group(),h2=new THREE.Group();f2.scale.setScalar(1/(lh.getWorldScale(new THREE.Vector3()).x||1));f2.add(h2);f2.name='held';lh.add(f2);seat(h2,gripL.palm,h.weapon);held2=f2;}
       // a grenade for the throw: it is in the hand from the wind-up until it is let go. In the air it is drawn larger, to be seen from above
       if(WEAPON_MODEL.grenade){const f3=new THREE.Group(),h3=new THREE.Group();f3.scale.setScalar(1/ws);f3.add(h3);hand.add(f3);seat(h3,gripR.palm,'grenade');h3.scale.setScalar(.75);f3.visible=false;nade=f3;}}
     else{if(flip)fix.rotation.x=Math.PI;hold.position.y=.62;weaponMesh(hold,h.weapon||'pistol',bas(0x4fe0ff),-.7);}}
@@ -1835,6 +1835,10 @@ const VIEWS={
   saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
   council:{lamps:[0xffdca0,0xffc870],sky:['#02040a','#060a18','#0c1228','#1a2040'],below:'#0a1024',draw:'cave',stars:0,fog:0x2a1c18,near:14,far:80,hemi:[0xffe8cc,0x6a4a3a,1],sun:[0xfff0d8,.55],tint:[1.5,1.15,.95],home:'saturn',roof:0x9a8470},
   wren:{lamps:[0xffd9a0,0xffb870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x1a120c,near:14,far:70,hemi:[0xffe6c4,0x5a4030,1],sun:[0xffe8c8,.5],tint:[1.35,1.15,.95],home:'saturn',roof:0x8e7a64},
+  // "art" borrows the wall and the ground of other views
+  salon:{lamps:[0xffdca0,0xffc870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x2a1c18,near:16,far:90,hemi:[0xffe8cc,0x6a4a3a,1.02],sun:[0xfff0d8,.5],tint:[1.6,1.1,.85],home:'saturn',roof:0xb09878,art:['council','council']},
+  winter:{lamps:[0xffe2a0,0xcfe8ff],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.95,fog:0x0c1814,near:12,far:74,hemi:[0xcfe4e8,0x3a5030,.88],sun:[0xe8f4ff,.45],tint:[1.1,1.4,.9],home:'saturn',roof:0x8aa090,art:['venus','garden']},
+  wreck:{lamps:[0x7fa8c8,0x5a7a90],sky:['#010104','#02030a','#04060e','#080c16'],below:'#04060c',draw:'cave',stars:1,fog:0x04070c,near:5,far:40,hemi:[0x8fb0cc,0x1c2836,.5],sun:[0xa8d0f0,.3],tint:[.75,.95,1.2],home:'saturn',roof:0x4a5a6a,art:['wren','wren']},
   kestrel:{lamps:[0xe4f6ff,0x7fe8ff],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x0c121e,near:16,far:80,hemi:[0xeaf2ff,0x4a5470,.98],sun:[0xfff4e4,.45],tint:[1.1,1.2,1.4],home:'saturn',roof:0xc0c8d4},
   comet:{lamps:[0xbff4ff,0x8fdcff],sky:['#010208','#03081a','#0a2038','#2a6a88'],below:'#0c2434',draw:'tail',stars:.95,fog:0x0e2836,near:10,far:80,hemi:[0xc8f0ff,0x1c3644,.85],sun:[0xf0ffff,.5],tint:[.85,1.15,1.35],home:'uranus'},
   sea:{lamps:[0xffe08a,0xff5a3a],sky:['#0a0e16','#18222e','#2c3c48','#54686c'],below:'#101c24',draw:'waves',stars:0,fog:0x22303a,near:8,far:70,hemi:[0xb8ccd8,0x24303a,.95],sun:[0xd8f0ff,.4],tint:[1.05,1.15,1.2],home:'earth'},
@@ -1919,7 +1923,7 @@ function viewPlates(id){
     umbriel(g,w,h){g.fillStyle='#2a2f38';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){const x=24+N()*208,y=24+N()*208,r=4+18*N();g.fillStyle=N()<.5?'rgba(8,10,16,.3)':'rgba(130,150,170,.14)';g.beginPath();g.ellipse(x,y,r,r*.7,N()*3,0,TAU);g.fill();}for(let i=0;i<5;i++){const x=40+N()*176,y=40+N()*176,r=8+12*N();g.strokeStyle='rgba(150,190,205,.25)';g.lineWidth=3;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();g.fillStyle='rgba(6,8,12,.4)';g.beginPath();g.arc(x+1,y+2,r-2,0,TAU);g.fill();}speck(g,w,h,1500,.12);},
     camp(g,w,h){g.fillStyle='#3c4048';g.fillRect(0,0,w,h);for(const[x,y]of[[0,0],[128,0],[0,128],[128,128]]){const v=.92+.16*N();g.fillStyle=`rgb(${74*v|0},${78*v|0},${87*v|0})`;g.fillRect(x+2,y+2,124,124);}g.strokeStyle='rgba(20,22,28,.35)';g.lineWidth=1.5;for(let i=0;i<14;i++){let x=N()*w,y=N()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x+40*N()-20,y+40*N()-20);g.stroke();}speck(g,w,h,1400,.1);},
     neptune(g,w,h){g.fillStyle='#153a44';g.fillRect(0,0,w,h);g.fillStyle='#1d4c58';g.fillRect(4,4,w-8,h-8);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.save();g.translate(x*32+16,y*32+16);g.rotate((x+y)%2?.78:-.78);g.fillStyle='#2c6672';g.fillRect(-9,-2.5,18,5);g.restore();}for(let i=0;i<5;i++){g.fillStyle='rgba(130,230,235,.10)';g.beginPath();g.ellipse(50+N()*150,50+N()*150,24+20*N(),12+14*N(),N()*3,0,TAU);g.fill();}}};
-  return viewStuff[id]=W[id]?[tex(256,256,W[id]),tex(256,256,F[id])]:[wallT,deckT];
+  const[wa,fa]=VIEWS[id].art||[id,id];return viewStuff[id]=W[wa]?[tex(256,256,W[wa]),tex(256,256,F[fa])]:[wallT,deckT];
 }
 const viewNow=()=>{const f=site?{on:site.id}:(map&&map.data)||{},v=f.view||f.on;return VIEWS[v]?v:'saturn';};
 function viewSky(id){
@@ -1964,8 +1968,16 @@ function setView(id){
   for(const[p,k]of[[worldSky,1],[arenaSky,1.25]]){p.sky.material=viewSky(id);p.stars.visible=v.stars>0;p.stars.material.opacity=v.stars;
     const pl=p.planet,sun=v.planet==='sun';pl.visible=id==='saturn'||sun;pl.material.map=sun?glowTex:planetTex;pl.material.blending=sun?THREE.AdditiveBlending:THREE.NormalBlending;pl.material.color.setHex(sun?0xffe0b0:0xffffff);pl.material.needsUpdate=true;pl.position.set(...(v.at||[150,170,-260]));pl.scale.setScalar(v.size||230);
     p.hemi.color.setHex(v.hemi[0]);p.hemi.groundColor.setHex(v.hemi[1]);p.hemi.intensity=v.hemi[2]*k;p.sun.color.setHex(v.sun[0]);p.sun.intensity=v.sun[1]*(k>1?1.5:1);}
-  world.fog.color.setHex(v.fog);world.fog.near=v.near||6;world.fog.far=v.far||62;groundM.color.setHex(id==='venus'||id==='garden'?0xb0a8a0:id==='earth'?0xd8d8d8:id==='uranus'?0xa2a4a6:0xffffff);wallM.color.setHex(id==='venus'||id==='earth'?0xdcdcdc:id==='uranus'?0xb4b6b8:0xffffff);wallM.map=viewPlates(id)[0];roofM.color.setHex(v.roof||0x8a8a90);roofM.emissive.setHex(v.roof?0x140c06:0x15161c);
+  world.fog.color.setHex(v.fog);world.fog.near=v.near||6;world.fog.far=v.far||62;groundM.color.setHex(id==='wreck'?0x8494a8:id==='venus'||id==='garden'?0xb0a8a0:id==='earth'?0xd8d8d8:id==='uranus'?0xa2a4a6:0xffffff);wallM.color.setHex(id==='winter'?0x9ab09a:id==='wreck'?0x7f90a4:id==='venus'||id==='earth'?0xdcdcdc:id==='uranus'?0xb4b6b8:0xffffff);wallM.map=viewPlates(id)[0];roofM.color.setHex(v.roof||0x8a8a90);roofM.emissive.setHex(v.roof?0x140c06:0x15161c);
   for(const[m,k]of arenaGround){col(m.color,v.tint);m.color.multiplyScalar(k);}
+}
+/* "dark" on a floor: while its conditions hold ({} is always), its lamps are out and the crew sees by a lamp of their own. A few red ones are left.
+   Enemies see only as far as ROAM.dim there. The floor is built again when it changes, which roamTick() looks for. */
+let darkOn=false;
+const isDark=()=>{const d=run&&!site&&map&&map.data&&map.data.dark;return!!d&&typeof d==='object'&&cond(d);};
+function setDark(on){
+  darkOn=on;torchL.color.setHex(on?viewSet==='wreck'?0xb4d4ff:0xffe0b0:0xc0e0ff);torchL.distance=on?26:18;if(!on)return;
+  worldSky.hemi.intensity*=.2;worldSky.sun.intensity*=.05;world.fog.color.setHex(0x040507);world.fog.near=5;world.fog.far=34;
 }
 let floorG=null,map=null,lamps=[],markers=[],turners=[];
 const kk=(x,z)=>z*map.W+x;
@@ -2235,7 +2247,7 @@ function placeSet(g,place,name){
 // What people do with their bodies: [bone, direction] in their own frame, x to their left and z forward. The rest of the skeleton keeps breathing.
 const LIMB={ra:/right.?arm$/i,rf:/right.?fore.?arm$/i,la:/left.?arm$/i,lf:/left.?fore.?arm$/i,rl:/right.?up.?leg$/i,rk:/right.?leg$/i,ll:/left.?up.?leg$/i,lk:/left.?leg$/i,rh:/right.?hand$/i,lh:/left.?hand$/i};
 // A dancer's hands have places to be instead: [upper arm, where the wrist goes, where the elbow points]. One hand holds the partner's, out to the side; the other is on the partner's back, or shoulder.
-const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24,1.2,.56],[-1,-.35,-.1]]]},follow:{dance:true,reach:[['ra',[-.56,1.38,.33],[-.5,-1,-.1]],['la',[.27,1.44,.46],[1,-.5,-.1]]]},sit:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['ra',[-.18,-.9,.35]],['rf',[.18,-.12,1]],['la',[.18,-.9,.35]],['lf',[-.18,-.12,1]]]},
+const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24,1.2,.56],[-1,-.35,-.1]]]},follow:{dance:true,reach:[['ra',[-.56,1.38,.33],[-.5,-1,-.1]],['la',[.27,1.44,.46],[1,-.5,-.1]]]},yield:{kneel:true,b:[['rl',[-.16,-1,.12]],['rk',[-.02,-.1,-1]],['ll',[.16,-1,.12]],['lk',[.02,-.1,-1]],['ra',[-.95,.35,.05]],['rf',[.75,.7,-.15]],['la',[.95,.35,.05]],['lf',[-.75,.7,-.15]]]},sit:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['ra',[-.18,-.9,.35]],['rf',[.18,-.12,1]],['la',[.18,-.9,.35]],['lf',[-.18,-.12,1]]]},
   // at a laid table: well back in the chair, with both wrists on the edge of the cloth. Here the places are measured from the middle of the seat
   dine:{sit:true,back:-.03,table:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]]],reach:[['ra',[-.13,1.1,.4],[-1,-.8,-.5]],['la',[.12,1.1,.36],[1,-.8,-.5]]],hands:[['rh',[.5,-.1,1]],['lh',[-1,-.1,.7]]]},
   work:{b:[['ra',[-.22,-.85,.4]],['rf',[.2,-.12,1]],['la',[.22,-.85,.4]],['lf',[-.2,-.05,1]]]},carry:{box:true,b:[['ra',[-.2,-.8,.55]],['rf',[.1,.02,1]],['la',[.2,-.8,.55]],['lf',[-.1,.02,1]]]},point:{b:[['ra',[-.3,.75,.6]],['rf',[-.1,.85,.5]]]}};
@@ -2247,6 +2259,8 @@ function holdPose(b,doing,inner,seat){
     if(D.back!=null)ahead=D.back-inner.worldToLocal(t.clone()).z;
     // knees together in a gown
     if((m.cloth||[]).filter(c=>c.sit()).length)bones=bones.map(([q,d])=>q==='rl'||q==='ll'?[q,[-d[0]*.4,d[1],d[2]]]:[q,d]);}}
+  // on both knees: down by the length of the shins
+  if(D.kneel){const T=findBone(b.g,LIMB.rl),K=T&&T.children.find(x=>x.isBone);if(K)rise=.09*b.g.scale.y-(up(K).y-inner.getWorldPosition(new THREE.Vector3()).y);}
   for(const[k,to,el]of D.reach||[]){const S=findBone(b.g,LIMB[k]),E=S&&S.children.find(x=>x.isBone),H=E&&E.children.find(x=>x.isBone);if(!H)continue;const s=b.g.worldToLocal(up(S)),e=b.g.worldToLocal(up(E)),h=b.g.worldToLocal(up(H)),l1=s.distanceTo(e),l2=e.distanceTo(h);
     const v=(D.table?b.g.worldToLocal(inner.localToWorld(new THREE.Vector3(to[0],to[1]-rise,to[2]-ahead))):new THREE.Vector3(...to)).sub(s),d=Math.min(v.length(),(l1+l2)*.985);v.normalize();const c=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),q=new THREE.Vector3(...el);q.addScaledVector(v,-q.dot(v)).normalize();const u=v.clone().multiplyScalar(c*l1).addScaledVector(q,Math.sqrt(1-c*c)*l1);
     bones.push([k,u.toArray()],[k[0]+'f',v.multiplyScalar(d).sub(u).toArray()]);}
@@ -2387,6 +2401,15 @@ let floorShips=[];
 const wantShip=k=>{shipUsed[k]=placeNo;return loadWeapons().then(()=>getShip&&getShip(k)).catch(()=>{});};
 /* Other ships around a port: two moored just outside the walls by the crew's own ship, and a few on their way in or out overhead.
    "traffic": false on a floor turns them off. They are drawn without fog, so that they show against the sky. */
+/* "adrift" on a floor: a dead ship outside, with no lights, that hardly moves. {"model": "corvette", "at": [44, 9], "up": 6, "size": 5, "turn": 70, "roll": 35}
+   at: tiles, and they can be outside the map. up: how high its middle is, in units. size: against the usual. turn and roll: degrees. */
+function shipAdrift(){
+  const a=map.data&&!site&&map.data.adrift;if(!a||!PT_DATA.SHIPS[a.model]||!Array.isArray(a.at))return;const G0=floorG,n=(v,d)=>Number.isFinite(+v)?+v:d,h=new THREE.Group(),q=n(a.roll,30)*Math.PI/180;h.position.set(n(a.at[0],0)*CELL,n(a.up,6),n(a.at[1],0)*CELL);h.rotation.set(q,n(a.turn,60)*Math.PI/180,0);G0.add(h);
+  wantShip(a.model).then(()=>{if(floorG!==G0||!SHIP_MODEL[a.model])return;const m=SHIP_MODEL[a.model].clone(true);m.traverse(o=>{if(!o.isMesh)return;
+    // the pictures on a ship are of lit windows, so she is drawn without them
+    const dead=()=>new THREE.MeshLambertMaterial({color:0x6c7a8c,emissive:0x141a24,fog:false});o.material=Array.isArray(o.material)?o.material.map(dead):dead(o.material);});m.scale.multiplyScalar(n(a.size,4));h.add(m);});
+  turners.push(()=>{h.rotation.x=q+Math.sin(time*.07)*.03;});
+}
 function shipTraffic(){
   const f=map.data;if(!f||f.traffic===false||site)return;const G0=floorG,home='raider-'+({mercury:'mercurian',venus:'venusian',earth:'terran',mars:'martian',jupiter:'jovian',uranus:'uranian',neptune:'neptunian'}[VIEWS[viewSet].home||viewSet]||'saturnian'),W=(map.W-1)*CELL,H=(map.H-1)*CELL,wet=viewSet==='neptune';
   const all=wet?[home,'corvette',home]:[home,'corvette','raider-jovian','raider-venusian',home,'raider-uranian'];let dockZ=H*.4;for(const p of map.props.values())if(p.type==='ship')dockZ=p.cells[0][1]*CELL;
@@ -2449,12 +2472,13 @@ function buildWorld(){
   if(floorG)dropFloor();
   {const here=map.data||map;if(floorOf!==here){floorOf=here;placeNo++;propsBefore=propsHere;propsHere=new Set();}}builtMap=map;
   for(const g of floorShips){const i=shipHolders.indexOf(g);if(i>=0)shipHolders.splice(i,1);}floorShips=[];
-  setView(viewNow());
-  floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];shipTraffic();
+  setView(viewNow());setDark(isDark());
+  floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];shipTraffic();shipAdrift();
   // where a floor has open edges, there is nothing under them but the world outside
   const open=map.open||[],airy=open.some(v=>v),shore=!!VIEWS[viewSet].shore,out=shore?60:airy?0:30,wall=(x,z)=>map.g[z][x]===1&&!open[z*map.W+x];
   const W=map.W,H=map.H,plate=viewPlates(viewSet)[1],t=plate.clone();t.needsUpdate=true;t.repeat.set(W+out,H+out);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry((W+out)*CELL,(H+out)*CELL),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
+  const // light falls on corners, so ground that is lit by a lamp needs a corner every half tile
+    seg=darkOn?2:0,fl=new THREE.Mesh(new THREE.PlaneGeometry((W+out)*CELL,(H+out)*CELL,(W+out)*seg||1,(H+out)*seg||1),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
   if(shore)coastline(W,H,open,wall);else if(airy)openEdges(W,H,open);
   const TOP=clamp(+((map.data||{}).height)||3.5,3.5,10);
   // beside a part with a higher ceiling, the wall has a second storey on top
@@ -2466,10 +2490,10 @@ function buildWorld(){
   blocks.forEach((b,i)=>{d.position.set(b[0],b[1],b[2]);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
   floorG.add(im);if(tall)for(const a of map.data.tall)walkways(a);
   if(map.roof){const ks=[];map.roof.forEach((v,k)=>{if(v)ks.push(k);});if(ks.length){
-    const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;if(!!roofM.map===!!VIEWS[viewSet].plain)roofM.needsUpdate=true;roofM.map=VIEWS[viewSet].plain?null:wallM.map;
+    const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||darkOn||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;if(!!roofM.map===!!VIEWS[viewSet].plain)roofM.needsUpdate=true;roofM.map=VIEWS[viewSet].plain?null:wallM.map;
     ks.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
-  let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%4)continue;for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])){
-    const col=(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;add(floorG,G.box,bas(col),tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);floorG.add(s);
+  let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])){
+    const col=darkOn?0xc02a20:(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;add(floorG,G.box,bas(col),tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);floorG.add(s);
     const dd=disc(col,3.4,.16);dd.position.set(x*CELL+DX[i]*.6,.03,z*CELL+DZ[i]*.6);floorG.add(dd);lamps.push({s,p:R()*9});tc++;break;}}
   for(const[k,e]of map.enc)placeEnc(k,e);doorFrames();
   // a marked tile can have something on the ground or overhead that nobody bumps into
@@ -3708,7 +3732,7 @@ function fpSolids(top){
   for(const p of map.props.values()){if(done.has(p)||p.type==='wallterm'||!p.mesh)continue;
     const b=new THREE.Box3(),one=new THREE.Box3();p.mesh.updateMatrixWorld(true);
     if(p.type==='person')b.setFromCenterAndSize(p.mesh.position,new THREE.Vector3(1,3.6,1));
-    else p.mesh.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(one.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));});
+    if(p.type!=='person'||p.place&&p.place!=='talk')p.mesh.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(one.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));});
     if(b.isEmpty())continue;
     // a little smaller than the shape, since few of them fill their box to the corners
     const s={x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,hx:Math.max(.2,(b.max.x-b.min.x)/2*.92),hz:Math.max(.2,(b.max.z-b.min.z)/2*.92),h:b.max.y*.95,p};done.set(p,s);out.push(s);}
@@ -4075,7 +4099,8 @@ function fpSpawn(kind){
 const fpPost=(x,z)=>fp.post.reduce((m,s)=>{const d=Math.hypot(Math.max(0,Math.abs(x-s.x)-s.hx),Math.max(0,Math.abs(z-s.z)-s.hz));return d<m.d?{d,s}:m;},{d:1e9,s:null});
 function fpLit(f,on){for(const m of f.mats){if(m.emissive){if(on)m.emissive.setScalar(.6);else m.emissive.setHex(m.userData.e||0);}else m.color.setHex(on?0xff7070:0xffffff);}}
 function fpHurtFoe(f,d,crit){
-  if(f.dead)return;if(fp.roam&&!f.alert){d*=2;crit=true;roamAlert(f);}d=Math.max(1,Math.round(d));f.hp-=d;f.mad=5;f.flash=.09;fpLit(f,true);fpFloat(f,d,crit);fp.mark=.12;fp.markBig=crit||f.hp<=0;
+  if(f.gave)return roamStruck(f);if(f.dead)return;if(fp.roam&&!f.alert){d*=2;crit=true;roamAlert(f);}d=Math.max(1,Math.round(d));f.hp-=d;f.mad=5;f.flash=.09;fpLit(f,true);fpFloat(f,d,crit);fp.mark=.12;fp.markBig=crit||f.hp<=0;
+  if(fp.roam&&roamYields(f))return roamYield(f);
   if(f.hp<=0){f.dead=true;f.t=0;f.pose('down');sfx.die();burst(f.x,(f.lo+f.hi)/2,f.z,f.drone?0x4fe0ff:0xffb03a,18,4,.6);if(f.drone||f.big)sfx.boom();}
   // a hard hit throws off a blow that is on its way
   else{tone('square',300,160,.05,.07);if(fp.roam)roamCover(f);if(d>=f.max*.25&&!f.big){f.wind=0;f.cool=Math.max(f.cool,.45);f.stun=.4;f.pose('hit');}}
@@ -4097,6 +4122,7 @@ function fpLegs(b,v){b.pose(Math.abs(v)>2.6?'run':'walk',true);b.pace(v);}
 function fpFoeStep(f,dt){
   if(f.flash>0&&(f.flash-=dt)<=0)fpLit(f,false);f.t+=dt;
   if(f.kx||f.kz){f.x+=f.kx*dt;f.z+=f.kz*dt;const k=Math.exp(-dt*7);f.kx*=k;f.kz*=k;if(Math.hypot(f.kx,f.kz)<.3)f.kx=f.kz=0;fpPush(f,f.r*.9);}
+  if(f.gave){f.kx=f.kz=0;return;}
   if(f.dead){if(f.drone){f.g.position.y=Math.max(-1.1,f.g.position.y-dt*3.2);f.g.rotation.z+=dt*2;}else if(f.t>1.3)f.g.position.y-=dt*1.2;if(f.t>2.4)floorG.remove(f.g);return;}
   const dx=fp.x-f.x,dz=fp.z-f.z,dp=Math.hypot(dx,dz),eye=Math.min(1.6,f.hi*.8),post=fpPost(f.x,f.z);f.mad-=dt;f.cool-=dt;f.look-=dt;
   if(f.look<=0){f.look=.2+R()*.15;f.sees=!fp.down&&fpSees(f.x,eye,f.z,fp.x,1.4,fp.z);f.seesPost=!!post.s&&fpSees(f.x,eye,f.z,post.s.x,Math.min(1.4,post.s.h*.7),post.s.z,post.s);f.hunt=!!fp.duel||!fp.down&&(f.mad>0&&dp<18||f.hunter&&dp<16||f.sees&&dp<7);}
@@ -4132,7 +4158,7 @@ function fpBolt(by,x,y,z,dx,dy,dz,speed,color,size,more){
 }
 function fpBlast(x,y,z,rad,dmg,color){
   sfx.boom();burst(x,Math.max(.4,y),z,color,70,9,.8);fp.shake=Math.max(fp.shake||0,.5);fp.light=6;
-  for(const f of fp.foes){if(f.dead)continue;const d=Math.hypot(f.x-x,f.z-z)-f.r;if(d<rad&&fpSees(x,Math.max(.6,y),z,f.x,1.2,f.z))fpHurtFoe(f,dmg(f)*(1-.5*Math.max(0,d)/rad),false);}
+  for(const f of fp.foes){if(f.dead&&!f.gave)continue;const d=Math.hypot(f.x-x,f.z-z)-f.r;if(d<rad&&fpSees(x,Math.max(.6,y),z,f.x,1.2,f.z))fpHurtFoe(f,dmg(f)*(1-.5*Math.max(0,d)/rad),false);}
 }
 // near: how far a swung saber reaches a bolt. ahead: how far to the side, as a cosine. pow: the damage of a bolt sent back, against what it would have done.
 const FPPARRY={near:2.4,ahead:.35,pow:1.5};
@@ -4149,24 +4175,27 @@ function fpBoltStep(b,dt){
   if(post){fpHurtPost(rollDmg(b.by,{armor:0},0).d);hit=true;}
   else if(!b.mine&&!fp.down&&Math.hypot(b.x-fp.x,b.z-fp.z)<.55&&b.y>.1&&b.y<2){fpHurtMe(b.by,b.x-b.vx,b.z-b.vz,true);hit=true;}
   else if(b.mine&&(foe=fp.foes.find(f=>!f.dead&&Math.hypot(b.x-f.x,b.z-f.z)<f.r+.3&&b.y>f.lo-.3&&b.y<f.hi+.3))){hit=true;if(b.back){const r=rollDmg(b.by,foe,0);burst(b.x,b.y,b.z,0x9fe8ff,8,3,.3);fpHurtFoe(foe,r.d*FPPARRY.pow,r.crit);}}
-  else{const c=fpCast(b.x,b.y,b.z,ux,uy,uz,d);if(c<d){b.x+=ux*Math.max(0,c-.05);b.y+=uy*Math.max(0,c-.05);b.z+=uz*Math.max(0,c-.05);hit=true;if(!b.mine)burst(b.x,b.y,b.z,0xff6a3a,5,2,.3);}}
+  else{const c=fpCast(b.x,b.y,b.z,ux,uy,uz,d);if(c<d){b.x+=ux*Math.max(0,c-.05);b.y+=uy*Math.max(0,c-.05);b.z+=uz*Math.max(0,c-.05);hit=true;if(!b.mine)burst(b.x,b.y,b.z,0xff6a3a,5,2,.3);else if(!b.back)roamHit(b.x+ux*.1,b.z+uz*.1);}}
   if(hit||b.life<=0){if(b.blast)fpBlast(b.x,b.y,b.z,b.blast,b.dmg,b.color);b.gone=true;floorG.remove(b.m);return;}
   b.x+=ux*d;b.y+=uy*d;b.z+=uz*d;b.m.position.set(b.x,b.y,b.z);
 }
 // The enemy under the crosshair: {f, t, head}. The aim is a little kinder further away, and more so on a touch screen.
-function fpOver(yaw,pitch,slack){
+function fpOver(yaw,pitch,slack,all){
   const c=Math.cos(pitch),dx=-Math.sin(yaw)*c,dy=Math.sin(pitch),dz=-Math.cos(yaw)*c,[ex,ey,ez]=fpEye(),wall=fpCast(ex,ey,ez,dx,dy,dz,90);let best=null;
-  for(const f of fp.foes){if(f.dead)continue;const x=f.x-ex,z=f.z-ez,t=(x*dx+z*dz)/(c*c||1);if(t<=0||t-f.r>wall||best&&t>best.t)continue;
+  // all: also whoever has given up, but only right under the crosshair
+  for(const f of fp.foes){if(f.dead&&!(all&&f.gave))continue;if(f.gave)slack=0;const x=f.x-ex,z=f.z-ez,t=(x*dx+z*dz)/(c*c||1);if(t<=0||t-f.r>wall||best&&t>best.t)continue;
     const y=ey+dy*t,off=Math.hypot(dx*t-x,dz*t-z),up=Math.max(0,f.lo-y,y-f.hi);if(off<f.r+t*slack&&up<.05+t*slack*.7)best={f,t,head:!f.drone&&y>f.hi*.8&&off<f.r*.6};}
   return{best,wall,dx,dy,dz,x:ex,y:ey,z:ez};
 }
+// Nobody who still fights is near, so a blow at somebody on their knees was meant for them.
+const fpAlone=()=>!fp.foes.some(o=>!o.dead&&Math.hypot(o.x-fp.x,o.z-fp.z)<6);
 const fpHand=(m=1)=>{const c=Math.cos(fp.yaw),s=Math.sin(fp.yaw);return[fp.x+c*.2*m-s*.7,FPS.eye-.16+Math.sin(fp.pitch)*.7,fp.z-s*.2*m-c*.7];};
 // how: 'tap' for a quick tap, 'heavy' for the harder blow.
 function fpShoot(how){
   const h=fp.h,w=h.weapon,G=GUNS[w],V=how==='heavy'&&G.heavy||G;if(V.boot)return fpKick();if(fp.cool>0||fp.load>0||fp.down||fp.over||fp.duel&&fp.rest>0)return;
   if(G.mag&&fp.ammo[w]<=0)return fpReload();
   fp.cool=Math.max(fp.cool,-.03)+(how==='tap'&&G.tap||V.every);fp.kick=1;fp.both=!!V.both;if(fpBoth(w))fp.hand=-fp.hand;const roll=(f,k)=>{const r=rollDmg(h,f,lr(h));return[r.d*V.pow*k,r.crit];};
-  if(G.reach){sfx.swing();fp.swing=1;fp.way=-fp.way;if(w==='fists')fpAct('attack_punch',.5);for(const f of fp.foes){if(f.dead)continue;const x=f.x-fp.x,z=f.z-fp.z,d=Math.hypot(x,z);if(d<G.reach+f.r&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d>.55&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z)){const[d2,c]=roll(f,1);fpHurtFoe(f,d2,c);}}return;}
+  if(G.reach){sfx.swing();fp.swing=1;fp.way=-fp.way;if(w==='fists')fpAct('attack_punch',.5);for(const f of fp.foes){if(f.dead&&!(f.gave&&fpAlone()))continue;const x=f.x-fp.x,z=f.z-fp.z,d=Math.hypot(x,z);if(d<G.reach+f.r&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d>.55&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z)){const[d2,c]=roll(f,1);fpHurtFoe(f,d2,c);}}return;}
   if(fp.roam)roamNoise();
   fp.flash=.05;fp.light=Math.max(fp.light||0,2.2);const steady=clamp(1-(h.st.aim-10)*.05,.5,1.4);
   if(G.auto){tone('sawtooth',w==='rifle'?1150:820,300,.07,.09);noise(.04,.07,2600);}else if(G.blast){tone('sine',190,60,.22,.3);noise(.12,.2,900);}else if(G.pellets)sfx.blam();else sfx.shot();
@@ -4175,12 +4204,12 @@ function fpShoot(how){
   else if(G.pellets){
     // everything that lands on one enemy counts as one hit
     fp.ammo[w]--;const got=new Map(),tight=clamp(steady,.7,1.2);
-    for(let i=0;i<G.pellets;i++){const a=i/G.pellets*TAU+R(),far=G.spread*tight*Math.sqrt(R()),o=fpOver(fp.yaw+Math.cos(a)*far,fp.pitch+Math.sin(a)*far,0),d=o.best?o.best.t:o.wall,x=o.x+o.dx*d,y=o.best?clamp(o.y+o.dy*d,o.best.f.lo,o.best.f.hi):o.y+o.dy*d,z=o.z+o.dz*d;fpTrail(x,y,z,1);
-      if(o.best){const[d2,c]=roll(o.best.f,(o.best.head?1.6:1)*clamp(G.near/d,.35,1)),g=got.get(o.best.f)||{d:0,c:false,t:d};g.d+=d2;g.c=g.c||c||o.best.head;got.set(o.best.f,g);burst(x,y,z,0xffc070,2,2.5,.25);}else if(o.wall<89)burst(x,y,z,0x9fe8ff,2,2,.25);}
+    for(let i=0;i<G.pellets;i++){const a=i/G.pellets*TAU+R(),far=G.spread*tight*Math.sqrt(R()),o=fpOver(fp.yaw+Math.cos(a)*far,fp.pitch+Math.sin(a)*far,0,true),d=o.best?o.best.t:o.wall,x=o.x+o.dx*d,y=o.best?clamp(o.y+o.dy*d,o.best.f.lo,o.best.f.hi):o.y+o.dy*d,z=o.z+o.dz*d;fpTrail(x,y,z,1);
+      if(o.best){const[d2,c]=roll(o.best.f,(o.best.head?1.6:1)*clamp(G.near/d,.35,1)),g=got.get(o.best.f)||{d:0,c:false,t:d};g.d+=d2;g.c=g.c||c||o.best.head;got.set(o.best.f,g);burst(x,y,z,0xffc070,2,2.5,.25);}else if(o.wall<89){burst(x,y,z,0x9fe8ff,2,2,.25);roamHit(x,z);}}
     for(const[f,g]of got){if(g.t<5&&!f.big){const k=G.push/(Math.hypot(f.x-fp.x,f.z-fp.z)||1);f.kx=(f.x-fp.x)*k;f.kz=(f.z-fp.z)*k;}fpHurtFoe(f,g.d,g.c);}}
   else for(const m of V.both?[1,-1]:[fp.hand]){if(fp.ammo[w]<=0)break;fp.ammo[w]--;
-    const n=()=>(R()+R()-1)*G.spread*steady,o=fpOver(fp.yaw+n(),fp.pitch+n(),fp.assist),d=o.best?o.best.t:o.wall,x=o.x+o.dx*d,y=o.best?clamp(o.y+o.dy*d,o.best.f.lo,o.best.f.hi):o.y+o.dy*d,z=o.z+o.dz*d;fpTrail(x,y,z,m);
-    if(o.best){const[d2,c]=roll(o.best.f,o.best.head?1.6:1);burst(x,y,z,0xffc070,4,2.5,.25);fpHurtFoe(o.best.f,d2,c||o.best.head);}else if(o.wall<89)burst(x,y,z,0x9fe8ff,4,2,.25);}
+    const n=()=>(R()+R()-1)*G.spread*steady,o=fpOver(fp.yaw+n(),fp.pitch+n(),fp.assist,true),d=o.best?o.best.t:o.wall,x=o.x+o.dx*d,y=o.best?clamp(o.y+o.dy*d,o.best.f.lo,o.best.f.hi):o.y+o.dy*d,z=o.z+o.dz*d;fpTrail(x,y,z,m);
+    if(o.best){const[d2,c]=roll(o.best.f,o.best.head?1.6:1);burst(x,y,z,0xffc070,4,2.5,.25);fpHurtFoe(o.best.f,d2,c||o.best.head);}else if(o.wall<89){burst(x,y,z,0x9fe8ff,4,2,.25);roamHit(x,z);}}
   fp.pitch=clamp(fp.pitch+G.kick*.35,-1.2,1.2);if(fp.ammo[w]<=0)fpReload();
 }
 // A move of the whole figure, for the views from outside.
@@ -4281,8 +4310,8 @@ function fpStep(dt){
   F.cool-=dt;F.lobbed-=dt;F.boot-=dt;if(F.load>0&&(F.load-=dt)<=0){F.ammo[h.weapon]=fpGun().mag;tone('square',300,520,.06,.08);}
   fpTrigger(dt);
   // what the enemies walk towards when they are after the crew member
-  const[tx,tz]=fpTile(F),tk=kk(tx,tz);if(tk!==F.nearK&&isOpen(tx,tz)){F.nearK=tk;F.near=fpField([tk]);}if(!F.near)F.near=F.field;
-  if(!(F.duel&&F.rest>0))for(const f of F.foes)fpFoeStep(f,dt);F.foes=F.foes.filter(f=>!(f.dead&&f.t>2.4));
+  const[tx,tz]=fpTile(F),tk=kk(tx,tz);if(tk!==F.nearK&&isOpen(tx,tz)&&(!map.props.has(tk)||!F.near)){F.nearK=tk;F.near=fpField([tk]);}if(!F.near)F.near=F.field;
+  if(!(F.duel&&F.rest>0))for(const f of F.foes)fpFoeStep(f,dt);F.foes=F.foes.filter(f=>f.gave||!(f.dead&&f.t>2.4));
   for(const b of F.bolts.slice())fpBoltStep(b,dt);F.bolts=F.bolts.filter(b=>!b.gone);
   for(const t of F.trails){t.t-=dt;t.m.material.opacity=Math.max(0,t.t/.07)*.8;if(t.t<=0)floorG.remove(t.m);}F.trails=F.trails.filter(t=>t.t>0);
   updParticles(dt);
@@ -4323,7 +4352,7 @@ function fpFrame(dt){
   const F=fp;if(!F)return;if(!F.paused)fpStep(dt);if(fp!==F||!floorG)return;
   const h=F.h,u=fpArm.userData;F.kick*=Math.exp(-dt*13);F.dip*=Math.exp(-dt*9);F.hurt=Math.max(0,F.hurt-dt*1.6);F.shake=Math.max(0,(F.shake||0)-dt*1.8);F.light=Math.max(0,(F.light||0)-dt*28);F.flash=(F.flash||0)-dt;F.swing=Math.max(0,(F.swing||0)-dt*(F.h.weapon==='fists'?4.6:F.h.weapon==='knives'?6:2.7));F.leg=Math.max(0,(F.leg||0)-dt*2.1);F.mark=(F.mark||0)-dt;
   fpAim(dt);fpArcStep();fpBodyStep(F.paused?0:dt);if(F.down&&!fpView)wCam.position.y=Math.max(.5,FPS.eye-(1.6-F.down)*1.6);wCam.rotation.z=-F.lean*.012+(R()-.5)*F.shake*.05+(F.down&&!fpView?.5*Math.min(1,1.6-F.down):0);wCam.rotation.x+=(R()-.5)*F.shake*.05;
-  if(!F.roam)pos.yaw=F.yaw;else for(const m of markers)if(!m.userData.still)m.rotation.y=Math.atan2(F.x-m.position.x,F.z-m.position.z);torchL.position.copy(wCam.position);torchL.intensity=1+F.light;for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));for(const f of turners)f(dt);
+  if(!F.roam)pos.yaw=F.yaw;else for(const m of markers)if(!m.userData.still)m.rotation.y=Math.atan2(F.x-m.position.x,F.z-m.position.z);torchL.position.copy(wCam.position);torchL.intensity=(darkOn?1.7:1)+F.light;for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));for(const f of turners)f(dt);
   const G=fpGun(),[x,y,z]=u.at,low=F.load>0?Math.sin(Math.PI*clamp(F.load/G.load,0,1)):0,tall=wCam.aspect<1,w=tall?.5:1,bx=Math.cos(F.bob)*.008,by=-Math.abs(Math.sin(F.bob))*.012,pair=fpBoth(h.weapon),fist=h.weapon==='fists',kick=pair?0:F.kick,after=G.every-F.cool,rack=G.rack&&!low&&after>.4&&after<.8?Math.sin((after-.4)/.4*Math.PI):0;
   fpArm.position.set(x*w+bx,y+(tall?.045:0)+by-F.dip*.35-low*.16,z-(tall?.2:0)+kick*(G.blast||G.rack?.09:.045)+rack*.05);fpArm.rotation.set(kick*(G.blast||G.rack?.2:.09)-low*.55-F.dip*.6+rack*.13,-F.lean*.03+low*.25,F.lean*-.04-rack*.16);
   if(G.reach&&!pair){const g=fpArm.children[0],c=fpCutAt(F.way||1,F.swing>0?1-F.swing:0);fpWieldTwo(g,c.at,c.tip);fpStreak(F.swing>.86?null:g,F.swing>.45);}else fpStreak(null);
@@ -4466,13 +4495,13 @@ addEventListener('keyup',e=>{if(!fp)return;fp.keys.delete(e.code);if(e.code==='K
    Letters: "foes" stand on their tile, look the way of "dir", and walk between it and the marked tiles in "path": "ab". "use" on an object words its button. They notice whoever they see or hear.
    Their "meet" event runs when the first of a group notices, and "win" when the last is down. A "fight" step sends its group in on the tiles lettered "at", or from nearby.
    "weapons": "found" on the story means that the crew has only what it finds: whatever enemies drop, and weapons in crates and "give" steps. run.guns lists them. */
-const ROAM={reach:4.1,see:24,wide:1.15,near:3.6,hear:6,notice:.35,share:.5,hide:.6,grab:1.5,wake:.35,map:16}; // reach: how far away things can be used. see, wide, near: what enemies see, in units and radians to each side, and how close is too close. hear: steps that a shot carries. map: tiles across the small map
+const ROAM={reach:4.1,see:24,dim:12,wide:1.15,near:3.6,hear:6,notice:.35,share:.5,hide:.6,grab:1.5,wake:.35,map:16,yield:.42,meek:.6}; // reach: how far away things can be used. see, wide, near: what enemies see, in units and radians to each side, and how close is too close. hear: steps that a shot carries. map: tiles across the small map. dim: see, on a dark floor. yield: the share of their health at which they may give up, and meek how likely that is
 let roamOff=false;
 const roamFloor=()=>state==='explore'&&!!map&&!!map.data&&!!map.data.fps&&!site&&!autoPlay;
 const foundOnly=()=>STORY&&run&&STORY.weapons==='found'?(run.guns||(run.guns=[])).filter(w=>GUNS[w]):null;
 const roamMenu=()=>['menu','story','term','sheet','shop','skills','coder'].some(id=>!$(id).hidden);
 function roamTick(){
-  if(!busy)roamOff=false;const want=roamFloor()&&!roamOff;
+  if(!busy)roamOff=false;if(state==='explore'&&floorG&&map&&!site&&darkOn!==isDark())buildWorld();const want=roamFloor()&&!roamOff;
   if(isRoam()&&(!want||fp.map!==map))fpClose();if(want&&!fp)roamStart();
 }
 // Waits, behind a dark screen, until the enemies' and the crew's models are there.
@@ -4501,13 +4530,44 @@ function roamFoes(){
   const F=fp,on=new Set(map.enc.values());
   F.foes=F.foes.filter(f=>{if(f.dead||!f.enc||on.has(f.enc))return true;floorG.remove(f.g);return false;});
   for(const[k,e]of map.enc){if(F.foes.some(f=>f.enc===e))continue;const L=(map.data.legend||{})[e.letter]||{},x0=k%map.W*CELL,z0=(k/map.W|0)*CELL,way=[...String(L.path||'')].filter(c=>map.marks[c]).map(c=>map.marks[c][0]);
-    e.group.forEach((kind,i)=>{const a=i*2.4,f=fpFoe(kind,!!e.fists),r=i?1.3+.15*i:0;Object.assign(f,{enc:e,k,alert:false,x:x0+Math.sin(a)*r,z:z0+Math.cos(a)*r,face:L.dir==null?null:facing(L.dir),way:way.length?[k,...way]:null,leg:0,rest:R()*2,seen:0});
+    e.group.forEach((kind,i)=>{const a=i*2.4,f=roamFoe(kind,!!e.fists),r=i?1.3+.15*i:0;Object.assign(f,{enc:e,k,alert:false,x:x0+Math.sin(a)*r,z:z0+Math.cos(a)*r,face:L.dir==null?null:facing(L.dir),way:way.length?[k,...way]:null,leg:0,rest:R()*2,seen:0});
       fpPush(f,f.r);f.yaw=f.face==null?Math.atan2(F.x-f.x,F.z-f.z)+Math.PI*.8:f.face;f.g.position.set(f.x,0,f.z);f.g.rotation.y=f.yaw;f.hx=f.x;f.hz=f.z;floorG.add(f.g);F.foes.push(f);});}
+}
+// "tough" on a floor: how much more health its enemies have, 1 to 3. Half of what is more than 1 goes for the damage they do.
+function roamFoe(kind,fists){
+  const f=fpFoe(kind,fists),n=clamp(+map.data.tough||1,1,3);if(n>1){f.hp=f.max=Math.round(f.max*n);f.dmg=f.dmg.map(d=>d*(1+(n-1)/2));}return f;
 }
 function roamAlert(f){
   if(f.alert||f.dead)return;const all=fp.foes.filter(o=>!o.alert&&!o.dead&&(o===f||f.enc&&o.enc===f.enc||Math.hypot(o.x-f.x,o.z-f.z)<9&&fpSees(f.x,1.4,f.z,o.x,1.4,o.z)));
   for(const o of all){o.alert=true;o.cool=Math.max(o.cool,ROAM.wake+R()*.4);o.look=0;roamMark(o);}sfx.fight();
   for(const e of new Set(all.map(o=>o.enc)))if(e&&e.letter&&!e.met){e.met=true;if(findEvent('meet',e.letter))fp.events.push(()=>trigger('meet',e.letter));}
+}
+/* "surrender" on the story: {"value": "mercy", "spared": 6, "struck": -12}. A soldier who is badly hurt may give up: the gun falls, and they kneel. That counts
+   as beaten, and the global value goes up by "spared". Hitting somebody who has given up changes it by "struck". The events "yield" and "struck" run then. */
+const roamTerms=()=>STORY&&STORY.surrender&&typeof STORY.surrender==='object'?STORY.surrender:null;
+function roamYields(f){
+  const F=FOES[f.kind];if(!roamTerms()||F.model!=='soldier'||F.captain||f.asked||f.hp>f.max*ROAM.yield||f.hp<-f.max*.3)return false;
+  f.asked=true;return R()<ROAM.meek;
+}
+function roamYield(f){
+  f.hp=Math.max(1,f.hp);f.dead=f.gave=true;f.t=0;f.wind=0;if(f.flash>0){f.flash=0;fpLit(f,false);}f.g.position.y=0;f.pose('wait');const m=mixers.find(x=>x.g===f.g);f.after0=m&&m.after||null;roamLay(f);holdPose(f,'yield',f.g,0);tone('triangle',420,210,.25,.12);
+  const s=roamTerms(),w=(foeLook(f.kind,f.bare)||{}).gender==='m'?'He':'She';if(s.value)changeValue(s.value,+s.spared||0);toast('{They|You} can stop now',w+(f.bare?' has had enough':' has put it down and given up'),1500);if(findEvent('yield',''))fp.events.push(()=>trigger('yield',''));
+}
+// What they were holding is on the floor in front of them.
+function roamLay(f){
+  const L=foeLook(f.kind,f.bare)||{},had=[];if(f.bare)return;f.g.traverse(o=>{if(o.name==='held')had.push(o);});if(!had.length)return;for(const o of had)o.parent.remove(o);
+  had.forEach((o,i)=>{const g=new THREE.Group(),t=new THREE.Group();t.rotation.x=-Math.PI/2;g.add(t);weaponMesh(t,L.weapon||'pistol',bas(0x4fe0ff),0);g.rotation.set(0,f.yaw+1.1+i*.8,Math.PI/2,'YXZ');
+    const a=f.yaw+(i?-.5:.5);g.position.set(f.x+Math.sin(a)*.85,.07,f.z+Math.cos(a)*.85);floorG.add(g);});
+}
+function roamStruck(f){
+  // a shot that was already on its way doesn't count
+  if(f.t<1.3)return;f.gave=false;f.t=0;f.pose('wait');const m=mixers.find(x=>x.g===f.g);if(m)m.after=f.after0||null;f.g.position.y=0;f.pose('down');sfx.die();burst(f.x,.9,f.z,0xffb03a,12,3,.5);
+  const s=roamTerms();if(s&&s.value)changeValue(s.value,+s.struck||0);toast('Not like that','The gun was already on the floor',1800);if(findEvent('struck',''))fp.events.push(()=>trigger('struck',''));
+}
+// A shot of the crew's that ends in somebody who isn't an enemy. Their letter's "shot" event runs, at most every few seconds.
+function roamHit(x,z){
+  const F=fp;if(!F.roam||F.t<(F.sorry||0))return;const s=F.solids.find(s=>s.p&&s.p.type==='person'&&s.p.letter&&Math.abs(x-s.x)<s.hx+.12&&Math.abs(z-s.z)<s.hz+.12);
+  if(!s||!findEvent('shot',s.p.letter))return;F.sorry=F.t+4;F.events.push(()=>trigger('shot',s.p.letter));
 }
 function roamMark(f){v3.set(f.x,f.hi+.35,f.z).project(wCam);if(v3.z>1)return;const e=document.createElement('div');e.className='float crit';e.textContent='!';e.style.left=(v3.x*.5+.5)*innerWidth+'px';e.style.top=(-v3.y*.5+.5)*innerHeight+'px';$('labels').append(e);setTimeout(()=>e.remove(),900);}
 // A shot is heard as far as sound can walk, so a closed door keeps it in.
@@ -4530,7 +4590,7 @@ function roamFoeStep(f,dt,dp){
     const n=fpNext(c.field,f);go(n?n[0]*CELL:c.x,n?n[1]*CELL:c.z,f.speed*1.15);return done();}
   if(f.heard>0&&(f.heard-=dt)<=0){roamAlert(f);f.hunt=true;return false;}
   const ahead=Math.abs(fpWrap(Math.atan2(dx,dz)-f.yaw));
-  if(f.sees&&(dp<ROAM.near&&ahead<2||dp<ROAM.see&&ahead<ROAM.wide)){f.seen+=dt*(dp<9?2:1);if(f.seen>ROAM.notice){roamAlert(f);f.hunt=true;return false;}}else f.seen=Math.max(0,f.seen-dt);
+  if(f.sees&&(dp<ROAM.near&&ahead<2||dp<(darkOn?ROAM.dim:ROAM.see)&&ahead<ROAM.wide)){f.seen+=dt*(dp<9?2:1);if(f.seen>ROAM.notice){roamAlert(f);f.hunt=true;return false;}}else f.seen=Math.max(0,f.seen-dt);
   if(f.stun>0){f.stun-=dt;return done();}
   if(f.way){
     // on patrol: to the next tile on the round, and then a look about
@@ -4642,7 +4702,7 @@ async function roamFight(group,s){
   const F=fp;await Promise.race([Promise.all(group.map(k=>needChar(foeLook(k,!!s.fists),true)).filter(Boolean)),wait(15)]);if(fp!==F||F.over)return false;
   roamSolids();const d=fpField([kk(...fpTile(F))]),W=map.W;let ks=(map.marks[s.at]||[]).slice();
   if(!ks.length){ks=[...d.keys()].filter(k=>d[k]>2&&d[k]<7).sort((a,b)=>Math.abs(d[a]-4)-Math.abs(d[b]-4)+(R()-.5));if(!ks.length)ks=[...d.keys()].filter(k=>d[k]>0);}if(!ks.length)ks=[kk(...fpTile(F))];
-  const foes=group.map((kind,i)=>{const f=fpFoe(kind,!!s.fists),k=ks[i%ks.length];Object.assign(f,{alert:true,x:k%W*CELL+f.ox*.6,z:(k/W|0)*CELL+f.oz*.6,cool:.8+R(),seen:0});fpPush(f,f.r);f.yaw=Math.atan2(F.x-f.x,F.z-f.z);f.g.position.set(f.x,0,f.z);floorG.add(f.g);F.foes.push(f);return f;});
+  const foes=group.map((kind,i)=>{const f=roamFoe(kind,!!s.fists),k=ks[i%ks.length];Object.assign(f,{alert:true,x:k%W*CELL+f.ox*.6,z:(k/W|0)*CELL+f.oz*.6,cool:.8+R(),seen:0});fpPush(f,f.r);f.yaw=Math.atan2(F.x-f.x,F.z-f.z);f.g.position.set(f.x,0,f.z);floorG.add(f.g);F.foes.push(f);return f;});
   sfx.fight();toast(s.title||'Here they come','',1500);F.tile=-1;
   return new Promise(res=>{F.hot={foes,res};});
 }
@@ -5239,7 +5299,7 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
   $('fade').classList.add('on');show(null);document.body.classList.add('game');state='explore';
   // Starting at a later act: the crew is taken to have done what its "begin" says, and to have grown as much.
   const at=from&&STORY.chapters.find(c=>c.id===from&&c.begin);
-  if(at){const b=at.begin;for(const f of b.flags)run.flags[f]=true;for(const k in b.values)changeValue(k,b.values[k],true);for(const k in b.looks)run.looks[k]=b.looks[k];credits=b.credits;while(plevel<b.level)addXp(30*plevel-xp);party.forEach(h=>{h.hp=h.max;});}
+  if(at){const b=at.begin;for(const f of b.flags)run.flags[f]=true;for(const k in b.values)changeValue(k,b.values[k],true);for(const k in b.looks)run.looks[k]=b.looks[k];credits=b.credits;potions+=b.potions;grenades+=b.grenades;for(const i of b.items)if(foundOnly()&&GUNS[i])roamGun(i);else if(WEAPONS[i]||ARMORS[i])stash.push(i);while(plevel<b.level)addXp(30*plevel-xp);party.forEach(h=>{h.hp=h.max;});}
   return startChapter(at?from:STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
 }
 const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+' · level '+plevel;

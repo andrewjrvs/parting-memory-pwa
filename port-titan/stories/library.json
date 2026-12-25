@@ -333,10 +333,10 @@
   {
    "id": "nine-decks",
    "title": "Nine Decks",
-   "blurb": "A liner is taken on her first night out, and the crew is at the bottom of her, in the laundry, with no weapons. Played in first person from start to finish. This is a first test level.",
+   "blurb": "A liner is taken on her first night out, and you are at the bottom of her, in the laundry, with no weapons. Nine decks, five acts and four endings, played in first person from start to finish.",
    "folder": "nine-decks",
-   "version": "6c7e834f0e78e4430389b18352fcdcf2949e0599",
-   "bytes": 14787,
+   "version": "e275c6a24d8db8e19bd5dccd3539d7a4df171e0f",
+   "bytes": 179431,
    "models": []
   }
  ]
