@@ -492,3 +492,9 @@ Change on 2026-12-25: stories that fit a crew of one.
 - On Neptune a Holo captain alone is let into the bell instead of being kept in the warden's chair, and gets a scene of their own on the way back.
 - With nobody to choose between, a defense or a duel shows only the captain, without "Who goes?".
 - After changing a stories/<id>/story.json by hand: python3 tools/library.py stamp <id>, so that players are offered the update.
+
+Change on 2026-12-25: hands close properly in first person and in battle.
+- THUMB in index.html says which way each joint of the thumb points in a fist, on a gun, and round a saber, sword or knife. The other fingers curl by GRIP.
+- A skeleton whose fingers end at the third joint, with no bone at the tip, now bends that joint too.
+- In first person an arm too short to reach the weapon is brought up to it whole (near in fpSleeves).
+- A gun sits further ahead in the hand (at in gripAt), so that the web of the thumb is behind its grip.
