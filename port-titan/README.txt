@@ -512,3 +512,11 @@ Change on 2026-12-25: a settings page, and a sign for story updates.
 - signUpdates() reads the library list each time the title screen opens, and shows a button (#tUpd) if a story the player has is newer there. It opens Settings,
   where the update is at the top. A story changed in the editor is not counted. In the installable version a new library comes with the app's own update.
 - Replace on a model puts a newer file in its place in the saved crews and saved games too (replaceModel()), because a model's id is worked out from its file.
+
+Change on 2026-12-25: objects can have models, starting with the supply crate, the med station and the terminal.
+- The models are in packs/props and load with the game, about 1.5 MB together. PROP_FILES in index.html lists them by the type of the object. An object keeps
+  its simple shape until its model has loaded, or for good if there is none, so propMesh() still draws both.
+- modelOr() puts a model in place of a simple shape, and can be used inside placeSet() too, as the stacked crates do.
+- propFacing() turns these objects away from the wall behind them and towards open floor.
+- To add one: node tools/foe_prep.mjs in.glb p.glb 5000 0, then python3 tools/glbprop.py p.glb packs/props/<type>.gltf.json width height depth yaw.
+  Made in Tripo, whose fronts were along +X, so the yaw is -90. The crate has 3452 triangles, since a floor can hold sixty of them, and the others 5000.
