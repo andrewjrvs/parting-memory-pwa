@@ -730,15 +730,15 @@ const packPick=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]||null;
 const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&(PACKS[h.pack].chars[h.char].img||PACKS[h.pack].chars[h.char].gltf)?PACKS[h.pack].chars[h.char]:null;
 const firstPackChar=()=>{for(const id in PACKS)for(const c in PACKS[id].chars)if(PACKS[id].chars[c].img||PACKS[id].chars[c].gltf||PACKS[id].chars[c].lazy)return[id,c];return null;};
 // Look 1 to 4 for every origin: generic, engineer, scientist, soldier. The generic model files are named colonist.
-// Looks 5 and 6 are office clerks, 7 and 8 nobles and 9 the soldiers of a common army, for people in a story. 10 to 14 are one woman, a Terran, in five outfits;
+// Looks 5 and 6 are office clerks, 7 and 8 nobles and 9 the soldiers of a common army, for people in a story. 10 to 14 are Mia, one Terran woman in five outfits;
 // she is drawn whatever origin and gender the story gives. The crew screen offers only the first four, the ones in LOOK_NAMES.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','charmer-gown','charmer-brotherhood','charmer-yoga','charmer-jumpsuit','charmer-judge'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
+const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','mia-gown','mia-brotherhood','mia-yoga','mia-jumpsuit','mia-judge'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
 // Drones and mechs have models of their own, in packs/foes: char in FOES names the one in its pack.json.
 const isDrone=k=>!!FOES[k]&&FOES[k].model==='drone',isBeast=k=>!!FOES[k]&&FOES[k].model==='beast',isMachine=k=>!!FOES[k]&&FOES[k].model!=='soldier'&&!isBeast(k);
-function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}let id=d&&MODEL_PACK[d.race];if(!id)return;const look=MARS_LOOKS[clamp(d.look|0,0,LAST_LOOK)],her=look.startsWith('charmer'),g=d.gender==='m'&&!her?'m':'f';if(her)id='terrans';const P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
+function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}let id=d&&MODEL_PACK[d.race];if(!id)return;const look=MARS_LOOKS[clamp(d.look|0,0,LAST_LOOK)],her=look.startsWith('mia-'),g=d.gender==='m'&&!her?'m':'f';if(her)id='terrans';const P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
 // A character of any origin can use a model the player uploaded instead: h.custom holds its id. PACKS.own lists the uploads,
 // each read from this browser's storage the first time it is drawn. If it is not there (a save moved to another device,
 // or a deleted upload), the character goes back to its origin and look.

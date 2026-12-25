@@ -693,10 +693,10 @@
    }
   },
   {
-   "id": "charmer-gown-f",
-   "name": "Charmer, ball gown",
+   "id": "mia-gown-f",
+   "name": "Mia, ball gown",
    "gender": "f",
-   "model": "charmer-gown-f.gltf.json",
+   "model": "mia-gown-f.gltf.json",
    "anims": {
     "wait": [
      "wait"
@@ -731,10 +731,10 @@
    }
   },
   {
-   "id": "charmer-brotherhood-f",
-   "name": "Charmer, Brotherhood uniform",
+   "id": "mia-brotherhood-f",
+   "name": "Mia, Brotherhood uniform",
    "gender": "f",
-   "model": "charmer-brotherhood-f.gltf.json",
+   "model": "mia-brotherhood-f.gltf.json",
    "anims": {
     "wait": [
      "fold_arms"
@@ -769,10 +769,10 @@
    }
   },
   {
-   "id": "charmer-yoga-f",
-   "name": "Charmer, yoga outfit",
+   "id": "mia-yoga-f",
+   "name": "Mia, yoga outfit",
    "gender": "f",
-   "model": "charmer-yoga-f.gltf.json",
+   "model": "mia-yoga-f.gltf.json",
    "anims": {
     "wait": [
      "fold_arms"
@@ -807,10 +807,10 @@
    }
   },
   {
-   "id": "charmer-jumpsuit-f",
-   "name": "Charmer, jumpsuit",
+   "id": "mia-jumpsuit-f",
+   "name": "Mia, jumpsuit",
    "gender": "f",
-   "model": "charmer-jumpsuit-f.gltf.json",
+   "model": "mia-jumpsuit-f.gltf.json",
    "anims": {
     "wait": [
      "fold_arms"
@@ -845,10 +845,10 @@
    }
   },
   {
-   "id": "charmer-judge-f",
-   "name": "Charmer, judge",
+   "id": "mia-judge-f",
+   "name": "Mia, judge",
    "gender": "f",
-   "model": "charmer-judge-f.gltf.json",
+   "model": "mia-judge-f.gltf.json",
    "anims": {
     "wait": [
      "wait"
