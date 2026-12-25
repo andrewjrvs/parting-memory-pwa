@@ -736,3 +736,15 @@ Change on 2026-12-25: one first-person layout for touch, upright and on its side
 - The box at the top left (#fpTop) shows only the goal. A tap opens it (.open) for the name of the deck, Auto lock, Auto fire and Zone. #fpTogB is gone. When
   defending a place and in duels, the health bar and the wave stay visible, because they change all the time.
 - #fsBtn fills the screen and leaves it again. It shows in first person on touch screens whose browser has full screen (body.canfull), so not on an iPhone.
+
+Change on 2026-12-25: how guns and blades are held and swung in first person, and an arc saber sends bolts back.
+- The wrist was bent about 75 degrees behind every gun. fpSleeves() in index.html now brings the arm in from FPBACK, almost straight. Pistols are turned up
+  and inward with the hand on them (FPTURN), toward the crosshair, and a third of what is left goes to the hand on the grip. More than that takes the
+  fingers off it.
+- A saber and a longsword are held in both hands, in the views from behind too, and cut across the body by turns from the right and from the left. FPCUT
+  holds the poses and fpCutAt() goes through them on a curve. fpClasp() closes one hand round the handle: its knuckles face the way the forearm runs, and
+  the wrist bends FPCLASP at most. FPLOW is how far down the handle the left hand is, and FPELBOW where the arms come from. In first person the
+  shoulders move so that both arms stay nearly straight. fpStreak() draws the streak behind the blade. Knives keep fpBlade() and fpWield().
+  A crew member without a model of their own type (a skin pack) still shows one plain sleeve.
+- In first person floors, defenses and duels, a bolt that comes near from ahead during the first three quarters of a swing of the arc saber flies back to who
+  fired it (fpParry(), FPPARRY): one and a half times the damage it would have done. A longsword does not do this.
