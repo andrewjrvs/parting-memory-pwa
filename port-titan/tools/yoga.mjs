@@ -41,17 +41,16 @@ const {ORIGINS:names}=window.PT_DATA;
 const floors=[],events=[],on=(when,key,floor,steps,more)=>events.push({when,key,floor,...more,do:steps});
 
 for(const[k,room]of ROOMS.entries()){
-  const legend={S:{kind:'start',dir:0},p:{kind:'prop',look:'scenery',place:'plant',dir:2,name:'A plant that has seen a lot of yoga'},X:{kind:'door',name:'Way out',stay:true}};
+  const legend={S:{kind:'start',dir:0},'+':{kind:'prop',look:'scenery',place:'plant',dir:2,name:'A plant that has seen a lot of yoga'},X:{kind:'door',name:'Way out',stay:true}};
   const crowd=people(k),mat=(who,anim,dir)=>({kind:'prop',look:'person',place:'mat',dir,...who,anim});
   // the most experienced of the class teaches, except where Mia does
   crowd.forEach((who,i)=>{const p=need(room.do[i]);legend[LETTERS[i]]={...mat(who,'do-'+p.id,0),name:p.name};
     on('bump',LETTERS[i],room.id,[{t:'say',title:p.name+(p.name===p.sanskrit?'':' · '+p.sanskrit),text:line(who,LOOKS[who.figure-FIGURE],p,i+k),button:'Leave them to it'}]);});
-  legend.T=k?{...mat({race:crowd[4].race,gender:crowd[4].gender,figure:crowd[4].figure},'do-'+need(room.do[4]).id,2),name:'The teacher'}:{...mat({who:'mia'},'do-mountain',2),name:'Mia'};
-  let letters=LETTERS;if(k){delete legend[LETTERS[4]];events.splice(events.findIndex(e=>e.floor===room.id&&e.key===LETTERS[4]),1);letters=LETTERS.replace(LETTERS[4],'');}
+  legend.T=k?{...mat({race:crowd[3].race,gender:crowd[3].gender,figure:crowd[3].figure},'do-'+need(room.do[3]).id,2),name:'The teacher'}:{...mat({who:'mia'},'do-mountain',2),name:'Mia'};
+  let letters=LETTERS;if(k){delete legend[LETTERS[3]];events.splice(events.findIndex(e=>e.floor===room.id&&e.key===LETTERS[3]),1);letters=LETTERS.replace(LETTERS[3],'');}
   const all=letters+'T',flow=id=>flows.find(f=>f.id===id);
   floors.push({id:room.id,name:room.name,desc:room.about,view:'studio',locked:true,traffic:false,height:3.9,legend,grid:[
-    '#################','#,p,,,,,T,,,,,p,#','#,,,,,,,,,,,,,,,#',
-    '#,a,,b,,c,,d,'+(k?',,':',e')+',#','#,,,,,,,,,,,,,,,#','#,f,,g,,h,,i,,j,#','#,,,,,,,,,,,,,,,#','#,k,,l,,m,,n,,o,#','#,,,,,,,,,,,,,,,#','#,p,,q,,,,r,,'+(k?',':',')+'p,#','#,,,,,,,S,,,,,,,#','########X########','#################']});
+    '###############','#+,,,,,T,,,,,+#','#,,,,,,,,,,,,,#','#,a,b,c,'+(k?',':'d')+',e,f,#','#,,,,,,,,,,,,,#','#,g,h,i,j,k,l,#','#,,,,,,,,,,,,,#','#,m,n,o,p,q,r,#','#,,,,,,,,,,,,,#','#+,,,,,S,,,,,+#','#######X#######','###############']});
   on('bump','T',room.id,[{t:'choice',title:k?'The teacher':'Mia',text:k?'"'+room.about+' today," the teacher says without coming out of the pose. "You are welcome to watch. Or shall I lead everybody through something?"':'Mia comes out of her pose and smiles.\n\n"You found us. Everybody works on their own pose in here, or they can all follow me. What would you like to see?"',options:[
       ...room.lead.map((id,i)=>({label:flow(id).name,flag:'lead'+i})),{label:'Every pose, one after another',flag:'leadAll'},{label:'Everybody does their own',flag:'leadOwn'}]},
     ...room.lead.flatMap((id,i)=>[{t:'anim',at:all,anim:id,ifFlag:'lead'+i},{t:'toast',title:flow(id).name,text:'Everybody follows the teacher',ifFlag:'lead'+i}]),

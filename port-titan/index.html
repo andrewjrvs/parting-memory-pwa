@@ -1738,7 +1738,7 @@ const CELL=4,DX=[0,1,0,-1],DZ=[-1,0,1,0];
 /* What is around a floor: the sky, the light and the colour of the ground. The world the floor is on decides, or the floor's own "view".
    sky: colours from straight up to the horizon, then below it. tint: the plates of the floor and the walls, as red, green and blue where 1 is the usual colour. */
 const VIEWS={
-  studio:{lamps:[0xfff0d0,0xffe2b0],sky:['#1a1420','#4a3040','#c07850','#ffd8a0'],below:'#6a4a3a',draw:'cave',stars:0,fog:0xd8c8b0,near:30,far:95,hemi:[0xfff6ea,0x9a7a60,1.05],sun:[0xfff0d8,.5],tint:[1.3,1.15,.95],home:'saturn',roof:0xe8dcc8},
+  studio:{lamps:[0xfff0d0,0xffe2b0],sky:['#1a1420','#4a3040','#c07850','#ffd8a0'],below:'#6a4a3a',draw:'cave',stars:0,fog:0xd8c8b0,near:30,far:95,hemi:[0xfff6ea,0x9a8470,.9],sun:[0xfff0d8,.42],tint:[1.3,1.15,.95],home:'saturn',roof:0xe8dcc8,plain:true},
   saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
   council:{lamps:[0xffdca0,0xffc870],sky:['#02040a','#060a18','#0c1228','#1a2040'],below:'#0a1024',draw:'cave',stars:0,fog:0x2a1c18,near:14,far:80,hemi:[0xffe8cc,0x6a4a3a,1],sun:[0xfff0d8,.55],tint:[1.5,1.15,.95],home:'saturn',roof:0x9a8470},
   wren:{lamps:[0xffd9a0,0xffb870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x1a120c,near:14,far:70,hemi:[0xffe6c4,0x5a4030,1],sun:[0xffe8c8,.5],tint:[1.35,1.15,.95],home:'saturn',roof:0x8e7a64},
@@ -2364,7 +2364,7 @@ function buildWorld(){
   blocks.forEach((b,i)=>{d.position.set(b[0],b[1],b[2]);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
   floorG.add(im);if(tall)for(const a of map.data.tall)walkways(a);
   if(map.roof){const ks=[];map.roof.forEach((v,k)=>{if(v)ks.push(k);});if(ks.length){
-    const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;roofM.map=wallM.map;
+    const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;if(!!roofM.map===!!VIEWS[viewSet].plain)roofM.needsUpdate=true;roofM.map=VIEWS[viewSet].plain?null:wallM.map;
     ks.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
   let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%4)continue;for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])){
     const col=(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;add(floorG,G.box,bas(col),tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);floorG.add(s);

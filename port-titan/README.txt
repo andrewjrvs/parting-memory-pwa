@@ -584,6 +584,17 @@ Change on 2026-12-25: the ninja, and a swimsuit and a yoga outfit for every look
 - skintone.py gives a model's skin another colour and leaves its clothes alone. Four ninjas needed it.
 - The revisions of the packs did not go up: no model from before changed, so nobody has to download those again.
 
+Change on 2026-12-25: stories bring their own animations, and a yoga class.
+- moves.js is new. A story lists "poses" and "animations" in story.json as plain numbers, with no files of their own. They are fitted to the skeleton of every
+  character that does them, so one pose works on all origins. The start of moves.js explains every field. Clips are made the first time somebody needs them.
+- A Person in a floor's legend, or in "with", takes "anim": an animation, a pose to hold, or a list to do in turn, and "raise" for something they lie on. The step
+  "anim" changes what people with certain letters do, all together, and without an animation sends them back to their own. A save keeps that (run.anims).
+- For code in index.html: b.move(id, {once, then, speed, at, fade}) on a figure from buildHero, and b.moving().
+- The model viewer lists the animations of the story it is opened in. The editor has an Animations section on the story page, and a pick for people and for the step.
+- New place: mat, a yoga mat, in six colours. New view: studio, a warm room with a wooden floor and tall windows. Its ceiling is plain.
+- tools/yoga.mjs writes the yoga class as a story: node tools/yoga.mjs yoga-class.zip. Its 77 poses are in tools/yoga-poses.mjs, and it stops if the game would find a
+  problem in the story. Every yoga outfit (figures 21 to 25) of every origin is in it once. The story is not in the library.
+
 Change on 2026-12-25: a beach, and beach volleyball in first person.
 - The view "beach" (VIEWS in data.js) has the sea along the south side of the floor, dunes on the others and no walls or lamps. coastline() and coast() in index.html draw it.
   Its places are towel, parasol, beachvolley, courtside, palm, surfboards, lifeguard and arch. In all of them +z is toward the sea. A courtside tile is sand that nobody walks on.
