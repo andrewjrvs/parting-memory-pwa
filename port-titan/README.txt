@@ -659,6 +659,12 @@ Change on 2026-12-25: prison doors.
   tools/bothsides.py one.json packs/props/celldoor.gltf.json .015 3.7.
 - The frame that doorFrames() draws is 3.6 wide inside, and the hinges go into its posts. CELL_LAMP is where the lamp sits on the lock.
 
+Change on 2026-12-25: Old Marrow and Grandmother Brandt have models of their own in Brotherhood.
+- Both were made in Tripo from text and rigged there with its mixamo skeleton. They borrow the shared clips. "models" in story.json sets how tall they stand:
+  1.85 for Old Marrow and 1.45 for Grandmother Brandt, who is small for a Jovian. The other Martians and Jovians are as they were.
+- Steps: tools/tripo_unpack.mjs, tools/turn.py, tools/simplify.mjs with 26000, tools/glbpack.py -size 2048, then tools/story_model.mjs.
+- tools/library.py stamp now also reads the story's models, pictures and mini-games again, so a new one only has to be in its folder and named in story.json.
+
 Change on 2026-12-25: floors in first person, and the story Nine Decks.
 - "fps": true on a floor makes it a level that is walked and fought through in first person, with the enemies already there. It is the part of index.html from ROAM to roamPause().
 - state stays "explore" there, so triggers, steps, saves and the circles on the map work as on any floor. fp.roam tells it apart from "defend" and "duel", which use state "fps".
