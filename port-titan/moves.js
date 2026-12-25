@@ -88,9 +88,14 @@ function measure(root){
   // where the skin of vertex i is at rest. Weights and places can be stored as whole numbers, so they are scaled here and not by three.js
   const whole=t=>!t.normalized?1:t.array instanceof Uint8Array?1/255:t.array instanceof Int8Array?1/127:t.array instanceof Uint16Array?1/65535:t.array instanceof Int16Array?1/32767:1,X=new T.Matrix4(),u=V();
   const rest=(m,i,g,a,b)=>{const at=V().fromBufferAttribute(g.position,i).multiplyScalar(whole(g.position)).applyMatrix4(m.bindMatrix);v.set(0,0,0);b.forEach((w,k)=>{if(w)v.addScaledVector(u.copy(at).applyMatrix4(X.multiplyMatrices(m.skeleton.bones[a[k]].matrixWorld,m.skeleton.boneInverses[a[k]])),w);});return v.applyMatrix4(m.bindMatrixInverse).applyMatrix4(m.matrixWorld);};
+  // Many models have hair, a bun, horns or a ring around the head that moves with the head or an arm instead of hanging by itself. It would hold a body that lies down up in the
+  // air. So the head counts only as far as a skull reaches, and an arm only as far as an arm is thick; the rest sinks into the towel. In heights of the hips.
+  const H=P.get(B.hips).y,SKULL={x:.11,up:.24,back:.13,front:.14},THICK=.12,line={};for(const[s]of SIDES)for(const[n,to]of[['arm','forearm'],['forearm','hand']])line[s+n]=P.get(B[s+to]).clone().sub(P.get(B[s+n])).normalize();
+  const solid=(n,v)=>{if(n==='head')v.set(Math.max(-SKULL.x*H,Math.min(SKULL.x*H,v.x)),Math.min(SKULL.up*H,v.y),Math.max(-SKULL.back*H,Math.min(SKULL.front*H,v.z)));
+    const d=line[n];return!d||v.lengthSq()-v.dot(d)**2<(THICK*H)**2;};
   for(const m of skins){const g=m.geometry.attributes,ix=g.skinIndex,w=g.skinWeight,names=m.skeleton.bones.map(lead),n=g.position.count,step=Math.max(1,Math.floor(n/9000));
     for(let i=0;i<n;i+=step){let a=[ix.getX(i),ix.getY(i),ix.getZ(i),ix.getW(i)],b=[w.getX(i),w.getY(i),w.getZ(i),w.getW(i)],sum=b[0]+b[1]+b[2]+b[3]||1,by={};b.forEach((u,k)=>{const nm=names[a[k]];if(nm)by[nm]=(by[nm]||0)+u/sum;});
-      const nm=Object.keys(by).sort((p,q)=>by[q]-by[p])[0];if(!nm||by[nm]<.55)continue;rest(m,i,g,a,b.map(u=>u/sum)).sub(P.get(B[nm]));const l=best[nm]=best[nm]||dirs.map(()=>null);dirs.forEach((d,k)=>{const s=v.dot(d);if(!l[k]||s>l[k].s)l[k]={s,p:v.clone()};});}}
+      const nm=Object.keys(by).sort((p,q)=>by[q]-by[p])[0];if(!nm||by[nm]<.55)continue;rest(m,i,g,a,b.map(u=>u/sum)).sub(P.get(B[nm]));if(!solid(nm,v))continue;const l=best[nm]=best[nm]||dirs.map(()=>null);dirs.forEach((d,k)=>{const s=v.dot(d);if(!l[k]||s>l[k].s)l[k]={s,p:v.clone()};});}}
   const skin={};for(const n in best)skin[n]=[...new Set(best[n].filter(Boolean).map(x=>x.p))];
   // the palm, from the knuckles, in the axes the model rests in
   const palm={};for(const[s,m]of SIDES){const at=f=>B[s+'hand'+f+'1']&&P.get(B[s+'hand'+f+'1']).clone().sub(P.get(B[s+'hand'])),F=['index','middle','ring','pinky'].map(at),along=P.get(B[s+'hand']).clone().sub(P.get(B[s+'forearm'])).normalize();

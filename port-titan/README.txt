@@ -619,3 +619,5 @@ Change on 2026-12-25: a beach, and mini-games that a story brings with it.
 - tools/beach.py writes the story "A Day at Halcyon Beach", five coves with all 90 swimsuit figures. Its poses are in tools/beach_moves.py, and its mini-game is tools/beach/volleyball.js:
   two against two in first person. LEVEL there is how good the others are. The player wears the swimsuit of their look, runs by Agility, hits by Might and is more exact by Aim.
 - Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.
+- Fixed: people who lie down in a story animation floated when they had long hair, a bun or a ring around the head, because those counted as what the body rests on. solid() in
+  rigOf() (moves.js) now lets the head count as far as a skull reaches, and an arm as far as an arm is thick.
