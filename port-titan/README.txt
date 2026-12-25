@@ -558,3 +558,13 @@ Change on 2026-12-25: the inside of the Kestrel, with a warp core.
   away. Under a ceiling lower than 7 it is drawn smaller and without conduits. Put nothing tall where a conduit meets the wall.
 - The chamber in the middle is a model, packs/props/warpchamber: node tools/foe_prep.mjs in.glb p.glb 9000 0, then tools/glbprop.py p.glb out 0 2.6 0 -90 1024. Everything that
   glows or moves is drawn by the game, on one beat of 1.7 seconds (beat() in placeSet).
+
+Change on 2026-12-25: detailed models for the twelfth drill, plants, mine objects, market stalls and café tables.
+- New in packs/props: drillframe, drillbit, tree, plant, rosebush, rockpile, crystals, minecart, stall, cafetable, cafechair. All are fetched the first time a floor has them.
+- The drill's frame has two legs. modelOr() shows it twice, crossed, for the four legs of "borer". The bit turns by itself, and also lies on the stands of "drill".
+- The crystals are white in their picture. tint() gives a model a colour, now or once it has loaded: "crystals" are orange, or pale blue on the comet, and "gems" take
+  the colour in the object's name, or else are three small clusters in three colours.
+- A rose bed has four places, and at one of them the bush has been eaten down to its stems.
+- The pots, bowls, sign and light of a stall are still drawn by the game, so its counter must stay 1.0 above the ground. A café chair's seat is at .66.
+- Leaves cannot be thinned out by foe_prep.mjs. The tree and the rose bush went through Tripo's own low-poly tool first.
+- glbprop.py can make a model's colours weaker (strength of colour).
