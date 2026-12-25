@@ -731,9 +731,10 @@ function limb(g,m,x,y,z,sx,sy,sz){const p=new THREE.Group();p.position.set(x,y,z
 // origin at the grip, barrel or blade along -Y, top of the weapon along +Z. A weapon with no file keeps its simple shape.
 // hilt is the arc saber without its blade, which is light and drawn here. knife is one of a pair, and grenade is the thrown one.
 const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'rifle.gltf.json',machinegun:'machinegun.gltf.json',shotgun:'shotgun.gltf.json',launcher:'launcher.gltf.json',hilt:'hilt.gltf.json',sword:'sword.gltf.json',knife:'knife.gltf.json',grenade:'grenade.gltf.json'},WEAPON_MODEL={},WEAPON_REV=1;let weaponsReady=null,getShip=null;
-// Objects on a floor that have a model, by the type of the object. Each file is packs/props/<type>.gltf.json, standing on the ground at the middle of its
-// tile with the front along +Z. An object keeps its simple shape until its model has loaded, or for good if there is none.
-const PROP_FILES={crate:'crate.gltf.json',med:'med.gltf.json',terminal:'terminal.gltf.json'},PROP_MODEL={};
+// Models of objects. Each file is packs/props/<kind>.gltf.json, standing on the ground at the middle of its tile with the front along +Z. An object keeps its
+// simple shape until its model has loaded, or for good if there is none. Those in PROP_TYPES are types of object and load with the game; the furniture that
+// placeSet() asks for with modelOr() is fetched the first time a floor has it.
+const PROP_TYPES=['crate','med','terminal'],PROP_AT={piano:[0,0,-.52]},PROP_MODEL={},propJobs={};let getProp=null;const wantProp=k=>loadWeapons().then(()=>getProp&&getProp(k)).catch(()=>{});
 function loadWeapons(){
   return weaponsReady||(weaponsReady=(async()=>{try{await needGLTF();}catch(e){return;}
     const one=async(dir,file,into,name)=>{try{const key=dir+'-'+WEAPON_REV+'-'+file;let text=await modelStore.get(key),g=null;
@@ -744,7 +745,8 @@ function loadWeapons(){
         if(dir==='ships'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=SHIP_FILES[name]?.4:.75;m.needsUpdate=true;}
         // objects are used in dark rooms, so they are never quite black
         if(dir==='props'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.3;m.needsUpdate=true;}});into[name]=g.scene;}catch(e){}};
-    await Promise.all([...Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)),...Object.keys(PROP_FILES).map(k=>one('props',PROP_FILES[k],PROP_MODEL,k))]);
+    getProp=k=>propJobs[k]||(propJobs[k]=one('props',k+'.gltf.json',PROP_MODEL,k).then(()=>{if(!PROP_MODEL[k])delete propJobs[k];}));
+    await Promise.all([...Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)),...PROP_TYPES.map(getProp)]);
     getShip=async k=>{if(SHIP_MODEL[k])return;await one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k);for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
     for(const k in SHIP_FILES)await getShip(k);
     })());
@@ -1910,6 +1912,9 @@ function placeSet(g,place,name){
   const b=(c,x,y,z,w,h,d,k)=>add(g,G.box,pm(c,k),x,y,z,w,h,d),y=(c,x,yy,z,r,h,k)=>add(g,G.cyl,pm(c,k),x,yy,z,r,h,r);
   const sign=(x,yy,z,w,bg,fg)=>{if(!name)return;const s=signMesh(name,w,bg,fg);s.position.set(x,yy,z);g.add(s);};
   const chair=(x,z,a)=>{const c=new THREE.Group();add(c,G.box,pm(0x394760),0,.62,0,.62,.08,.6);add(c,G.box,pm(0x394760),0,1.05,-.28,.62,.75,.07);for(const[i,j]of[[-.25,-.24],[.25,-.24],[-.25,.24],[.25,.24]])add(c,G.box,pm(0x8a94a8),i,.3,j,.06,.6,.06);c.position.set(x,0,z);c.rotation.y=a*Math.PI/180;g.add(c);};
+  // simple(draw) is the stand-in for a model: b and y put their shapes in its group instead for as long as draw runs
+  const simple=draw=>h=>{const was=g;g=h;draw();g=was;};
+  const galaChair=(x,z,a)=>{const h=modelOr(g,'galachair',c=>{add(c,G.box,pm(0xa01f3e),0,.62,0,.56,.08,.54);add(c,G.box,pm(0xd9a441),0,1.05,-.27,.56,.74,.06);add(c,G.box,pm(0xa01f3e),0,1.06,-.235,.42,.54,.03);for(const[i,j]of[[-.23,-.22],[.23,-.22],[-.23,.22],[.23,.22]])add(c,G.box,pm(0xd9a441),i,.3,j,.05,.6,.05);});h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;};
   const cone=(x,z)=>{add(g,G.box,pm(0x20242e),x,.04,z,.5,.08,.5);add(g,G.cone,pm(0xff6a1a),x,.45,z,.2,.78,.2);y(0xf4f4f4,x,.48,z,.135,.13);};
   const crate=(x,yy,z,s,a,c)=>{const h=modelOr(g,'crate',h=>{add(h,G.box,pm(c),0,s/2,0,s,s,s);add(h,G.box,pm(0x20283a),0,s/2,0,s*1.02,s*.1,s*1.02);},s*.8,s*.91,s*.9);h.position.set(x,yy,z);h.rotation.y=a;};
   if(place==='stall'){b(0x6a4a34,0,.55,.45,3.1,1.1,.75);b(0xc9a06a,0,1.13,.45,3.3,.09,.95);for(const x of[-1.55,1.55])for(const z of[-1.3,.85])b(0x8a94a8,x,1.6,z,.08,3.2,.08);
@@ -1959,10 +1964,10 @@ function placeSet(g,place,name){
   else if(place==='tank'){y(0x39505a,0,.3,0,1.6,.6);y(0x39505a,0,5,0,1.6,.3);add(g,G.sc,lam(0x2fc8d8,{transparent:true,opacity:.32,depthWrite:false,emissive:0x0c5866}),0,2.7,0,1.45,4.4,1.45);for(let i=0;i<4;i++){const a=i/4*TAU+.78;b(0x8aa0a4,Math.cos(a)*1.5,2.7,Math.sin(a)*1.5,.12,4.4,.12);}
     const fish=[];for(let i=0;i<7;i++){const f=new THREE.Group(),c=pm([0xffa04a,0xfff0a0,0xff6a8a][i%3]);add(f,G.oct,c,0,0,0,.24,.13,.07);add(f,G.cone,c,-.26,0,0,.1,.18,.04).rotation.z=-Math.PI/2;g.add(f);fish.push(f);}turners.push(()=>fish.forEach((f,i)=>{const a=time*(.35+i*.05)*(i%2?1:-1)+i*1.7,q=.6+.12*(i%4);f.position.set(Math.cos(a)*q,1.2+i*.5+Math.sin(time+i)*.15,Math.sin(a)*q);f.rotation.y=-a+(i%2?-1:1)*Math.PI/2;}));const s=glow(0x3fe8f0,5,.35);s.position.y=2.6;g.add(s);}
   else if(place==='pool'){y(0x8aa0a4,0,.22,0,1.9,.44);const w=add(g,G.sc,pm(0x0a4a58),0,.42,0,1.65,.06,1.65);w.material=lam(0x0e6a7c,{emissive:0x0a4a58});for(const r of[.6,1.1]){const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,6,36),pm(0x8ff4ff,'bas'));o.rotation.x=Math.PI/2;o.position.y=.47;g.add(o);turners.push(()=>{const k=((time*.25+r)%1);o.scale.setScalar(.35+k*.85);});}for(const x of[-.3,.3])b(0xe0702a,x,.85,-1.75,.07,1.3,.07);b(0xe0702a,0,1.45,-1.75,.67,.07,.07);const s=glow(0x3fe8f0,5,.5);s.position.y=.9;g.add(s);}
-  else if(place==='banquet'){y(0xf6efe2,0,.52,0,.92,.94);y(0xfffaf0,0,1.0,0,1.02,.05);y(0xd9a441,0,.09,0,.96,.06);for(let i=0;i<4;i++){const a=i*TAU/4+.78;y(0xffffff,Math.cos(a)*.62,1.04,Math.sin(a)*.62,.17,.02);y(0xffe9a8,Math.cos(a+.42)*.6,1.12,Math.sin(a+.42)*.6,.04,.18);}
-    y(0xd9a441,0,1.2,0,.06,.4);for(const[x,z]of[[0,0],[.2,0],[-.2,0]]){y(0xfff6e0,x,1.5,z,.035,.24);add(g,G.ball,pm(0xffc860,'bas'),x,1.67,z,.045,.075,.045);}b(0xd9a441,0,1.38,0,.46,.04,.04);const s=glow(0xffd080,1.5,.5);s.position.set(0,1.6,0);g.add(s);for(const[x,z,k]of[[.17,.2,0xd23a5a],[-.16,.2,0xf0a0b8],[.02,-.24,0xf6e0e6]])add(g,G.ball,pm(k),x,1.12,z,.12);
-    for(const[x,z,a]of[[-1.3,0,90],[1.3,0,-90],[0,-1.3,0],[0,1.3,180]]){const c=new THREE.Group();add(c,G.box,pm(0xa01f3e),0,.62,0,.56,.08,.54);add(c,G.box,pm(0xd9a441),0,1.05,-.27,.56,.74,.06);add(c,G.box,pm(0xa01f3e),0,1.06,-.235,.42,.54,.03);for(const[i,j]of[[-.23,-.22],[.23,-.22],[-.23,.22],[.23,.22]])add(c,G.box,pm(0xd9a441),i,.3,j,.05,.6,.05);c.position.set(x,0,z);c.rotation.y=a*Math.PI/180;g.add(c);}}
-  else if(place==='piano'){b(0x14141c,0,.98,-.1,2.5,.36,1);b(0x14141c,.2,1.02,-.95,1.9,.28,.9);b(0xf6f4ec,0,1.12,.46,2.2,.05,.26);for(let i=0;i<14;i++)if(i%7!==2&&i%7!==6)b(0x08080c,-1+i*.155,1.16,.42,.07,.05,.16);for(const[x,z]of[[-1.1,.3],[1.1,.3],[.2,-1.2]])y(0x14141c,x,.4,z,.07,.8);const l=b(0x1c1c28,-.05,1.72,-.95,2.3,.06,1.5);l.rotation.x=0;l.rotation.z=.5;b(0xd9a441,.55,1.45,-.5,.04,.7,.04);b(0x14141c,0,1.42,.12,1.1,.4,.05);b(0xffffff,0,1.44,.16,.5,.32,.02);b(0x7a1f36,0,.62,1.15,.95,.08,.45);for(const x of[-.4,.4])b(0x14141c,x,.3,1.15,.06,.6,.35);}
+  else if(place==='banquet'){modelOr(g,'galatable',simple(()=>{y(0xf6efe2,0,.52,0,.92,.94);y(0xfffaf0,0,1.0,0,1.02,.05);y(0xd9a441,0,.09,0,.96,.06);for(let i=0;i<4;i++){const a=i*TAU/4+.78;y(0xffffff,Math.cos(a)*.62,1.04,Math.sin(a)*.62,.17,.02);y(0xffe9a8,Math.cos(a+.42)*.6,1.12,Math.sin(a+.42)*.6,.04,.18);}
+    y(0xd9a441,0,1.2,0,.06,.4);for(const[x,z]of[[0,0],[.2,0],[-.2,0]]){y(0xfff6e0,x,1.5,z,.035,.24);add(g,G.ball,pm(0xffc860,'bas'),x,1.67,z,.045,.075,.045);}b(0xd9a441,0,1.38,0,.46,.04,.04);for(const[x,z,k]of[[.17,.2,0xd23a5a],[-.16,.2,0xf0a0b8],[.02,-.24,0xf6e0e6]])add(g,G.ball,pm(k),x,1.12,z,.12);}));const s=glow(0xffd080,1.5,.5);s.position.set(0,1.6,0);g.add(s);
+    for(const[x,z,a]of[[-1.3,0,90],[1.3,0,-90],[0,-1.3,0],[0,1.3,180]])galaChair(x,z,a);}
+  else if(place==='piano'){modelOr(g,'piano',simple(()=>{b(0x14141c,0,.98,-.1,2.5,.36,1);b(0x14141c,.2,1.02,-.95,1.9,.28,.9);b(0xf6f4ec,0,1.12,.46,2.2,.05,.26);for(let i=0;i<14;i++)if(i%7!==2&&i%7!==6)b(0x08080c,-1+i*.155,1.16,.42,.07,.05,.16);for(const[x,z]of[[-1.1,.3],[1.1,.3],[.2,-1.2]])y(0x14141c,x,.4,z,.07,.8);const l=b(0x1c1c28,-.05,1.72,-.95,2.3,.06,1.5);l.rotation.x=0;l.rotation.z=.5;b(0xd9a441,.55,1.45,-.5,.04,.7,.04);b(0x14141c,0,1.42,.12,1.1,.4,.05);b(0xffffff,0,1.44,.16,.5,.32,.02);}));galaChair(0,1.15,180);}
   else if(place==='chandelier'){const Y=(map&&map.data&&map.data.height||3.6)-.1;y(0xd9a441,0,Y-.6,0,.03,1.2);for(const[r,yy,n]of[[1.5,Y-1.7,14],[.9,Y-1.15,9]]){const o=new THREE.Mesh(new THREE.TorusGeometry(r,.05,6,28),pm(0xd9a441));o.rotation.x=Math.PI/2;o.position.y=yy;g.add(o);for(let i=0;i<n;i++){const a=i/n*TAU;y(0xfff6e0,Math.cos(a)*r,yy+.12,Math.sin(a)*r,.035,.2);add(g,G.ball,pm(0xffd890,'bas'),Math.cos(a)*r,yy+.28,Math.sin(a)*r,.05,.09,.05);if(i%2)add(g,G.oct,pm(0xdff4ff),Math.cos(a)*r,yy-.2,Math.sin(a)*r,.05,.14,.05);}}const s=glow(0xffdca0,6.5,.55);s.position.y=Y-1.5;g.add(s);}
   else if(place==='carpet'){b(0x5e1424,0,.02,0,3,.03,4);for(const x of[-1.4,1.4])b(0x8a6426,x,.025,0,.12,.03,4);}
   else if(place==='cart'){for(const x of[-.55,.55])b(0x8a94a8,x,.06,0,.09,.08,4);for(let i=0;i<5;i++)b(0x4a3424,0,.03,-1.6+i*.8,1.7,.05,.26);b(0x5a4638,0,.86,0,1.5,.86,2.1);b(0x2a2420,0,1.28,0,1.36,.06,1.96);for(const x of[-.62,.62])for(const z of[-.6,.6]){const w=y(0x2c3038,x,.3,z,.27,.1);w.rotation.z=Math.PI/2;}for(let i=0;i<9;i++){const m=add(g,G.oct,pm([0x7a6a5c,0xc87a3a,0x5a5048][i%3]),-.4+(i%3)*.4,1.36+(i%2)*.1,-.65+(i/3|0)*.6,.32,.26,.32);m.rotation.set(i,i*2,i*3);}}
@@ -2081,7 +2086,7 @@ function danceRig(root){
   return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','banquet','window','ropes','stands','burrow','rocks','barrier','helm','bow','drive'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','rocks','barrier','helm','bow','drive'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
   g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.material&&!o.material.map&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}});
@@ -2112,8 +2117,8 @@ function placeMesh(c,p){
 }
 // Shows an object's model, or draw() until it has loaded. The scale is optional.
 function modelOr(parent,kind,draw,sx=1,sy=sx,sz=sx){
-  const h=new THREE.Group();parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);h.add(m);};
-  if(PROP_MODEL[kind]){put();return h;}draw(h);loadWeapons().then(()=>{if(PROP_MODEL[kind])put();});return h;
+  const h=new THREE.Group();parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(kind==='galatable')for(const[x,y]of[[-.125,1.69],[0,1.75],[.125,1.69]])add(h,G.ball,pm(0xffc860,'bas'),x,y,0,.022,.05,.022);};
+  if(PROP_MODEL[kind]){put();return h;}draw(h);wantProp(kind).then(()=>{if(PROP_MODEL[kind])put();});return h;
 }
 // The way an object on tile k faces: away from a wall and towards open floor, or else south.
 function propFacing(k){
@@ -2193,7 +2198,7 @@ function buildWorld(){
         add(f,G.box,darkM,0,1.75,0,1.9,1.4,.1);add(f,G.box,sm,0,1.82,.06,1.6,1,.02);add(f,G.box,steelM,0,1.0,.14,1.5,.08,.34);add(f,G.box,bas(0x0a1020),0,2.05,.075,1.2,.06,.01);add(f,G.box,bas(0x0a1020),0,1.85,.075,.9,.06,.01);add(f,G.box,bas(0x0a1020),0,1.65,.075,1.1,.06,.01);
         const s=glow(0x4fe0ff,3,.45);s.position.set(0,1.8,.5);f.add(s);g.add(f);}
       p.mesh=g;g.position.set(x*CELL,0,z*CELL);floorG.add(g);continue;}
-    p.mesh=propMesh(p);p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_FILES[p.type]||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
+    p.mesh=propMesh(p);p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
 function doorFrames(){

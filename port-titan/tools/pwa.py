@@ -65,7 +65,7 @@ for f in ('index.html', 'editor.html'):
 def at_start(p):  # needed to open the game; the character, foe and ship models come when they are first used, a library story when it is added
     if p.startswith('stories/'):
         return p == 'stories/library.json'
-    return not p.startswith('packs/') or p.endswith('/pack.json') or p.startswith(('packs/anims/', 'packs/weapons/', 'packs/props/'))
+    return not p.startswith('packs/') or p.endswith('/pack.json') or p.startswith(('packs/anims/', 'packs/weapons/', 'packs/props/crate.', 'packs/props/med.', 'packs/props/terminal.'))
 
 
 files = {}
