@@ -166,12 +166,13 @@ body.touch #fpTog{display:grid}
 #fpTog button{pointer-events:auto;touch-action:none;min-height:38px;padding:0 2px;border-radius:4px;border:1px solid rgba(160,200,255,.5);background:rgba(8,12,24,.5);font-weight:700;font-size:12.5px;white-space:nowrap}
 #fpTog [aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1c1204}
 #fpTog button:disabled{opacity:.4}
-/* the weapon wheel: around the thumb that opened it, or in the middle for a mouse */
+/* the weapon wheel: about as big as the stick, around the thumb that opened it, or in the middle for a mouse */
 #fpRing{position:absolute;inset:0;pointer-events:none}
-#fpRing i{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2px solid rgba(160,200,255,.6);background:rgba(8,12,24,.35)}
-#fpRing button{position:absolute;pointer-events:auto;touch-action:none;width:74px;height:46px;margin:-23px 0 0 -37px;padding:0 3px;border-radius:8px;border:1px solid rgba(160,200,255,.6);background:rgba(8,12,24,.88);color:inherit;font-weight:700;font-size:12.5px;line-height:1.1}
-#fpRing small{display:block;font-weight:500;font-size:11px;opacity:.8}
-#fpRing [aria-pressed=true]{border-color:var(--amber);color:var(--amber)}#fpRing .on{background:var(--amber);border-color:var(--amber);color:#1c1204}
+#fpRing>div{position:absolute;width:138px;height:138px;margin:-69px 0 0 -69px;border-radius:50%;pointer-events:auto;touch-action:none;border:2px solid rgba(160,200,255,.45);background:radial-gradient(circle,rgba(8,12,24,.55) 18px,rgba(8,12,24,.93) 21px)}
+#fpRing u{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 20px,#000 21px);mask:radial-gradient(circle,transparent 20px,#000 21px)}
+#fpRing svg{position:absolute;transform:translate(-50%,-50%);fill:#e6eeff;stroke:#e6eeff;stroke-width:0;stroke-linejoin:round}
+#fpRing svg.has{fill:var(--amber);stroke:var(--amber)}#fpRing svg.on{fill:#1c1204;stroke:#1c1204}
+#fpRing b{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:4px;background:rgba(8,12,24,.82);font-size:13px}
 #fpKit{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:grid;justify-items:end;gap:8px}
 #fpArms{padding:6px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--line);font-size:14px;text-align:right;min-width:128px}
 #fpAmmo{display:block;font-family:var(--display);font-size:20px;min-height:1.2em;font-variant-numeric:tabular-nums}
@@ -2030,7 +2031,7 @@ function placeSet(g,place,name){
     b(0x6a4a30,0,.55,.55,4,1.1,.7);b(0x8a6440,0,.55,.91,3.7,.8,.03);b(0xd8cfb8,0,1.13,.55,4,.08,.95);b(0x6a4a30,0,2.95,.55,4,.62,.5);b(0xc8a050,0,2.62,.55,4,.05,.54);for(const x of[-1.95,1.95])b(0x7a5638,x,1.9,.55,.1,1.5,.42);
     for(const[x,w]of[[-1.3,1.2],[1.3,1.2]])add(g,G.box,lam(0xbfe0ff,{transparent:true,opacity:.16,depthWrite:false}),x,1.9,.55,w,1.46,.04);b(0xc8a050,-.7,1.9,.55,.04,1.46,.06);b(0xc8a050,.7,1.9,.55,.04,1.46,.06);
     b(0xf0ece0,1.2,1.21,.45,.5,.08,.6);b(0x2c5e4a,-1.2,1.24,.5,.34,.14,.24);y(0xc8a050,-.5,1.22,.75,.07,.08);sign(0,2.95,.81,3,'#20362c','#f4e6b8');b(0xfff2cc,0,2.58,.35,3.2,.04,.2,'bas');}
-  else if(place==='desk'){b(0x394760,0,.55,.1,2.6,1.1,.85);b(0xc8d0e0,0,1.13,.1,2.8,.07,1.0);b(0x10182a,-.75,1.5,.1,.75,.5,.06);b(0x4fe0ff,-.75,1.5,.065,.66,.4,.02,'bas');for(let i=0;i<3;i++)b(0xf0ece0,.55+i*.03,1.2+i*.05,.1+i*.02,.46,.045,.6);sign(0,.62,.535,2.0,'#0c1830','#c8f0ff');}
+  else if(place==='desk'){b(0x394760,0,.55,.1,2.6,1.1,.85);b(0x747c8c,0,1.13,.1,2.8,.07,1.0);b(0x10182a,-.75,1.5,.1,.75,.5,.06);b(0x4fe0ff,-.75,1.5,.065,.66,.4,.02,'bas');for(let i=0;i<3;i++)b(0xf0ece0,.55+i*.03,1.2+i*.05,.1+i*.02,.46,.045,.6);sign(0,.62,.535,2.0,'#0c1830','#c8f0ff');}
   else if(place==='bench'){b(0x8a94a8,0,.62,-.25,2.6,.09,.62);b(0x8a94a8,0,1.1,-.56,2.6,.5,.07);for(const x of[-1.1,1.1])b(0x20283a,x,.3,-.25,.1,.6,.55);b(0xa04a3a,1.55,.42,.35,.55,.84,.32);b(0x20242e,1.55,.95,.35,.2,.18,.06);b(0x3a6a9a,-1.6,.3,.3,.75,.6,.4);}
   else if(place==='cones'){for(const[x,z]of[[-1.55,1.35],[1.55,1.35],[-1.6,-1.45],[1.6,-1.45],[0,1.6]])cone(x,z);for(const z of[1.35]){b(0xffc020,-.78,.86,z+.12,1.55,.09,.02);b(0xffc020,.78,.86,z+.12,1.55,.09,.02);}
     const l=new THREE.Group();for(const x of[-.28,.28])add(l,G.box,pm(0xc9a06a),x,1.25,0,.07,2.5,.07);for(let i=0;i<6;i++)add(l,G.box,pm(0xc9a06a),0,.3+i*.4,0,.56,.05,.06);l.position.set(.15,0,-1.0);l.rotation.x=-.2;g.add(l);b(0xc8452e,.85,.22,.45,.75,.4,.4);b(0x8a94a8,.85,.47,.45,.3,.06,.06);}
@@ -3757,7 +3758,7 @@ async function fpPick(title,text,lend,bare){
 // Somebody in a first person view, with nothing decided yet. top: how high the ceiling is.
 const fpNew=top=>({x:0,z:0,yaw:0,pitch:0,vx:0,vz:0,lookX:0,lookY:0,bob:0,kick:0,lean:0,dip:1,hurt:0,hurtAt:0,quiet:9,med:0,
   top,solids:[],post:[],ways:[],foes:[],bolts:[],trails:[],ready:{},queue:[],wave:0,waves:[],rest:0,spawnIn:0,door:0,name:'',lend:null,duel:null,bare:false,boot:0,act:0,health:0,max:0,warned:1,
-  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,holds:new Map(),turner:null,turned:false,onto:-9,todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
+  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,shine:new Map(),holds:new Map(),turner:null,turned:false,onto:-9,todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
 async function fpFight(s,fl,waves,name,i){
   toast('Getting into position','',1500);await wait(.3);
   const kinds=[...new Set(waves.flat())],looks=kinds.map(k=>foeLook(k,!!s.duel&&!!s.fists)).filter(Boolean);
@@ -4227,30 +4228,41 @@ function fpMap(){
   for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))dot(f.x,f.z,f.big?4:2.7,'#ff4a4a');
   const[a,b]=at(fp.x,fp.z);c.save();c.translate(a,b);c.rotate(-fp.yaw);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,4.5);c.lineTo(-4,4.5);c.fill();c.restore();
 }
-function fpClear(){if(!fp)return;fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
+function fpClear(){if(!fp)return;for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
 function fpClose(){const on=isRoam();fpClear();document.body.classList.remove('fps','roam');if(on&&map&&state==='explore'){reveal();drawParty();}}
-/* The weapon wheel. open() lays the weapons out in a ring round a point, or in the part of a ring that the screen has room for. aim() takes how far the
-   thumb or the mouse has moved from there and marks the weapon that way, and close(true) takes it out. */
-const fpRing={on:false,items:[],pick:null,dx:0,dy:0,at:0,dead:24,
+// The outline of each weapon from the side, seen in its model by tools/silhouettes.py: how high it is when it is 100 wide, and its path.
+const FPSHAPE={pistol:[66,'M79 65 80 62 75 45 73 43 62 45 57 40 54 34 30 31 29 25 0 24 0 13 22 12 27 14 33 11 34 10 33 1 45 0 52 0 57 2 69 2 86 0 89 13 97 15 98 20 97 31 91 33 90 37 100 61 80 66 79 66 79 65ZM64 41 68 40 66 35 59 34 57 38 61 42 64 41Z'],
+  rifle:[52,'M66 51 66 46 62 34 60 33 48 33 47 33 44 26 28 25 27 27 25 27 21 22 0 22 0 12 1 12 1 9 2 9 1 7 2 7 2 4 4 4 4 6 7 9 8 8 9 9 10 8 11 9 12 8 14 9 14 8 16 9 16 8 18 9 20 8 25 9 31 8 43 8 43 6 41 5 41 0 45 0 50 0 50 5 49 6 49 8 48 8 63 8 71 12 99 12 100 13 99 35 97 35 97 34 95 34 95 32 90 24 74 23 71 25 70 29 78 44 73 46 72 48 66 52 66 51ZM55 32 56 27 54 25 47 26 47 27 46 28 48 32 55 32ZM59 32 60 30 57 26 58 28 56 32 59 32Z'],
+  machinegun:[44,'M59 43 51 42 55 30 55 26 56 25 55 15 52 15 50 14 24 15 22 14 22 13 21 12 22 10 0 10 0 7 1 6 7 7 7 2 9 2 9 7 20 7 22 6 22 5 24 4 50 4 51 3 53 3 53 1 54 0 56 1 74 1 76 4 83 3 85 7 97 8 98 7 100 8 99 24 98 24 97 23 96 15 85 15 85 16 82 17 80 18 80 20 85 28 84 29 81 31 78 31 78 29 74 21 72 24 68 24 66 23 64 17 62 30 60 44 59 43ZM72 23 74 18 72 18 72 21 71 23 71 21 70 18 68 18 66 21 68 23 72 23ZM73 4 73 2 57 2 56 3 58 3 60 4 60 5 72 5 73 4Z'],
+  shotgun:[24,'M73 24 73 22 69 16 66 17 61 16 60 14 56 14 56 13 49 11 44 10 43 12 19 11 18 9 5 9 4 8 0 8 0 5 4 3 5 0 6 0 7 2 32 2 33 3 38 1 48 1 50 2 57 2 67 1 68 3 71 3 75 5 95 5 97 5 97 6 98 5 100 5 99 21 95 21 83 12 75 12 75 14 80 21 73 24ZM67 15 67 14 67 12 67 14 66 15 65 12 62 12 62 15 63 16 67 15Z'],
+  launcher:[47,'M84 46 82 45 83 41 83 37 80 30 75 30 71 33 65 32 60 30 58 26 54 25 52 21 47 24 36 23 36 24 34 25 33 23 23 23 22 25 19 25 18 23 9 24 9 20 0 19 1 9 8 9 8 6 11 5 19 5 20 4 22 4 24 5 33 5 34 4 37 5 36 6 43 6 44 5 48 4 49 3 50 3 50 1 51 0 52 1 74 1 75 3 73 3 73 4 83 4 86 6 87 12 89 14 90 16 90 22 98 32 100 41 99 43 100 46 99 46 84 46ZM72 31 73 31 74 27 72 26 72 29 70 32 71 28 70 26 67 25 63 24 61 27 62 29 65 31 72 31Z'],
+  plasma:[26,'M91 25 89 22 80 22 70 25 64 24 62 21 35 20 33 16 29 16 21 18 18 16 10 16 0 10 0 6 3 4 9 2 32 1 33 2 52 2 56 1 68 2 71 0 77 0 81 1 84 6 86 7 93 7 97 12 100 13 99 20 94 26 93 26 91 25ZM75 20 75 17 71 19 73 21 75 21 75 20Z'],
+  saber:[4,'M76 4 0 4 0 0 76 0 77 1 99 1 100 4 77 3 76 4Z'],
+  sword:[20,'M76 20 76 12 19 12 8 12 0 10 8 8 22 8 76 8 75 1 76 0 77 0 77 8 95 9 97 8 99 9 100 10 98 12 79 11 77 12 77 20 76 20Z'],
+  knife:[24,'M60 24 59 23 60 17 49 17 43 16 12 16 0 13 15 8 37 7 60 7 61 0 63 0 62 6 64 7 66 8 81 8 87 9 98 7 100 10 100 17 98 19 94 19 92 18 78 19 64 17 62 18 61 24 60 24Z']};
+// The picture of a weapon on the wheel, in a square of 100. Blades lie across it, and a pair is drawn twice.
+function fpIcon(w){
+  if(w==='fists')return'<path d="M22 44q0-9 8-9h2v-5q0-8 8-8 6 0 8 4 3-4 8-4 6 0 8 5 3-3 7-3 8 0 8 9v24q0 9-6 15v14H38V73Q22 66 22 54Z"/>';
+  const k=(WEAPONS[w]||{}).pair||w,[h,d]=FPSHAPE[k]||FPSHAPE.pistol,at=(x,y,a,z,t)=>'<path d="'+d+'" fill-rule="evenodd" stroke-width="'+(t||0)+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+z+') translate(-50 '+-h/2+')"/>';
+  if(w==='knives')return at(50,50,45,1.05,4)+at(50,50,135,1.05,4);if(w==='pistols')return at(38,34,0,.66)+at(62,68,0,.66);
+  return isBlade(w)?at(50,50,45,1.1,k==='saber'?6:4):at(50,50,0,k==='pistol'?.86:1);
+}
+/* The weapon wheel. open() puts it round a point, with the weapons in a ring and the first at the top. aim() takes how far the thumb or the mouse has moved
+   from there and marks the weapon that way, and close(true) takes it out. A tap on the open wheel counts from its middle in the same way. */
+const fpRing={on:false,n:0,pick:null,dx:0,dy:0,at:0,dead:15,
   open(x,y){
-    const el=$('fpRing'),n=fp.arms.length,W=innerWidth,H=innerHeight,N=72,TOP=-Math.PI/2;if(n<2)return;let a=[];
-    for(let R=94;R<=190;R+=6){
-      const fits=k=>{const t=TOP+k*TAU/N,px=x+Math.cos(t)*R,py=y+Math.sin(t)*R;return px>42&&px<W-42&&py>28&&py<H-28;};
-      let best=0,from=0;for(let i=0;i<N;i++){let l=0;while(l<N&&fits(i+l))l++;if(l>best){best=l;from=i;}}
-      const step=best>=N?TAU/n:Math.min((best-1)*TAU/N/(n-1),.9),first=best>=N?TOP:TOP+(from+(best-1)/2)*TAU/N-step*(n-1)/2;
-      a=fp.arms.map((w,i)=>{const t=first+step*i;return{t,x:x+Math.cos(t)*R,y:y+Math.sin(t)*R};});
-      if(a.every((p,i)=>a.every((q,j)=>j<=i||Math.abs(p.x-q.x)>76||Math.abs(p.y-q.y)>48)))break;
-    }
-    el.textContent='';const c=document.createElement('i');c.style.left=x+'px';c.style.top=y+'px';el.append(c);
-    this.items=a.map((p,i)=>{const w=fp.arms[i],b=document.createElement('button');b.textContent=fpName(w);b.style.left=p.x+'px';b.style.top=p.y+'px';b.setAttribute('aria-pressed',i===fp.wi);
-      if(GUNS[w].mag){const s=document.createElement('small');s.textContent=(i===fp.wi&&fp.load>0?0:fp.ammo[w])+' / '+GUNS[w].mag;b.append(s);}
-      b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fpDraw(i);});el.append(b);return{t:p.t,b};});
-    this.on=true;this.pick=null;this.dx=this.dy=0;el.hidden=false;
+    const el=$('fpRing'),n=this.n=fp.arms.length,R=48,size=Math.min(40,Math.round(TAU*R/n*.98));if(n<2)return;
+    x=clamp(x,73,innerWidth-73);y=clamp(y,98,innerHeight-73);
+    el.innerHTML='<div style="left:'+x+'px;top:'+y+'px"><u></u>'+fp.arms.map((w,i)=>{const t=i*TAU/n-Math.PI/2;
+      return'<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" class="'+(i===fp.wi?'has':'')+'" style="left:'+(67+Math.cos(t)*R)+'px;top:'+(67+Math.sin(t)*R)+'px">'+fpIcon(w)+'</svg>';}).join('')+'<b></b></div>';
+    const d=el.firstChild;d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const q=d.getBoundingClientRect();this.aim(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2);this.close(true);});
+    this.on=true;this.pick=null;this.dx=this.dy=0;this.name();el.hidden=false;
   },
+  name(){const w=fp.arms[this.pick==null?fp.wi:this.pick];$('fpRing').querySelector('b').textContent=fpName(w)+(GUNS[w].mag?'  '+fp.ammo[w]+' / '+GUNS[w].mag:'');},
   aim(x,y){
-    if(!this.on)return;this.dx=x;this.dy=y;const t=Math.atan2(y,x),off=o=>Math.abs(fpWrap(o.t-t));let p=null;
-    if(Math.hypot(x,y)>this.dead){this.items.forEach((o,i)=>{if(p==null||off(o)<off(this.items[p]))p=i;});if(off(this.items[p])>1)p=null;}
-    if(p===this.pick)return;this.pick=p;this.items.forEach((o,i)=>o.b.classList.toggle('on',i===p));if(p!=null)sfx.step();
+    if(!this.on)return;this.dx=x;this.dy=y;const p=Math.hypot(x,y)>this.dead?Math.round((Math.atan2(y,x)+Math.PI/2)/TAU*this.n+this.n)%this.n:null;if(p===this.pick)return;
+    const el=$('fpRing'),a=360/this.n;this.pick=p;el.querySelectorAll('svg').forEach((o,i)=>o.classList.toggle('on',i===p));
+    el.querySelector('u').style.background=p==null?'':'conic-gradient(from '+(p-.5)*a+'deg,var(--amber) '+a+'deg,transparent 0)';this.name();if(p!=null)sfx.step();
   },
   close(take){if(!this.on)return;const p=this.pick;this.on=false;this.pick=null;$('fpRing').hidden=true;if(take&&p!=null&&fp&&!fp.paused&&!fp.over&&!fp.down&&p!==fp.wi)fpDraw(p);}
 };
@@ -4396,7 +4408,7 @@ function roamFoeStep(f,dt,dp){
 function roamTile(){
   const F=fp,[x,z]=fpTile(F),k=kk(x,z),was=F.tile;F.tile=k;F.goal=objective();
   if(isOpen(x,z)&&!map.props.has(k)){const moved=pos.x!==x||pos.z!==z;Object.assign(pos,{x,z,px:x*CELL,pz:z*CELL});F.at=[x,z];if(moved)run.beat=((run.beat|0)+1)%5040;}
-  roamFacing();reveal();F.spots=spots();fpMap();
+  roamFacing();reveal();F.spots=spots();F.needs=roamNeeds(F.spots);fpMap();
   // a marked tile counts when somebody walks onto it, not when the floor is built again around them
   if(k!==F.trod){F.trod=k;for(const c in map.marks){const L=(map.data.legend||{})[c];if(L&&L.kind==='mark'&&map.marks[c].includes(k)&&(L.place!=='light'||litNow(k))){if(findEvent('step',c))F.events.push(()=>trigger('step',c));break;}}}
 }
@@ -4411,8 +4423,8 @@ function roamStep(dt){
   const was=F.after;F.after=F.foes.reduce((n,f)=>n+(f.alert&&!f.dead?1:0),0);
   if(was&&!F.after){F.keep=true;for(const h of party)if(h.hp<=0){h.hp=Math.max(1,Math.round(h.max*.3));toast(h.name+' is back on their feet','',1500);}}
   for(const d of F.drops.slice()){d.g.rotation.y+=dt*1.4;if(Math.hypot(d.x-F.x,d.z-F.z)<ROAM.grab)roamGrab(d);}
-  if(F.hot){if(F.hot.foes.length&&F.hot.foes.every(f=>f.dead&&f.t>.9)){const h=F.hot;F.hot=null;sfx.win();h.res(true);}F.use=null;return;}
-  if((F.look2-=dt)<=0){F.look2=.1;F.use=roamNear();}
+  if(F.hot){if(F.hot.foes.length&&F.hot.foes.every(f=>f.dead&&f.t>.9)){const h=F.hot;F.hot=null;sfx.win();h.res(true);}F.use=null;roamShine();return;}
+  if((F.look2-=dt)<=0){F.look2=.1;F.use=roamNear();roamShine();}{const w=Math.sin(F.t*4.5);for(const[k,l,a,b]of[[0,0,.55,.15],[0,1,.95,.05],[1,0,.32,.12],[1,1,.7,.25]])for(const m of SHINE[k][l])m.opacity=a+b*w;}
   if(F.events.length&&!busy){roamDo(F.events.shift());return;}
   // the last quiet moment, which the crew goes back to if everybody falls
   if(F.keep&&!F.after&&!busy){F.keep=false;roamFacing();F.check=JSON.stringify(Object.assign(snapshot('check',''),{story:null}));keepLive();autosave();}
@@ -4425,6 +4437,31 @@ function roamDo(fn){
 }
 
 /* ----- using things ----- */
+/* What can be used glows yellow: brightly for the one that the button is for, and faintly for what the goal needs, from wherever it can be seen.
+   Objects share their materials, so the glow is two more copies of each mesh in its place: light added on top, and a yellow rim that is the same shape
+   pushed a little outwards on the screen and seen from behind. roamShine() keeps F.shine, which holds the copies of every object that glows. It makes them
+   again when the object gets another mesh, such as a model that has just loaded. */
+function shineMat(rim,skinning){
+  const m=new THREE.MeshBasicMaterial({color:rim?0xffdc28:0xffb400,transparent:true,depthWrite:false,fog:false,side:rim?THREE.BackSide:THREE.FrontSide,blending:rim?THREE.NormalBlending:THREE.AdditiveBlending,polygonOffset:!rim,polygonOffsetFactor:-1,polygonOffsetUnits:-2,skinning});
+  if(rim){m.onBeforeCompile=o=>{o.vertexShader=o.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 rimN=vec4(normal,0.);\n#ifdef USE_SKINNING\nrimN=bindMatrix*rimN;rimN=bindMatrixInverse*(boneMatX*rimN*skinWeight.x+boneMatY*rimN*skinWeight.y+boneMatZ*rimN*skinWeight.z+boneMatW*rimN*skinWeight.w);\n#endif\nvec2 rimD=(normalMatrix*rimN.xyz).xy;gl_Position.xy+=rimD/max(length(rimD),.0001)*min(.011*gl_Position.w,.05)*vec2(projectionMatrix[0][0]/projectionMatrix[1][1],1.);');};m.customProgramCacheKey=()=>'rim';}
+  return m;
+}
+// by kind (0 use, 1 goal), then light or rim, then without or with bones
+const SHINE=[0,1].map(()=>[false,true].map(rim=>[false,true].map(skin=>shineMat(rim,skin))));
+// The tiles of what the goal needs, and of the first closed door on the way to each.
+function roamNeeds(l){
+  const W=map.W,at=fpTile(fp),k0=kk(at[0],at[1]),from=new Map([[k0,-1]]),all=l.flat(),out=new Set(all);
+  for(const k of from.keys()){const p=map.props.get(k);if(k!==k0&&p&&p.type!=='door')continue;for(let d=0;d<4;d++){const x=k%W+DX[d],z=(k/W|0)+DZ[d],n=kk(x,z);if(x>=0&&z>=0&&x<W&&z<map.H&&!from.has(n)&&(isOpen(x,z)||map.props.has(n)))from.set(n,k);}}
+  for(const g of all){let door=-1;for(let k=from.has(g)?from.get(g):-1;k>=0;k=from.get(k)){const p=map.props.get(k);if(p&&p.type==='door')door=k;}if(door>=0)out.add(door);}
+  return out;
+}
+function roamShine(){
+  const F=fp,want=new Map();if(!F.hot){for(const k of F.needs||[]){const p=map.props.get(k);if(p&&p.mesh)want.set(p.mesh,1);}if(F.use&&F.use.p.mesh)want.set(F.use.p.mesh,0);}
+  const parts=o=>{const l=[],thin=[];o.traverseVisible(m=>{if(!m.isMesh||m.userData.shine)return;const a=[].concat(m.material)[0];if(!(a.alphaTest>0))(a.transparent&&!a.depthWrite?thin:l).push(m);});return l.length?l:thin;}; // a Holo is see-through all over
+  for(const[o,s]of F.shine){const l=want.has(o)?parts(o):[];if(want.get(o)!==s.kind||l.length!==s.of.length||l.some((m,i)=>m!==s.of[i])){for(const c of s.copies)if(c.parent)c.parent.remove(c);F.shine.delete(o);}}
+  for(const[o,kind]of want)if(!F.shine.has(o)){const of=parts(o),copies=of.flatMap(m=>SHINE[kind].map(mats=>{const skin=m.isSkinnedMesh,c=skin?new THREE.SkinnedMesh(m.geometry,mats[1]):new THREE.Mesh(m.geometry,mats[0]);
+    if(skin){c.bind(m.skeleton,m.bindMatrix);c.frustumCulled=false;}c.userData.shine=true;c.renderOrder=2;m.add(c);return c;}));F.shine.set(o,{kind,of,copies});}
+}
 const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
 function roamNear(){
   const F=fp,s=-Math.sin(F.yaw),c=-Math.cos(F.yaw);let best=null;

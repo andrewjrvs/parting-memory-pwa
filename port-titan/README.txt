@@ -702,4 +702,11 @@ Change on 2026-12-25: Nine Decks is for one person.
 Change on 2026-12-25: a weapon wheel in first person.
 - Holding Weapons opens fpRing round the thumb: slide towards a weapon and let go. A tap leaves it open to tap one, and with two weapons takes the other.
   With a mouse, holding Q opens it in the middle of the screen. The fight goes on meanwhile.
-- open() uses the part of the ring that fits on the screen, and a wider ring when there are many weapons, so where a weapon is shown is where the thumb goes.
+- It is about as big as the movement stick, whatever the number of weapons, and shows the outline of each. FPSHAPE holds the outlines, made from the weapon
+  models: node tools/silhouettes.js FOLDER, then python3 tools/silhouettes.py FOLDER. A new weapon needs one, or it is shown as a pistol. fpIcon() draws them.
+
+Change on 2026-12-25: what can be used glows yellow on first person floors.
+- The object that the button is for glows brightly. What the goal needs glows faintly from wherever it can be seen, and so does the first closed door on the
+  way to it (roamNeeds(), from the same spots that the map circles).
+- roamShine() adds two copies of each mesh of the object, light and rim, because objects share their materials. SHINE holds the materials, and roamStep() pulses them.
+- The top of the "desk" place is a darker gray. It was so pale that it had no shading under a warm light.
