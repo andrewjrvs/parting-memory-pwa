@@ -499,3 +499,9 @@ Change on 2026-12-25: a saved game can be downloaded and added again.
 - An added save gets an id of its own, so it never replaces one that is there. A downloaded autosave comes back as an ordinary save.
 - A file that is missing is left out and named in the message, and the character goes back to its origin and look.
 - PTF.saveFile() hands a file to the player, for the game and the editor.
+
+Change on 2026-12-25: hands close properly in first person and in battle.
+- THUMB in index.html says which way each joint of the thumb points in a fist, on a gun, and round a saber, sword or knife. The other fingers curl by GRIP.
+- A skeleton whose fingers end at the third joint, with no bone at the tip, now bends that joint too.
+- In first person an arm too short to reach the weapon is brought up to it whole (near in fpSleeves).
+- A gun sits further ahead in the hand (at in gripAt), so that the web of the thumb is behind its grip.
