@@ -272,6 +272,10 @@ body.touch #fpBtns kbd{display:none}
 #create .lines{display:grid;gap:7px}
 #create .msk{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 44px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 #create .msk>b{text-align:center;font:700 20px var(--display)}#create .msk button{padding:0;font-size:22px;font-weight:700}#create .msk .t{line-height:1.25}#create .msk strong{font-size:17px;display:block}#create .msk [aria-disabled=true]{opacity:.35}
+#create .msk.kid{margin-left:calc(var(--d)*12px);padding-left:8px;border-left:3px solid rgba(79,224,255,.45)}
+#create .msk .t{border:0;background:none;text-align:left;font-size:16px;font-weight:400}#create .msk .t small{display:block}#create .msk strong small{display:inline}
+#create .msk .t .cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#create .msk .open{color:var(--cyan);text-decoration:underline;margin-top:3px}
+#create .msk .about{grid-column:1/-1;display:grid;gap:6px;font-size:15px}
 #create .scrollx{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#create .scrollx button{flex:none;touch-action:pan-x}
 #create input[type=text]{width:100%;min-height:48px;padding:0 12px;font-size:18px;border-radius:4px;border:1px solid var(--line);background:#060912;-webkit-user-select:text;user-select:text}
 /* the crew on deck, and the free places */
@@ -2352,6 +2356,12 @@ $('shClose').onclick=()=>{$('sheet').hidden=true;};
 $('shSk').onclick=()=>openSkills(party[sheetI]);
 $('shPot').onclick=()=>{const h=party[sheetI];if(potions<1||h.hp>=h.max)return;potions--;h.hp=Math.min(h.max,h.hp+h.pot+extra(h,'heal',lr(h)));sfx.heal();drawParty();openSheet(sheetI);};
 /* ---------- the skills screen, opened from the crew sheet. New crew choose theirs in crew creation ---------- */
+// The skills of a group in the order both lists show them: each one below the skill it builds on, with how deep it is nested.
+function nestSkills(group){
+  const list=SK.list.filter(k=>k.group===group),near=n=>list.some(y=>y.id===n.id),done=new Set(),out=[];
+  const put=(k,deep)=>{if(done.has(k.id))return;done.add(k.id);out.push([k,deep]);for(const x of list)if(x.needs.some(n=>n.id===k.id)&&x.needs.every(n=>done.has(n.id)||!near(n)))put(x,deep+1);};
+  for(const k of list)if(!k.needs.some(near))put(k,0);for(const k of list)put(k,1);return out;
+}
 let skU=null,skFloor={},skGroup='combat',skBy=5;
 // Points spent earlier stay spent; the ones added on this visit can still be moved until Done.
 function openSkills(h){
@@ -2368,17 +2378,16 @@ function drawSkills(focusOn){
   $('skPts').textContent=h.pts+(h.pts===1?' point':' points')+' left';
   const tabs=$('skTabs');tabs.textContent='';for(const g of SK.groups){const b=mk('button',g.id===skGroup?'on':'',g.name);b.onclick=()=>{skGroup=g.id;$('skMsg').textContent='';drawSkills();$('skills').scrollTop=0;};tabs.append(b);}
   for(const b of $('skStep').querySelectorAll('[data-n]'))b.classList.toggle('on',+b.dataset.n===skBy);
-  const box=$('skList');box.textContent='';const g=SK.groups.find(x=>x.id===skGroup),list=SK.list.filter(k=>k.group===skGroup),done=new Set();
+  const box=$('skList');box.textContent='';const g=SK.groups.find(x=>x.id===skGroup);
   if(g.story)box.append(mk('p','about','This story adds this tree. '+(g.blurb||'')));
-  const put=(k,kid)=>{
-    if(done.has(k.id))return;done.add(k.id);const v=PTS.val(h,k.id),miss=PTS.missing(h,k),c=mk('div','sk'+(kid?' kid':'')),hd=mk('div','hd'),nm=mk('span');
+  for(const[k,deep]of nestSkills(skGroup)){
+    const v=PTS.val(h,k.id),miss=PTS.missing(h,k),c=mk('div','sk'+(deep?' kid':'')),hd=mk('div','hd'),nm=mk('span');
     nm.append(mk('b','',k.name),mk('small','',PTS.titleOf(v)+' · '+k.stat+(gifts[k.id]?' · '+RACES[h.race].label+' gift':'')+(h.cap&&k.id==='leadership'?' · captain +'+PTS.LEAD:'')));
     const btn=(t,up)=>{const b=mk('button','',t),r=up?PTS.raise(SK,h,k,skBy,cap):PTS.lower(SK,h,k,skBy,skFloor);b.setAttribute('aria-label',(up?'Raise ':'Lower ')+k.name);b.dataset.k=k.id+(up?'+':'-');if(r.why)b.setAttribute('aria-disabled','true');b.onclick=()=>setSkill(k,up);return b;};
     hd.append(nm,btn('\u2212',false),mk('span','n',v),btn('+',true));const hb=mk('div','hb'),f=mk('i');f.style.transform='scaleX('+v/PTS.MAX+')';hb.append(f);c.append(hd,hb,mk('p','',k.effect));
     if(k.needs.length)c.append(mk('p',miss.length?'need':'top',(miss.length?'Needs ':'Opened by ')+PTS.needText(SK,k.needs)));
     if(k.perk)c.append(mk('p','top',(v>=PTS.MAX?'Mastered: ':'At 100: ')+PTS.PERKS[k.perk]));
-    box.append(c);for(const x of list)if(x.needs.length&&x.needs.every(n=>done.has(n.id)||!list.some(y=>y.id===n.id)))put(x,true);};
-  for(const k of list)if(!k.needs.some(n=>list.some(y=>y.id===n.id)))put(k,false);for(const k of list)put(k,true);
+    box.append(c);}
   if(focusOn){const b=[...box.querySelectorAll('button')].find(x=>x.dataset.k===focusOn);if(b)b.focus({preventScroll:true});}
 }
 for(const b of $('skStep').querySelectorAll('[data-n]'))b.onclick=()=>{skBy=+b.dataset.n;drawSkills();};
@@ -3951,12 +3960,13 @@ const DYES=[['#e8e8ea','White'],['#24262c','Black'],['#7d8590','Gray'],['#b3262a
 const POSES=[['Stand','wait',''],['Walk','walk',''],['Run','run',''],['Aim','ready_gun','pistol'],['Shoot','attack_shoot','pistol',1],['Rifle','ready_gun','rifle'],['Sword','ready_swing','sword'],['Strike','attack_swing','sword',1],['Punch','attack_punch','',1],['Kick','attack_kick','',1],['Throw','attack_throw','pistol',1],['Take a hit','hit','',1],['Fall','down',''],['Celebrate','celebrate','']];
 // d is the person being made, at their place in the crew or -1 for a new one. seen is the furthest step reached.
 const C={view:'make',crew:[],d:null,at:-1,step:0,seen:0,swap:'',sel:0};
-let group='combat',note='',ownNote='',sure='',pose=POSES[0],full=false,held=false,dyes=null;
+// more holds the skills whose full description is open
+const more=new Set();let group='combat',note='',ownNote='',sure='',pose=POSES[0],full=false,held=false,dyes=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),max=()=>PT_STORIES.crewMax(pending),isCap=()=>C.at<0?!C.crew.length:C.at===0,cap=()=>PTS.RULES.cap;
 const newName=race=>{const used=C.crew.map(c=>c.name).concat(C.d?C.d.name:[]),l=CREW_NAMES[race].filter(n=>!used.includes(n));return pick1(l.length?l:CREW_NAMES[race]);};
 // Opens the steps, empty for a new person or filled in for the one at this place.
 function start(at){
-  C.view='make';C.at=at;C.swap=note=ownNote=sure='';full=false;pose=POSES[0];VIEW.reset();
+  C.view='make';C.at=at;C.swap=note=ownNote=sure='';full=false;pose=POSES[0];more.clear();VIEW.reset();
   if(at>=0){C.d=JSON.parse(JSON.stringify(C.crew[at]));C.step=C.seen=4;return;}
   C.step=C.seen=0;C.d=null;const race='terran';C.d=newMember({name:newName(race),race,gender:pick1(['f','m']),look:ri(0,3),cap:isCap()});
 }
@@ -3988,11 +3998,14 @@ function rolls(h){
   const st=stats(h);return'<p>You rolled these numbers. Tap two stats to swap them.</p><div class="stats">'+STATS.map(k=>B('swap',k,'<b>'+st[k]+'</b><small>'+STATN[k]+'</small>',{on:C.swap===k})).join('')+'</div><div class="row"><span class="grow">'+vital(h)+'</span>'+B('roll','','Roll again')+
     '</div><p><small>'+STATS.map(k=>STATN[k]+': '+STATD[k]).join('. ')+'. '+RACES[h.race].label+' bonuses are included.</small></p>';
 }
+const skillText=(h,k,v,miss)=>'<div class="about"><p>'+esc(k.effect)+'</p><p>'+PTS.titleOf(v)+'. Goes with '+esc(k.stat)+'.'+(PTS.giftsOf(h.race)[k.id]?' A '+RACES[h.race].label+' gift: it gains '+PTS.GAIN+' for every point.':'')+'</p>'+
+  (k.needs.length&&!miss.length?'<p>Opened by '+esc(PTS.needText(SK,k.needs))+'.</p>':'')+(k.perk?'<p>At 100: '+esc(PTS.PERKS[k.perk])+'</p>':'')+'</div>';
 function skills(h){
   if(!SK.groups.some(g=>g.id===group))group='combat';const g=SK.groups.find(x=>x.id===group),floor=PTS.giftsOf(h.race);
   return'<div class="row"><b class="grow gold">'+h.pts+' skill points left</b>'+B('auto','','Pick for me')+'</div><div class="scrollx" id="mkGroups">'+SK.groups.map(x=>B('group',x.id,esc(x.name),{on:group===x.id})).join('')+'</div>'+(note?'<p role="status" class="gold">'+esc(note)+'</p>':'')+(g.story?'<p>This story adds this tree. '+esc(g.blurb||'')+'</p>':'')+'<div>'+
-    SK.list.filter(k=>k.group===group).map(k=>{const up=PTS.raise(SK,h,k,5,cap()),dn=PTS.lower(SK,h,k,5,floor),miss=PTS.missing(h,k),name=esc(k.name);
-      return'<div class="msk"><div class="t"><strong>'+name+(h.cap&&k.id==='leadership'?' <small class="gold">captain +'+PTS.LEAD+'</small>':'')+'</strong><small>'+esc(miss.length?'Needs '+PTS.needText(SK,miss):k.effect)+'</small></div>'+B('dn',k.id,'−',{x:' aria-label="Lower '+name+'"'+(dn.why?' aria-disabled="true"':'')})+'<b>'+PTS.val(h,k.id)+'</b>'+B('up',k.id,'+',{x:' aria-label="Raise '+name+'"'+(up.why?' aria-disabled="true"':'')})+'</div>';}).join('')+'</div>';
+    nestSkills(group).map(([k,deep])=>{const up=PTS.raise(SK,h,k,5,cap()),dn=PTS.lower(SK,h,k,5,floor),miss=PTS.missing(h,k),name=esc(k.name),on=more.has(k.id),v=PTS.val(h,k.id),needs=miss.length?'<small class="gold">Needs '+esc(PTS.needText(SK,miss))+'</small>':'';
+      return'<div class="msk'+(deep?' kid" style="--d:'+Math.min(deep,3):'')+'">'+B('more',k.id,'<strong>'+name+(h.cap&&k.id==='leadership'?' <small class="gold">captain +'+PTS.LEAD+'</small>':'')+'</strong>'+needs+(on?'':'<small class="cut">'+esc(k.effect)+'</small>')+'<small class="open">'+(on?'Show less':'Full description')+'</small>',{c:'t',x:' aria-expanded="'+on+'"'})+
+        B('dn',k.id,'−',{x:' aria-label="Lower '+name+'"'+(dn.why?' aria-disabled="true"':'')})+'<b>'+v+'</b>'+B('up',k.id,'+',{x:' aria-label="Raise '+name+'"'+(up.why?' aria-disabled="true"':'')})+(on?skillText(h,k,v,miss):'')+'</div>';}).join('')+'</div>';
 }
 const named=h=>'<div class="row"><input type="text" class="grow" id="mkName" aria-label="Name" maxlength="12" autocomplete="off" value="'+esc(h.name)+'">'+B('dice','','Another name')+'</div>'+summary(h)+holo(h);
 const PAGES=[origin,look,rolls,skills,named];
@@ -4104,7 +4117,7 @@ const ACT={
   roll(){initAudio();sfx.pick();C.d.base=roll();C.swap='';},swap(v){if(!C.swap){C.swap=v;return;}const b=C.d.base,t=b[v];b[v]=b[C.swap];b[C.swap]=t;C.swap='';},
   dice(){C.d.name=newName(C.d.race);},
   auto(){const h=C.d;Object.assign(h,PTS.fresh(h.race,1));PTS.autoPick(SK,h,cap());note='Picked a good start for a '+RACES[h.race].label+'. Change anything you like.';},
-  group(v){group=v;note='';},up(v){spend(true,v);},dn(v){spend(false,v);},code(){openCoder(C.d||C.crew[C.sel]);},
+  group(v){group=v;note='';},more(v){if(!more.delete(v))more.add(v);},up(v){spend(true,v);},dn(v){spend(false,v);},code(){openCoder(C.d||C.crew[C.sel]);},
   join(){const h=C.d;h.name=(h.name||'').trim()||newName(h.race);if(C.at>=0){C.crew[C.at]=h;C.sel=C.at;}else C.sel=C.crew.push(h)-1;ACT.deck();},
   sel(v){C.sel=+v;sure='';},add(){start(-1);},edit(){start(C.sel);},drop(){C.crew.splice(C.sel,1);C.sel=Math.max(0,C.sel-1);sure='';},
   reset(){if(!sure){sure='reset';return;}C.crew=[];C.sel=0;start(-1);},
