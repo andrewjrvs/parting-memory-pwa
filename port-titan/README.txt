@@ -651,6 +651,14 @@ Change on 2026-12-25: a medkit.
 - swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
 - The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.
 
+Change on 2026-12-25: prison doors.
+- A door in a floor's legend can have "look": "cell": bars, a lock with a lamp (red while it is locked), and it slides sideways into the wall instead of going up.
+  Any door of any story can use it, and the story editor has it under "Looks like". Brotherhood uses it for the two cell doors of Act Three.
+- The model is packs/props/celldoor.gltf.json, fetched the first time a floor has one. Made in Tripo, where only one side had a lock and hinges, so
+  tools/bothsides.py puts the front on both: node tools/foe_prep.mjs in.glb p.glb 9000 0, then tools/glbprop.py p.glb one.json 3.85 3.16 .45 -90 1024 1.7, then
+  tools/bothsides.py one.json packs/props/celldoor.gltf.json .015 3.7.
+- The frame that doorFrames() draws is 3.6 wide inside, and the hinges go into its posts. CELL_LAMP is where the lamp sits on the lock.
+
 Change on 2026-12-25: Old Marrow and Grandmother Brandt have models of their own in Brotherhood.
 - Both were made in Tripo from text and rigged there with its mixamo skeleton. They borrow the shared clips. "models" in story.json sets how tall they stand:
   1.85 for Old Marrow and 1.45 for Grandmother Brandt, who is small for a Jovian. The other Martians and Jovians are as they were.
