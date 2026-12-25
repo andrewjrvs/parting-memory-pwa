@@ -581,6 +581,13 @@
    "race": "martian",
    "gender": "m",
    "figure": 4
+  },
+  {
+   "id": "mia",
+   "name": "Mia",
+   "race": "terran",
+   "gender": "f",
+   "figure": 10
   }
  ],
  "chapters": [
@@ -4038,7 +4045,7 @@
       "########,######T,,x,u,,c,x,,T##P,,g,,P#",
       "########,######,,,,h,,,,h,,,,##########",
       "####,,,,,,,,,##T,,u,c,,x,u,,T##########",
-      "####,,a,,,b,,##,T,,,,,T,,,,T,##########",
+      "####,,a,,,b,,##,T,,,,,I,,,,T,##########",
       "####,,,,,,,,,##~~~~~~~~~~~~~~##########",
       "###############~~~~~~~~~~~~~~##########",
       "###############~~~~~~~~~~~~~~##########"
@@ -4270,6 +4277,13 @@
        "kind": "door",
        "name": "Back to the promenade",
        "stay": true
+      },
+      "I": {
+       "kind": "prop",
+       "look": "person",
+       "who": "mia",
+       "place": "banquet",
+       "dir": 2
       }
      },
      "height": 7,
@@ -6199,6 +6213,368 @@
        "kind": "prop",
        "look": "med",
        "name": "First aid cabinet"
+      }
+     }
+    },
+    {
+     "id": "loki1",
+     "name": "Loki Deep, level one",
+     "desc": "Something has been digging. It wasn't the miners",
+     "view": "mine",
+     "height": 4.5,
+     "danger": 5,
+     "traffic": false,
+     "locked": true,
+     "tasks": [
+      {
+       "text": "Find the violet stone, past whatever has moved in",
+       "ifNot": "gemA"
+      },
+      {
+       "text": "Take the cage down to level two, in the south-west",
+       "ifNot": "gemB"
+      },
+      {
+       "text": "Take the cages down, to the bottom",
+       "ifNot": "gemC"
+      }
+     ],
+     "grid": [
+      "#########################",
+      "##,,,,####,,,,,y###,,,g,#",
+      "#U,S,,,,,,,,,,,,###,,,,,#",
+      "##,,,,####,,q,,,###,,,,,#",
+      "##+,k#####,,,,,,####,,,##",
+      "############,########2###",
+      "############1#######,,,##",
+      "##q,,,####,,,,,,,,,,,,,,#",
+      "##,,,,,,,,,,,,,,,,,,,,,,#",
+      "##,,,,####,,,,,,###,,c,,#",
+      "#D,,,q####y,,,,,###q,,,y#",
+      "#########################"
+     ],
+     "legend": {
+      "y": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crystals",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cart",
+       "dir": 1
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "U": {
+       "kind": "door",
+       "name": "Up to the ship",
+       "stay": true
+      },
+      "D": {
+       "kind": "door",
+       "name": "The cage to level two",
+       "stay": true,
+       "locked": true
+      },
+      "g": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "gems",
+       "dir": 2,
+       "name": "A seam of violet stones"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A lost rucksack",
+       "loot": {
+        "potions": 2,
+        "grenades": 1
+       }
+      },
+      "1": {
+       "kind": "foes",
+       "title": "What lives upstairs",
+       "group": [
+        "mole",
+        "mole",
+        "dog",
+        "dog",
+        "dog",
+        "rabbit",
+        "rabbit"
+       ]
+      },
+      "2": {
+       "kind": "foes",
+       "title": "The den",
+       "group": [
+        "mole",
+        "mole",
+        "mole",
+        "dog",
+        "dog",
+        "dog",
+        "dog",
+        "rabbit",
+        "rabbit"
+       ]
+      }
+     }
+    },
+    {
+     "id": "loki2",
+     "name": "Loki Deep, level two",
+     "desc": "The lights are on. Somebody is still keeping time",
+     "view": "mine",
+     "height": 4.5,
+     "danger": 5,
+     "traffic": false,
+     "locked": true,
+     "tasks": [
+      {
+       "text": "Find the green stone, where the machines are working",
+       "ifNot": "gemB"
+      },
+      {
+       "text": "Take the cage down to level three, in the west",
+       "ifNot": "gemC"
+      },
+      {
+       "text": "Go back up, and take the stones to Mia"
+      }
+     ],
+     "grid": [
+      "##########################",
+      "##,,,,####q,,,,,y###,,,,q#",
+      "#U,S,,,,,,,,,,,,,,,3,,,,,#",
+      "##,,,,####,,,t,,,###,,,,g#",
+      "##k,c#####,c,,,,,###y,,,,#",
+      "#############,############",
+      "#############4############",
+      "#######,,,,,,,,,,,,,######",
+      "#D,,,,,,,,,,,,,E,,,,,+####",
+      "#######,,,,,,,,,,,,,######",
+      "#######y,,,,,,,,,,,q######",
+      "##########################"
+     ],
+     "legend": {
+      "y": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crystals",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2
+      },
+      "c": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "cart",
+       "dir": 1
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "U": {
+       "kind": "door",
+       "name": "Up to level one",
+       "stay": true
+      },
+      "D": {
+       "kind": "door",
+       "name": "The cage to level three",
+       "stay": true,
+       "locked": true
+      },
+      "g": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "gems",
+       "dir": 2,
+       "name": "A seam of green stones"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "A box marked SPARE FUSES",
+       "loot": {
+        "potions": 2,
+        "grenades": 2
+       }
+      },
+      "t": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "drill",
+       "dir": 2,
+       "name": "A drill, still warm"
+      },
+      "E": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "engine",
+       "dir": 0,
+       "name": "AIR PUMP"
+      },
+      "3": {
+       "kind": "foes",
+       "title": "The night shift",
+       "group": [
+        "breaker",
+        "welder",
+        "welder",
+        "shock",
+        "shock",
+        "sentry",
+        "sentry"
+       ]
+      },
+      "4": {
+       "kind": "foes",
+       "title": "The stock check",
+       "group": [
+        "breaker",
+        "breaker",
+        "loader",
+        "loader",
+        "welder",
+        "shock",
+        "sentry",
+        "sentry"
+       ]
+      }
+     }
+    },
+    {
+     "id": "loki3",
+     "name": "Loki Deep, the bottom",
+     "desc": "Eleven years of night shifts, and nobody has come to take over",
+     "view": "deep",
+     "height": 7,
+     "danger": 4,
+     "traffic": false,
+     "locked": true,
+     "tasks": [
+      {
+       "text": "Get the blue stone from the night manager",
+       "ifNot": "gemC"
+      },
+      {
+       "text": "Take the stones to Mia, at the gala on Venus"
+      }
+     ],
+     "grid": [
+      "############################",
+      "##,,,,####,,,,,,,###,,,,,,##",
+      "#U,S,,,,5,,,,,,,,###,,,,,,##",
+      "##,,,,####,,y,,,,,,,6,,,,g,#",
+      "##+,k#####,,,,,,,###,,,,,,##",
+      "##########,,,,q,,###,,,,,,##",
+      "##########~~~~~~~###~~~~~~##",
+      "##########~~~~~~~###~~~~~~##",
+      "############################"
+     ],
+     "legend": {
+      "y": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crystals",
+       "dir": 2
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "rocks",
+       "dir": 2
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "U": {
+       "kind": "door",
+       "name": "Up to level two",
+       "stay": true
+      },
+      "g": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "gems",
+       "dir": 3,
+       "name": "A seam of blue stones"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "The fourth crew's supplies",
+       "loot": {
+        "potions": 3,
+        "grenades": 3
+       }
+      },
+      "5": {
+       "kind": "foes",
+       "title": "The staff",
+       "group": [
+        "enforcer",
+        "enforcer",
+        "enforcer",
+        "enforcer",
+        "trooper",
+        "trooper",
+        "trooper",
+        "trooper",
+        "marksman",
+        "marksman",
+        "marksman"
+       ]
+      },
+      "6": {
+       "kind": "foes",
+       "title": "The night manager",
+       "group": [
+        "captain-jovian",
+        "breaker",
+        "welder",
+        "enforcer",
+        "enforcer",
+        "marksman",
+        "marksman",
+        "shock"
+       ],
+       "boss": true
       }
      }
     }
@@ -12384,6 +12760,573 @@
        "value": false
       }
      ]
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "ifNot": "miaMet",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "There are two hundred people in this room, and one of them is sitting down on purpose.\n\nShe has a table for four by the railing, three empty chairs and a ball gown that has stopped several conversations. On Venus the first one to sit has lost. She doesn't look like somebody who has lost.\n\n\"Mia,\" she says. \"Don't bow. Everybody bows, and then they want something.\""
+      },
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"You're the ones with the little freighter. I watched you land it. You did very well, considering that half of it was trying to land somewhere else.\"\n\nShe moves a spoon a quarter of an inch, and leans in.\n\n\"I have a ship. A real one. She's the fastest thing that was ever built and she's never been anywhere, because three stones are missing from her engine, and the only place they grow is the bottom of a mine on Io. Loki Deep. Three levels. One kind of stone on each.\""
+      },
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"I've sent four crews,\" says Mia. \"They were all very brave at this table.\n\n\"The company that owned the mine went bankrupt eleven years ago. Nobody told the machines. Nobody told the night manager. And something has moved in upstairs. I won't lie to you, it's the worst place I know. Go when you're strong, and take everything that you can carry.\n\n\"Bring me the stones, and she's yours.\""
+      },
+      {
+       "t": "choice",
+       "title": "Mia",
+       "text": "\"This is between us,\" she says. \"Oriel would only want to sell tickets.\"",
+       "options": [
+        {
+         "label": "We'll get your stones",
+         "flag": "miaJob"
+        },
+        {
+         "label": "Not tonight",
+         "flag": ""
+        }
+       ]
+      },
+      {
+       "t": "flag",
+       "name": "miaMet"
+      },
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"Io,\" says Mia. \"It goes round Jupiter. Land there and say that I sent you, not that there's anybody left to say it to.\"\n\nShe raises her glass to the empty chairs, one after the other.",
+       "ifFlag": "miaJob"
+      },
+      {
+       "t": "message",
+       "id": "miaJob",
+       "from": "Mia",
+       "subject": "Our little secret",
+       "text": "Loki Deep, on Io. Io goes round Jupiter.\n\nThree levels down. A violet stone, a green one and a blue one. The cage to the next level won't move until you have the stone from the one that you're on. It weighs people. Don't ask me why.\n\nBuy potions and grenades first. If it goes badly, go back up. The mine isn't going anywhere, and I'd hate to have to find a fifth crew.\n\nCome before you've finished with your Chairman. I shan't be at this party for ever.\n\nM.",
+       "quiet": true,
+       "ifFlag": "miaJob"
+      },
+      {
+       "t": "toast",
+       "title": "A secret job",
+       "text": "Land on Io, one of Jupiter's moons, when you're ready",
+       "ifFlag": "miaJob"
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "ifNot": "miaJob",
+     "do": [
+      {
+       "t": "choice",
+       "title": "Mia",
+       "text": "\"You came back,\" says Mia. \"The last ones only waved.\n\n\"Three stones from Loki Deep, on Io, for the best ship you'll ever see. It'll be dreadful. Yes?\"",
+       "options": [
+        {
+         "label": "We'll get your stones",
+         "flag": "miaJob"
+        },
+        {
+         "label": "Not tonight",
+         "flag": ""
+        }
+       ]
+      },
+      {
+       "t": "message",
+       "id": "miaJob",
+       "from": "Mia",
+       "subject": "Our little secret",
+       "text": "Loki Deep, on Io. Io goes round Jupiter.\n\nThree levels down. A violet stone, a green one and a blue one. Buy potions and grenades first. If it goes badly, go back up.\n\nCome before you've finished with your Chairman. I shan't be at this party for ever.\n\nM.",
+       "quiet": true,
+       "ifFlag": "miaJob"
+      },
+      {
+       "t": "toast",
+       "title": "A secret job",
+       "text": "Land on Io, one of Jupiter's moons, when you're ready",
+       "ifFlag": "miaJob"
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "ifFlag": "gemC",
+     "ifNot": "hasKestrel",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "You put three stones on the white tablecloth, next to the bread. The violet one hums. The green one hums back. The blue one makes all the glasses in the room ring, very quietly, and the pianist loses his place.\n\nMia doesn't say anything for a while. It seems to be new to her."
+      },
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"Four crews,\" she says in the end. \"And you walk in with rock dust on your knees, and use the wrong fork.\"\n\nShe takes a key out of her glove. It's an ordinary key, on a bit of red string.\n\n\"I won her at cards, from an admiral who cried. She was built to go further than anybody has ever been, and come home. She has a hull like a bank, and guns that I'm not supposed to know about. I never had the stones to start her, and I never had anybody I'd want to see in her. Now I've got both. It's very annoying.\"",
+       "button": "Take the key"
+      },
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"She's called the Kestrel,\" says Mia. \"Your old one can go in my dry dock. I'll have somebody feed it.\"\n\nBeyond the railing the clouds light up from below. Something long and pale comes up through them, without a sound, and stops at the end of the pier as if it had always been there. Two hundred people stop dancing.\n\n\"There,\" says Mia. \"Now they're all looking at something else, and I can eat my dinner.\"",
+       "button": "Go and look at her"
+      },
+      {
+       "t": "ship",
+       "id": "kestrel"
+      },
+      {
+       "t": "flag",
+       "name": "hasKestrel"
+      },
+      {
+       "t": "value",
+       "id": "reputation",
+       "amount": 6
+      },
+      {
+       "t": "message",
+       "id": "miaShip",
+       "from": "Mia",
+       "subject": "The Kestrel",
+       "text": "Three things about her.\n\nHer hull is three times as strong as what you're used to. Her guns are two and a half times as strong. Please don't point them at my party.\n\nShe doesn't rattle. You'll miss it for about a week.\n\nThe kettle is in the second cupboard. I had yours moved across. I'm not a monster.\n\nM.",
+       "quiet": true
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "ifFlag": "hasKestrel",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"Still here,\" says Mia. \"The fish came. It was worth waiting for.\"\n\nShe looks over the railing, to where the Kestrel is lying in the clouds with all her lamps lit. \"She suits you,\" she says. \"Go on, before I ask for her back.\""
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "ifFlag": "gemA",
+     "ifNot": "gemB",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"Two more,\" says Mia, and looks at the violet stone against the light. \"No, keep it. They sulk if you split them up.\"\n\nShe looks at your sleeves. \"Upstairs was dogs, then,\" she says. \"It gets less friendly.\""
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "ifFlag": "gemB",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"Two,\" says Mia. \"Nobody has ever brought me two.\" She has put down her glass.\n\n\"The blue one is at the bottom, and so is the night manager. He was very good at his job. Be careful.\""
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mia",
+       "text": "\"Io,\" says Mia. \"Round and yellow, next to Jupiter. You can't miss it, it smells.\" She turns a fork over. \"Potions,\" she adds. \"Grenades. I mean it.\""
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "land",
+     "key": "io",
+     "ifFlag": "miaJob",
+     "ifNot": "gemC",
+     "do": [
+      {
+       "t": "flag",
+       "name": "goLoki",
+       "value": false
+      },
+      {
+       "t": "choice",
+       "title": "Io",
+       "text": "Io is yellow, and it smells of matches. Between two volcanoes stands a rusty tower with a wheel on top and a sign: LOKI DEEP. A GOOD PLACE TO WORK.\n\nFour ships are parked in front of it. They have been there for some time.",
+       "options": [
+        {
+         "label": "Go down into Loki Deep",
+         "flag": "goLoki"
+        },
+        {
+         "label": "Not yet",
+         "flag": ""
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "title": "Loki Deep",
+       "text": "The cage has room for four, and scratches on the inside. It starts by itself as soon as you've all stepped in.\n\n\"Welcome to the night shift,\" says a recorded voice, very warmly. \"You are eleven years late.\"",
+       "ifFlag": "goLoki",
+       "ifNot": "lokiSeen"
+      },
+      {
+       "t": "flag",
+       "name": "lokiSeen",
+       "ifFlag": "goLoki"
+      },
+      {
+       "t": "goto",
+       "floor": "loki1",
+       "ifFlag": "goLoki"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "space",
+       "at": "io"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "ifFlag": "gemA",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "loki2"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The cage to level two",
+       "text": "It weighs you, thinks about it, and stays where it is. It wants a violet stone"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "loki1",
+       "at": "D"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "ifFlag": "gemB",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "loki3"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "do": [
+      {
+       "t": "toast",
+       "title": "The cage to level three",
+       "text": "It weighs you, and stays where it is. It wants a green stone"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "loki2",
+       "at": "D"
+      }
+     ],
+     "floor": "loki3"
+    },
+    {
+     "when": "meet",
+     "key": "1",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Level one",
+       "text": "The pit ponies went home when the company did. These didn't.\n\nThere are eyes all the way along the tunnel. They're not in pairs, or not in pairs that you'd like.",
+       "button": "Close ranks"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "win",
+     "key": "1",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Level one",
+       "text": "It's quiet, apart from somebody breathing, and then you find that it's all of you.\n\nOn the wall somebody has scratched CREW TWO WAS HERE. There's a line under it, for crew three. Crew three didn't write anything."
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "meet",
+     "key": "2",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The den",
+       "text": "The tunnel opens out, and the floor is moving. This is where they live. You've come in by the front door.",
+       "button": "Too late now"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "ifNot": "gemA",
+     "do": [
+      {
+       "t": "say",
+       "title": "The violet stone",
+       "text": "It comes out of the rock as if it had been waiting to be asked. It's warm, and it hums one note.\n\nBehind you, a long way off, a cage bell rings once."
+      },
+      {
+       "t": "flag",
+       "name": "gemA"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false
+      },
+      {
+       "t": "toast",
+       "title": "The violet stone",
+       "text": "One of three. The cage to level two is awake"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "do": [
+      {
+       "t": "toast",
+       "title": "A seam of violet stones",
+       "text": "One is enough. The rest hum at you"
+      }
+     ],
+     "floor": "loki1"
+    },
+    {
+     "when": "meet",
+     "key": "3",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "Level two",
+       "text": "A row of machines is cutting rock that was cut years ago. Each of them has a little brass plate: EMPLOYEE OF THE MONTH.\n\nThe nearest one turns its lamp on you. \"Unauthorised break,\" it says.",
+       "button": "Take a break"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "ifNot": "gemB",
+     "do": [
+      {
+       "t": "say",
+       "title": "The green stone",
+       "text": "It hums a third above the violet one. Together they sound like the start of a song that somebody used to sing to you.\n\nThen all the lamps on the level go from white to red. \"Stock check,\" says the recorded voice. It doesn't sound warm any more."
+      },
+      {
+       "t": "flag",
+       "name": "gemB"
+      },
+      {
+       "t": "lock",
+       "key": "D",
+       "value": false
+      },
+      {
+       "t": "toast",
+       "title": "The green stone",
+       "text": "Two of three. The cage to the bottom is awake"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "do": [
+      {
+       "t": "toast",
+       "title": "A seam of green stones",
+       "text": "Two notes are company. Leave the rest"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "meet",
+     "key": "4",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The pump hall",
+       "text": "The big machines have come to do the stock check. They stand in front of the pump, shoulder to shoulder, and every one of them is taller than a door.\n\n\"One stone is missing,\" says the voice. \"Please empty your pockets.\"",
+       "button": "No"
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "win",
+     "key": "4",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The pump hall",
+       "text": "The last one goes down on its knees like a building. The pump doesn't stop. It has never cared who won."
+      }
+     ],
+     "floor": "loki2"
+    },
+    {
+     "when": "meet",
+     "key": "5",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The bottom",
+       "text": "It's hot enough down here to bake bread. The rock glows through the cracks in the floor.\n\nThe night manager still has staff. They're in uniform, with their buttons done up. They look at you with great relief, and lift their guns. \"Are you the day shift?\" one of them calls. Then he sees the stones. \"No,\" he says sadly.",
+       "button": "Sorry"
+      }
+     ],
+     "floor": "loki3"
+    },
+    {
+     "when": "meet",
+     "key": "6",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The night manager",
+       "text": "He's a Jovian, and as wide as the tunnel. He has a clipboard, a hammer and eleven years of beard.\n\n\"Nobody signed you in,\" says the night manager.\n\nYou tell him that the company is gone. You tell him that he can go home.\n\n\"That,\" he says, and hangs the clipboard carefully on its nail, \"is what the last four said.\"",
+       "button": "Sign in"
+      }
+     ],
+     "floor": "loki3"
+    },
+    {
+     "when": "win",
+     "key": "6",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The night manager",
+       "text": "He sits down on the floor with his back against the rock, and looks at the clock. It stopped years ago.\n\n\"Is it morning?\" he asks.\n\nYou tell him that it is. He nods. He takes his keys off his belt, one by one, and puts them in a neat row, and then he goes to find his coat."
+      }
+     ],
+     "floor": "loki3"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "do": [
+      {
+       "t": "say",
+       "title": "The blue stone",
+       "text": "The third note. You feel it in your teeth. Three stones in one pocket, and the whole bottom of the mine rings like a glass.\n\nIt also starts to come down.",
+       "button": "Run"
+      },
+      {
+       "t": "flag",
+       "name": "gemC"
+      },
+      {
+       "t": "sound",
+       "name": "boom"
+      },
+      {
+       "t": "say",
+       "title": "Loki Deep",
+       "text": "The night manager holds the cage for you. He goes up with you as far as the top, blinks at the yellow sky and says that he'd forgotten it did that.\n\nBehind you the tower leans over, politely, and lies down."
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "space",
+       "at": "io"
+      },
+      {
+       "t": "toast",
+       "title": "You have all three stones",
+       "text": "Take them to Mia, at the gala on Venus"
+      }
+     ],
+     "floor": "loki3"
     }
    ]
   },
@@ -26013,7 +26956,14 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "It's two in the morning by the galley clock, which is wrong.\n\nThe Wren was built for freight. She has been a hospital since then, and a hiding place, and once, for an afternoon, a rabbit hutch. Everything in her has been mended by somebody who is in this room. There's one table. It has a cup ring on it for each of you, and by now nobody has to ask which is whose.\n\nEight days left."
+       "text": "It's two in the morning by the galley clock, which is wrong.\n\nThe Wren was built for freight. She has been a hospital since then, and a hiding place, and once, for an afternoon, a rabbit hutch. Everything in her has been mended by somebody who is in this room. There's one table. It has a cup ring on it for each of you, and by now nobody has to ask which is whose.\n\nEight days left.",
+       "ifNot": "hasKestrel"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "It's two in the morning by the galley clock, which came across from the old ship, and is wrong.\n\nThe Kestrel was built to go further than anybody has ever been. So far she has been a hospital, and a hiding place, and once, for an afternoon, a rabbit hutch. Nothing in her rattles. Somebody has hung a spoon on a string by the stove, so that something does. There's one table. It has a cup ring on it for each of you, and by now nobody has to ask which is whose.\n\nEight days left.",
+       "ifFlag": "hasKestrel"
       },
       {
        "t": "goal",
@@ -28866,11 +29816,30 @@
        "ifFlag": "goHome"
       },
       {
+       "t": "flag",
+       "name": "homeKestrel",
+       "ifFlag": "goHome"
+      },
+      {
+       "t": "flag",
+       "name": "homeKestrel",
+       "value": false,
+       "ifNot": "hasKestrel"
+      },
+      {
        "t": "say",
        "title": "The Wren",
        "text": "The radio crackles. It's a very bad line. It's somebody that you've never heard of, on a moon that you can't pronounce. They're awfully sorry to bother you, they say. It's only that they're in a bit of trouble, and somebody told them that you stop.\n\nYou look at each other, once, all the way round.\n\nSomebody turns down the kettle.",
        "picture": "home",
-       "ifFlag": "goHome"
+       "ifFlag": "goHome",
+       "ifNot": "homeKestrel"
+      },
+      {
+       "t": "say",
+       "title": "The Wren",
+       "text": "The radio crackles. It's a very bad line. It's somebody that you've never heard of, on a moon that you can't pronounce. They're awfully sorry to bother you, they say. It's only that they're in a bit of trouble, and somebody told them that you stop.\n\nYou look at each other, once, all the way round.\n\nSomebody turns down the kettle.",
+       "picture": "home-kestrel",
+       "ifFlag": "homeKestrel"
       },
       {
        "t": "flag",
@@ -29164,6 +30133,11 @@
    "id": "home",
    "file": "pictures/home.jpg",
    "alt": "The Wren flies away past Saturn, with her lamps lit"
+  },
+  {
+   "id": "home-kestrel",
+   "file": "pictures/home-kestrel.jpg",
+   "alt": "The Kestrel flies away past Saturn, with her lamps lit"
   }
  ]
 }

@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. And then somebody has to stand up in front of the Council and say it out loud. And then there are eight days left, and a hole at the bottom of an ocean. The whole story, in five acts.",
    "folder": "brotherhood",
-   "version": "86aeaba08ac26e05c53c55515281205edae5ca08",
-   "bytes": 830717,
+   "version": "851a3d22e3f879f445bb2298d1c86f3d0581bbaf",
+   "bytes": 857622,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -303,6 +303,11 @@
      "file": "pictures/home.jpg",
      "key": "4d5055ce0a4ef06e78cd256bb1b391d270878eae",
      "bytes": 104719
+    },
+    {
+     "file": "pictures/home-kestrel.jpg",
+     "key": "743a4ff7fce3735fc14b79affb5e9bf10cdf114a",
+     "bytes": 127811
     }
    ]
   },

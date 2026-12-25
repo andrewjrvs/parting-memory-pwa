@@ -478,7 +478,7 @@ body.viewer #hud{display:none}
 </div>
 <div id="shipUI" hidden>
   <div class="sbars">
-    <div><span>The Wren, hull</span><div class="hb"><i id="sbYou"></i></div><small id="stYou"></small></div>
+    <div><span id="sbYouName">The Wren, hull</span><div class="hb"><i id="sbYou"></i></div><small id="stYou"></small></div>
     <div><span id="sbName">Enemy hull</span><div class="hb foe"><i id="sbFoe"></i></div><small id="stFoe"></small></div>
   </div>
   <p id="sLog" role="status"></p>
@@ -1620,8 +1620,11 @@ function buildFoe(kind,fists=fistFight){
 // Ship models. Each file is already in ship space: nose along +X, top along +Y, centred, resting just above the ground.
 // The two in SHIP_FILES load with the game. The other enemy ships are packs/ships/<kind>.gltf.json, fetched by getShip() the first time each
 // one attacks. A ship kind with no file keeps the simple shape. Ships built before a model has loaded are refilled when it arrives.
+let myShip='wren';const craft=()=>PT_DATA.CRAFT[myShip]||PT_DATA.CRAFT.wren;
+// Every story is written for the Wren. Once the crew flies another ship, her name is put in as the words are shown.
+const named=t=>myShip==='wren'||typeof t!=='string'?t:t.replace(/\bWren\b/g,craft().name);
 const SHIP_FILES={wren:'wren.gltf.json',corvette:'corvette.gltf.json'},SHIP_MODEL={},shipHolders=[];
-function buildShip(hc,tc,kind){const g=new THREE.Group();g.userData.ship={hc,tc,kind:kind||'wren'};shipHolders.push(g);fillShip(g);return g;}
+function buildShip(hc,tc,kind){const g=new THREE.Group();g.userData.ship={hc,tc,kind:kind||myShip,own:!kind};shipHolders.push(g);fillShip(g);return g;}
 function fillShip(g){
   const o=g.userData.ship,hc=o.hc,tc=o.tc;g.clear();
   if(SHIP_MODEL[o.kind]){g.add(SHIP_MODEL[o.kind].clone(true));return g;}
@@ -1897,6 +1900,10 @@ function placeSet(g,place,name){
   else if(place==='carpet'){b(0x5e1424,0,.02,0,3,.03,4);for(const x of[-1.4,1.4])b(0x8a6426,x,.025,0,.12,.03,4);}
   else if(place==='cart'){for(const x of[-.55,.55])b(0x8a94a8,x,.06,0,.09,.08,4);for(let i=0;i<5;i++)b(0x4a3424,0,.03,-1.6+i*.8,1.7,.05,.26);b(0x5a4638,0,.86,0,1.5,.86,2.1);b(0x2a2420,0,1.28,0,1.36,.06,1.96);for(const x of[-.62,.62])for(const z of[-.6,.6]){const w=y(0x2c3038,x,.3,z,.27,.1);w.rotation.z=Math.PI/2;}for(let i=0;i<9;i++){const m=add(g,G.oct,pm([0x7a6a5c,0xc87a3a,0x5a5048][i%3]),-.4+(i%3)*.4,1.36+(i%2)*.1,-.65+(i/3|0)*.6,.32,.26,.32);m.rotation.set(i,i*2,i*3);}}
   else if(place==='crystals'){const cold=viewSet==='comet',C=cold?[0x7fe0ff,0xc8f6ff,0x4aa8d8]:[0xff8a3a,0xffb45a,0xe85a2a];for(let i=0;i<9;i++){const a=i*2.4,r=.25+i*.13,h=.6+((i*7)%5)*.32,m=add(g,G.cone,pm(C[i%3],'bas'),Math.cos(a)*r,h/2,Math.sin(a)*r,.2,h,.2);m.rotation.set(Math.sin(a)*.35,a,-Math.cos(a)*.35);}for(let i=0;i<6;i++){const a=i*1.05;add(g,G.oct,pm(cold?0x4a7488:0x4a3a32),Math.cos(a)*1.3,.15,Math.sin(a)*1.3,.45,.35,.42).rotation.set(i,i*2,0);}const s=glow(C[0],5,.6);s.position.y=.9;g.add(s);turners.push(()=>{s.material.opacity=.5+.14*Math.sin(time*1.7+g.id);});}
+  // a dark rock split open, with cut stones in it that catch the light. A colour in the name of the object is the colour of all of them
+  else if(place==='gems'){const C=/violet|purple/i.test(name)?[0xb45cff,0xd09aff,0x8a3ae0]:/green/i.test(name)?[0x3fe0a8,0x9affc8,0x18b070]:/blue/i.test(name)?[0x4aa0ff,0xa8d8ff,0x2468e8]:/red/i.test(name)?[0xff4a5a,0xff9a98,0xd01838]:[0xb45cff,0x3fe0a8,0x4aa0ff];for(let i=0;i<7;i++){const a=i*.9;add(g,G.oct,pm(0x3a3038),Math.cos(a)*1.05,.3,Math.sin(a)*1.05,.62,.6,.55).rotation.set(i,i*2,0);}
+    for(let i=0;i<11;i++){const a=i*2.4,r=.15+i*.075,m=add(g,G.oct,pm(C[i%3],'bas'),Math.cos(a)*r,.55+((i*5)%4)*.22,Math.sin(a)*r,.17+(i%3)*.05,.32+(i%4)*.07,.17+(i%3)*.05);m.rotation.set(Math.sin(a)*.5,a,-Math.cos(a)*.5);}
+    const ss=C.map((c,i)=>{const s=glow(c,3.4,.6);s.position.set(Math.cos(i*2.1)*.5,1,Math.sin(i*2.1)*.5);g.add(s);return s;});turners.push(()=>ss.forEach((s,i)=>{s.material.opacity=.35+.35*Math.max(0,Math.sin(time*1.6+i*2.1));}));}
   else if(place==='borer'){const ring=new THREE.Mesh(new THREE.RingGeometry(.2,1.9,36),pm(0xff7a1a,'bas'));ring.rotation.x=-Math.PI/2;ring.position.y=.05;g.add(ring);
     for(let i=0;i<4;i++){const a=i*TAU/4+.785,x=Math.cos(a)*1.75,z=Math.sin(a)*1.75;b(0x4a4e58,x,4,z,.34,8,.34);b(0xffc020,x,1.2,z,.4,.5,.4);b(0x2a2e38,x,.12,z,.9,.24,.9);}
     for(const yy of[3.1,5.4,7.9]){y(0x5a606c,0,yy,0,1.75,.34);y(0xc87a2a,0,yy+.2,0,1.8,.08);}y(0x7a808c,0,5.6,0,1.2,4.8);for(let i=0;i<6;i++){const a=i*TAU/6;y(0x8a3a1a,Math.cos(a)*1.3,5.6,Math.sin(a)*1.3,.13,4.6);}
@@ -2185,8 +2192,10 @@ function derive(h){
   h.armor=A.armor+(T.armor||0)+tot(h,'armor');h.deflect=Math.min(.75,(A.deflect||0)+tot(h,'deflect')/100);h.crit=.05+s.aim*.005+(T.crit||0)+(W.crit||0)+(W.rng>1?tot(h,'crit')/100:0);h.spd=s.agi/2+(T.init||0);
   h.gbonus=Math.floor((s.wit-10)/3)+(T.boom||0)+tot(h,'dmg:grenade');h.grng=3+(s.mig>=14?1:0)+tot(h,'throwRange');h.pot=15+(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2));
 }
-function toast(t,sub,ms){const b=$('toast');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s);}b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
-function objective(){if(site)return'Search the site. Return to the ship when ready';const ch=chapterNow(),g=ch&&(ch.goals||[]).find(x=>x.id===run.goal);return g?g.text:'';}
+function toast(t,sub,ms){t=named(t);sub=named(sub);const b=$('toast');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s);}b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
+// "tasks" on a floor: a list of {text, and any conditions}. While the crew is on that floor, the first one that fits stands in for the act's goal.
+function objective(){if(site)return'Search the site. Return to the ship when ready';const here=run&&run.loc&&run.loc.type==='floor'&&map&&map.data&&Array.isArray(map.data.tasks)&&map.data.tasks.find(t=>t&&t.text&&cond(t));if(here)return named(String(here.text));
+  const ch=chapterNow(),g=ch&&(ch.goals||[]).find(x=>x.id===run.goal);return g?named(g.text):'';}
 function drawParty(){
   const p=$('party');p.textContent='';
   party.forEach((h,i)=>{const b=document.createElement('button');b.className='pc'+(h===cur?' act':'')+(h.hp<=0?' down':'');b.style.setProperty('--k',RACES[h.race].css);
@@ -2194,7 +2203,7 @@ function drawParty(){
     const hb=document.createElement('div');hb.className='hb';const f=document.createElement('i');f.style.transform='scaleX('+clamp(h.hp/h.max,0,1)+')';hb.append(f);b.append(n,s,hb);if(h.pts>0&&(state==='explore'||state==='space')){const q=document.createElement('small');q.className='pt';q.textContent='+'+h.pts+' skill pts';b.append(q);}
     b.setAttribute('aria-label',h.name+', '+RACES[h.race].label+', '+h.hp+' of '+h.max+' health. Open gear and skills'+(h.pts>0?', '+h.pts+' skill points to spend':''));b.onclick=()=>openSheet(i);p.append(b);});
   if(state==='space'||state==='shipfight'){$('infoA').textContent=state==='space'?systemDef(run&&run.system).name:'Ship battle';$('infoB').textContent='Hull '+ship.hull+' / '+ship.max+' · '+credits+' credits';$('infoC').textContent=state==='space'?objective():'';}
-  else{$('infoA').textContent=(map?map.name:'')+(state==='combat'?' · Battle':'');$('infoB').textContent='Level '+plevel+' · '+credits+' credits · Potions '+potions+' · Grenades '+grenades;$('infoC').textContent=state==='combat'?'':objective();}
+  else{$('infoA').textContent=(map?named(map.name):'')+(state==='combat'?' · Battle':'');$('infoB').textContent='Level '+plevel+' · '+credits+' credits · Potions '+potions+' · Grenades '+grenades;$('infoC').textContent=state==='combat'?'':objective();}
   
 }
 function setHint(t){$('hint').textContent=t;}
@@ -2264,11 +2273,11 @@ let picNow=0;
 function showPicture(id){const im=$('stPic'),p=picture(id),n=++picNow;im.hidden=!p;im.removeAttribute('src');if(!p)return;im.alt=p.alt;p.src.then(s=>{if(n!==picNow)return;if(s)im.src=s;else im.hidden=true;});}
 function say(title,paras,choices,pic){
   return new Promise(res=>{if(autoPlay){const i=Math.min(autoChoice,choices.length-1);return res(choices[i].off?choices.findIndex(c=>!c.off):i);}sfx.talk();
-    showPicture(pic);$('stTitle').textContent=title;const t=$('stText');t.textContent='';for(const p of paras){const e=document.createElement('p');e.textContent=p;t.append(e);}
+    title=named(title);paras=paras.map(named);showPicture(pic);$('stTitle').textContent=title;const t=$('stText');t.textContent='';for(const p of paras){const e=document.createElement('p');e.textContent=p;t.append(e);}
     // The tap that walked the crew into this scene must not also press a button that appears under the finger:
     // a button only counts once it has been pressed after the scene has been on screen for a moment.
     const shown=performance.now(),fresh=()=>performance.now()-shown>350;holdStops.forEach(f=>f());
-    const b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';e.textContent=c.label||c;if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;let armed=false;
+    const b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';e.textContent=named(c.label||c);if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;let armed=false;
       e.addEventListener('pointerdown',()=>{armed=fresh();});e.onclick=ev=>{if(!(armed||(ev.detail===0&&fresh())))return;$('story').hidden=true;res(i);};b.append(e);});
     $('story').hidden=false;$('story').scrollTop=0;});
 }
@@ -2290,8 +2299,8 @@ function findEvent(when,key){
 function termScreen(title,lines,buttons){
   return new Promise(res=>{
     const shown=performance.now(),fresh=()=>performance.now()-shown>350;holdStops.forEach(f=>f());
-    $('tmTitle').textContent=title;const t=$('tmText');t.textContent='';for(const l of lines){const p=document.createElement('p');if(l&&l.dim){p.className='dim';p.textContent=l.dim;}else p.textContent=l;t.append(p);}
-    const b=$('tmBtns');b.textContent='';for(const[label,val,off]of buttons){const e=document.createElement('button');e.className=val==='back'||val==='off'?'go alt':'go';e.textContent=label;if(off)e.disabled=true;let armed=false;
+    $('tmTitle').textContent=named(title);const t=$('tmText');t.textContent='';for(const l of lines){const p=document.createElement('p');if(l&&l.dim){p.className='dim';p.textContent=named(l.dim);}else p.textContent=named(l);t.append(p);}
+    const b=$('tmBtns');b.textContent='';for(const[label,val,off]of buttons){const e=document.createElement('button');e.className=val==='back'||val==='off'?'go alt':'go';e.textContent=named(label);if(off)e.disabled=true;let armed=false;
       e.addEventListener('pointerdown',()=>{armed=fresh();});e.onclick=ev=>{if(!(armed||(ev.detail===0&&fresh())))return;res(val);};b.append(e);}
     $('term').hidden=false;$('term').scrollTop=0;});
 }
@@ -2441,6 +2450,7 @@ async function runSteps(steps){
       if(o.add&&typeof o.add==='object')for(const k of Object.keys(o.add))changeValue(k,o.add[k]);}}
     else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}
     else if(s.t==='shipfight'){const i=ENEMIES.findIndex(e=>e.ship===s.ship);if(!await shipFight(i<0?0:i,{title:s.title,mend:s.mend}))return;}
+    else if(s.t==='ship'){if(PT_DATA.CRAFT[s.id]){setCraft(s.id);drawParty();if(!s.quiet){sfx.win();toast('The '+craft().name+' is yours','Hull '+ship.max+(craft().guns>1?', and guns that hit '+craft().guns+' times as hard':''),4200);}}else toast('Story error','There is no ship called '+s.id);}
     else if(s.t==='blockade')await runBlockade(s);
     else if(s.t==='defend'){await defend(s);if(state==='title')return;}
     else if(s.t==='duel'){if(!await fpDuel(s)||state==='title')return;}
@@ -2855,6 +2865,8 @@ function besideCrew(far){
 }
 async function battle(group,title,ek,fists,allies){
   const friends=alliesFor(allies);
+  // "danger" on a floor, 1 to 12, makes the enemies there tougher: each step is a fifth more health and a point more damage, for more experience
+  const deep=Math.max(depth,!site&&state==='explore'&&map&&map.data?clamp(map.data.danger|0,1,12):1);
   const back=state;fistFight=!!fists;busy=true;$('sheet').hidden=true;$('landBtn').hidden=true;sfx.fight();toast(title||(fistFight?'Fist fight':'Ambush'),fistFight?'Fists up, weapons away':'Weapons out',1500);await Promise.all([wait(.45),loadWeapons(),Promise.all(party.concat(friends).map(h=>needChar(h,true)).concat((group||[]).concat(party.some(h=>has(h,'drone'))?['drone']:[]).map(kind=>{const who=foeLook(kind);return who&&needChar(who,true);})).filter(Boolean))]);await fade(true);
   state='combat';document.body.classList.add('combat');$('labels').textContent='';
   obsMeshes.forEach(m=>arena.remove(m));obsMeshes=[];obs=new Set();units=[];
@@ -2865,11 +2877,11 @@ async function battle(group,title,ek,fists,allies){
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
   const cols=[GS/2-1,GS/2,GS/2-2,GS/2+1],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>(WEAPONS[party[a].weapon].rng>1)-(WEAPONS[party[b].weapon].rng>1)).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
   party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
-  const s=1+.2*(depth-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
+  const s=1+.2*(deep-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
   group.forEach(kind=>{const F=FOES[kind],b=buildFoe(kind),[x,z]=free.pop(),hp=Math.round(F.hp*s);
-    const u={name:(foeLook(kind)||{}).called||F.name,hero:false,kind,hp,max:hp,mov:F.mov,bare:isBare(kind,fistFight),rng:fistFight&&F.model==='soldier'?1:F.rng,dmg:fistFight&&F.model==='soldier'&&!F.bare?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,dbonus:depth-1,armor:F.armor,pierce:F.pierce||0,crit:F.crit,spd:F.spd,xp:Math.round(F.xp*(1+.3*(depth-1))),g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x,z,dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g,F.model==='mech'?'mech':(foeLook(kind)||{}).race);arena.add(u.g);units.push(u);});
+    const u={name:(foeLook(kind)||{}).called||F.name,hero:false,kind,hp,max:hp,mov:F.mov,bare:isBare(kind,fistFight),rng:fistFight&&F.model==='soldier'?1:F.rng,dmg:fistFight&&F.model==='soldier'&&!F.bare?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,dbonus:deep-1,armor:F.armor,pierce:F.pierce||0,crit:F.crit,spd:F.spd,xp:Math.round(F.xp*(1+.3*(deep-1))),g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x,z,dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g,F.model==='mech'?'mech':(foeLook(kind)||{}).race);arena.add(u.g);units.push(u);});
   for(const h of party)if(has(h,'drone')){let at=null;for(let r=1;r<8&&!at;r++)for(let dz=-r;dz<=r&&!at;dz++)for(let dx=-r;dx<=r;dx++){const x=h.x+dx,z=h.z+dz;if(inGrid(x,z)&&!obs.has(ak(x,z))&&!unitAt(x,z)){at=[x,z];break;}}
-    if(!at)break;const F=FOES.drone,b=buildFoe('drone'),hp=Math.round(F.hp*s),u={name:h.name+"'s drone",hero:true,ally:true,kind:'drone',hp,max:hp,mov:F.mov,rng:F.rng,dmg:F.dmg,dbonus:depth-1,armor:F.armor,spd:F.spd,xp:0,g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x:at[0],z:at[1],dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g);u.g.rotation.y=Math.PI;arena.add(u.g);units.push(u);}
+    if(!at)break;const F=FOES.drone,b=buildFoe('drone'),hp=Math.round(F.hp*(1+.2*(depth-1))),u={name:h.name+"'s drone",hero:true,ally:true,kind:'drone',hp,max:hp,mov:F.mov,rng:F.rng,dmg:F.dmg,dbonus:depth-1,armor:F.armor,spd:F.spd,xp:0,g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x:at[0],z:at[1],dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g);u.g.rotation.y=Math.PI;arena.add(u.g);units.push(u);}
   for(const c of friends){const u=allyUnit(c),at=besideCrew(u.rng>1);if(!at)break;[u.x,u.z]=at;place(u);u.g.rotation.y=Math.PI;arena.add(u.g);units.push(u);}
   units.forEach(u=>{const d=document.createElement('div');d.className='ubar'+(u.hero?'':' foe');d.append(document.createElement('i'));$('labels').append(d);u.bar=d;});
   camYaw=yawTo=0;zoomGoal=null;{const hsA=units.filter(a=>a.hero);camT.x=hsA.reduce((t,a)=>t+wx(a.x),0)/hsA.length;camT.z=hsA.reduce((t,a)=>t+wx(a.z),0)/hsA.length-3;}
@@ -2897,7 +2909,7 @@ async function startCombat(k){
   else if(peace==='talk'){run.used[talkK]=1;toast('They stand down','Nobody has to get hurt today');}
   else if(!await battle(enc.group,enc.title,k,enc.fists,enc.allies))return;
   removeEnc(k);reveal();if(peace!=='slip'&&!(run&&!site&&enc.letter&&await trigger('win',enc.letter))&&enc.boss)toast('The way is clear');
-  if(state==='explore'||state==='space')busy=false;
+  if(state==='explore'||state==='space')busy=false;if(map===m0&&map.data&&map.data.danger)autosave();
 }
 function gameOver(why){
   dropLive();
@@ -2961,6 +2973,8 @@ function loadSystem(id){
   for(const d of sys.bodies||[])makeBody(d,false,th);for(const e of run.bodies)if(e.sys===sys.id)makeBody(e.def,true,th);
 }
 const ship={x:0,z:0,hull:60,max:60,mesh:buildShip(),moves:0,since:0};ship.mesh.scale.setScalar(.17);space.add(ship.mesh);
+// Puts the crew in one of the ships in CRAFT, with a whole hull. Everything that shows their own ship is drawn again.
+function setCraft(id){myShip=PT_DATA.CRAFT[id]?id:'wren';ship.max=ship.hull=craft().hull;for(const h of shipHolders)if(h.userData.ship.own){h.userData.ship.kind=myShip;fillShip(h);}if(!SHIP_MODEL[myShip])wantShip(myShip);}
 const bodyAt=(x,z)=>BODIES.find(b=>b.x===x&&b.z===z);
 function drawSpace(){
   const c=$('map').getContext('2d'),u=112/(2*SR+1);c.clearRect(0,0,112,112);c.fillStyle='#070b18';c.fillRect(0,0,112,112);
@@ -3075,12 +3089,12 @@ async function shoot(fromYou,hit){
   if(hit){dBoom.position.set(b.x,1.6,1.5);sfx.hit();await tween(.22,t=>{dBoom.material.opacity=1-t;dBoom.scale.setScalar(1+t*5);});dBoom.material.opacity=0;}
 }
 async function shipBoom(m){sfx.boom();dBoom.position.set(m.position.x,1.6,1.5);await tween(.6,t=>{dBoom.material.opacity=1-t;dBoom.scale.setScalar(2+t*16);m.scale.setScalar(Math.max(.01,1-t));});dBoom.material.opacity=0;}
-function shipBars(f){$('sbYou').style.transform='scaleX('+clamp(ship.hull/ship.max,0,1)+')';$('stYou').textContent=ship.hull+' / '+ship.max;$('sbFoe').style.transform='scaleX('+clamp(f.hull/f.max,0,1)+')';$('sbName').textContent=f.name+', hull';$('stFoe').textContent='Guns '+f.weapons+'% · engines '+f.engines+'% · range '+RANGE[dRange];}
+function shipBars(f){$('sbYouName').textContent=named('The Wren, hull');$('sbYou').style.transform='scaleX('+clamp(ship.hull/ship.max,0,1)+')';$('stYou').textContent=ship.hull+' / '+ship.max;$('sbFoe').style.transform='scaleX('+clamp(f.hull/f.max,0,1)+')';$('sbName').textContent=f.name+', hull';$('stFoe').textContent='Guns '+f.weapons+'% · engines '+f.engines+'% · range '+RANGE[dRange];}
 let sLines=[];
 function slog(t){sLines=sLines.concat(t).slice(-2);$('sLog').textContent=sLines.join(' ');}
 function shipChoice(h,f){
   return new Promise(res=>{if(autoPlay)return res('hull');
-    const pc=x=>Math.round(clamp(x,.05,.95)*100)+'%',aim=.5+(h.st.aim-10)*.03-dRange*.1+tot(h,'gun')/100-(f.engines>0?f.dodge:0),pil=f.engines<=0?1:.55+(h.st.agi-10)*.04+tot(h,'pilot')/100-f.handy;
+    const pc=x=>Math.round(clamp(x,.05,.95)*100)+'%',aim=.5+(h.st.aim-10)*.03-dRange*.1+tot(h,'gun')/100-(f.engines>0?f.dodge:0)+craft().aim,pil=f.engines<=0?1:.55+(h.st.agi-10)*.04+tot(h,'pilot')/100-f.handy+craft().handy;
     const opts=[['hull','Fire at hull',pc(aim+.1)],['guns','Fire at guns',f.weapons>0?pc(aim):null],['eng','Fire at engines',f.engines>0?pc(aim):null],
       dRange>0?['in','Close in',pc(pil)]:['board','Board her',pc(f.engines<=0?1:pil-.15)],dRange<2?['out','Pull back',pc(pil)]:['run','Break away',has(h,'breakaway')?'100%':pc(pil)],['fix','Patch hull',ship.hull<ship.max?'':null]];
     $('sWho').textContent=h.name+' takes a station';const box=$('sActs');box.textContent='';
@@ -3095,33 +3109,33 @@ async function shipFight(force,tale){
   // the first fight with a ship waits for her model, but not for long
   if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([loadWeapons().then(()=>getShip&&getShip(T.ship)),wait(8)]);
   state='shipfight';document.body.classList.add('shipfight');document.body.classList.remove('space');$('labels').textContent='';$('landBtn').hidden=true;$('sheet').hidden=true;
-  if(dFoe)duel.remove(dFoe);{const i=shipHolders.indexOf(dFoe);if(i>=0)shipHolders.splice(i,1);}dFoe=buildShip(0x565c6c,0xb82a2a,T.ship||'plain');dPad=T.ship&&SHIP_MODEL[T.ship]?Math.max(0,(T.len-9)/2+1):0;dFoe.rotation.y=Math.PI;duel.add(dFoe);dRange=1;dFoe.position.set(foeX(),0,0);dYou.position.set(0,0,0);dYou.scale.setScalar(1);
+  if(dFoe)duel.remove(dFoe);{const i=shipHolders.indexOf(dFoe);if(i>=0)shipHolders.splice(i,1);}dFoe=buildShip(0x565c6c,0xb82a2a,T.ship||'plain');dPad=(T.ship&&SHIP_MODEL[T.ship]?Math.max(0,(T.len-9)/2+1):0)+(craft().len-9)/2;dFoe.rotation.y=Math.PI;duel.add(dFoe);dRange=1;dFoe.position.set(foeX(),0,0);dYou.position.set(0,0,0);dYou.scale.setScalar(1);
   $('shipUI').hidden=false;sLines=[];slog('The '+lower+' opens fire.');shipBars(f);$('sWho').textContent='';$('sActs').textContent='';drawParty();fitDuel();await fade(false);
   const setRange=async r=>{dRange=r;const x0=dFoe.position.x,x1=foeX();await tween(.35,t=>{dFoe.position.x=x0+(x1-x0)*ease(t);});fitDuel();shipBars(f);};
   let out=null;
   while(!out){
     for(const h of party){
       if(h.hp<=0)continue;
-      const id=await shipChoice(h,f),b=lr(h),aim=.5+(h.st.aim-10)*.03-dRange*.1+tot(h,'gun',b)/100-(f.engines>0?f.dodge:0),pil=f.engines<=0?1:clamp(.55+(h.st.agi-10)*.04+tot(h,'pilot',b)/100-f.handy,.05,.95),dent=has(h,'shipcrit')?68:34;
+      const id=await shipChoice(h,f),b=lr(h),aim=.5+(h.st.aim-10)*.03-dRange*.1+tot(h,'gun',b)/100-(f.engines>0?f.dodge:0)+craft().aim,pil=f.engines<=0?1:clamp(.55+(h.st.agi-10)*.04+tot(h,'pilot',b)/100-f.handy+craft().handy,.05,.95),dent=has(h,'shipcrit')||craft().guns>=2?68:34;
       if(id==='hull'||id==='guns'||id==='eng'){const hit=R()<clamp(aim+(id==='hull'?.1:0),.05,.95);await shoot(true,hit);
         if(!hit)slog(h.name+' fires wide.');
-        else if(id==='hull'){const d=ri(6,10)+Math.max(0,Math.floor((h.st.aim-10)/3));f.hull-=d;slog(h.name+' hits her hull for '+d+'.');}
+        else if(id==='hull'){const d=Math.round((ri(6,10)+Math.max(0,Math.floor((h.st.aim-10)/3)))*craft().guns);f.hull-=d;slog(h.name+' hits her hull for '+d+'.');}
         else if(id==='guns'){f.weapons=f.weapons<=dent?0:f.weapons-dent;f.hull-=2;slog(h.name+(f.weapons?' damages her guns.':' silences her guns.'));}
         else{f.engines=f.engines<=dent?0:f.engines-dent;f.hull-=2;slog(h.name+(f.engines?' damages her engines.':' leaves her dead in space.'));}}
-      else if(id==='in'||id==='out'){if(R()<pil){await setRange(dRange+(id==='in'?-1:1));slog(h.name+(id==='in'?' brings the Wren in closer.':' opens the distance.'));}else slog(h.name+' cannot shake her.');}
-      else if(id==='fix'){const n=Math.min(ship.max-ship.hull,ri(4,7)+Math.max(0,Math.floor((h.st.wit-10)/2))+tot(h,'patch',b));ship.hull+=n;sfx.heal();slog(h.name+' patches '+n+' points of hull.');}
+      else if(id==='in'||id==='out'){if(R()<pil){await setRange(dRange+(id==='in'?-1:1));slog(h.name+(id==='in'?named(' brings the Wren in closer.'):' opens the distance.'));}else slog(h.name+' cannot shake her.');}
+      else if(id==='fix'){const n=Math.min(ship.max-ship.hull,(ri(4,7)+Math.max(0,Math.floor((h.st.wit-10)/2))+tot(h,'patch',b))*craft().mend);ship.hull+=n;sfx.heal();slog(h.name+' patches '+n+' points of hull.');}
       else if(id==='run'){if(has(h,'breakaway')||R()<pil){out='fled';}else slog(h.name+' cannot break away.');}
       else if(id==='board'){if(R()<(f.engines<=0?1:clamp(pil-.15,.05,.95)))out='board';else slog('The boarding run fails.');}
       if(f.hull<=0){f.hull=0;out='win';}shipBars(f);drawParty();if(out)break;await wait(.2);
     }
     if(out)break;
     const shots=f.weapons<=0?0:Math.max(1,Math.round(f.guns*f.weapons/100));
-    for(let i=0;i<shots&&!out;i++){const hit=R()<.62-(f.reach?.1:dRange*.1);await shoot(false,hit);if(hit){const d=ri(f.dmg[0],f.dmg[1])+tier+(dRange===0?f.ram:0);ship.hull-=d;slog('The '+lower+' hits you for '+d+'.');}else slog('Her shot goes wide.');if(ship.hull<=0){ship.hull=0;out='lost';}shipBars(f);drawParty();}
+    for(let i=0;i<shots&&!out;i++){const hit=R()<.62-(f.reach?.1:dRange*.1);await shoot(false,hit);if(hit){const d=Math.max(1,ri(f.dmg[0],f.dmg[1])+tier+(dRange===0?f.ram:0)-craft().armor);ship.hull-=d;slog('The '+lower+' hits you for '+d+'.');}else slog('Her shot goes wide.');if(ship.hull<=0){ship.hull=0;out='lost';}shipBars(f);drawParty();}
     if(out)break;
     if(f.engines>0&&R()<f.engines/200){if(f.hull<f.max*.25){if(dRange===2)out='gone';else{await setRange(dRange+1);slog('She tries to pull away.');}}else if(dRange!==f.pref)await setRange(dRange+(f.pref<dRange?-1:1));}
   }
   $('sActs').textContent='';$('sWho').textContent='';let head='',sub='';if(out!=='lost'&&anyHas('shiprepair'))ship.hull=Math.min(ship.max,ship.hull+10);
-  if(out==='lost'){await shipBoom(dYou);await fade(true);return gameOver('The Wren broke up under fire');}
+  if(out==='lost'){await shipBoom(dYou);await fade(true);return gameOver(named('The Wren broke up under fire'));}
   if(out==='board'){
     $('shipUI').hidden=true;document.body.classList.remove('shipfight');
     if(!await battle(T.crew,'Boarding the '+lower))return false;
@@ -3140,7 +3154,7 @@ async function runBlockade(s){
   if(autoPlay){if(s.flag)run.flags[s.flag]=true;return;}
   const was=state,best=k=>Math.max(0,...party.filter(h=>h.hp>0).map(h=>tot(h,k)));
   busy=true;initAudio();await fade(true);await Promise.race([PT_BLOCKADE.load(),wait(12)]);state='blockade';$('labels').textContent='';
-  const end=await PT_BLOCKADE.play({hull:ship.max,max:ship.max,boss:s.title,friends:Object.keys(PT_BLOCKADE.PALS).filter(k=>s[k]&&run.flags[s[k]]),gun:best('gun'),pilot:best('pilot'),ctx:ac,sound:soundOn,
+  const end=await PT_BLOCKADE.play({ship:myShip,name:craft().name,power:craft().guns,hull:ship.max,max:ship.max,boss:s.title,friends:Object.keys(PT_BLOCKADE.PALS).filter(k=>s[k]&&run.flags[s[k]]),gun:best('gun'),pilot:best('pilot'),ctx:ac,sound:soundOn,
     onSound(v){soundOn=v;store('snd',v?'1':'0');$('sndBtn').textContent=v?'Sound on':'Sound off';}});
   state=was;ship.hull=clamp(end.hull,1,ship.max);if(end.won&&s.flag)run.flags[s.flag]=true;
   const xp=end.won?120:50,cr=end.won?200:60;credits+=cr;if(end.won)wins++;const up=addXp(xp);drawParty();await fade(false);
@@ -3868,7 +3882,7 @@ function viewList(){
   for(const g of['Drones and mechs','Animals','Captains'])for(const f of foes)if(f[0]===g)put(...f);
   each('tale',c=>put('This story',c.name,{h:{race:'terran',gender:c.def.gender==='m'?'m':'f',look:0,tale:c.id}}));
   for(const m of OWN.list)put('Your models',m.name,{h:{race:'terran',gender:'f',look:0,custom:m.id}});
-  put('Ships','The Wren',{ship:'wren'});for(const k in PT_DATA.SHIPS)put('Ships',PT_DATA.SHIPS[k],{ship:k});
+  for(const k in PT_DATA.CRAFT)put('Ships','The '+PT_DATA.CRAFT[k].name,{ship:k});for(const k in PT_DATA.SHIPS)put('Ships',PT_DATA.SHIPS[k],{ship:k});
   for(const k in WEAPONS)put('Weapons',WEAPONS[k].name,{gun:k});put('Weapons','Grenade',{gun:'grenade'});
   return out;
 }
@@ -4089,7 +4103,7 @@ async function showTeams(st){
 function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').value){
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
   initAudio();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,4).map(m=>hydrate(m,true));
-  stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;ship.hull=ship.max;ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
+  stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;setCraft('wren');ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
   run={chapter:null,goal:null,flags:{},values:{},looks:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   $('fade').classList.add('on');show(null);document.body.classList.add('game');state='explore';
@@ -4102,7 +4116,7 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
   return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
-    party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
+    party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
 // The Port Titan story was built in at first, and is now the demo world in the library. A save holds its own story, so its old saves still load.
@@ -4138,7 +4152,7 @@ function applySave(g){
     const ch=chapterNow();if(!ch)throw new Error('chapter');
     loadSystem(run.system);
     party=g.party.slice(0,4).map(m=>hydrate(m));stash=(g.stash||[]).filter(i=>WEAPONS[i]||ARMORS[i]);potions=g.potions|0;grenades=g.grenades|0;credits=g.credits|0;bank=g.bank|0;plevel=g.plevel|0||1;xp=g.xp|0;wins=g.wins|0;depth=1;site=null;cur=null;busy=false;holoWarned=false;
-    if(g.ship)Object.assign(ship,{x:g.ship.x|0,z:g.ship.z|0,hull:g.ship.hull|0,max:g.ship.max|0||60,moves:g.ship.moves|0,since:0});if(typeof g.holo==='string')holoCode=g.holo;
+    setCraft((g.ship||{}).kind);if(g.ship)Object.assign(ship,{x:g.ship.x|0,z:g.ship.z|0,hull:g.ship.hull|0,max:g.ship.max|0||60,moves:g.ship.moves|0,since:0});if(typeof g.holo==='string')holoCode=g.holo;
     for(const fid in g.run.floors||{}){const fd=(ch.floors||[]).find(f=>f.id===fid);if(!fd)continue;const m=makeFloor(fd),sv=g.run.floors[fid];
       if(sv.seen&&sv.seen.length===m.seen.length)m.seen=Uint8Array.from(sv.seen);const keep=new Set(sv.props||[]);for(const k of[...m.props.keys()])if(!keep.has(k)&&m.props.get(k).type!=='wallterm')m.props.delete(k);for(const[k,l]of sv.doors||[]){const p=m.props.get(k);if(p&&p.type==='door')p.locked=!!l;}
       m.enc=new Map((sv.enc||[]).map(e=>[e.k,{group:(e.group||[]).filter(k=>FOES[k]),title:e.title&&actWords(g,e.title),boss:!!e.boss,fists:!!e.fists,allies:e.allies,letter:e.letter}]));run.floors[fid]=m;}
@@ -4294,7 +4308,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>
