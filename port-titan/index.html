@@ -3869,14 +3869,14 @@ function fpSide(w,h,m){
     // a closed hand: the palm and four fingers across the grip
     add(g,G.ball,glove,hx,hy,hz,.046,.052,.05);for(let i=0;i<4;i++)add(g,G.ball,glove,hx-Math.sign(ex-hx||1)*.03,hy+.03-i*.021,hz-.03,.026,.0135,.026);};
   const shape=fpShape(w,L.acc,m);g.add(shape);g.userData=shape.userData;
-  if(!fpSleeves(g,h,w,m)){arm(.0,-.0,.012,.16*m,-.3,.5);if(fpTwo(w))arm(-.03,.06,-.3,-.34,-.34,.34);}
+  if(!fpSleeves(g,h,w,m,shape)){arm(.0,-.0,.012,.16*m,-.3,.5);if(fpTwo(w))arm(-.03,.06,-.3,-.34,-.34,.34);}
   return g;
 }
 
 /* ----- the crew member's own arms and body -----
    Both come from the model that is drawn for them everywhere else, an uploaded one included. In first person only the triangles of the arms are kept.
    In the other views the whole figure is there: its legs follow the walk and run clips, and its arms are bent to hold the weapon where the player aims. */
-const fpV=(x,y,z)=>new THREE.Vector3(x,y,z),fpQ=()=>new THREE.Quaternion(),fpAt=o=>o.getWorldPosition(fpV()),fpTurn=o=>o.getWorldQuaternion(fpQ());
+const fpV=(x,y,z)=>new THREE.Vector3(x,y,z),fpQ=()=>new THREE.Quaternion(),fpAt=o=>o.getWorldPosition(fpV()),fpTurn=o=>o.getWorldQuaternion(fpQ()),fpTilt=(x,y,z)=>fpQ().setFromEuler(new THREE.Euler(x,y,z));
 // Weapon frame (barrel -Y, top +Z) to view frame (ahead -Z, up +Y), for guns and for a raised saber.
 const FPGUN=fpQ().setFromEuler(new THREE.Euler(0,Math.PI,0)).multiply(fpQ().setFromEuler(new THREE.Euler(-Math.PI/2,0,0))),FPSABER=fpQ().setFromEuler(new THREE.Euler(-.5,0,.35)).multiply(fpQ().setFromEuler(new THREE.Euler(Math.PI,0,0))),
   [FPKNIFE,FPKNIFE2]=[1,-1].map(m=>fpQ().setFromEuler(new THREE.Euler(-.95,m*.3,0,'YXZ')).multiply(fpQ().setFromEuler(new THREE.Euler(Math.PI,0,0))));
@@ -3900,8 +3900,32 @@ function fpReach(A,p,q,pole){
   // most of the turn of the wrist belongs to the forearm
   const D=q.clone().multiply(fpTurn(A.hand).invert());let t=2*Math.atan2(D.x*ax.x+D.y*ax.y+D.z*ax.z,D.w);t-=TAU*Math.round(t/TAU);fpFace(A.fore,fpQ().setFromAxisAngle(ax,t*.6).multiply(fpTurn(A.fore)));fpFace(A.hand,q);A.miss=p.clone().sub(fpAt(A.hand));
 }
-// The right hand round the grip of a weapon at p, turned q (in the weapon frame).
-function fpGrip(A,w,p,q,pole){const k=fpPalm(A,w),hq=q.clone().multiply(k.q.clone().invert());fpReach(A,p.clone().sub(k.at.clone().applyQuaternion(hq)),hq,pole);}
+// A hand round the grip of a weapon at p, turned q (in the weapon frame). Returns how the weapon is turned in the end: where a blade would bend the wrist more than FPWRIST (radians), it gives way.
+const FPWRIST=.45;
+function fpGrip(A,w,p,q,pole){
+  const k=fpPalm(A,w),hold=q.clone().multiply(k.q.clone().invert()),hq=hold.clone(),reach=()=>fpReach(A,p.clone().sub(k.at.clone().applyQuaternion(hq)),hq,pole);if(!isBlade(w)){reach();return q;}
+  // where the forearm runs depends on how the hand is turned, so the two are brought together in a few rounds
+  const f=A.palm.fd.clone().applyQuaternion(hold),fore=p.clone().sub(fpAt(A.up)).normalize();
+  for(let i=0;i<8;i++){const off=f.angleTo(fore);hq.copy(hold);if(off>FPWRIST)hq.premultiply(fpQ().slerp(fpQ().setFromUnitVectors(f,fore),1-FPWRIST/off));reach();fore.lerp(fpAt(A.hand).sub(fpAt(A.fore)).normalize(),.6).normalize();}
+  return hq.multiply(k.q);
+}
+// How a blade is held in the view, at rest and at the far end of a blow. m: 1 for the right hand. e: 1 for a blow from the right, -1 from the left. k: how far the blow has come, 0 to 1.
+// The way it points comes from fpRest() and turn. The fingers close round it from where the forearm is (FPFORE), so that the wrist stays straight. In between the hand turns evenly from one to the other.
+const FPFORE={rest:[-.5,.35,-.8],cut:[-.6,.35,-.7],back:[-.25,.35,-.9]},FPBLOW={one:[-1.1,.9,.7],pair:[-.5,.9,.6]};
+function fpBlade(w,m,e,k){
+  const hold=(turn,fore)=>{const y=fpV(0,1,0).applyQuaternion(turn.multiply(fpRest(w,m))),z=fpV(fore[0]*m,fore[1],fore[2]);z.addScaledVector(y,-z.dot(y)).normalize();return fpQ().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fpV().crossVectors(y,z),y,z));};
+  const q=hold(fpQ(),FPFORE.rest),[x,y,z]=isPair(w)?FPBLOW.pair:FPBLOW.one;return k>0?q.slerp(hold(fpTilt(x,y*e,z*e),e*m>0?FPFORE.cut:FPFORE.back),k):q;
+}
+// A blade in first person, held by the hand of g and moved by at from where it rests, in the blow that e and k tell of (see fpBlade). The shoulder stays where it is, so the arm bends and stretches with a blow.
+// It is far behind the hand, with the elbow out: a forearm that rose along the blade would leave the hand no way to hold it.
+function fpWield(g,at,e,k,turn){
+  const{A,shape,w,m,from}=g.userData.wield||{};if(!A){g.position.add(at);g.quaternion.copy(turn);return;}
+  // the arm is worked out in the axes of g, as if nothing above it had moved
+  const up=g.parent,pos=g.position.clone();g.parent=null;g.position.set(0,0,0);g.updateMatrixWorld(true);
+  const rest=fpRest(w,m),place=v=>{A.up.position.copy(A.up.parent.worldToLocal(v));A.up.updateMatrixWorld(true);};place(from.clone());
+  const q=fpGrip(A,w,at,fpBlade(w,m,e,k),fpV(m,-.55,0));place(fpAt(A.up).add(A.miss)); // a short arm is brought up to the weapon whole
+  shape.position.copy(at);shape.quaternion.copy(q.multiply(rest.clone().invert()));g.position.copy(pos);g.parent=up;
+}
 // The left hand under the barrel, with p in its palm. fd: where its fingers point. pn: where its palm faces.
 function fpProp(A,p,fd,pn,pole){
   const M=(f,n)=>{n=n.clone().addScaledVector(f,-n.dot(f)).normalize();return fpQ().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f,n,fpV().crossVectors(f,n)));},k=A.palm,hq=M(fd,pn).multiply(M(k.fd,k.pn).invert());
@@ -3920,7 +3944,7 @@ function fpCut(o,keep,key){
 }
 const fpOwn=h=>rigged(h)&&(ensurePack(h),!!packChar(h))&&PACKS[h.pack].type==='model';
 // Puts the arms of h round the weapon in view, which has its grip at the origin of g. False if the model has none to use.
-function fpSleeves(g,h,w,m=1){
+function fpSleeves(g,h,w,m,shape){
   if(!fpOwn(h))return false;const b=buildHero(Object.assign({},h,{unarmed:true,bare:false})),H=fpHands(b.g),two=fpTwo(w),keep=new Set();
   for(let i=mixers.length-1;i>=0;i--)if(mixers[i].g===b.g)mixers.splice(i,1);
   if(!H)return false;const L=H.left,A=m>0?H.right:L;for(const a of two?[A,L]:[A])a.up.traverse(o=>keep.add(o));
@@ -3928,6 +3952,7 @@ function fpSleeves(g,h,w,m=1){
   b.g.rotation.y=Math.PI;b.g.updateMatrixWorld(true);
   // only the arms show, so each shoulder is moved to where its arm comes into view from below
   const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=fpRest(w,m),near=a=>from(a,...fpAt(a.up).add(a.miss).toArray()); // near: a short arm is brought up to the weapon whole
+  if(isBlade(w)){g.add(b.g);g.userData.wield={A,shape,w,m,from:fpV(.33*m,-.44,.84).normalize().multiplyScalar((A.l1+A.l2)*.93)};fpWield(g,fpV(0,0,0),1,0);if(A.rig)A.rig.apply(fpCurl(w),1);return true;}
   from(A,.17*m,-.3,.36);if(w==='fists')fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));else fpGrip(A,w,fpV(0,0,0),q,fpV(.35*m,-1,.1));near(A);if(A.rig)A.rig.apply(fpCurl(w),1);
   if(two){from(L,-.17,-.36,-.05);fpProp(L,fpV(.03,w==='plasma'?-.01:w==='rifle'||w==='machinegun'||w==='shotgun'?.04:.015,w==='plasma'?-.29:-.33),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));near(L);if(L.rig)L.rig.apply('hold',1);}
   g.add(b.g);return true;
@@ -3964,9 +3989,8 @@ function fpBodyStep(dt){
   if(sp){if(B.post&&sp.quaternion.equals(B.post))sp.quaternion.copy(B.pre);B.pre=sp.quaternion.clone();B.g.updateMatrixWorld(true);fpFace(sp,fpQ().setFromAxisAngle(fpV(0,1,0),-B.turn).multiply(fpTurn(sp)));B.post=sp.quaternion.clone();}
   const G=fpGun(),low=F.load>0?Math.sin(Math.PI*clamp(F.load/G.load,0,1)):0,view=fpQ().setFromEuler(new THREE.Euler(clamp(F.pitch,-.9,.9)-low*.7-F.dip*.5+F.kick*.1,F.yaw,0,'YXZ')),to=(x,y,z)=>fpV(x,y,z).applyQuaternion(view),mid=fpAt(A.up).add(fpAt(L.up)).multiplyScalar(.5),size=(A.l1+A.l2)/.52;
   const spot=w==='knives'?[.19,-.16,-.33]:isBlade(w)?[.22,-.2,-.34]:w==='pistols'?[.14,-.03,-.44]:w==='pistol'?[.06,-.02,-.46]:[.11,-.07,-.27];let p=null;
-  for(const m of isPair(w)?[1,-1]:[1]){const D=m>0?A:L,at=[spot[0]*m,spot[1],spot[2]],q=view.clone(),mine=F.hand===m||F.both;
-    if(F.swing>0&&mine){const k=Math.sin((1-F.swing)*Math.PI),e=m*(isPair(w)?1:F.way);q.multiply(fpQ().setFromEuler(new THREE.Euler(-k*1.1,k*.9*e,k*.7*e)));at[0]-=k*.3*e;}
-    const o=mid.clone().add(to(at[0]*size,at[1]*size,(at[2]+(mine?F.kick*.05:0))*size));q.multiply(fpRest(w,m));fpGrip(D,w,o,q,to(.7*m,-1,.2));if(D.rig)D.rig.apply(fpCurl(w),1);if(!p||F.hand===m)p=o;}
+  for(const m of isPair(w)?[1,-1]:[1]){const D=m>0?A:L,at=[spot[0]*m,spot[1],spot[2]],q=view.clone(),mine=F.hand===m||F.both,e=m*(isPair(w)?1:F.way||1),k=F.swing>0&&mine?Math.sin((1-F.swing)*Math.PI):0;at[0]-=k*.3*e;
+    const o=mid.clone().add(to(at[0]*size,at[1]*size,(at[2]+(mine?F.kick*.05:0))*size));q.multiply(isBlade(w)?fpBlade(w,m,e,k):fpRest(w,m));fpGrip(D,w,o,q,to(.7*m,-1,.2));if(D.rig)D.rig.apply(fpCurl(w),1);if(!p||F.hand===m)p=o;}
   if(!isBlade(w)&&!isPair(w)){const pistol=w==='pistol';fpProp(L,p.clone().add(pistol?to(-.02,-.05,.0):to(-.005,(w==='rifle'||w==='machinegun'||w==='shotgun'?.05:w==='launcher'?.03:.065)-low*.12,-.26+low*.16)),to(.62,.3,-.72),to(.5,.85,.1),to(-.7,-1,.1));if(L.rig)L.rig.apply('brace',1);}
   if(F.flash>0&&!G.reach){B.flash.material.opacity=.95;B.flash.position.copy(p).add(to(0,.05,-(fpArm.userData.tip||.4)-.05));B.flash.scale.setScalar(.3+R()*.2);}
 }
@@ -4234,9 +4258,9 @@ function fpFrame(dt){
   if(!F.roam)pos.yaw=F.yaw;else for(const m of markers)if(!m.userData.still)m.rotation.y=Math.atan2(F.x-m.position.x,F.z-m.position.z);torchL.position.copy(wCam.position);torchL.intensity=1+F.light;for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));for(const f of turners)f(dt);
   const G=fpGun(),[x,y,z]=u.at,low=F.load>0?Math.sin(Math.PI*clamp(F.load/G.load,0,1)):0,tall=wCam.aspect<1,w=tall?.5:1,bx=Math.cos(F.bob)*.008,by=-Math.abs(Math.sin(F.bob))*.012,pair=fpBoth(h.weapon),fist=h.weapon==='fists',kick=pair?0:F.kick,after=G.every-F.cool,rack=G.rack&&!low&&after>.4&&after<.8?Math.sin((after-.4)/.4*Math.PI):0;
   fpArm.position.set(x*w+bx,y+(tall?.045:0)+by-F.dip*.35-low*.16,z-(tall?.2:0)+kick*(G.blast||G.rack?.09:.045)+rack*.05);fpArm.rotation.set(kick*(G.blast||G.rack?.2:.09)-low*.55-F.dip*.6+rack*.13,-F.lean*.03+low*.25,F.lean*-.04-rack*.16);
-  if(F.swing>0&&!pair){const k=Math.sin((1-F.swing)*Math.PI),e=F.way;fpArm.rotation.set(-k*1.1,k*.9*e,k*.7*e);fpArm.position.x-=k*.3*(e>0?1:.4);}
+  if(G.reach&&!pair){const k=F.swing>0?Math.sin((1-F.swing)*Math.PI):0,e=F.way||1,g=fpArm.children[0];g.position.set(0,0,0);fpWield(g,fpV(-k*.3*(e>0?1:.4),0,0),e,k,fpTilt(-k*1.1,k*.9*e,k*.7*e));}
   // each hand of a pair moves on its own
-  if(pair)fpArm.children.forEach((g,i)=>{const m=i?-1:1,mine=F.hand===m||F.both,k=F.swing>0&&mine?Math.sin((1-F.swing)*Math.PI):0,r=mine&&!G.reach?F.kick:0;if(fist){g.position.set((i?-2*x*w:0)-m*k*(x*w*.8),k*.1+(m<0?.02:0),-k*.42-(m<0?.05:0));g.rotation.set(0,m*k*.25,m*k*.5);return;}g.position.set((i?-2*x*w:0)-m*k*.2,k*.06,-k*.14+r*.045);g.rotation.set(r*.09-k*.5,m*k*.9,m*k*.6);});
+  if(pair)fpArm.children.forEach((g,i)=>{const m=i?-1:1,mine=F.hand===m||F.both,k=F.swing>0&&mine?Math.sin((1-F.swing)*Math.PI):0,r=mine&&!G.reach?F.kick:0;if(fist){g.position.set((i?-2*x*w:0)-m*k*(x*w*.8),k*.1+(m<0?.02:0),-k*.42-(m<0?.05:0));g.rotation.set(0,m*k*.25,m*k*.5);return;}g.position.set(i?-2*x*w:0,0,r*.045);if(G.reach)fpWield(g,fpV(-m*k*.2,k*.06,-k*.14),m,k,fpTilt(-k*.5,m*k*.9,m*k*.6));else g.rotation.set(r*.09,0,0);});
   {const k=Math.sin(F.leg*Math.PI);fpFoot.visible=F.leg>0&&!F.down;fpFoot.position.set((.16-k*.1)*w,-1+k*.82,-.2-k*.95);fpFoot.rotation.x=-(1-k)*.8;if(k>0&&!pair){fpArm.position.y-=k*.08;fpArm.position.x+=k*.05;}}
   fpArm.visible=!F.down;fpFlash.material.opacity=F.flash>0?.95:0;fpFlash.position.set(fpArm.position.x-(pair&&F.hand<0?2*x*w:0),fpArm.position.y+(u.top?u.top*.5:.06),fpArm.position.z-(u.tip||.4)-.03);fpFlash.scale.setScalar(.22+R()*.12);
   renderer.render(world,wCam);if(!fpView){renderer.autoClear=false;renderer.clearDepth();renderer.render(fpScene,fpCam);renderer.autoClear=true;}fpHud();

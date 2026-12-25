@@ -724,6 +724,11 @@ Change on 2026-12-25: the title screen looks for an update at every visit.
 - The browser fetches sw.js past its own cache for this, so a release is seen as soon as the site serves it. "Update and restart" shows once it has downloaded.
 - tools/test_update.mjs checks it: it serves a build, publishes a new version while the game is open, and counts the checks.
 
+Fix on 2026-12-25: wrists in first person bent up to 99 degrees with a saber, sword or knives, and the whole arm swung as one stiff piece.
+- fpBlade() in index.html says how a blade is held at rest and at the far end of a blow, and turns the hand evenly between the two. fpWield() bends the arm
+  again for every frame from a shoulder that stays still, and fpGrip() lets the blade give way where the wrist would bend more than FPWRIST. The view from
+  behind uses the same holds. Tune with FPFORE (which way the forearm runs), FPBLOW (how far the blade turns) and FPWRIST.
+
 Change on 2026-12-25: one first-person layout for touch, upright and on its side, and a full screen button.
 - The layout of a phone on its side is now the one for every touch screen (body.touch), with a short media query for portrait at its end. There the view,
   menu and full screen buttons go under the map and the weapons, the potions go above the left stick, and --lift moves both sticks up. .lie shows with touch
