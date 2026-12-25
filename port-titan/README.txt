@@ -440,3 +440,8 @@ Change on 2026-12-24: the charmer, one Terran woman in five outfits, for a story
   two pictures, one for the outfit and one for the head. The Brotherhood uniform is trooper-f's own body and beret.
 - The gown went through tools/gown.py with -legs 0 -still -one -lining, then hair.py -clear -back -split. The judge's robe is a skirt too, with -legs .055 -still.
 - tools/glbpack.py now sizes the pictures of every material, and -size 2048 keeps a larger colour picture (the gown and the yoga outfit).
+
+Change on 2026-12-24: a shotgun.
+- "shotgun" in WEAPONS: near is extra damage to someone on the next tile, and pellets is how many balls of light one shot is drawn with. It is one hit, rolled once.
+- Its clip, attack_pump, kicks hard and then pumps: fore in a pose slides the left hand along the barrel.
+- In GUNS, pellets, push and rack are new. Every pellet has its own spread, so it is strong up close and weak far away, and what lands on one enemy is added up.

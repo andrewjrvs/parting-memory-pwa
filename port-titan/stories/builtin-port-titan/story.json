@@ -97,7 +97,8 @@
       "heavy",
       "pistols",
       "knives",
-      "machinegun"
+      "machinegun",
+      "shotgun"
      ],
      "moons": [
       {
@@ -137,7 +138,8 @@
       "potion",
       "grenade",
       "launcher",
-      "machinegun"
+      "machinegun",
+      "shotgun"
      ]
     },
     {
@@ -394,7 +396,8 @@
       "grenade",
       "launcher",
       "heavy",
-      "machinegun"
+      "machinegun",
+      "shotgun"
      ]
     }
    ]
@@ -1464,6 +1467,7 @@
         "knives",
         "pistols",
         "machinegun",
+        "shotgun",
         "plasma"
        ],
        "flag": "mineHeld",
