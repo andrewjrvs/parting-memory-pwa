@@ -1,6 +1,7 @@
 // Running a blockade: an arcade shooter in the style of Galaga, for the story step "blockade" (runBlockade() in index.html).
-// PT_BLOCKADE.play({hull, max, friends, boss, gun, pilot, ctx, sound, onSound}) opens it over the whole page and answers, when it is over,
+// PT_BLOCKADE.play({hull, max, friends, boss, gun, pilot, ship, name, power, ctx, sound, onSound}) opens it over the whole page and answers, when it is over,
 // {won, skipped, hull, downed, score}. won is false if the player slipped past any part. It needs nothing else from the game.
+// ship is the crew's own ship ('wren' or 'kestrel'), name is what she is called, and power multiplies her shots.
 // Everything is drawn on one 2D canvas. The ships are the game's own models, drawn from above once and saved in packs/blockade/.
 window.PT_BLOCKADE = (() => {
 'use strict';
@@ -41,7 +42,7 @@ const PALS = {
 const IMG = {}; let ready = null;
 // Loads every picture. One that does not come is left out, so that a bad connection cannot stop the story.
 function load() {
-  const names = ['corvette', 'comet', 'earth', 'ice0', 'ice1', 'ice2', 'wren0', 'wren1', 'wren2', 'wren3', 'wren4', 'gunboat', ...Object.values(PALS).map(p => p.ship), 'raider-uranian', 'raider-saturnian'];
+  const names = ['corvette', 'comet', 'earth', 'ice0', 'ice1', 'ice2', 'wren0', 'wren1', 'wren2', 'wren3', 'wren4', 'kestrel0', 'kestrel1', 'kestrel2', 'kestrel3', 'kestrel4', 'gunboat', ...Object.values(PALS).map(p => p.ship), 'raider-uranian', 'raider-saturnian'];
   return ready || (ready = Promise.all(names.map(k => new Promise(res => { const i = new Image(); i.onload = res; i.onerror = () => { ready = null; res(); }; i.src = FILES + k + '.webp'; IMG[k] = i; }))));
 }
 const pic = k => IMG[k === 'gunboat' ? k : 'raider-' + k];
@@ -290,7 +291,7 @@ function step(dt) {
   const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
   me.tx = clamp(me.tx + kx * 330 * dt, 18, W - 18); me.ty = clamp(me.ty + ky * 280 * dt, H * .45, floorY());
   const ox = me.x, m = Math.min(1, dt * 20); me.x += (me.tx - me.x) * m; me.y += (me.ty - me.y) * m; me.vx += ((me.x - ox) / dt - me.vx) * Math.min(1, dt * 12); me.safe -= dt;
-  if ((me.cool -= dt) < 0) { me.cool = .155 * (1 - Math.min(.2, (opt.gun || 0) / 200)); for (const s of [-6, 6]) hits.push({x: me.x + s, y: me.y - 24, vx: 0, n: 1}); if (gun > 1) hits.push({x: me.x, y: me.y - 30, vx: 0, n: 1}); if (gun > 2) for (const s of [-1, 1]) hits.push({x: me.x + s * 16, y: me.y - 8, vx: s * 95, n: 1}); tone(980, 420, .06, 'square', .018); }
+  if ((me.cool -= dt) < 0) { me.cool = .155 * (1 - Math.min(.2, (opt.gun || 0) / 200)); const n = opt.power || 1; for (const s of [-6, 6]) hits.push({x: me.x + s, y: me.y - 24, vx: 0, n}); if (gun > 1) hits.push({x: me.x, y: me.y - 30, vx: 0, n}); if (gun > 2) for (const s of [-1, 1]) hits.push({x: me.x + s * 16, y: me.y - 8, vx: s * 95, n}); tone(980, 420, .06, 'square', .018); }
   jam = Math.max(0, jam - dt);
   for (const b of $('pals').querySelectorAll('.on')) { const h = helpers.find(o => o.k === b.dataset.k); b.lastElementChild.style.width = h ? clamp(h.t / STAY[h.k], 0, 1) * 100 + '%' : 0; }
   // what is on its way
@@ -359,8 +360,8 @@ function draw() {
   for (const d of drops) drawDrop(d);
   g.fillStyle = '#bff0ff'; for (const h of hits) { g.save(); g.translate(h.x, h.y); if (h.vx) g.rotate(h.vx / 620); g.fillRect(-1.4, -8, 2.8, 14); g.restore(); }
   if (me && mode !== 'lost' && !(mode === 'won' && me.y < H * .34)) {
-    const far = mode === 'won' ? clamp((me.y - H * .3) / (H * .5), .15, 1) : 1, s = 56 * far, blink = me.safe > 0 && mode === 'play' && (T * 14 | 0) % 2;
-    for (const o of [-.1, .1]) glow(GLOW.blue, me.x + o * s, me.y + s * .52, s * (.3 + Math.random() * .1), .95); sprite(IMG['wren' + clamp(Math.round(2 + me.vx / 130), 0, 4)], me.x, me.y, s, -Math.PI / 2, blink ? .35 : 1);
+    const far = mode === 'won' ? clamp((me.y - H * .3) / (H * .5), .15, 1) : 1, s = (opt.ship === 'kestrel' ? 74 : 56) * far, blink = me.safe > 0 && mode === 'play' && (T * 14 | 0) % 2;
+    for (const o of [-.1, .1]) glow(GLOW.blue, me.x + o * s, me.y + s * .52, s * (.3 + Math.random() * .1), .95); sprite(IMG[(opt.ship || 'wren') + clamp(Math.round(2 + me.vx / 130), 0, 4)], me.x, me.y, s, -Math.PI / 2, blink ? .35 : 1);
   }
   if (boss && boss.beam) drawBeam(boss);
   for (const s of shots) g.drawImage(GLOW.red, s.x - 11, s.y - 11, 22, 22);
@@ -457,7 +458,7 @@ function tally(...a) { $('tally').innerHTML = a.map(([n, t]) => `<div><b>${n}</b
 function endScreen(h, p, go, skip) { $('endH').textContent = h; $('endP').textContent = p; $('again').textContent = go; $('skip').hidden = !skip; $('skip').textContent = skip || ''; $('ban').hidden = true; $('foe').hidden = true; show('end'); }
 function lose() {
   mode = 'lost'; tries++; blast(me.x, me.y, 2.4); boom(1, .5); const left = boss ? [Math.round(bossLife(boss) * 100) + '%', 'of her left'] : [foes.length, 'ships still here'];
-  setTimeout(() => { if (mode !== 'lost') return; endScreen('The Wren is hit', 'She spins out of the line, with smoke in the galley. Somebody finds the fire blanket. Somebody else finds the throttle.', 'Try this part again', wave < LAST ? 'Slip past in the ice, and go on' : 'Slip past in the ice'); tally([wave + 1 + ' / ' + WAVES.length, 'part reached'], [downed, 'ships downed'], left); }, 900);
+  setTimeout(() => { if (mode !== 'lost') return; endScreen('The ' + (opt.name || 'Wren') + ' is hit', 'She spins out of the line, with smoke in the galley. Somebody finds the fire blanket. Somebody else finds the throttle.', 'Try this part again', wave < LAST ? 'Slip past in the ice, and go on' : 'Slip past in the ice'); tally([wave + 1 + ' / ' + WAVES.length, 'part reached'], [downed, 'ships downed'], left); }, 900);
 }
 function win() {
   mode = 'won'; hits = []; shots = []; mines = []; nets = []; show(); $('foe').hidden = true; tone(330, 660, .5, 'triangle', .2); setTimeout(() => tone(440, 880, .8, 'triangle', .2), 260);
