@@ -227,7 +227,7 @@ Change on 2026-12-23: ports that look different, markets, and other ships.
 - viewPlates() in index.html draws the walls and the ground of each world. setView() puts them on, and VIEWS has the colours of the lamps.
 - Two new characters in a floor's grid: a comma is floor with a roof, a tilde has neither floor nor wall and shows the view past a railing (openEdges()).
   A letter gets a roof if the floor beside it has one, unless its place is in TALL in data.js. WALLED lists the places that need a wall behind them.
-- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners.
+- New places: racks, shelves, stands, rail, dance, fountain, tree, statue, elevator, engine, tank and pool. The moving ones use turners. A rail stands behind its place, so its dir points away from the view. Next to an open edge (~) the edge's own railing takes its place.
 - The shop step opens the shop with its own title and stock. Prices are the game's own.
 - A goto step can say at: a letter on the new floor. The crew arrives beside it (standBy()).
 - shipTraffic() moors two ships outside the walls and flies others past, on every floor of a story unless it has "traffic": false. A ship in a legend
@@ -621,6 +621,13 @@ Change on 2026-12-25: a beach, and mini-games that a story brings with it.
 - Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.
 - Fixed: people who lie down in a story animation floated when they had long hair, a bun or a ring around the head, because those counted as what the body rests on. solid() in
   rigOf() (moves.js) now lets the head count as far as a skull reaches, and an arm as far as an arm is thick.
+
+Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
+- A phone can restart its graphics process, for example while the game is in the background. The browser restores the 3D picture, but every 2D canvas comes back empty.
+  Walls, floors, glows and skies are painted on canvases, so they turned black. canvasTex() now makes a texture from a copy of the pixels. Never make one from a canvas.
+- A canvas that is shown or drawn itself is painted again on its "contextrestored" event: the small map, and painted() in blockade.js.
+- To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
+- PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
 
 Change on 2026-12-25: a medkit.
 - "medkit" in WEAPONS: heals marks a weapon that is used on a hurt friend on the next tile (a diagonal counts) instead of an enemy. dmg is then the health it gives back, 8 to 12.

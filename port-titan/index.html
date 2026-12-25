@@ -597,7 +597,10 @@ try{renderer=new THREE.WebGLRenderer({canvas,antialias:(window.devicePixelRatio|
 /* ---------- helpers ---------- */
 const R=Math.random,TAU=Math.PI*2,ri=(a,b)=>a+Math.floor(R()*(b-a+1));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=t=>t*t*(3-2*t);
-function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return new THREE.CanvasTexture(c);}
+// Phones restart the graphics process now and then, and every 2D canvas comes back empty. So a texture is made from a copy of the pixels, never from the canvas:
+// an empty canvas turns walls and floors black.
+const PIXELS={willReadFrequently:true};
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',PIXELS);draw(g,w,h);const t=new THREE.Texture(g.getImageData(0,0,w,h));t.needsUpdate=true;return t;}
 function flat(g){const n=g.index?g.toNonIndexed():g;n.computeVertexNormals();return n;}
 const lam=(color,o)=>new THREE.MeshLambertMaterial(Object.assign({color},o||{}));
 const bas=(color,o)=>new THREE.MeshBasicMaterial(Object.assign({color},o||{}));
@@ -2249,7 +2252,10 @@ function bake(g,key){
   const mats=[...by.keys()];for(const o of gone)o.parent.remove(o);mats.forEach((m,i)=>g.add(new THREE.Mesh(shapes[i],m)));
 }
 function placeMesh(c,p){
-  const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
+  const set=new THREE.Group(),d=p.dir==null?2:p.dir&3,dir=facing(d);set.rotation.y=dir;c.add(set);
+  // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
+  const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
+  else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
   if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
@@ -3273,7 +3279,7 @@ function buildSuns(sys){
     const mesh=add(space,G.ball,bas(col.getHex()),x*2,0,z*2,1.1*size),gl=glow(col.getHex(),8*size,.9);gl.position.set(x*2,0,z*2);space.add(gl);SUNS.push({mesh,glow:gl,x,z,size,css:'#'+col.getHexString()});}
 }
 {const gh=new THREE.GridHelper((2*SR+1)*SC,2*SR+1,0x2a3a5c,0x1a2540);gh.position.y=-.06;gh.material.transparent=true;gh.material.opacity=.6;space.add(gh);}
-const PRICE={potion:15,grenade:20,pistol:40,rifle:120,machinegun:160,shotgun:140,saber:110,sword:95,pistols:90,knives:100,launcher:180,plasma:340,medkit:130,weave:90,harness:140,heavy:160};
+const PRICE={potion:15,grenade:20,suit:20,pistol:40,rifle:120,machinegun:160,shotgun:140,saber:110,sword:95,pistols:90,knives:100,launcher:180,plasma:340,medkit:130,weave:90,harness:140,heavy:160};
 const BODIES=[];
 function bodyCell(b){let x,z;if(b.moonOf){const k=((Math.round(b.th)%8)+8)%8;return[clamp(b.moonOf.x+RING[k][0],-SR,SR),clamp(b.moonOf.z+RING[k][1],-SR,SR)];}if(b.ell){const e=b.ell,px=e.a*Math.cos(b.th)-e.c,pz=e.b*Math.sin(b.th);x=px*Math.cos(e.rot)-pz*Math.sin(e.rot);z=px*Math.sin(e.rot)+pz*Math.cos(e.rot);}else{x=b.r*Math.cos(b.th);z=b.r*Math.sin(b.th);}return[clamp(Math.round(x),-SR,SR),clamp(Math.round(z),-SR,SR)];}
 function placeBody(b,anim){
@@ -4287,18 +4293,18 @@ function draw(){
 }
 /* the figures, in two places: one person before their planet while they are made, and the whole crew in front of the ship */
 const VIEW=(()=>{
-  let room=null,sun=null,lamp=null,planet=null,fig=null,key='',ask=0,yaw=-.3,tilt=0,zoom=1,again=0,row=[],rowKey='';const cam=new THREE.PerspectiveCamera(17,1,.1,900),dCam=new THREE.PerspectiveCamera(24,1,.2,900),recent=[];
+  let room=null,sun=null,lamp=null,planet=null,planetG=null,fig=null,key='',ask=0,yaw=-.3,tilt=0,zoom=1,again=0,row=[],rowKey='';const cam=new THREE.PerspectiveCamera(17,1,.1,900),dCam=new THREE.PerspectiveCamera(24,1,.2,900),recent=[];
   function build(){
     room=new THREE.Scene();addSky(room,true);room.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));sun=new THREE.DirectionalLight(0xfff0d8,.8);sun.position.set(3,6,8);room.add(sun);lamp=new THREE.PointLight(0xfff4e6,.8,10,1.2);lamp.position.set(0,2.4,5);room.add(lamp);
     const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;room.add(f);
     // it hangs in front of the camera, so it stays behind the figure from every side
-    const c=document.createElement('canvas');c.width=c.height=256;planet=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));planet.material.map.encoding=THREE.sRGBEncoding;cam.add(planet);room.add(cam);
+    planet=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:canvasTex(256,256,g=>{planetG=g;}),transparent:true,depthWrite:false,fog:false}));planet.material.map.encoding=THREE.sRGBEncoding;cam.add(planet);room.add(cam);
   }
   function paint(race){
-    if(planet.userData.race===race)return;planet.userData.race=race;const T=planet.material.map,g=T.image.getContext('2d'),k=new THREE.Color(RACES[race].css),mix=(to,n)=>'#'+k.clone().lerp(new THREE.Color(to),n).getHexString();g.clearRect(0,0,256,256);
+    if(planet.userData.race===race)return;planet.userData.race=race;const T=planet.material.map,g=planetG,k=new THREE.Color(RACES[race].css),mix=(to,n)=>'#'+k.clone().lerp(new THREE.Color(to),n).getHexString();g.clearRect(0,0,256,256);
     if(race==='holo'){g.strokeStyle='rgba(79,224,255,.3)';for(let i=8;i<256;i+=20){g.strokeRect(i,0,0,256);g.strokeRect(0,i,256,0);}}
     else{const r=g.createRadialGradient(78,68,4,110,110,170);r.addColorStop(0,mix(0xffffff,.22));r.addColorStop(.42,mix(0x000000,.38));r.addColorStop(.85,mix(0x04060e,.84));g.fillStyle=r;g.beginPath();g.arc(128,128,126,0,TAU);g.fill();}
-    T.needsUpdate=true;
+    T.image=g.getImageData(0,0,256,256);T.needsUpdate=true;
   }
   const who=h=>h.custom||h.race+h.gender+h.look,person=(h,more)=>Object.assign({name:h.name,race:h.race,gender:h.gender,look:h.look,custom:h.custom,shirt:h.shirt,pants:h.pants,calm:true},more);
   // Downloads the model of x if need be. True when it can be drawn. The last few stay in memory, and so do those of the crew; the others are let go.
@@ -4893,6 +4899,8 @@ function resize(){
   const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);
   wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();fpCam.aspect=w/h;fpCam.updateProjectionMatrix();
 }
+// The small map is only drawn after a step, so it is drawn again when its canvas comes back empty.
+$('map').addEventListener('contextrestored',()=>{if(state==='space')drawSpace();else if(state==='fps')fpMap();else if(map)reveal();});
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
 // This page as the inside of that box: the same floor without its menus, for the one mini-game.
 const KIT=window.PT_KIT||null;

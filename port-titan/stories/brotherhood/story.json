@@ -13745,7 +13745,7 @@
        "gender": "m",
        "figure": 1,
        "place": "rail",
-       "dir": 2,
+       "dir": 0,
        "with": [
         {
          "race": "uranian",
