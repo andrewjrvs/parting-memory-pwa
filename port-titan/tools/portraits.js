@@ -1,7 +1,7 @@
 /* Draws the small pictures of every origin and look that crew creation shows (packs/people). Run it again when a crew model changes or is added:
 
      npm install playwright three@0.128        (in a folder above this one)
-     node tools/portraits.js [terran-f0 ...]   (in the game's folder; without names it draws all 72)
+     node tools/portraits.js [terran-f0 ...]   (in the game's folder; without names it draws all 90)
 */
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');
 const GAME=path.join(__dirname,'..'),THREE_DIR=path.join(path.dirname(require.resolve('three')),'..'),only=process.argv.slice(2);
@@ -26,7 +26,7 @@ const server=http.createServer((q,r)=>{
       R.render(s,cam);const url=R.domElement.toDataURL('image/webp',.86);
       s.remove(f.g);g.mixers.length=0;g.viewFree(c);return url;};});
   fs.mkdirSync(path.join(GAME,'packs/people'),{recursive:true});
-  for(const race of ['mercurian','venusian','terran','martian','jovian','saturnian','uranian','neptunian','holo'])for(const g of 'fm')for(let look=0;look<4;look++){
+  for(const race of ['mercurian','venusian','terran','martian','jovian','saturnian','uranian','neptunian','holo'])for(const g of 'fm')for(const look of[0,1,2,3,14]){
     const name=race+'-'+g+look;if(only.length&&!only.includes(name))continue;const url=await p.evaluate(a=>shot(...a),[race,g,look]);if(!url){console.log(name+': no model');continue;}
     fs.writeFileSync(path.join(GAME,'packs/people',name+'.webp'),Buffer.from(url.split(',')[1],'base64'));console.log(name);}
   await b.close();server.close();

@@ -30,12 +30,12 @@ function study(o,map,solid,wear){
     // skin is on the face and, unless there are gloves, on the hands. Hair is on the head only. Neither is what the pants are made of.
     const head=common(T[5]).filter(b=>b.share>.03&&!gray(b.t)&&b.t[2]>-.47),onHand=b=>share(T[6],b.t,.05);
     const s=head.filter(b=>onHand(b)>.12&&share(legs,b.t,.05)<.3).sort((a,b)=>b.share*onHand(b)-a.share*onHand(a))[0]||head.find(b=>share(legs,b.t,.05)<.06);if(s)skin=s.t;
-    const h=head.find(b=>far(b.t,skin)>.06&&share(legs,b.t,.05)<.04&&share(T[2],b.t,.05)<.12);if(h)hair=h.t;
-    const S=surface(g);let kept=all;for(const own of[strands(S,part,tones,skin),bareArms(S,part,tones,skin)])if(own){for(let i=0;i<P.count;i++)if(own[i])zone[i*2]=zone[i*2+1]=0;kept=kept.filter(a=>!own[a[3]]);}
+    const h=head.find(b=>far(b.t,skin)>.06&&share(legs,b.t,.05)<.04&&share(T[2],b.t,.05)<.12);if(h&&wear!=='tied')hair=h.t;
+    const S=surface(g);let kept=all;for(const own of[wear!=='tied'&&strands(S,part,tones,skin),bareArms(S,part,tones,skin)])if(own){for(let i=0;i<P.count;i++)if(own[i])zone[i*2]=zone[i*2+1]=0;kept=kept.filter(a=>!own[a[3]]);}
     all=kept;for(const k of[1,2,3,4])T[k]=[];for(const[k,t]of all)T[k].push(t);
     // a coat that hangs over the legs, or overalls that reach the chest, go by their color
     const most=l=>common(l.filter(t=>far(t,skin)>.05&&far(t,hair)>.05))[0],a=most(T[2]),b=most(knee);
-    if(wear&&a&&b&&far(a.t,b.t,1)>.11){top=a.t;low=b.t;}
+    if((wear==='coat'||wear==='bib')&&a&&b&&far(a.t,b.t,1)>.11){top=a.t;low=b.t;}
   }
   const L=[[],[]];for(const[k,t,l]of all){if(far(t,skin)<.05||far(t,hair)<.05)continue;let leg=k>2;if(top!==NONE){const d=far(t,top,1)-far(t,low,1);if(wear==='coat'&&k===3&&d<-.03)leg=false;if(wear==='bib'&&k===1&&d>.03)leg=true;}L[+leg].push(l);}
   const r={skin,hair,top,low,coat:top!==NONE&&wear==='coat',bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
@@ -76,6 +76,7 @@ function strands(S,own,tones,skin){
 // Prepares a figure. The answer's set({shirt, pants}) changes the colors at once; '' brings back the model's own. null: this model has no known body parts.
 // lift: how much the game brightens this figure afterwards (see brighten). The dye is made darker to match. solid: a model of one color, such as a Holo.
 // wear: 'coat' for a coat that hangs over the legs, 'bib' for overalls that reach up the chest. Those are told apart by color as well.
+// 'tied' for hair that never hangs over the clothes, so that clothes in the color of the hair are dyed too.
 function dress(root,{lift,solid,wear}={}){
   const U={shirt:{value:new THREE.Color()},pants:{value:new THREE.Color()},use:{value:new THREE.Vector2()}},used=new Map();let any=false;
   // Where the clothes are a mesh of their own, the one with the head is the body under them, and all of it keeps its colors.

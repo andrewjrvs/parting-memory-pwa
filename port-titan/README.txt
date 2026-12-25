@@ -246,7 +246,7 @@ Change on 2026-12-23: animals as enemies.
 Change on 2026-12-23: office clerks, for people in a story.
 - Every origin's pack has four more models: clerk-m and clerk-f (figure 5, waistcoat) and clerk2-m and clerk2-f (figure 6, cardigan or jacket).
   A story names them by race, gender and figure, like any other look. The editor lists them as "5 Clerk" and "6 Clerk, second".
-- The crew screen still offers four looks (LOOK_NAMES). LAST_LOOK in index.html is the highest look a story can use. To add another: a name in
+- The crew screen offers only the looks in CREW_LOOKS. LAST_LOOK in index.html is the highest look a story can use. To add another: a name in
   MARS_LOOKS, the models and pack.json lines in every pack, the limit in readCast() in stories.js, and FIGURES in editor.html.
 - They came from Tripo as rigged .glb files without animations and went through tools/tripo_unpack.mjs, turn.py and glbpack.py. The four Neptunians
   also went through navy.py with .6, and the lime Holo through onehue.py. They borrow the shared clips named in pack.json.
@@ -568,3 +568,18 @@ Change on 2026-12-25: detailed models for the twelfth drill, plants, mine object
 - The pots, bowls, sign and light of a stall are still drawn by the game, so its counter must stay 1.0 above the ground. A café chair's seat is at .66.
 - Leaves cannot be thinned out by foe_prep.mjs. The tree and the rose bush went through Tripo's own low-poly tool first.
 - glbprop.py can make a model's colours weaker (strength of colour).
+
+Change on 2026-12-25: the ninja, and a swimsuit and a yoga outfit for every look.
+- The crew can be ninjas: ninja-m and ninja-f in every origin's pack, figure 15 in a story. CREW_LOOKS in index.html is what the crew screen offers, in its order.
+  Saves and stories hold the number of a look, so a new look goes at the end of MARS_LOOKS and never in between.
+- Figures 16 to 20 are the swimsuits of the generic, engineer, scientist, ninja and soldier, and 21 to 25 their yoga outfits. The files are swim-<look> and yoga-<look>.
+  Nothing uses them yet: a story can name them and the model viewer lists them, but the crew screen does not offer them.
+- There is one body for each origin, gender and outfit, made in Tripo, and tools/outfits.py puts the head of each look on it. Its tables hold where every chin is, the skin
+  of the heads, and what to do about long hair. headswap.py does the work: it cuts the head off below the jaw, closes the body's own neck under it, and gives the body the
+  skin of the face. simplify.mjs takes out triangles. Run outfits.py for all of them or for a few: python3 tools/outfits.py <bodies> <scratch> martian-swim
+- The soldiers' helmets do not come off, except that Terrans and Mercurians have a head of their own that fits. The other soldiers have the head their swim body came with, and
+  the ninjas, without the mask, the one their yoga body came with. The Neptunian engineer and scientist and the Venusian generic, all women, have the noble's or clerk's
+  head in these outfits (OTHER in outfits.py), because theirs look too young for them. Keep it so: everyone in these outfits has to look like an adult.
+- The Mercurians are the Terran bodies out of cubes.py, which has a new -grow for the head. The Holos are in one colour, and the ninja's is orange.
+- skintone.py gives a model's skin another colour and leaves its clothes alone. Four ninjas needed it.
+- The revisions of the packs did not go up: no model from before changed, so nobody has to download those again.

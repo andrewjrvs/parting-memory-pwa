@@ -1,10 +1,11 @@
 # Rebuilds a rigged one-mesh .glb out of small cubes, so that an ordinary model matches the first Mercurians. The skeleton stays.
-#   python3 cubes.py in.glb out.glb [-body .02] [-head .0145] [-paint "r,g,b>r,g,b;..."] [-legs "y;r,g,b>r,g,b;..."] [-skin "..."] [-neck .85] [-hair y,z,r,g,b] [-mane y,z] [-dab "x,y,z,radius,r,g,b;..."] [-show]     (then gown.py, hair.py, glbpack.py)
+#   python3 cubes.py in.glb out.glb [-body .02] [-head .0145] [-paint "r,g,b>r,g,b;..."] [-legs "y;r,g,b>r,g,b;..."] [-skin "..."] [-neck .85] [-hair y,z,r,g,b] [-mane y,z] [-dab "x,y,z,radius,r,g,b;..."] [-grow 1.45] [-show]     (then gown.py, hair.py, glbpack.py)
 # -body and -head are the sizes of the cubes on the body, and on the head and hands, for a model about 1 unit tall.
 # -paint gives the colours: each cube takes the pair whose first colour is nearest to the model's own there, and is painted the second.
 # -skin is the same for the head and hands alone. -hair paints the head above y and behind z, except gold and
 # red. -mane says that grey or white above y and behind z is long hair, and takes the -skin colours. -dab paints the cubes around a point, for eyes; z 9 means the front of the face there,
 # and z 8 means the front cubes whose middles lie within the radius seen from the front, for glasses and badges. -legs "y;pairs" gives other pairs for the body below y. -neck is where the head starts.
+# -grow makes the head that much larger, as the first Mercurians have it. The other numbers are for the head before that.
 # -show prints the model's main colours by region, to write the pairs from.
 import sys,json,struct,io,numpy as np
 from PIL import Image
@@ -24,6 +25,8 @@ pr=j['meshes'][0]['primitives'][0];at=pr['attributes'];P=rd(at['POSITION']).asty
 v=j['bufferViews'][j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]['bufferView']];o=v.get('byteOffset',0);T=np.asarray(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB')).astype(float)
 sk=j['skins'][0];names=[j['nodes'][k]['name'].split(':')[-1] for k in sk['joints']];nb=len(names);ix={k:i for i,k in enumerate(names)}
 IBM=rd(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1);jp=np.array([np.linalg.inv(m)[:3,3] for m in IBM])
+grow=float(opt('-grow',1));HB=jp[ix['Head']];big=lambda p:HB+(np.asarray(p)-HB)*grow
+if grow!=1:P=P+(P-HB)*((grow-1)*np.clip((W*np.array(['Head' in k for k in names])[J]).sum(1)*2-1,0,1))[:,None]
 # --- many points on the surface, each with its colour, its bones and the way it faces
 rng=np.random.default_rng(1);t=P[F];nv=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);ar=np.linalg.norm(nv,axis=1)/2;nv/=2*ar[:,None]+1e-15
 cnt=np.maximum(1,np.ceil(ar/SH**2*40)).astype(int);fi=np.repeat(np.arange(len(F)),cnt);r=rng.random((len(fi),2));q=np.sqrt(r[:,0]);bc=np.stack([1-q,q*(1-r[:,1]),q*r[:,1]],1)
@@ -46,8 +49,10 @@ if skin:
     if b:m|=(S[:,1]>b[0])&(S[:,2]<b[1])&(np.abs(S[:,0]-jp[ix['Hips'],0])<.12)&(np.ptp(C,1)<50)
     pick[m]=len(cloth)+cKDTree([p[0] for p in skin]).query(C[m])[1]
 hair=[float(x) for x in opt('-hair','').split(',') if x]
+if hair:hair[:2]=big([0,*hair[:2]])[1:]
 dabs=[[float(x) for x in d.split(',')] for d in opt('-dab','').split(';') if d]
 for b in dabs:
+    k=big([b[0],b[1],0]);b[0],b[1],b[3]=k[0],k[1],b[3]*grow
     if b[2]==9:b[2]=S[(np.hypot(S[:,0]-b[0],S[:,1]-b[1])<.008),2].max()-SH/2
 front=lambda b:S[np.hypot(S[:,0]-b[0],S[:,1]-b[1])<.008,2].max(initial=-9)
 D=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])

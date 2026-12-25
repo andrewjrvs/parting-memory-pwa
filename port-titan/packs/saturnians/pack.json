@@ -435,6 +435,842 @@
      "cheer"
     ]
    }
+  },
+  {
+   "id": "ninja-m",
+   "name": "Ninja, male",
+   "gender": "m",
+   "model": "ninja-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "ninja-f",
+   "name": "Ninja, female",
+   "gender": "f",
+   "model": "ninja-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "swim-colonist-m",
+   "name": "Swimsuit, generic, male",
+   "gender": "m",
+   "model": "swim-colonist-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "swim-colonist-f",
+   "name": "Swimsuit, generic, female",
+   "gender": "f",
+   "model": "swim-colonist-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "swim-engineer-m",
+   "name": "Swimsuit, engineer, male",
+   "gender": "m",
+   "model": "swim-engineer-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "swim-engineer-f",
+   "name": "Swimsuit, engineer, female",
+   "gender": "f",
+   "model": "swim-engineer-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "swim-scientist-m",
+   "name": "Swimsuit, scientist, male",
+   "gender": "m",
+   "model": "swim-scientist-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "swim-scientist-f",
+   "name": "Swimsuit, scientist, female",
+   "gender": "f",
+   "model": "swim-scientist-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "swim-ninja-m",
+   "name": "Swimsuit, ninja, male",
+   "gender": "m",
+   "model": "swim-ninja-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "swim-ninja-f",
+   "name": "Swimsuit, ninja, female",
+   "gender": "f",
+   "model": "swim-ninja-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "swim-soldier-m",
+   "name": "Swimsuit, soldier, male",
+   "gender": "m",
+   "model": "swim-soldier-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "swim-soldier-f",
+   "name": "Swimsuit, soldier, female",
+   "gender": "f",
+   "model": "swim-soldier-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "yoga-colonist-m",
+   "name": "Yoga outfit, generic, male",
+   "gender": "m",
+   "model": "yoga-colonist-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "yoga-colonist-f",
+   "name": "Yoga outfit, generic, female",
+   "gender": "f",
+   "model": "yoga-colonist-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "yoga-engineer-m",
+   "name": "Yoga outfit, engineer, male",
+   "gender": "m",
+   "model": "yoga-engineer-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "yoga-engineer-f",
+   "name": "Yoga outfit, engineer, female",
+   "gender": "f",
+   "model": "yoga-engineer-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "yoga-scientist-m",
+   "name": "Yoga outfit, scientist, male",
+   "gender": "m",
+   "model": "yoga-scientist-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "yoga-scientist-f",
+   "name": "Yoga outfit, scientist, female",
+   "gender": "f",
+   "model": "yoga-scientist-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "yoga-ninja-m",
+   "name": "Yoga outfit, ninja, male",
+   "gender": "m",
+   "model": "yoga-ninja-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "yoga-ninja-f",
+   "name": "Yoga outfit, ninja, female",
+   "gender": "f",
+   "model": "yoga-ninja-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
+  },
+  {
+   "id": "yoga-soldier-m",
+   "name": "Yoga outfit, soldier, male",
+   "gender": "m",
+   "model": "yoga-soldier-m.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer"
+    ]
+   }
+  },
+  {
+   "id": "yoga-soldier-f",
+   "name": "Yoga outfit, soldier, female",
+   "gender": "f",
+   "model": "yoga-soldier-f.gltf.json",
+   "anims": {
+    "wait": [
+     "fold_arms"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "bow"
+    ]
+   }
   }
  ]
 }
