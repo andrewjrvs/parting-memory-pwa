@@ -95,16 +95,16 @@
       "#,,P,,,#######,,,,,,,o########",
       "#,S,,,,d,,g,,,,,a,,,,,########",
       "#,,,,,,#######,,e,,e,,########",
-      "#k,,,w,#######c,,,,,,,########",
+      "#2,,,1,#######c,,,,,,,########",
       "##############,,b,,,,+########",
       "##################q###########",
       "##########,,,,,,,,m,,,,,,,####",
       "###,v,,,,j,,h,,,,,,,,,,,,,####",
       "###T,,,,,###r#####s#####t#####",
       "###L,,,,,#,,,,,##,,,,##,,,,###",
-      "###,,,,,k#c,,,B##,W,Y##,,,n###",
+      "###,,,,,3#c,,,4##,W,Y##,,,n###",
       "###,,,,,,#B,,,B##B,,B##B,K,###",
-      "###,,u,,k#####################",
+      "###,,u,,3#####################",
       "##############################"
      ],
      "legend": {
@@ -125,6 +125,34 @@
        "place": "crates",
        "dir": 2,
        "name": "Laundry baskets"
+      },
+      "1": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 0,
+       "name": "Clean towels, folded in threes"
+      },
+      "2": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 0,
+       "name": "Laundry baskets"
+      },
+      "3": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 3,
+       "name": "Laundry baskets"
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 3,
+       "name": "Bunks"
       },
       "P": {
        "kind": "prop",
@@ -240,9 +268,9 @@
        "kind": "prop",
        "look": "scenery",
        "place": "desk",
-       "dir": 0,
-       "name": "A locker, not one of ours",
-       "use": "Search the locker"
+       "dir": 2,
+       "name": "A desk, not one of ours",
+       "use": "Search the desk"
       },
       "W": {
        "kind": "prop",
@@ -381,12 +409,12 @@
      "do": [
       {
        "t": "say",
-       "title": "A stranger's locker",
-       "text": "The key is on a string, under a coat. Under the key there's a drawing.\n\nIt's a ship, in three colors of crayon, with a lot of windows. There's a face in every one. Somebody has helped with the spelling. MORNING STAR, it says. FROM ME TO YOU.\n\nThe paper has been folded and unfolded so many times that it's nearly cloth."
+       "title": "A stranger's desk",
+       "text": "The key is on a string, at the back of a drawer. Under the key there's a drawing.\n\nIt's a ship, in three colors of crayon, with a lot of windows. There's a face in every one. Somebody has helped with the spelling. MORNING STAR, it says. FROM ME TO YOU.\n\nThe paper has been folded and unfolded so many times that it's nearly cloth."
       },
       {
        "t": "say",
-       "title": "A stranger's locker",
+       "title": "A stranger's desk",
        "text": "This ship is called the Evening Star.\n\nYou put it back where it was, and take the key."
       },
       {
