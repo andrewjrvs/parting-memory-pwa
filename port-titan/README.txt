@@ -505,3 +505,11 @@ Change on 2026-12-25: hands close properly in first person and in battle.
 - A skeleton whose fingers end at the third joint, with no bone at the tip, now bends that joint too.
 - In first person an arm too short to reach the weapon is brought up to it whole (near in fpSleeves).
 - A gun sits further ahead in the hand (at in gripAt), so that the web of the thumb is behind its grip.
+
+Change on 2026-12-25: objects can have models, starting with the supply crate, the med station and the terminal.
+- The models are in packs/props and load with the game, about 1.5 MB together. PROP_FILES in index.html lists them by the type of the object. An object keeps
+  its simple shape until its model has loaded, or for good if there is none, so propMesh() still draws both.
+- modelOr() puts a model in place of a simple shape, and can be used inside placeSet() too, as the stacked crates do.
+- propFacing() turns these objects away from the wall behind them and towards open floor.
+- To add one: node tools/foe_prep.mjs in.glb p.glb 5000 0, then python3 tools/glbprop.py p.glb packs/props/<type>.gltf.json width height depth yaw.
+  Made in Tripo, whose fronts were along +X, so the yaw is -90. The crate has 3452 triangles, since a floor can hold sixty of them, and the others 5000.
