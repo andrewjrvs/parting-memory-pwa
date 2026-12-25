@@ -547,6 +547,18 @@ Change on 2026-12-25: nested skills in character creation.
   moves each level 12 pixels in, for three levels at most.
 - "Full description" on a skill opens its whole text, what it gives at 100 and what opened it. The list itself shows two lines.
 
+Change on 2026-12-25: the inside of the Kestrel, with a warp core.
+- "Look around the ship" shows the deck of the ship the crew flies: deck in CRAFT (data.js) names it, WREN or KESTREL. deck() and aboard() in index.html use it.
+- "ships" on a floor of a story holds what is different aboard another ship: {"kestrel": {"grid", "legend", "name", "view", "tall"}}. The floor keeps its id, and letters that
+  are not in that legend come from the floor's own, so the same events work on both. forShip() puts them together. Act 5 of Brotherhood begins on such a floor (wren5).
+  The floor editor shows and changes only the floor's own map, not those under "ships".
+- "tall" on a floor lists parts with a higher ceiling: {x, z, w, d, top, walk}. walk lists the sides (0 to 3) with a walkway halfway up, which is only for show. topAt() gives the
+  height over a tile. The engine hall is one, 7 high.
+- New places: warpcore, station, pods and glass, and a view, kestrel. The warp core reaches the ceiling, and its two conduits reach the walls on its left and right, up to 12 tiles
+  away. Under a ceiling lower than 7 it is drawn smaller and without conduits. Put nothing tall where a conduit meets the wall.
+- The chamber in the middle is a model, packs/props/warpchamber: node tools/foe_prep.mjs in.glb p.glb 9000 0, then tools/glbprop.py p.glb out 0 2.6 0 -90 1024. Everything that
+  glows or moves is drawn by the game, on one beat of 1.7 seconds (beat() in placeSet).
+
 Change on 2026-12-25: detailed models for the twelfth drill, plants, mine objects, market stalls and café tables.
 - New in packs/props: drillframe, drillbit, tree, plant, rosebush, rockpile, crystals, minecart, stall, cafetable, cafechair. All are fetched the first time a floor has them.
 - The drill's frame has two legs. modelOr() shows it twice, crossed, for the four legs of "borer". The bit turns by itself, and also lies on the stands of "drill".
