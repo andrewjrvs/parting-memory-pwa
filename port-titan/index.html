@@ -2202,7 +2202,8 @@ function placeMesh(c,p){
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
     const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true});
     const put=()=>{g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
-    const ld=needChar(as());if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;if(castOf(who.who))redo.push(put);
+    // right after the page opens, the packs of some origins may not have been read yet
+    const w=as(),late=!w.foe&&MODEL_PACK[w.race]&&!PACKS[MODEL_PACK[w.race]],ld=late?loadingPacks.then(()=>needChar(as())||true):needChar(w);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;if(castOf(who.who))redo.push(put);
     // someone on their feet looks up when the crew comes close
     if(doing==='stand'||doing==='work'&&!i){const turn=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI,v=new THREE.Vector3();turners.push(dt=>{if(i||!c.parent||!g.visible||animOf(p,who))return;g.getWorldPosition(v);const dx=wCam.position.x-v.x,dz=wCam.position.z-v.z;
       let off=dx*dx+dz*dz<36?turn(Math.atan2(dx,dz)-dir-c.rotation.y-rest):0;if(doing==='work')off=clamp(off,-.6,.6);g.rotation.y+=turn(rest+off-g.rotation.y)*Math.min(1,dt*4);});}});
