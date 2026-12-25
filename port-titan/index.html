@@ -1240,7 +1240,11 @@ function modelInfo(gltf,def){
 }
 const findBone=(m,re)=>{let b=null;m.traverse(o=>{if(!b&&o.isBone&&re.test(o.name))b=o;});return b;};
 // GRIP: curl in degrees for finger joints 1 to 3. hold: a weapon handle. saber: a round handle across the palm. brace: the free hand steadying a two-handed aim.
-const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[45,70,35],other:[85,95,60]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},handle:{thumb:[20,40,35],index:[70,85,50],other:[70,85,50]},cradle:{thumb:[10,35,30],index:[50,55,35],other:[55,55,35]},ball:{thumb:[25,30,25],index:[50,55,35],other:[55,55,35]}};
+const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[8,14,10],other:[52,88,78]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},handle:{thumb:[20,40,35],index:[70,85,50],other:[70,85,50]},cradle:{thumb:[10,35,30],index:[50,55,35],other:[55,55,35]},ball:{thumb:[25,30,25],index:[50,55,35],other:[55,55,35]}};
+// THUMB: a thumb does not curl like a finger, so where it closes round something each of its joints points a set way instead: [along the hand
+// toward the fingers, out of the palm, to the index side]. fist: across the fingers. grip: over the web of the hand, then ahead along the side of the gun.
+// saber and handle: round a handle that lies across the palm, down onto the fingers.
+const THUMB={fist:[[.7,.7,.2],[.8,.3,-.35],[.3,-.35,-.8]],grip:[[.55,.8,.25],[.97,.2,.05],[.97,-.2,-.1]],saber:[[.6,.8,.05],[.85,.35,-.4],[.6,-.45,-.65]],handle:[[.6,.8,.05],[.85,.35,-.4],[.6,-.45,-.65]]};
 const POSTURE={lean:8,pelvis:.5}; // shooting stance: degrees of forward lean kept, and the share of the straightening done at the pelvis
 const RECOIL={chest:7,forearm:6,hand:14,at:.18,settle:.12};
 const GUN_RAKE=.25; // barrel tilts up from the line of the fingers, as a pistol grip is raked
@@ -1396,16 +1400,16 @@ function handRig(m,hand,side){
   const palm=gripAt(kd,fd,ac,pn);
   // each joint curls about the axis that turns it toward the palm
   const pnW=pn.clone().applyQuaternion(hq),joints=[];
-  for(const f in F){if(!F[f])continue;F[f].forEach((b,i)=>{const c=b.children.find(o=>o.isBone);if(!c)return;const d=wp(c).sub(wp(b)).normalize(),ax=V().crossVectors(d,pnW);if(ax.lengthSq()<1e-6)return;
+  // the way a joint points: at the next bone. Some skeletons end at the third joint, with no bone at the tip: that one goes on the way the second points.
+  const dirOf=(f,i)=>{const c=F[f][i].children.find(o=>o.isBone);return(c?wp(c).sub(wp(F[f][i])):wp(F[f][i]).sub(wp(F[f][i-1]||hand))).normalize();};
+  for(const f in F){if(!F[f])continue;F[f].forEach((b,i)=>{const d=dirOf(f,i),ax=V().crossVectors(d,pnW);if(ax.lengthSq()<1e-6)return;
     ax.normalize().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert());joints.push({b,ax,f:f==='thumb'||f==='index'?f:'other',i});});}
-  // in a fist the thumb does not curl like a finger: it folds over them, across the knuckles
-  {const W=(x,y,z)=>fd.clone().multiplyScalar(x).addScaledVector(pn,y).addScaledVector(ac,z).normalize().applyQuaternion(hq),to=[W(.6,.75,-.05),W(.3,.4,-.85),W(-.1,.1,-1)],D=new THREE.Quaternion();
-    F.thumb.forEach((b,i)=>{const c=b.children.find(o=>o.isBone),j=joints.find(x=>x.b===b);if(!c||!j)return;const pw=D.clone().multiply(b.parent.getWorldQuaternion(new THREE.Quaternion())),d=wp(c).sub(wp(b)).normalize().applyQuaternion(D);
-      D.premultiply(new THREE.Quaternion().setFromUnitVectors(d,to[i]));j.fist=pw.invert().multiply(D.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())));});}
+  for(const k in THUMB){const D=new THREE.Quaternion();F.thumb.forEach((b,i)=>{const j=joints.find(x=>x.b===b);if(!j)return;const[x,y,z]=THUMB[k][i],to=fd.clone().multiplyScalar(x).addScaledVector(pn,y).addScaledVector(ac,z).normalize().applyQuaternion(hq);
+    const pw=D.clone().multiply(b.parent.getWorldQuaternion(new THREE.Quaternion()));D.premultiply(new THREE.Quaternion().setFromUnitVectors(dirOf('thumb',i).applyQuaternion(D),to));(j.set=j.set||{})[k]=pw.invert().multiply(D.clone().multiply(b.getWorldQuaternion(new THREE.Quaternion())));});}
   const tq=new THREE.Quaternion();
   // a joint the clip did not set this frame still holds last frame's curl, so start again from its uncurled pose
   for(const j of joints){j.pre=new THREE.Quaternion();j.post=new THREE.Quaternion();}
-  const rig={palm,apply(kind,w){const G=GRIP[kind];for(const j of joints){const q=j.b.quaternion;if(q.equals(j.post))q.copy(j.pre);j.pre.copy(q);if(w>0&&(kind==='fist'||kind==='handle')&&j.fist)q.slerp(j.fist,w);else if(w>0){tq.setFromAxisAngle(j.ax,G[j.f][j.i]*w*Math.PI/180);q.multiply(tq);}j.post.copy(q);}}};
+  const rig={palm,apply(kind,w){const G=GRIP[kind];for(const j of joints){const q=j.b.quaternion;if(q.equals(j.post))q.copy(j.pre);j.pre.copy(q);if(w>0&&j.set&&j.set[kind])q.slerp(j.set[kind],w);else if(w>0){tq.setFromAxisAngle(j.ax,G[j.f][j.i]*w*Math.PI/180);q.multiply(tq);}j.post.copy(q);}}};
   // where the middle of the closed fingers is, measured on this hand, since hands differ in shape. Then the hand is opened again.
   const hollow=kind=>{rig.apply(kind,1);m.updateMatrixWorld(true);const c=V();let n=0;for(const f of['index','middle','ring','pinky'])if(F[f])for(const b of F[f]){c.add(loc(b));n++;}rig.apply(kind,0);m.updateMatrixWorld(true);return c.divideScalar(n);};
   {const c=hollow('ball');palm.ball.at.copy(fd).multiplyScalar(Math.min(c.dot(fd),kd*.85)).addScaledVector(ac,c.dot(ac)).addScaledVector(pn,kd*.2+.03);}
@@ -3433,14 +3437,14 @@ function fpHands(g){
   return out;
 }
 const fpFace=(b,q)=>{b.quaternion.copy(fpTurn(b.parent).invert().multiply(q));b.updateMatrixWorld(true);},fpSwing=(b,from,to)=>fpFace(b,fpQ().setFromUnitVectors(from.normalize(),to.normalize()).multiply(fpTurn(b)));
-// Bends an arm so that the hand is at p, turned to q, with the elbow toward pole.
+// Bends an arm so that the hand is at p, turned to q, with the elbow toward pole. miss is what an arm too short to get there falls short by.
 function fpReach(A,p,q,pole){
   [A.up,A.fore,A.hand].forEach((b,i)=>b.quaternion.copy(A.rest[i]));A.up.updateWorldMatrix(true,true);
   const a=fpAt(A.up),dir=p.clone().sub(a),d=clamp(dir.length(),Math.abs(A.l1-A.l2)+.01,(A.l1+A.l2)*.995);dir.normalize();
   const cos=clamp((A.l1*A.l1+d*d-A.l2*A.l2)/(2*A.l1*d),-1,1),out=pole.clone().addScaledVector(dir,-pole.dot(dir)).normalize(),elbow=a.clone().addScaledVector(dir,A.l1*cos).addScaledVector(out,A.l1*Math.sqrt(1-cos*cos));
   fpSwing(A.up,fpAt(A.fore).sub(a),elbow.sub(a));const e=fpAt(A.fore),ax=a.addScaledVector(dir,d).sub(e).normalize();fpSwing(A.fore,fpAt(A.hand).sub(e),ax.clone());
   // most of the turn of the wrist belongs to the forearm
-  const D=q.clone().multiply(fpTurn(A.hand).invert());let t=2*Math.atan2(D.x*ax.x+D.y*ax.y+D.z*ax.z,D.w);t-=TAU*Math.round(t/TAU);fpFace(A.fore,fpQ().setFromAxisAngle(ax,t*.6).multiply(fpTurn(A.fore)));fpFace(A.hand,q);
+  const D=q.clone().multiply(fpTurn(A.hand).invert());let t=2*Math.atan2(D.x*ax.x+D.y*ax.y+D.z*ax.z,D.w);t-=TAU*Math.round(t/TAU);fpFace(A.fore,fpQ().setFromAxisAngle(ax,t*.6).multiply(fpTurn(A.fore)));fpFace(A.hand,q);A.miss=p.clone().sub(fpAt(A.hand));
 }
 // The right hand round the grip of a weapon at p, turned q (in the weapon frame).
 function fpGrip(A,w,p,q,pole){const k=fpPalm(A,w),hq=q.clone().multiply(k.q.clone().invert());fpReach(A,p.clone().sub(k.at.clone().applyQuaternion(hq)),hq,pole);}
@@ -3469,9 +3473,9 @@ function fpSleeves(g,h,w,m=1){
   brighten(b.g,h.race);for(const m of b.mats)if(m.color)m.color.multiplyScalar(.75);b.g.traverse(o=>{if(!o.isMesh)return;if(o.isSkinnedMesh)o.geometry=fpCut(o,keep,two?'both':m>0?'right':'left');else{let p=o;while(p&&!keep.has(p))p=p.parent;if(!p)o.visible=false;}});
   b.g.rotation.y=Math.PI;b.g.updateMatrixWorld(true);
   // only the arms show, so each shoulder is moved to where its arm comes into view from below
-  const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=fpRest(w,m);
-  from(A,.17*m,-.3,.36);if(w==='fists')fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));else fpGrip(A,w,fpV(0,0,0),q,fpV(.35*m,-1,.1));if(A.rig)A.rig.apply(fpCurl(w),1);
-  if(two){from(L,-.17,-.36,-.05);fpProp(L,fpV(.03,w==='plasma'?-.01:w==='rifle'||w==='machinegun'||w==='shotgun'?.04:.015,w==='plasma'?-.29:-.33),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));if(L.rig)L.rig.apply('hold',1);}
+  const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=fpRest(w,m),near=a=>from(a,...fpAt(a.up).add(a.miss).toArray()); // near: a short arm is brought up to the weapon whole
+  from(A,.17*m,-.3,.36);if(w==='fists')fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));else fpGrip(A,w,fpV(0,0,0),q,fpV(.35*m,-1,.1));near(A);if(A.rig)A.rig.apply(fpCurl(w),1);
+  if(two){from(L,-.17,-.36,-.05);fpProp(L,fpV(.03,w==='plasma'?-.01:w==='rifle'||w==='machinegun'||w==='shotgun'?.04:.015,w==='plasma'?-.29:-.33),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));near(L);if(L.rig)L.rig.apply('hold',1);}
   g.add(b.g);return true;
 }
 // The leg that comes up for a kick, stretched out ahead with its sole forward. fpFoot holds it, and is kept until another of the crew steps in.
