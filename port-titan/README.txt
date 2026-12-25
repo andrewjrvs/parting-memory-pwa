@@ -528,12 +528,24 @@ Change on 2026-12-25: a gala chair, a banquet table and a grand piano.
   cloth 1.03 high and 2.04 across. PROP_AT holds the offset of a model that does not stand in the middle, so that the piano's keys reach the player.
 - The chair came out of Tripo turned, so its yaw is -143.5. glbprop.py can now make a table taller without stretching what stands on it (from:to).
 
+Change on 2026-12-25: models that are no longer needed leave the memory.
+- When neither this place nor the one before it used the model of a person, an enemy, a ship or an upload, buildWorld() lets it go: freeModels(), by the same rule as
+  freeProps() for furniture. The crew, their ship, allies, the enemies waiting on this floor and anything still in a scene stay.
+- A model comes back from the browser's own store in about a tenth of a second, without a download. One that the browser could not store (modelStore.has) is never let go.
+- placeNo counts the places. A model loaded or drawn some new way must go through needChar(), buildModel() or wantShip(), which note when it was last used.
+- dropFloor() also stops the animations of the people on the old floor, which used to run on unseen, and clears their figures out of the visited map.
+
 Change on 2026-12-25: a pilot seat, a control desk and a ship's engine, and unused furniture models are freed.
 - "helm", "bow" and "drive" in placeSet() use them, on Wren and in Europa's heat plant. The window, the yokes and the moving lights are still drawn by the game.
 - PROP_LIT draws what shines on a model: the text on the desk's screens, and the candle flames of the banquet table.
 - bake() leaves alone whatever modelOr() added, so a place in BAKE can also use models.
 - The seat came out of Tripo facing another way, so its yaw is 0. The desk was made lower and less deep than its original, to stay under the window.
 - freeProps() lets go of a furniture model that is neither on this floor nor on the one before. Crates, med stations and terminals always stay.
+
+Change on 2026-12-25: nested skills in character creation.
+- nestSkills() in index.html puts every skill below the one it builds on. The skills step of CREATE and the crew's own skills screen both use it. The skills step
+  moves each level 12 pixels in, for three levels at most.
+- "Full description" on a skill opens its whole text, what it gives at 100 and what opened it. The list itself shows two lines.
 
 Change on 2026-12-25: the inside of the Kestrel, with a warp core.
 - "Look around the ship" shows the deck of the ship the crew flies: deck in CRAFT (data.js) names it, WREN or KESTREL. deck() and aboard() in index.html use it.
