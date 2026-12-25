@@ -1240,7 +1240,7 @@ function modelInfo(gltf,def){
 }
 const findBone=(m,re)=>{let b=null;m.traverse(o=>{if(!b&&o.isBone&&re.test(o.name))b=o;});return b;};
 // GRIP: curl in degrees for finger joints 1 to 3. hold: a weapon handle. saber: a round handle across the palm. brace: the free hand steadying a two-handed aim.
-const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[8,14,10],other:[52,88,78]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},handle:{thumb:[20,40,35],index:[70,85,50],other:[70,85,50]},cradle:{thumb:[10,35,30],index:[50,55,35],other:[55,55,35]},ball:{thumb:[25,30,25],index:[50,55,35],other:[55,55,35]}};
+const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[8,14,10],other:[4,88,85]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},handle:{thumb:[20,40,35],index:[70,85,50],other:[70,85,50]},cradle:{thumb:[10,35,30],index:[50,55,35],other:[55,55,35]},ball:{thumb:[25,30,25],index:[50,55,35],other:[55,55,35]}};
 // THUMB: a thumb does not curl like a finger, so where it closes round something each of its joints points a set way instead: [along the hand
 // toward the fingers, out of the palm, to the index side]. fist: across the fingers. grip: over the web of the hand, then ahead along the side of the gun.
 // saber and handle: round a handle that lies across the palm, down onto the fingers.
@@ -1378,7 +1378,7 @@ function gripAt(kd,fd,ac,pn){
   // weapon frame: barrel (-Y) along the fingers, top (+Z) toward the index side, raked up a little
   const gy=fd.clone().negate(),gz=ac.clone(),gx=V().crossVectors(gy,gz);const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(gx,gy,gz));
   q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-GUN_RAKE));
-  const palm={kd,fd,pn,at:fd.clone().multiplyScalar(kd*.62).addScaledVector(pn,kd*.25).addScaledVector(ac,-.055),q};
+  const palm={kd,fd,pn,at:fd.clone().multiplyScalar(kd*1.02).addScaledVector(pn,kd*.25).addScaledVector(ac,-.055),q};
   // a saber lies across the palm instead, out past the thumb, with the fingers closed round its handle
   const across=rake=>{const by=ac.clone().multiplyScalar(-Math.cos(rake)).addScaledVector(fd,-Math.sin(rake)),bz=fd.clone().addScaledVector(by,-fd.dot(by)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(by,bz),by,bz));};
   const[along,out]=fistful(kd,HANDLE),held=fd.clone().multiplyScalar(along).addScaledVector(pn,out);
