@@ -263,7 +263,7 @@ body.touch #fpBtns kbd{display:none}
 #create .foot .go{flex:1;border:2px solid var(--cyan);background:#10344a;min-height:52px;padding:6px 10px}
 #create .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #create .steps button{font-size:14px;padding:4px 1px;border-width:0 0 4px;border-radius:0;background:none}#create .steps .done{border-color:var(--cyan)}#create .steps [aria-current]{border-color:var(--amber);font-weight:700}
-#create .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#create .faces.eight{grid-template-columns:repeat(4,minmax(0,1fr))}
+#create .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#create .faces.ten{grid-template-columns:repeat(5,minmax(0,1fr))}
 #create .face{padding:0 2px 6px;overflow:hidden;font-size:14px;line-height:1.15;display:block}
 #create .face span{display:block;height:104px;overflow:hidden;margin:0 -2px 4px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--k) 45%,#0d1326),#0d1326 72%)}
 #create .face img{height:236px;aspect-ratio:2/3;margin-left:50%;transform:translateX(-50%);display:block;max-width:none}#create .face.short img{height:270px;margin-top:-66px}
@@ -780,8 +780,10 @@ const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&(PACKS[
 const firstPackChar=()=>{for(const id in PACKS)for(const c in PACKS[id].chars)if(PACKS[id].chars[c].img||PACKS[id].chars[c].gltf||PACKS[id].chars[c].lazy)return[id,c];return null;};
 // Look 1 to 4 for every origin: generic, engineer, scientist, soldier. The generic model files are named colonist.
 // Looks 5 and 6 are office clerks, 7 and 8 nobles and 9 the soldiers of a common army, for people in a story. 10 to 14 are Mia, one Terran woman in five outfits;
-// she is drawn whatever origin and gender the story gives. The crew screen offers only the first four, the ones in LOOK_NAMES.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','mia-gown','mia-brotherhood','mia-yoga','mia-jumpsuit','mia-judge'],LOOK_NAMES=['Generic','Engineer','Scientist','Soldier'],LAST_LOOK=MARS_LOOKS.length-1;
+// she is drawn whatever origin and gender the story gives. The crew screen offers only the ones in CREW_LOOKS.
+// Saves and stories hold the number of a look, so a new one goes at the end. Look 15 is the ninja. 16 to 25 are a swimsuit and a yoga outfit for each look of the crew,
+// in every pack, but nothing offers them to the player yet.
+const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','mia-gown','mia-brotherhood','mia-yoga','mia-jumpsuit','mia-judge','ninja','swim-colonist','swim-engineer','swim-scientist','swim-ninja','swim-soldier','yoga-colonist','yoga-engineer','yoga-scientist','yoga-ninja','yoga-soldier'],CREW_LOOKS=[[0,'Generic'],[1,'Engineer'],[2,'Scientist'],[14,'Ninja'],[3,'Soldier']],LAST_LOOK=MARS_LOOKS.length-1;
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
@@ -4073,7 +4075,7 @@ function dye(h,k,n){
     '<label'+(own?' class="on" style="--c:'+c+'"':'')+' title="Any color"><input type="color" data-dye="'+k+'" aria-label="'+n+', any color" value="'+(c||'#4488cc')+'"'+(off?' disabled':'')+'></label></div>';
 }
 function look(h){
-  return'<div class="faces eight">'+['f','m'].map(g=>LOOK_NAMES.map((n,i)=>face('look',g+i,{race:h.race,gender:g,look:i},n+'<br><small>'+(g==='f'?'Female':'Male')+'</small>',!h.custom&&h.gender===g&&h.look===i)).join('')).join('')+'</div>'+
+  return'<div class="faces ten">'+['f','m'].map(g=>CREW_LOOKS.map(([i,n])=>face('look',g+i,{race:h.race,gender:g,look:i},n+'<br><small>'+(g==='f'?'Female':'Male')+'</small>',!h.custom&&h.gender===g&&h.look===i)).join('')).join('')+'</div>'+
     dye(h,'shirt','Shirt')+dye(h,'pants','Pants')+(dyes===false?'<p><small>The shirt and pants of this model can\'t be told apart, so it keeps its own colors.</small></p>':'')+
     '<div class="lines"><h3>Your own model</h3>'+(OWN.list.length?'<div class="row">'+OWN.list.map(m=>B('own',m.id,esc(m.name),{on:h.custom===m.id})).join('')+'</div>':'')+
     '<div class="row">'+B('upload','','Upload .glb')+(h.custom?B('ownOff','','Use a game look')+B('ownDel','',sure?'Really delete?':'Delete'):'')+'</div><p role="status"><small>'+esc(ownNote||'It keeps the stats of the origin you picked. A model with a standard human skeleton can use every pose.')+'</small></p></div>';
@@ -4193,7 +4195,7 @@ const ACT={
   deck(){C.view='deck';C.d=null;pose=POSES[0];sure='';},step(v){C.step=+v;C.seen=Math.max(C.seen,C.step);C.swap=note=ownNote=sure='';},
   // another origin has other gifts and points, so the skills are chosen again
   race(v){const h=C.d;if(h.race===v)return VIEW.retry();if(!isOwnName(h))h.name=newName(v);h.race=v;Object.assign(h,PTS.fresh(v,1));if(v!=='holo')delete h.code;note='';},
-  look(v){const h=C.d;if(ownNote&&!h.custom)VIEW.retry();h.gender=v[0];h.look=+v[1];ownOff();},
+  look(v){const h=C.d;if(ownNote&&!h.custom)VIEW.retry();h.gender=v[0];h.look=+v.slice(1);ownOff();},
   full(){full=!full;pose=POSES[0];VIEW.reset();},pose(v){pose=POSES[+v];if(pose[1]==='down')VIEW.reset();held=false;VIEW.play();},hold(){held=!held;},
   dye(v){const[k,c]=v.split('|');if(c)C.d[k]=c;else delete C.d[k];},
   upload(){$('ownFile').click();},own(v){C.d.custom=v;ownNote=sure='';},ownOff,
@@ -4369,7 +4371,7 @@ const DB={p:null,ok:true,mem:{stories:[],teams:[],saves:[],packs:[]},
 const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,cap:h.cap,shirt:h.shirt,pants:h.pants,st:h.st,weapon:h.weapon,weapons:h.weapons,wi:h.wi,gear:h.gear,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
 function hydrate(m,fresh){
   const race=RACES[m.race]?m.race:'terran',st={};for(const k of STATS)st[k]=clamp((m.st&&m.st[k])|0||10,3,20);
-  const h={name:String(m.name||'Crew').slice(0,12),race,gender:m.gender==='m'?'m':'f',look:clamp(m.look|0,0,3),st,weapons:[(m.weapons||[])[0],(m.weapons||[])[1]||null],wi:m.wi?1:0,gear:ARMORS[m.gear]?m.gear:'suit',hero:true,cd:0};
+  const h={name:String(m.name||'Crew').slice(0,12),race,gender:m.gender==='m'?'m':'f',look:CREW_LOOKS.some(l=>l[0]===(m.look|0))?m.look|0:clamp(m.look|0,0,3),st,weapons:[(m.weapons||[])[0],(m.weapons||[])[1]||null],wi:m.wi?1:0,gear:ARMORS[m.gear]?m.gear:'suit',hero:true,cd:0};
   if(m.cap===true)h.cap=true;for(const k of['shirt','pants'])if(/^#[0-9a-f]{6}$/i.test(m[k]||''))h[k]=m[k];
   // Crews from before skills had +1 damage for each level instead. They get their origin's skills and every point their level has earned.
   Object.assign(h,m.sk&&typeof m.sk==='object'?PTS.clean(SK,race,m.sk,m.pts):PTS.fresh(race,1+clamp(m.bonus|0,0,99)));
