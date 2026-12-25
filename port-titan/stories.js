@@ -23,6 +23,8 @@
 // The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.
 //
 // Events, steps and answers can also depend on the crew: "ifCrew": "martian" (or a list) needs somebody from there, "ifNoCrew" needs nobody from there.
+// Any text can be worded for a crew of one: "{We'll|I'll} find him." shows the first words to a crew of two or more and the second to a captain alone.
+// Either side may be empty, neither may hold a blank line or another brace, and "{count}" is the size of the crew as a word ("four"). named() in index.html does it.
 // The step {"t": "draw", "flags": ["a", "b", "c"]} turns on one of them at random that is still off, and "ifDrawn": "a" is true if it was that one.
 //
 // An act with "begin" can be picked as the place to start: {"flags": [...], "values": {...}, "looks": {who: model}, "credits": 250, "level": 3}

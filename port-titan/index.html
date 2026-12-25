@@ -1658,7 +1658,11 @@ function buildFoe(kind,fists=fistFight){
 // one attacks. A ship kind with no file keeps the simple shape. Ships built before a model has loaded are refilled when it arrives.
 let myShip='wren';const craft=()=>PT_DATA.CRAFT[myShip]||PT_DATA.CRAFT.wren;
 // Every story is written for the Wren. Once the crew flies another ship, her name is put in as the words are shown.
-const named=t=>myShip==='wren'||typeof t!=='string'?t:t.replace(/\bWren\b/g,craft().name);
+// A story can word a line for a crew of one: {several|alone}, as in "{We're|I'm} on {our|my} way". {count} is the size of the crew as a word. Somebody
+// who waits elsewhere for a while (run.away) still counts, and before there is a crew the words for several are shown.
+const crewSize=()=>party.length+((run&&run.away)||[]).length,COUNTS=['','one','two','three','four','five','six'];
+const forCrew=t=>t.includes('{')?t.replace(/\{count\}/g,COUNTS[crewSize()]||'several').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,several,alone)=>crewSize()===1?alone:several):t;
+const named=t=>{if(typeof t!=='string')return t;t=forCrew(t);return myShip==='wren'?t:t.replace(/\bWren\b/g,craft().name);};
 const SHIP_FILES={wren:'wren.gltf.json',corvette:'corvette.gltf.json'},SHIP_MODEL={},shipHolders=[];
 function buildShip(hc,tc,kind){const g=new THREE.Group();g.userData.ship={hc,tc,kind:kind||myShip,own:!kind};shipHolders.push(g);fillShip(g);return g;}
 function fillShip(g){
@@ -2418,7 +2422,7 @@ function giveLoot(l,title){
   sfx.pick();toast(title,bits.length?'You get '+bits.join(', ')+((l.items||[]).length?'. Tap a crew card to equip':''):'It is empty',3400);drawParty();
 }
 const hack=(p,k)=>checkSkill('lock',p.rating,'lock:'+(run?run.chapter:'')+':'+(map.id||'')+':'+(k==null?p.letter:k));
-const lockText=(p,c)=>'The lock is rated '+p.rating+'. '+(c.base?'Your best hacker is '+c.who.name+', at '+c.base:'Nobody in the crew can hack');
+const lockText=(p,c)=>'The lock is rated '+p.rating+'. '+(c.base?'Your best hacker is '+c.who.name+', at '+c.base:named('{Nobody in the crew can|You cannot} hack'));
 async function interact(p,k){
   if(aboard()&&await useAboard(p))return;
   const handled=run&&!site&&!aboard()&&p.letter?await trigger('bump',p.letter):false;
@@ -2525,7 +2529,7 @@ async function runSteps(steps){
     else if(s.t==='system'){await fade(true);keepTh();loadSystem(s.id);ship.x=0;ship.z=0;enterSpace(s.at||null);await fade(false);toast(systemDef(run.system).name,'A new sky',3000);autosave();}
     else if(s.t==='chapter'){await startChapter(s.id);return;}
     else if(s.t==='end'){state='won';dropLive();document.body.classList.remove('game','space','combat','shipfight');$('landBtn').hidden=true;$('leaveBtn').hidden=true;$('winTitle').textContent=s.title||'The end';
-      $('winInfo').textContent=(s.text?paras(s.text).join(' ')+' ':'')+'Your crew reached level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.');$('win').hidden=false;$('win').classList.toggle('lost',!!s.lost);if(s.lost)sfx.boom();else sfx.win();return;}
+      $('winInfo').textContent=(s.text?paras(named(s.text)).join(' ')+' ':'')+named('{Your crew|You}')+' reached level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.');$('win').hidden=false;$('win').classList.toggle('lost',!!s.lost);if(s.lost)sfx.boom();else sfx.win();return;}
   }
 }
 // Draws a character with another of the story's models from now on, on every floor and in every act. No model goes back to their first look.
@@ -2937,7 +2941,7 @@ async function battle(group,title,ek,fists,allies){
   state=back;document.body.classList.remove('combat');
   const up=addXp(gain);
   drawParty();if(back==='explore')reveal();if(back==='space'){const L=$('labels');L.textContent='';for(const b of BODIES)L.append(b.lab);drawSpace();}await fade(false);
-  if(up){sfx.heal();toast('Level '+plevel,'Everyone gets '+PTS.RULES.per+' skill points. Tap a crew card to spend them',3600);await wait(.9);}
+  if(up){sfx.heal();toast('Level '+plevel,'{Everyone gets|You get} '+PTS.RULES.per+' skill points. Tap {a|your} crew card to spend them',3600);await wait(.9);}
   return true;
 }
 async function startCombat(k){
@@ -3294,7 +3298,7 @@ async function defend(s){
   for(;;){
     const i=await fpPick(s.title,paras(s.text),s.lend);won=await fpFight(s,fl,waves,name,i);put();
     if(won||state!=='fps')break;
-    if(await say(name+' is lost',['They got past you this time. The crew can go back to the moment before the attack and try again.'],['Try again','Fall back'])===1)break;
+    if(await say(name+' is lost',['They got past you this time. {The crew|You} can go back to the moment before the attack and try again.'],['Try again','Fall back'])===1)break;
     potions=had.potions;grenades=had.grenades;party.forEach((h,j)=>{h.hp=had.hp[j];});
   }
   if(state!=='fps')return;
@@ -3304,7 +3308,7 @@ async function defend(s){
   await fade(true);fpClose();for(const h of party)h.hp=Math.max(1,Math.round(h.hp));
   if(from&&placeFloor(from.id)){Object.assign(pos,{x:from.x,z:from.z,dir:from.dir,px:from.x*CELL,pz:from.z*CELL,yaw:-from.dir*Math.PI/2});reveal();}else enterSpace();
   const up=gain>0&&addXp(gain);if(won&&s.flag)run.flags[s.flag]=true;drawParty();await fade(false);
-  if(up){sfx.heal();toast('Level '+plevel,'Everyone gets '+PTS.RULES.per+' skill points. Tap a crew card to spend them',3000);await wait(1);}
+  if(up){sfx.heal();toast('Level '+plevel,'{Everyone gets|You get} '+PTS.RULES.per+' skill points. Tap {a|your} crew card to spend them',3000);await wait(1);}
 }
 // One of the crew against one opponent, on the floor they are on, round the tile lettered "at". True if the crew won.
 async function fpDuel(s){
@@ -3315,13 +3319,13 @@ async function fpDuel(s){
   for(;;){
     const i=await fpPick(s.title,paras(s.text),s.lend,!!s.fists);won=await fpFight(Object.assign({},s,{duel:true}),fl,[[s.foe]],name,i);put();
     if(won||state!=='fps')break;
-    const again=await say(name+' wins this one',['The crew can pick somebody and go again, or come back when they are ready.'],['Go again','Not now']);potions=had.potions;grenades=had.grenades;party.forEach((h,j)=>{h.hp=had.hp[j];});if(again===1)break;
+    const again=await say(name+' wins this one',['{The crew can pick somebody and go again, or come back when they are ready|You can go again, or come back when you are ready}.'],['Go again','Not now']);potions=had.potions;grenades=had.grenades;party.forEach((h,j)=>{h.hp=had.hp[j];});if(again===1)break;
   }
   duelLook=null;if(state!=='fps')return false;
   const gain=won?F.xp*FPS.bout:0;if(won){wins++;toast(name+' is beaten','+'+gain+' experience',1800);await wait(1.2);}
   await fade(true);fpClose();for(const h of party)h.hp=Math.max(1,Math.round(h.hp));
   if(from&&placeFloor(from.id)){Object.assign(pos,{x:from.x,z:from.z,dir:from.dir,px:from.x*CELL,pz:from.z*CELL,yaw:-from.dir*Math.PI/2});reveal();}else enterSpace();
-  const up=gain>0&&addXp(gain);drawParty();await fade(false);if(up){sfx.heal();toast('Level '+plevel,'Everyone gets '+PTS.RULES.per+' skill points. Tap a crew card to spend them',3000);await wait(1);}
+  const up=gain>0&&addXp(gain);drawParty();await fade(false);if(up){sfx.heal();toast('Level '+plevel,'{Everyone gets|You get} '+PTS.RULES.per+' skill points. Tap {a|your} crew card to spend them',3000);await wait(1);}
   return won;
 }
 const fpLent=lend=>[].concat(lend||[]).filter(w=>GUNS[w]),fpOwned=h=>(h.weapons||[]).filter(w=>GUNS[w]);
@@ -3329,7 +3333,8 @@ const fpArms=(h,lend)=>{const l=[...new Set(fpLent(lend).concat(fpOwned(h)))];if
 async function fpPick(title,text,lend,bare){
   if(!party.some(h=>h.hp>0))party[0].hp=1;const lent=fpLent(lend);if(lent.length>1)text=text.concat('To take along: '+lent.map(w=>WEAPONS[w].name.toLowerCase()).join(', ')+'.');
   const l=party.map(h=>{derive(h);return{label:h.name,off:h.hp<=0,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(bare?', might '+h.st.mig:', '+fpArms(h,lent.length>1?null:lend).slice(0,-1).map(w=>fpName(w).toLowerCase()).join(', '))};});
-  return say(title||'Hold the line',text.concat('Who goes?'),l);
+  // nobody to choose between in a crew of one
+  return say(title||'Hold the line',party.length>1?text.concat('Who goes?'):text,l);
 }
 
 /* ----- one try ----- */

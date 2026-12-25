@@ -2,6 +2,7 @@
 
     python3 tools/library.py add STORY.zip      adds the story, or replaces the version that is there
     python3 tools/library.py remove ID          takes it out
+    python3 tools/library.py stamp ID           after changing its story.json here: gives it a new version
     python3 tools/library.py list               shows what is there
 
 It writes stories/library.json, which the game reads, and stories/<id>/ with the story, its models and its pictures.
@@ -60,6 +61,17 @@ def add(path, stories):
     print(f'{entry["title"]}: {len(entries)} models and pictures, {sum(map(len, files.values())) / 1e6:.1f} MB to download')
 
 
+def stamp(sid, stories):
+    entry = next((s for s in stories if s['id'] == sid), None)
+    if not entry:
+        sys.exit(f'The library has no story with the id {sid}.')
+    text = (SHELF / sid / 'story.json').read_bytes()
+    story = json.loads(text.decode('utf-8-sig'))
+    entry.update(title=story.get('title') or 'Untitled story', blurb=story.get('blurb') or '', bytes=len(text),
+                 version=key(','.join([key(text)] + sorted({m['key'] for m in entry['models']})).encode()))
+    print(f'{entry["title"]}: version {entry["version"][:8]}')
+
+
 def main():
     stories = json.loads(LIST.read_text(encoding='utf-8'))['stories'] if LIST.exists() else []
     args = sys.argv[1:]
@@ -70,6 +82,8 @@ def main():
             sys.exit(f'The library has no story with the id {args[1]}.')
         stories = [s for s in stories if s['id'] != args[1]]
         shutil.rmtree(SHELF / args[1], ignore_errors=True)
+    elif len(args) == 2 and args[0] == 'stamp':
+        stamp(args[1], stories)
     elif args == ['list']:
         for s in stories:
             print(s['id'], '-', s['title'])

@@ -688,7 +688,7 @@
       {
        "t": "choice",
        "title": "Part one: The runner",
-       "text": "A woman in a scorched lab coat skids around the corner and nearly knocks you flat. \"Please. I'm Dr. Ione Marrow. They will kill me for what I'm carrying.\"\n\nBoots hammer the deck behind her. A Galaxy Army squad levels its weapons at all of you.\n\n\"Military matter, spacers,\" the sergeant says. \"Walk away and you will be paid for your trouble.\"",
+       "text": "A woman in a scorched lab coat skids around the corner and nearly knocks you flat. \"Please. I'm Dr. Ione Marrow. They will kill me for what I'm carrying.\"\n\nBoots hammer the deck behind her. A Galaxy Army squad levels its weapons at {all of you|you}.\n\n\"Military matter, {spacers|spacer},\" the sergeant says. \"Walk away and you will be paid for your trouble.\"",
        "options": [
         {
          "label": "Stand with her",
@@ -1457,7 +1457,7 @@
       {
        "t": "defend",
        "floor": "gallery",
-       "title": "One of you goes down",
+       "title": "{One of you goes|You go} down",
        "guard": "D",
        "from": "x",
        "health": 220,
@@ -1471,7 +1471,7 @@
         "plasma"
        ],
        "flag": "mineHeld",
-       "text": "\"The gallery has air for one,\" Renn says, and holds out a breathing line. A crate of weapons stands open behind her. \"Take what you like. The rest of you are on the winch with me. Whoever goes, stay by the drill. They come in from three sides.\"",
+       "text": "\"The gallery has air for one,\" Renn says, and holds out a breathing line. A crate of weapons stands open behind her. \"Take what you like. {The rest of you are on the winch with me. Whoever goes, stay|I'm on the winch. Stay} by the drill. They come in from three sides.\"",
        "waves": [
         [
          "drone",
@@ -1532,7 +1532,7 @@
        "ifFlag": "mineHeld",
        "title": "Shaft Nine holds",
        "button": "Take the money",
-       "text": "The lift comes up packed to the bars: forty miners, black with dust, all of them talking at once. The one of you who held the gallery comes up last, and the noise stops for a moment, and then it starts again much louder.\n\nRenn counts heads twice. \"The Army can have the next letter back unopened,\" she says, and puts a purse in your hand. \"Keep the rifle. You have earned it.\""
+       "text": "The lift comes up packed to the bars: forty miners, black with dust, all of them talking at once. {The one of you who held the gallery comes|You come} up last, and the noise stops for a moment, and then it starts again much louder.\n\nRenn counts heads twice. \"The Army can have the next letter back unopened,\" she says, and puts a purse in your hand. \"Keep the rifle. You have earned it.\""
       },
       {
        "t": "give",
