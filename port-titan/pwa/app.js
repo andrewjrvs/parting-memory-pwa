@@ -37,11 +37,19 @@ upd.onclick=()=>{going=true;quiet(true);upd.disabled=true;waiting.postMessage({t
 sw.register('sw.js').then(reg=>{
   if(reg.waiting&&sw.controller)offer(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&sw.controller)offer(w);if(w.state==='installed'||w.state==='redundant')quiet(going);});});
-  // An installed app can stay open for days, so look for an update when it comes back to the front.
-  const check=()=>{quiet(true);reg.update().then(r=>{if(!r.installing)quiet(going);},()=>quiet(going));};
+  // Look for an update at every visit to the title screen: when the game opens, when the player comes back to it from a game or another
+  // screen, and when the app comes to the front with it showing. During a game, coming to the front looks once an hour.
+  let looking=false,last=Date.now();
+  const check=()=>{if(looking||going||!sw.controller)return;looking=true;last=Date.now();quiet(true);
+    reg.update().then(r=>{if(!r.installing)quiet(going);},()=>quiet(going)).then(()=>{looking=false;});};
   // A moment later, so that the backdrop is drawn before it holds still.
-  if(sw.controller&&!reg.waiting)setTimeout(check,400);
-  let last=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>36e5){last=Date.now();check();}});
+  let soon=0;const visit=()=>{clearTimeout(soon);soon=setTimeout(check,400);};
+  visit();
+  // The story editor opens over the title screen, so closing it is a visit too.
+  const over=document.getElementById('edwrap'),here=()=>!title.hidden&&!(over&&!over.hidden);let was=here();
+  const eye=new MutationObserver(()=>{const now=here();if(now&&!was)visit();was=now;});
+  for(const e of[title,over])if(e)eye.observe(e,{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(here()||Date.now()-last>36e5))visit();});
 }).catch(()=>{});
 
 // Download everything. Without it, each character is kept the first time it appears.

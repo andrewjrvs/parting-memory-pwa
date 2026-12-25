@@ -716,3 +716,10 @@ Change on 2026-12-25: a layout of its own for first person on a phone on its sid
   so each button has its own place. What is .lie shows only in it, and what is .up only elsewhere. Upright phones and a mouse keep the layout they had.
 - The aiming switches fold away (#fpTogB), tapping the ammunition reloads, and the weapon button shows what is in hand.
 - The wheel moves away from an edge it would cross, so fpRing.aim() takes where the thumb is from its middle, and not how far it has moved.
+
+Change on 2026-12-25: the title screen looks for an update at every visit.
+- In the installable version, pwa/app.js asks the site for a new version when the game opens, each time the player comes back to the title screen (from a
+  game, another screen or the story editor), and when the app comes to the front with the title screen showing. Before, it only looked when the game
+  opened and once an hour. During a game it still looks once an hour, when the app comes to the front.
+- The browser fetches sw.js past its own cache for this, so a release is seen as soon as the site serves it. "Update and restart" shows once it has downloaded.
+- tools/test_update.mjs checks it: it serves a build, publishes a new version while the game is open, and counts the checks.
