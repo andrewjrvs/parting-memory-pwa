@@ -628,3 +628,12 @@ Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
 - A canvas that is shown or drawn itself is painted again on its "contextrestored" event: the small map, and painted() in blockade.js.
 - To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
 - PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
+
+Change on 2026-12-25: a medkit.
+- "medkit" in WEAPONS: heals marks a weapon that is used on a hurt friend on the next tile (a diagonal counts) instead of an enemy. dmg is then the health it gives back, 8 to 12.
+  derive() adds what a potion gets too: Wits, the Saturnian gift and Medicine (3 for every 20 points). A lucky roll adds more. It is never used up, but it takes the turn.
+- mend() heals, and patients() says who can be: not the one who holds it, nobody who is down, no drones or mechs. It works in battles only, and a fist fight leaves it out.
+- Nobody attacks with it. In a fight that plays itself, someone who carries nothing else uses fists. A story's allies cannot have one (ALLYARMS in data.js).
+- Holo programs can return {do: 'heal', target: ally}, and the default program does when an ally close by is under half health. Holos made before keep their old program.
+- swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
+- The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.

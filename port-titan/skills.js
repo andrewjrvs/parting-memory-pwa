@@ -20,7 +20,7 @@ const KINDS={
   throwRange:{t:'tiles of grenade range'},deflect:{t:'chance to turn aside an enemy shot',pc:1,roll:1},
   hp:{t:'health'},armor:{t:'armor'},move:{t:'move each turn'},regen:{t:'health back after every battle'},
   init:{t:'turn order',roll:1},ambush:{t:'chance to surprise enemies, who lose their first turn',pc:1,roll:1},lead:{t:'damage for crew within 3 tiles of you',roll:1},
-  heal:{t:'health from potions you use',roll:1},patch:{t:'ship hull when you patch it in a ship fight',roll:1},pilot:{t:'chance to close in, pull back or break away in a ship fight',pc:1,roll:1},gun:{t:'chance to hit with the ship guns',pc:1,roll:1},
+  heal:{t:'health from potions and medkits you use',roll:1},patch:{t:'ship hull when you patch it in a ship fight',roll:1},pilot:{t:'chance to close in, pull back or break away in a ship fight',pc:1,roll:1},gun:{t:'chance to hit with the ship guns',pc:1,roll:1},
   avoid:{t:'fewer ship attacks in open space',pc:1,roll:1},lock:{t:'lock rating you can open',roll:1},talk:{t:'rating for persuading people in story choices',roll:1},price:{t:'off shop prices',pc:1,roll:1},loot:{t:'chance of an extra item in random crates',pc:1,roll:1}
 };
 /* Masteries: what a skill unlocks at 100. A story's own skill can use any of these too. */
@@ -48,7 +48,7 @@ const CORE=[
   s('hacking','Hacking','tech','Wits','Open locked doors and terminals rated up to your skill. An easy lock is 10 and a military one is 80.',[{k:'lock',n:1,per:1}],'hack',[['electronics',10]]),
   s('mechanics','Mechanics','tech','Wits','Patch 1 more point of ship hull for every 20 points when you repair in a ship fight.',[{k:'patch',n:1,per:20}],'shiprepair'),
   s('robotics','Robotics','tech','Wits','+1 damage against drones and mechs for every 20 points.',[{k:'robot',n:1,per:20}],'drone',[['mechanics',20],['electronics',20]]),
-  s('medicine','Medicine','tech','Wits','Potions you use heal 3 more health for every 20 points.',[{k:'heal',n:3,per:20}],'revive'),
+  s('medicine','Medicine','tech','Wits','Potions and medkits you use heal 3 more health for every 20 points.',[{k:'heal',n:3,per:20}],'revive'),
   s('toughness','Toughness','body','Vigor','+3 health for every 20 points.',[{k:'hp',n:3,per:20}],'stand'),
   s('armor','Armor training','body','Vigor','+1 armor at 40 and again at 80. You can wear a deflector harness from 20 and heavy battle armor from 60.',[{k:'armor',at:[[40,1],[80,1]]}],'heavy',[['toughness',10]]),
   s('survival','Survival','body','Vigor','Get back 1 health after every battle for every 10 points.',[{k:'regen',n:1,per:10}],'regenall',[['toughness',10]]),
