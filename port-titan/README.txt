@@ -594,3 +594,28 @@ Change on 2026-12-25: stories bring their own animations, and a yoga class.
 - New place: mat, a yoga mat, in six colours. New view: studio, a warm room with a wooden floor and tall windows. Its ceiling is plain.
 - tools/yoga.mjs writes the yoga class as a story: node tools/yoga.mjs yoga-class.zip. Its 77 poses are in tools/yoga-poses.mjs, and it stops if the game would find a
   problem in the story. Every yoga outfit (figures 21 to 25) of every origin is in it once. The story is not in the library.
+
+Change on 2026-12-25: a beach, and mini-games that a story brings with it.
+- The view "beach" (VIEWS in data.js) has the sea along the south side of the floor, dunes on the others and no walls or lamps. coastline() and coast() in index.html draw it.
+  Its places are towel, parasol, beachvolley, courtside, palm, surfboards, lifeguard and arch. In all of them +z is toward the sea. A courtside tile is sand that nobody walks on.
+- A person on a towel stands unless the story gives them an animation: "anim" lays them down, and "raise": 0.05 puts them on top of the cloth.
+- beachvolley is a court of three tiles by five or so with a person and three more in "with", who play an endless rally (beachball.js). They use the story's animations
+  volley-ready, volley-bump, volley-set and volley-spike, or the game's usual clips.
+- story.minigames lists scripts: [{"id": "volleyball", "name": "Beach volleyball", "file": "minigames/volleyball.js"}]. They are read, versioned, kept and put in the library the
+  same way as pictures (checkMinigame() in stories.js). The step minigame plays one: game, title, text, at (a letter on the floor), settings ("points=7, level=2"), reward, flag.
+  runMinigame() in index.html asks who plays, offers another game, turns on the flag and pays the reward once for each floor. Losing costs nothing.
+- minigames.js is the wall around them, since a story can come from anyone. The script runs in a sandboxed iframe with an origin of its own and a policy without connections, inside
+  a second copy of this page that has no menus (window.PT_KIT). It gets files only through minigameFile(): the game's packs, the kept downloads and the story's own models. It is told
+  about the one crew member who plays and how far this story is, and it answers with won, title and text, shown as plain text. The policy at the top of index.html
+  (frame-src 'self') keeps the frame from going to another site with what it knows, so do not widen it. Never give the frame allow-same-origin.
+  What this does not stop is a script that never ends: it can freeze the tab, and then the player has to close it. The game goes on from before the mini-game.
+- The script calls PT_MINIGAME(kit => ({start, frame, key, load, close, paused})). start() begins a game, again after "Play again". frame(dt) runs for every picture and calls
+  kit.render(dt, hands). The rest is optional: key(e) for a key that goes down, load() may return a promise to wait for, close() clears up before another start, and people hold still while
+  paused is true. kit.end({won, title, text}) ends it. Leave the top left corner free: the button to leave is there.
+- The kit: me (who plays: name, race, gender, look, stats), people (those at the letter, in order), settings, ui (an empty element over the picture), root (a group on the floor at the
+  letter, turned the way it faces; without a letter it is where the crew stands, and -z is ahead of them), scene, camera and renderer, and THREE. Then what index.html itself uses under the same
+  names: clamp, R, ease, G, add, lam, bas, pm, canvasTex, buildHero, brighten, burst, tone, noise, sfx, toast, say, named, initAudio, mixers, fpHands, fpProp, fpCut and fpOwn, with handScene and
+  handCamera for the hands. ready(list) loads the models of these people, playStory and loopStory play the story's animations. A floor is four units to a tile, and eyes are at 1.75.
+- tools/beach.py writes the story "A Day at Halcyon Beach", five coves with all 90 swimsuit figures. Its poses are in tools/beach_moves.py, and its mini-game is tools/beach/volleyball.js:
+  two against two in first person. LEVEL there is how good the others are. The player wears the swimsuit of their look, runs by Agility, hits by Might and is more exact by Aim.
+- Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.
