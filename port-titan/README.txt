@@ -583,3 +583,14 @@ Change on 2026-12-25: the ninja, and a swimsuit and a yoga outfit for every look
 - The Mercurians are the Terran bodies out of cubes.py, which has a new -grow for the head. The Holos are in one colour, and the ninja's is orange.
 - skintone.py gives a model's skin another colour and leaves its clothes alone. Four ninjas needed it.
 - The revisions of the packs did not go up: no model from before changed, so nobody has to download those again.
+
+Change on 2026-12-25: a beach, and beach volleyball in first person.
+- The view "beach" (VIEWS in data.js) has the sea along the south side of the floor, dunes on the others and no walls or lamps. coastline() and coast() in index.html draw it.
+  Its places are towel, parasol, beachvolley, courtside, palm, surfboards, lifeguard and arch. In all of them +z is toward the sea. A courtside tile is sand that nobody walks on.
+- A person on a towel stands unless the story gives them an animation: "anim" lays them down, and "raise": 0.05 puts them on top of the cloth.
+- beachvolley is a court of three tiles by five or so with a person and three more in "with", who play an endless rally. The step volley lets one of the crew join them: two against
+  two, up to "points", against "level" 1 to 3. Losing costs nothing. The player wears the swimsuit of their look, runs by Agility, hits by Might and is more exact by Aim.
+- volley.js holds the court, the rally, the rules, the opponents, the hands and the controls. LEVEL is how good the others are. MOVES names the story animations that the players do and
+  when in each the ball is met. A story without them gets the game's usual clips.
+- tools/beach.py writes the story "A Day at Halcyon Beach", five coves with all 90 swimsuit figures. Its poses are in tools/beach_moves.py.
+- Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.

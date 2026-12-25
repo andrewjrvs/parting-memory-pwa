@@ -22,6 +22,10 @@
 // "pictures" are images a story shows above its text: "pictures": [{"id": "ambush", "file": "pictures/ambush.jpg", "alt": "Three soldiers in a hallway"}]
 // The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.
 //
+// "poses" and "animations" are movements the story brings with it; moves.js explains how they are written. A person on a floor, and anybody in their
+// "with", does one with "anim": an animation's id, a pose's id to hold that pose, or a list to do in turn. "raise" lifts them, for something they lie on.
+// The step {"t": "anim", "at": "abc", "anim": "sun"} has everybody lettered a, b or c on this floor (or on "floor") begin one together from then on.
+//
 // Events, steps and answers can also depend on the crew: "ifCrew": "martian" (or a list) needs somebody from there, "ifNoCrew" needs nobody from there.
 // Any text can be worded for a crew of one: "{We'll|I'll} find him." shows the first words to a crew of two or more and the second to a captain alone.
 // Either side may be empty, neither may hold a blank line or another brace, and "{count}" is the size of the crew as a word ("four"). named() in index.html does it.
@@ -40,7 +44,7 @@
 // A saved game is a zip too: save.json, the story.json it is played with, and every file the two need. See "a saved game in a zip" below.
 window.PT_STORIES=(()=>{
 'use strict';
-const D=window.PT_DATA,MB=1048576;
+const D=window.PT_DATA,M=window.PT_MOVES,MB=1048576;
 const LIMITS={zip:300*MB,save:700*MB,json:4*MB,saveJson:16*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,crew:6,allies:4,pictures:60,picture:8*MB};
 const ID=/^[a-z0-9-]{1,40}$/i,KEY=/^[0-9a-f]{40}$/,FILE='story-file-';
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),list=v=>Array.isArray(v)?v:[],txt=(v,n)=>String(v==null?'':v).slice(0,n);
@@ -142,6 +146,7 @@ function clean(raw){
     c.events=list(c.events).filter(obj);for(const e of c.events){e.do=list(e.do).filter(s=>obj(s)&&has(D.STEPS,s.t));for(const s of e.do)setAllies(s);for(const s of e.do)if(s.options!=null)s.options=list(s.options).filter(obj);}}
   if(st.systems!=null)st.systems=withId(st.systems).slice(0,20);for(const y of st.systems||[]){y.bodies=withId(y.bodies).slice(0,40);for(const b of y.bodies)if(b.moons!=null)b.moons=withId(b.moons);if(y.suns!=null)y.suns=list(y.suns).filter(obj);}
   if(st.models!=null)st.models=readModels(st.models);if(st.pictures!=null)st.pictures=readPictures(st.pictures);if(st.characters!=null)st.characters=readCast(st.characters);if(st.values!=null)st.values=readValues(st.values);
+  if(st.poses!=null)st.poses=M.readPoses(st.poses);if(st.animations!=null)st.animations=M.readAnims(st.animations);
   return st;
 }
 // What is wrong with a story's models and characters, for the editor's check and for the note after an upload.
@@ -155,6 +160,10 @@ function problems(st){
     for(const f of c.floors)for(const k in f.legend){const w=f.legend[k].who;if(w&&!cs.has(w))out.push(name+', floor "'+(f.name||f.id)+'": '+k+' is the character "'+w+'", who does not exist.');}
     for(const k in c.foeLooks||{}){const w=c.foeLooks[k].who;if(w&&!cs.has(w))out.push(name+' draws an enemy as the character "'+w+'", who does not exist.');}
     (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t!=='look')return;const sn=name+', event '+(i+1)+', step '+(j+1);if(!cs.has(s.who))out.push(sn+' changes the look of a character who does not exist.');if(s.model&&!ms.has(s.model))out.push(sn+' uses a custom model that does not exist.');}));}
+  const asked=[],ask=(at,o)=>{for(const id of[].concat(o.anim||[]))asked.push([at,String(id)]);};
+  for(const c of st.chapters){const an='Act "'+(c.title||c.id)+'"';for(const f of c.floors)for(const[k,l]of[f.legend,...Object.values(f.ships||{}).map(o=>o.legend)].flatMap(g=>Object.entries(g||{})))for(const w of[l,...list(l.with)])if(w)ask(an+', floor "'+(f.name||f.id)+'": '+k,w);
+    (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t==='anim')ask(an+', event '+(i+1)+', step '+(j+1),s);}));}
+  out.push(...M.problems(st,asked));
   const vs=new Map(readValues(st.values).map(v=>[v.id,v]));
   const need=(o,at)=>{if(!o.ifValue)return;if(!obj(o.ifValue)){out.push(at+' has an "ifValue" that is not laid out right, so it never happens.');return;}
     for(const k in o.ifValue){const v=vs.get(k),w=wants(o.ifValue[k]);if(!v)out.push(at+' depends on the global value "'+k+'", which does not exist.');else{const no=w.filter(x=>!v.levels.some(l=>l.id===x));if(no.length||!w.length)out.push(at+' waits for '+v.name+' to be "'+(no.join('" or "')||'')+'", which is not one of its levels.');}}};

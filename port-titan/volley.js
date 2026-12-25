@@ -59,7 +59,7 @@ function figure(who,moves){
 }
 function act(F,moves={}){
   // plays one of MOVES from the start, or from a moment in it. The next step waits until it is over
-  F.play=(m,from=0)=>{if(!F.b||!F.b.pose)return;const id=moves[m]||MOVES[m][0];F.want='';F.busy=X.playStory(F.b,id,from)||(F.b.pose(ELSE[m]),.8);};
+  F.play=(m,from=0)=>{if(!F.b||!F.b.pose)return;const id=moves[m]||MOVES[m][0];F.want='';F.busy=X.playStory(F.b,id,from,moves.ready||MOVES.ready[0])||(F.b.pose(ELSE[m]),.8);};
   // runs, steps sideways or waits. go: units a second, ahead: -1 when backwards
   F.step=(dt,go,ahead=1)=>{F.busy-=dt;if(!F.b||!F.b.pose||F.busy>0)return;const w=go>2.6?'run':go>.35?'walk':'ready';
     if(w!=='ready'){F.b.pose(w,true);F.b.pace(go*ahead);F.want=w;}else if(F.want!==w){F.want=w;if(!X.loopStory(F.b,moves.ready||MOVES.ready[0]))F.b.pose('wait',true);}};
