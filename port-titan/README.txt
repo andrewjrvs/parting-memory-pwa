@@ -707,7 +707,7 @@ Change on 2026-12-25: a weapon wheel in first person.
 
 Change on 2026-12-25: what can be used glows yellow on first person floors.
 - The object that the button is for glows brightly. What the goal needs glows faintly from wherever it can be seen, and so does the first closed door on the
-  way to it (roamNeeds(), from the same spots that the map circles).
+  way to it (roamNeeds(), from the same spots that the map circles). People never glow: they only get the button.
 - roamShine() adds two copies of each mesh of the object, light and rim, because objects share their materials. SHINE holds the materials, and roamStep() pulses them.
 - The top of the "desk" place is a darker gray. It was so pale that it had no shading under a warm light.
 
