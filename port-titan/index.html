@@ -126,7 +126,7 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 body.fps #fp{display:block}
 body.fps #bottom,body.fps #info,body.fps #leaveBtn,body.fps #tryBtn{display:none}
 body.fps #top{z-index:2;justify-content:flex-end;pointer-events:none}
-body.fps #map{opacity:.88}
+body.fps #map{opacity:.88}body.ring #map{visibility:hidden}
 body.roam #fpTop .hb{display:none}body.roam #fpTop #fpPost{font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:0}
 #fpUse{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:min(300px,60vw);min-height:48px;padding:6px 16px;border-radius:6px;border:1px solid var(--amber);background:var(--panel);font-weight:700;font-size:15px;line-height:1.2;pointer-events:auto;touch-action:none}
 .f2[hidden]{display:none}
@@ -173,6 +173,7 @@ body.touch #fpTog{display:grid}
 #fpRing svg{position:absolute;transform:translate(-50%,-50%);fill:#e6eeff;stroke:#e6eeff;stroke-width:0;stroke-linejoin:round}
 #fpRing svg.has{fill:var(--amber);stroke:var(--amber)}#fpRing svg.on{fill:#1c1204;stroke:#1c1204}
 #fpRing b{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:4px;background:rgba(8,12,24,.82);font-size:13px}
+#fpRing .low b{bottom:auto;top:calc(100% + 5px)}
 #fpKit{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:grid;justify-items:end;gap:8px}
 #fpArms{padding:6px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--line);font-size:14px;text-align:right;min-width:128px}
 #fpAmmo{display:block;font-family:var(--display);font-size:20px;min-height:1.2em;font-variant-numeric:tabular-nums}
@@ -182,7 +183,37 @@ body.touch #fpTog{display:grid}
 #fpBtns [hidden]{display:none}
 #fpBtns kbd{display:block;font:500 11px var(--body);opacity:.75}
 body.touch #fpBtns kbd{display:none}
-@media (orientation:landscape) and (max-height:560px){#fpKit{grid-template-columns:auto auto;align-items:end}#fpArms{grid-column:2;grid-row:1}#fpBtns{grid-column:1;grid-row:2}#fpAim{grid-column:2;grid-row:2}#fpStick{bottom:calc(78px + env(safe-area-inset-bottom))}body.fps #map{width:88px;height:88px}}
+.lie{display:none}
+@media (orientation:landscape) and (max-height:560px){
+body:not(.touch) #fpKit{grid-template-columns:auto auto;align-items:end}body:not(.touch) #fpArms{grid-column:2;grid-row:1}body:not(.touch) #fpBtns{grid-column:1;grid-row:2}body.fps:not(.touch) #map{width:88px;height:88px}
+/* A phone on its side: everything has its own place round the edges, so the middle stays free. .lie is only shown here, and .up only in the other layouts. */
+body.touch.fps{--l:calc(12px + env(safe-area-inset-left));--r:calc(12px + env(safe-area-inset-right));--b:calc(8px + env(safe-area-inset-bottom));--t:calc(8px + env(safe-area-inset-top));--w:min(320px,41vw)}
+body.touch .lie{display:block}body.touch .up{display:none}
+body.touch #fpKit,body.touch #fpBtns{display:contents}
+/* top left: what to do, with the aiming switches folded away */
+body.touch #fpTop{left:var(--l);top:var(--t);width:var(--w);padding:5px 6px 5px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+body.touch #fpTop>#fpPost{grid-column:1/-1;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.touch #fpTop .hb{grid-column:1/-1;margin:3px 0}
+body.touch #fpWave{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+body.touch #fpTogB{pointer-events:auto;touch-action:none;min-height:32px;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:rgba(8,12,24,.5);font-weight:600;font-size:12.5px;white-space:nowrap}
+body.touch #fpTog{display:none;margin:0}body.touch #fpTog button{min-height:32px}body.touch .open>#fpTog{display:grid}body.touch .open>#fpWave{display:none}body.touch .open>#fpTogB{order:2}
+/* beside it: the view and the menu */
+body.touch #fpBtns #fpLook,body.touch.fps #menuBtn{position:fixed;top:var(--t);left:calc(var(--l) + var(--w) + 8px);width:58px;height:36px;min-height:36px;padding:0;font-size:13px;font-weight:700;border-radius:6px;border:1px solid rgba(160,200,255,.5);background:var(--panel)}
+body.touch.fps #menuBtn{left:calc(var(--l) + var(--w) + 72px)}
+/* top right: the weapons in the corner, and the map beside them */
+body.touch #fpBtns #fpSwap{position:absolute;top:var(--t);right:var(--r);width:72px;height:56px;padding:0}body.touch #fpSwap svg{width:54px;height:54px;margin:0 auto;fill:#e6eeff;stroke:#e6eeff;stroke-width:0}
+body.touch.fps #map{position:fixed;top:var(--t);right:calc(var(--r) + 80px);width:80px;height:80px}
+/* bottom right: the stick, a grenade and a kick above it on either side, and the ammunition below, which reloads */
+body.touch #fpAim{position:absolute;margin:0;right:calc(var(--r) + 28px);bottom:calc(var(--b) + 36px)}
+body.touch #fpBtns #fpGren,body.touch #fpBtns #fpKickB{position:absolute;width:52px;height:52px;padding:0;border-radius:50%;bottom:calc(var(--b) + 128px)}
+body.touch #fpBtns #fpGren{right:calc(var(--r) - 6px);border:2px solid #8ff0b0;background:rgba(34,128,68,.82)}body.touch #fpBtns #fpKickB{right:calc(var(--r) + 122px);border:2px solid rgba(255,176,58,.85);background:rgba(110,62,16,.8)}
+body.touch #fpGren .lie,body.touch #fpKickB .lie{width:32px;height:32px;margin:0 auto;fill:#fff}
+body.touch #fpGrenN{position:absolute;right:-3px;bottom:-4px;min-width:20px;padding:1px 4px;border-radius:10px;background:#0c1a12;border:1px solid #8ff0b0;font-size:12px}
+body.touch #fpArms{position:absolute;right:var(--r);bottom:var(--b);height:30px;padding:0 10px;display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap;pointer-events:auto;touch-action:none}body.touch #fpAmmo{display:inline;font-size:16px;min-height:0}body.touch #fpAmmo:empty,body.touch #fpBtns #fpLoad{display:none}
+/* bottom left: the health in one line, and the potions beside it */
+body.touch #fpMe{left:var(--l);bottom:var(--b);width:min(250px,34vw);height:30px;padding:0 10px;display:flex;align-items:center;gap:9px;white-space:nowrap}body.touch #fpMe .hb{flex:1;order:1;margin:0}body.touch #fpMe span{order:2}body.touch #fpName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
+body.touch #fpBtns #fpPot{position:absolute;left:calc(var(--l) + min(250px,34vw) + 8px);bottom:var(--b);height:38px;min-height:38px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:15px}body.touch #fpPot[hidden]{display:none}body.touch #fpPot .lie{width:20px;height:20px;fill:#7dffa8}
+body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(--b) + 38px)}
+}
 </style>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
@@ -196,11 +227,11 @@ body.touch #fpBtns kbd{display:none}
     <div id="fpHurt"></div><div id="fpFrom"></div>
     <div id="fpZone" hidden></div><div id="fpCross"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/><path class="x" d="M5 5l5 5M21 5l-5 5M5 21l5-5M21 21l-5-5"/></svg></div>
     <button id="fpUse" hidden><kbd>E</kbd><span></span></button>
-    <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
+    <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><button id="fpTogB" class="lie" aria-expanded="false"></button><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
     <div id="fpKit">
-      <div id="fpBtns"><button id="fpGren">Grenade <span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot">Potion <span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap">Weapons<kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpKickB">Kick<kbd>F</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
+      <div id="fpBtns"><button id="fpGren" aria-label="Grenade"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h7v3h5l3 8-2 1-3-6h-3v2q7 3 7 9 0 8-10 8T6 21q0-6 6-9Z"/><path d="M8 19h16M8 24h16M13 13v15M19 13v15" fill="none" stroke="#1f7a40" stroke-width="1.6"/></svg><span class="up">Grenade </span><span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot" aria-label="Potion"><svg class="lie" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 1h6v2h-1v4l5 8q1 4-3 4H6q-4 0-3-4l5-8V3H7Z"/></svg><span class="up">Potion </span><span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap" aria-label="Weapons"><svg id="fpSwapI" class="lie" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="up">Weapons</span><kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpKickB" aria-label="Kick"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h10v11q1 3 6 4 6 1 6 6H8Z"/><path d="M8 26.500h22v2.500H8Z"/><path d="M1 10h5v2H1ZM0 16h6v2H0ZM1 22h5v2H1Z"/></svg><span class="up">Kick</span><kbd>F</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
       <div id="fpAim" aria-hidden="true"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></i></div>
       <div id="fpArms"><span id="fpGun"></span><span id="fpAmmo"></span></div>
     </div>
@@ -4209,7 +4240,7 @@ function fpHud(all){
   txt('fpName',h.name);txt('fpHp',Math.ceil(h.hp)+' / '+h.max);bar('fpHpBar',clamp(h.hp/h.max,0,1));txt('fpGun',fpName(h.weapon));txt('fpAmmo',G.mag?F.load>0?'Reloading':F.ammo[h.weapon]+' / '+G.mag:'');
   set('fpZone',fpTouch&&!fpOpt.lock&&fpOpt.zone&&!F.down&&!F.over?(F.caught?'on ':'- ')+Math.round(Math.tan(FPTOUCH.zone)/Math.tan(wCam.fov*Math.PI/360)*innerHeight):null,(e,v)=>{e.hidden=v==null;if(v!=null){const[c,n]=v.split(' ');e.className=c==='on'?c:'';e.style.width=e.style.height=n+'px';}});
   const ready=!!G.heavy&&!fpOpt.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.hold);set('fpAim',(F.holds.size?'on ':'')+(ready?'strong ':'')+(F.load>0||F.cool>.35?'busy ':'')+(fpOpt.lock?'lock':''),(e,v)=>{e.className=v;});
-  txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
+  txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpSwapI',h.weapon,(e,v)=>{e.innerHTML=fpIcon(v);});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
   set('fpGren',!F.bare,(e,v)=>{e.hidden=!v;});
   const aim=!F.paused&&!G.blast&&fpOver(F.yaw,F.pitch,F.assist).best,over=!!aim&&(!G.reach||Math.hypot(aim.f.x-F.x,aim.f.z-F.z)<G.reach+aim.f.r);set('fpCross',(over?'on':'')+(F.mark>0?F.markBig?' big':' hit':''),(e,v)=>{e.className=v;});
   set('fpHurt',Math.round(Math.max(F.hurt*.6,!F.down&&h.hp<h.max*.3?.35:0)*20)/20,(e,v)=>{e.style.opacity=v;});
@@ -4247,16 +4278,16 @@ function fpIcon(w){
   if(w==='knives')return at(50,50,45,1.05,4)+at(50,50,135,1.05,4);if(w==='pistols')return at(38,34,0,.66)+at(62,68,0,.66);
   return isBlade(w)?at(50,50,45,1.1,k==='saber'?6:4):at(50,50,0,k==='pistol'?.86:1);
 }
-/* The weapon wheel. open() puts it round a point, with the weapons in a ring and the first at the top. aim() takes how far the thumb or the mouse has moved
-   from there and marks the weapon that way, and close(true) takes it out. A tap on the open wheel counts from its middle in the same way. */
+/* The weapon wheel. open() puts it round a point, with the weapons in a ring and the first at the top. aim() takes where the thumb or the mouse is, from its middle,
+   and marks the weapon that way, and close(true) takes it out. A tap on the open wheel counts from its middle in the same way. */
 const fpRing={on:false,n:0,pick:null,dx:0,dy:0,at:0,dead:15,
   open(x,y){
     const el=$('fpRing'),n=this.n=fp.arms.length,R=48,size=Math.min(40,Math.round(TAU*R/n*.98));if(n<2)return;
-    x=clamp(x,73,innerWidth-73);y=clamp(y,98,innerHeight-73);
-    el.innerHTML='<div style="left:'+x+'px;top:'+y+'px"><u></u>'+fp.arms.map((w,i)=>{const t=i*TAU/n-Math.PI/2;
+    this.x=x=clamp(x,73,innerWidth-73);const low=y<98;this.y=y=clamp(y,73,innerHeight-73-(low?25:0));
+    el.innerHTML='<div'+(low?' class="low"':'')+' style="left:'+x+'px;top:'+y+'px"><u></u>'+fp.arms.map((w,i)=>{const t=i*TAU/n-Math.PI/2;
       return'<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" class="'+(i===fp.wi?'has':'')+'" style="left:'+(67+Math.cos(t)*R)+'px;top:'+(67+Math.sin(t)*R)+'px">'+fpIcon(w)+'</svg>';}).join('')+'<b></b></div>';
     const d=el.firstChild;d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const q=d.getBoundingClientRect();this.aim(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2);this.close(true);});
-    this.on=true;this.pick=null;this.dx=this.dy=0;this.name();el.hidden=false;
+    this.on=true;this.pick=null;this.dx=this.dy=0;this.name();el.hidden=false;document.body.classList.add('ring');
   },
   name(){const w=fp.arms[this.pick==null?fp.wi:this.pick];$('fpRing').querySelector('b').textContent=fpName(w)+(GUNS[w].mag?'  '+fp.ammo[w]+' / '+GUNS[w].mag:'');},
   aim(x,y){
@@ -4264,7 +4295,7 @@ const fpRing={on:false,n:0,pick:null,dx:0,dy:0,at:0,dead:15,
     const el=$('fpRing'),a=360/this.n;this.pick=p;el.querySelectorAll('svg').forEach((o,i)=>o.classList.toggle('on',i===p));
     el.querySelector('u').style.background=p==null?'':'conic-gradient(from '+(p-.5)*a+'deg,var(--amber) '+a+'deg,transparent 0)';this.name();if(p!=null)sfx.step();
   },
-  close(take){if(!this.on)return;const p=this.pick;this.on=false;this.pick=null;$('fpRing').hidden=true;if(take&&p!=null&&fp&&!fp.paused&&!fp.over&&!fp.down&&p!==fp.wi)fpDraw(p);}
+  close(take){if(!this.on)return;const p=this.pick;this.on=false;this.pick=null;$('fpRing').hidden=true;document.body.classList.remove('ring');if(take&&p!=null&&fp&&!fp.paused&&!fp.over&&!fp.down&&p!==fp.wi)fpDraw(p);}
 };
 let fpTouch=matchMedia('(pointer:coarse)').matches,fpNoLock=false,fpHeld=0;
 const fpLocked=()=>document.pointerLockElement===canvas;
@@ -4307,11 +4338,14 @@ addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener(
   // Weapons: hold, slide towards one and let go. A tap leaves the wheel open to tap one, and with two weapons it takes the other.
   const sw=$('fpSwap');let by=null;
   sw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(!fp||fp.paused||fp.over||fp.down)return;if(fpRing.on)return fpRing.close();try{sw.setPointerCapture(e.pointerId);}catch(_){}by={id:e.pointerId,x:e.clientX,y:e.clientY,far:false};fpRing.open(e.clientX,e.clientY);});
-  sw.addEventListener('pointermove',e=>{if(!by||by.id!==e.pointerId)return;const x=e.clientX-by.x,y=e.clientY-by.y;if(Math.hypot(x,y)>fpRing.dead)by.far=true;fpRing.aim(x,y);});
+  sw.addEventListener('pointermove',e=>{if(!by||by.id!==e.pointerId)return;const x=e.clientX-by.x,y=e.clientY-by.y;if(Math.hypot(x,y)>fpRing.dead)by.far=true;if(by.far)fpRing.aim(e.clientX-fpRing.x,e.clientY-fpRing.y);});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])sw.addEventListener(ev,e=>{if(!by||by.id!==e.pointerId)return;const far=by.far;by=null;if(!fpRing.on)return;if(e.type!=='pointerup'||far)return fpRing.close(e.type==='pointerup');if(fp.arms.length<3)fpDraw(fp.wi+1);});
-  const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;};show();
+  const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;
+    $('fpTogB').textContent=$('fpTop').classList.contains('open')?'▴':([fpOpt.lock?'Auto lock':fpOpt.zone?'Zone':'',fpOpt.auto?'Auto fire':''].filter(Boolean).join(', ')||'Aiming')+' ▾';};show();
+  // on a phone on its side the switches are folded away
+  $('fpTogB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();$('fpTogB').setAttribute('aria-label','Aiming switches');$('fpTogB').setAttribute('aria-expanded',$('fpTop').classList.toggle('open'));show();});
   for(const[id,k]of[['fpLockT','lock'],['fpAutoT','auto'],['fpZoneT','zone']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&fp.paused)return;fpOpt[k]=!fpOpt[k];store('fp'+k,fpOpt[k]?1:0);if(fp){fp.todo=[];fp.burst=0;fp.target=null;}show();});
-  for(const[id,fn]of[['fpLoad',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
+  for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){

@@ -710,3 +710,9 @@ Change on 2026-12-25: what can be used glows yellow on first person floors.
   way to it (roamNeeds(), from the same spots that the map circles).
 - roamShine() adds two copies of each mesh of the object, light and rim, because objects share their materials. SHINE holds the materials, and roamStep() pulses them.
 - The top of the "desk" place is a darker gray. It was so pale that it had no shading under a warm light.
+
+Change on 2026-12-25: a layout of its own for first person on a phone on its side.
+- It is the media query for landscape with a height of up to 560 in the style of #fp, for touch only. The groups (#fpKit, #fpBtns) are display: contents there,
+  so each button has its own place. What is .lie shows only in it, and what is .up only elsewhere. Upright phones and a mouse keep the layout they had.
+- The aiming switches fold away (#fpTogB), tapping the ammunition reloads, and the weapon button shows what is in hand.
+- The wheel moves away from an edge it would cross, so fpRing.aim() takes where the thumb is from its middle, and not how far it has moved.
