@@ -431,6 +431,7 @@ position:fixed;inset:0;z-index:6;overflow:hidden;background:#03060c;color:#eaf6f
 #bk #bk-pals button{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:4px 8px;font-weight:700}
 #bk-pals img{width:34px;height:34px;object-fit:contain}
 #bk-pals.many{gap:5px}#bk #bk-pals.many button{flex-direction:column;gap:0;padding:2px 0;font-size:13px;line-height:1.15}#bk-pals.many img{width:28px;height:28px}
+@media(max-width:374px){#bk-pals.many{gap:4px}#bk #bk-pals.many button{font-size:12px}}
 #bk #bk-pals .used{opacity:.32}#bk #bk-pals .on{border-color:var(--ice);background:rgba(20,80,110,.9)}#bk #bk-pals button{position:relative;overflow:hidden}#bk-pals i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--ice)}
 #bk-ban{position:absolute;left:16px;right:16px;top:44%;text-align:center;pointer-events:none;text-shadow:0 2px 12px #000,0 0 3px #000;animation:bk-in .3s}
 #bk-ban h2{font-size:clamp(30px,8vw,46px);line-height:1.05}#bk-ban p{margin-top:6px;font-size:18px}
