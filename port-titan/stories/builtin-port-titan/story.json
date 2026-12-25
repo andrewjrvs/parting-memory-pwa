@@ -60,7 +60,8 @@
       "potion",
       "grenade",
       "rifle",
-      "harness"
+      "harness",
+      "medkit"
      ],
      "moons": [
       {
@@ -197,7 +198,8 @@
        "desc": "A harbour drilled through the ice to the ocean below.",
        "stock": [
         "potion",
-        "harness"
+        "harness",
+        "medkit"
        ]
       },
       {
@@ -212,7 +214,8 @@
         "saber",
         "weave",
         "sword",
-        "pistols"
+        "pistols",
+        "medkit"
        ]
       }
      ]
@@ -260,7 +263,8 @@
      "stock": [
       "potion",
       "grenade",
-      "harness"
+      "harness",
+      "medkit"
      ]
     },
     {
@@ -335,7 +339,8 @@
       "potion",
       "grenade",
       "rifle",
-      "harness"
+      "harness",
+      "medkit"
      ]
     },
     {

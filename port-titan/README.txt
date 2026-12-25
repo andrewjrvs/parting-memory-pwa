@@ -619,3 +619,12 @@ Change on 2026-12-25: a beach, and mini-games that a story brings with it.
 - tools/beach.py writes the story "A Day at Halcyon Beach", five coves with all 90 swimsuit figures. Its poses are in tools/beach_moves.py, and its mini-game is tools/beach/volleyball.js:
   two against two in first person. LEVEL there is how good the others are. The player wears the swimsuit of their look, runs by Agility, hits by Might and is more exact by Aim.
 - Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.
+
+Change on 2026-12-25: a medkit.
+- "medkit" in WEAPONS: heals marks a weapon that is used on a hurt friend on the next tile (a diagonal counts) instead of an enemy. dmg is then the health it gives back, 8 to 12.
+  derive() adds what a potion gets too: Wits, the Saturnian gift and Medicine (3 for every 20 points). A lucky roll adds more. It is never used up, but it takes the turn.
+- mend() heals, and patients() says who can be: not the one who holds it, nobody who is down, no drones or mechs. It works in battles only, and a fist fight leaves it out.
+- Nobody attacks with it. In a fight that plays itself, someone who carries nothing else uses fists. A story's allies cannot have one (ALLYARMS in data.js).
+- Holo programs can return {do: 'heal', target: ally}, and the default program does when an ally close by is under half health. Holos made before keep their old program.
+- swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
+- The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.
