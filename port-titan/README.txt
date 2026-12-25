@@ -48,7 +48,7 @@ Change on 2026-12-22: battle camera angles.
 - targetAt() lets a tap on a target's body count as a tap on its tile, which matters from low angles.
 
 Change on 2026-12-22: upload your own character model.
-- Crew screen, "Own model": any crew member of any origin can use an uploaded .glb instead of a look. OWN in index.html keeps the
+- Crew creation, "Your own model": any crew member of any origin can use an uploaded .glb instead of a look. OWN in index.html keeps the
   files in the browser (packs store: own-models is the list, own-file-<id> each file). A crew member holds only the id (h.custom), so
   a save copied to another browser falls back to the origin's look until the same file is uploaded there.
 - lendAnims() gives a model without clips the game's motions, if it has the usual humanoid (Mixamo) bone names. It reads
@@ -452,3 +452,17 @@ Change on 2026-12-25: small phones.
 - The last styles in index.html, under "Small phones", are for screens narrower than 420, 375 and 341 pixels. Keep them after the other styles.
 - A grid column of 1fr grows to fit its widest word and pushes the box off the screen. Use minmax(0,1fr) in forms and lists.
 - .screen.mid is centred "safe", so the top of a page that is taller than the screen can still be reached.
+
+Change on 2026-12-25: a crew starts with its captain, and people are made step by step.
+- A new crew is one person, the captain, and more can join up to the story's limit. The limit is 4 with the captain, or "maxCrew" in the story, from 1 to
+  LIMITS.crew (6): crewMax() in stories.js, "Largest crew" in the editor. A saved crew that is too big for a story leaves its last members out.
+- The captain is the crew member with cap: true, and has 5 more Leadership. PTS.val() adds it (LEAD in skills.js), and h.sk holds only the points that were
+  spent, which is what PTS.own() reads. oneCaptain() makes the first of an older crew the captain.
+- CREATE in index.html is the whole screen: five steps for each person (PAGES), the crew on deck (deckPage()) and the figures (VIEW). The page is drawn again
+  from C after every tap, and ACT holds what each button does. "View in 3D" plays the actions in POSES. __game.CREATE is there for tests.
+- The small pictures of the looks are packs/people/<origin>-<f or m><look>.webp, made by tools/portraits.js. Run it for a look whose model changes.
+- Shirt and pants colors are h.shirt and h.pants (#rrggbb). outfit.js tells the parts of a model apart by the bones that move them, by the colors of its picture,
+  and for long hair and bare arms by following the surface from the head and the hands. buildModel() uses it, so the colors show wherever the crew member is
+  drawn. dressUp() names the looks with a coat or overalls. A model without the usual bone names keeps its own colors.
+- Battles, the crew strip and the mine defense take a crew of 1 to 6. Fights are still tuned for four, so a small crew has it harder.
+- The skills screen (openSkills()) is only for a crew in play now.

@@ -52,7 +52,7 @@ body.combat #toast{top:calc(60px + env(safe-area-inset-top));font-size:clamp(17p
 .float.heal{color:var(--cyan)}.float.crit{color:var(--amber);font-size:26px}.float.say{color:var(--cyan);font-size:15px;animation-duration:1.5s}
 @keyframes rise{from{opacity:1;margin-top:0}to{opacity:0;margin-top:-46px}}
 #bottom{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap-reverse;align-items:flex-start;justify-content:space-between;gap:8px}
-#party{flex:1 1 300px;max-width:460px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#party{flex:1 1 300px;max-width:460px;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:5px}
 .pc{pointer-events:auto;text-align:left;padding:5px 7px 6px;border-radius:4px;border:1px solid var(--line);background:var(--panel);min-width:0;border-top:3px solid var(--k,#888)}
 .pc b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc small{display:block;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -232,30 +232,67 @@ body.touch #fpBtns kbd{display:none}
 .go:active{background:rgba(79,224,255,.4)}
 .go.alt{border-color:rgba(160,200,255,.5);background:var(--panel);font-size:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#create{background:none;gap:10px}
-#stage{width:100%;height:max(120px,27vh)}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:min(520px,100%)}
-#tabs button{min-height:44px;padding:4px;border-radius:4px;border:1px solid var(--line);border-top:3px solid var(--k,#888);background:var(--panel);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tabs button.on{border-color:var(--amber);background:rgba(255,176,58,.22)}
-#form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:min(520px,100%);text-align:left;padding:12px;border-radius:4px;border:1px solid var(--line);background:rgba(8,12,24,.86)}
+/* Crew creation. The figures are drawn behind the page by the game's own renderer, so .scene stays see-through. */
+#create{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;--l:max(12px,env(safe-area-inset-left,0px));--r:max(12px,env(safe-area-inset-right,0px));--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);line-height:1.4}
+#create[hidden]{display:none}
+#create *{min-width:0}#create h1,#create h2,#create h3,#create p{margin:0}
+#create h1,#create h2,#create h3{font-family:var(--display);line-height:1.1}#create h1{font-size:clamp(23px,6vw,34px)}#create h2{font-size:21px}#create h3{font-size:18px}
+#create small{font-size:13px;color:#a9b8d4}
+#create button{border:1px solid var(--line);background:#0d1326;border-radius:4px;min-height:44px;padding:6px 10px;touch-action:manipulation}
+#create button[aria-pressed=true]{border-color:var(--amber);background:#3a2b18}#create button:disabled{opacity:.4;cursor:default}
+#mkView{flex:1;min-height:0;display:grid;grid-template:minmax(150px,36%) minmax(0,1fr) auto/minmax(0,1fr)}
+#mkView.deck{grid-template-rows:minmax(max(200px,40%),1fr) auto auto}
+#create .scene{position:relative;overflow:hidden}
+#create .scene .cap{position:absolute;left:var(--l);top:calc(10px + var(--t));right:var(--r);text-shadow:0 1px 6px #000,0 0 14px #000;pointer-events:none}
+#create .scene .cap small{color:var(--ink);font-size:14px}#create .gold,#create .scene .cap small.gold{color:var(--amber);font-weight:700}
+/* the figure stands in .slot. On a phone that is the right half, beside the heading */
+#create .slot{position:absolute;inset:0;touch-action:none;cursor:grab}
+@media(max-width:759px){#create .slot{left:46%}#mkView:not(.deck) .cap{right:46%}}
+#create .tools{position:absolute;left:var(--l);bottom:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}#create .tools button,#mkFull .out{background:rgba(13,19,38,.86)}
+#mkFull{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}#mkFull[hidden]{display:none}#mkFull .slot{left:0}
+#mkFull .out{position:absolute;right:var(--r);top:calc(10px + var(--t))}#create #mkFull .cap{right:110px}
+#mkFull footer{display:grid;gap:8px;padding:10px var(--r) calc(10px + var(--b)) var(--l);background:#0a0f1e;border-top:1px solid var(--line)}
+#create .poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+#create .dye{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#create .dye h3{width:100%}
+#create .dye .sw,#create .dye label{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--c)}
+#create .dye .sw[aria-pressed=true],#create .dye label.on{border-color:#fff;outline:3px solid var(--amber);background:var(--c)}
+#create .dye label{position:relative;background:var(--c,conic-gradient(#e33,#ee3,#3c3,#3cc,#33e,#c3c,#e33));cursor:pointer;overflow:hidden}#create .dye input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#create .dye label:focus-within{outline:2px solid var(--cyan)}#create .dye.off{opacity:.4}
+#create .body{overflow:auto;grid-auto-rows:max-content;padding:12px var(--r) 14px var(--l);display:grid;gap:12px;align-content:start;overscroll-behavior:contain;touch-action:pan-y;background:#070a14}
+#create .foot{display:flex;gap:8px;padding:8px var(--r) calc(10px + var(--b)) var(--l);background:#0a0f1e;border-top:1px solid var(--line)}
+#create .foot .go{flex:1;border:2px solid var(--cyan);background:#10344a;min-height:52px;padding:6px 10px}
+#create .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#create .steps button{font-size:14px;padding:4px 1px;border-width:0 0 4px;border-radius:0;background:none}#create .steps .done{border-color:var(--cyan)}#create .steps [aria-current]{border-color:var(--amber);font-weight:700}
+#create .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#create .faces.eight{grid-template-columns:repeat(4,minmax(0,1fr))}
+#create .face{padding:0 2px 6px;overflow:hidden;font-size:14px;line-height:1.15;display:block}
+#create .face span{display:block;height:104px;overflow:hidden;margin:0 -2px 4px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--k) 45%,#0d1326),#0d1326 72%)}
+#create .face img{height:236px;aspect-ratio:2/3;margin-left:50%;transform:translateX(-50%);display:block;max-width:none}#create .face.short img{height:270px;margin-top:-66px}
+#create .stats>*{padding:7px 1px;border-radius:4px;border:1px solid var(--line);background:#0d1326;line-height:1.15}#create .stats [aria-pressed=true]{background:#3a2b18}
+#create .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-start}#create .row>.grow{flex:1}
+#create .lines{display:grid;gap:7px}
+#create .msk{display:grid;grid-template-columns:minmax(0,1fr) 44px 34px 44px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+#create .msk>b{text-align:center;font:700 20px var(--display)}#create .msk button{padding:0;font-size:22px;font-weight:700}#create .msk .t{line-height:1.25}#create .msk strong{font-size:17px;display:block}#create .msk [aria-disabled=true]{opacity:.35}
+#create .scrollx{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#create .scrollx button{flex:none;touch-action:pan-x}
+#create input[type=text]{width:100%;min-height:48px;padding:0 12px;font-size:18px;border-radius:4px;border:1px solid var(--line);background:#060912;-webkit-user-select:text;user-select:text}
+/* the crew on deck, and the free places */
+#create .rank{position:absolute;inset:calc(54px + var(--t)) 6px 0;display:flex;justify-content:center}
+#create .rank>button{flex:1 1 0;max-width:220px;position:relative;border:0;background:none;padding:0;border-radius:0}
+#create .rank .tag{position:absolute;left:2px;right:2px;bottom:4px;height:40px;font-size:14px;line-height:1.15;font-weight:700;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:3px solid var(--k);padding-top:3px;background:rgba(7,10,20,.72)}
+#create .rank .tag small{display:block;color:var(--ink);overflow:hidden;text-overflow:ellipsis}#create .rank [aria-pressed=true] .tag{background:#5a3d14}
+#create .plus{position:absolute;left:50%;top:50%;width:min(60px,80%);aspect-ratio:1;transform:translate(-50%,-60%);border:2px dashed var(--cyan);border-radius:50%;display:grid;place-items:center;font-size:30px;color:var(--cyan)}
+#create .keep{min-height:44px}
+@media(min-width:760px){
+  #mkView{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.1fr)}#mkView .scene{grid-row:1/3}
+  #mkView.deck{grid-template:minmax(50%,1fr) auto auto/minmax(0,1fr)}#mkView.deck .scene{grid-row:auto}#create .body{padding:22px 26px}#create .deck .body,#create .deck .foot{padding-inline:max(5vw,calc(50% - 340px))}}
+@media(max-height:620px) and (max-width:759px){#mkView:not(.deck){grid-template-rows:minmax(120px,30%) minmax(0,1fr) auto}}
+@media(max-height:500px) and (min-width:760px){#mkView.deck{grid-template:minmax(0,1fr) auto/minmax(0,1.2fr) minmax(0,1fr)}#mkView.deck .scene{grid-row:1/3}#create .deck .body,#create .deck .foot{padding-inline:14px}}
 .f2{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;font-size:15px}
-#form input,#form select,#sheet select{min-height:42px;min-width:0;width:100%;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:16px;-webkit-user-select:text;user-select:text}
-#raceInfo{font-size:14px;opacity:.9;line-height:1.35}
-.seg{display:flex;gap:6px}
-.seg button{flex:1 1 0;min-width:0;min-height:42px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:15px;border-bottom:4px solid var(--sw,transparent)}
-.seg button.on{border-color:var(--amber);background:rgba(255,176,58,.22);font-weight:700}
-.seg button small{display:block;font-size:11px;font-weight:500;opacity:.85;line-height:1.1}
+#sheet select{min-height:42px;min-width:0;width:100%;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:16px;-webkit-user-select:text;user-select:text}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center}
 .stats div{padding:6px 2px;border-radius:4px;background:#0e1428;border:1px solid rgba(160,200,255,.2)}
 .stats b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
 .stats small{font-size:12px;opacity:.8}
-.legend{font-size:13px;opacity:.75;line-height:1.35}
-#rollBtn,#editBtn,.mini{min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--amber);background:rgba(255,176,58,.16);font-weight:700;font-size:15px}
-#holoBox{display:grid;gap:8px;font-size:14px;line-height:1.35}
-#holoBox[hidden]{display:none}
-#packBox{display:grid;gap:8px;font-size:14px;line-height:1.35}#packBox[hidden],#genRow[hidden],#lookRow[hidden]{display:none}
-#form .own{display:flex;flex-wrap:wrap;gap:6px}#form .own select{flex:1 1 150px;width:auto}#form .own [hidden]{display:none}
-#packMsg{color:var(--amber);min-height:1.2em}
+.mini{min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--amber);background:rgba(255,176,58,.16);font-weight:700;font-size:15px}
 #story{background:radial-gradient(ellipse at 50% 40%,rgba(7,10,20,.8),rgba(7,10,20,.96))}
 #stPic{display:block;width:min(640px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid rgba(160,200,255,.28);background:#0a0f1e;flex:none}
 #stPic[hidden]{display:none}
@@ -330,31 +367,7 @@ body.touch #fpBtns kbd{display:none}
   <button class="go alt" id="teamBack">Back</button>
 </div>
 <div id="edwrap" hidden><div class="edbar"><b id="edName">Story editor</b><button class="mini" id="edClose">Close editor</button></div><iframe id="edframe" title="Story editor"></iframe></div>
-<div class="screen" id="create" hidden>
-  <h1>New crew</h1>
-  <div id="stage" aria-hidden="true"></div>
-  <div id="tabs"><button id="t0">Kestrel</button><button id="t1">Brakka</button><button id="t2">Sio</button><button id="t3">ECHO</button></div>
-  <div id="form">
-    <div class="f2"><label for="nm">Name</label><input id="nm" maxlength="12" autocomplete="off"></div>
-    <div class="f2"><label for="race">Origin</label><select id="race">
-      <option value="mercurian">Mercurian</option><option value="venusian">Venusian</option><option value="terran">Terran</option><option value="martian">Martian</option><option value="jovian">Jovian</option><option value="saturnian">Saturnian</option><option value="uranian">Uranian</option><option value="neptunian">Neptunian</option><option value="holo">Holo (computer program)</option></select></div>
-    <p id="raceInfo"></p>
-    <div class="f2" id="genRow"><span>Gender</span><div class="seg"><button id="gF">Female</button><button id="gM">Male</button></div></div>
-    <div class="f2" id="lookRow"><span>Look</span><div class="seg"><button id="lk0">1</button><button id="lk1">2</button><button id="lk2">3</button><button id="lk3">4</button></div></div>
-    <div class="f2" id="ownRow"><label for="ownSel">Own model</label><div class="own"><select id="ownSel" hidden></select><button class="mini" id="ownAdd">Upload .glb</button><button class="mini" id="ownDel" hidden>Delete</button><input type="file" id="ownFile" hidden aria-label="Upload a character model"></div></div>
-    <div id="packBox" hidden><span id="packMsg" role="status"></span></div>
-    <div class="stats">
-      <div><b id="s_mig">10</b><small>Might</small></div><div><b id="s_aim">10</b><small>Aim</small></div><div><b id="s_agi">10</b><small>Agility</small></div><div><b id="s_vig">10</b><small>Vigor</small></div><div><b id="s_wit">10</b><small>Wits</small></div>
-    </div>
-    <div class="f2" style="grid-template-columns:1fr auto"><span id="derived"></span><button id="rollBtn">Roll again</button></div>
-    <p class="legend">Might drives sabers, fists and throwing. Aim drives guns. Agility drives movement and turn order. Vigor is health. Wits drives grenades and potions. Skills add to all of these, and grow as the crew levels up.</p>
-    <div id="skBox"><span id="skSum"></span><button class="mini" id="skBtn">Choose skills</button></div>
-    <div id="holoBox" hidden><span>A Holo takes its own turns in battle by running a JavaScript program that you write. Each Holo carries its own program, and it starts with a working one.</span><button id="editBtn">Edit Holo program</button></div>
-  </div>
-  <p style="font-size:15px;opacity:.85">Everyone starts with a blaster pistol, a space suit and one potion.</p>
-  <label class="keep" for="keepTeam"><input type="checkbox" id="keepTeam" checked> Save this crew for later stories</label>
-  <div class="row"><button class="go" id="startBtn">Step off the ship</button><button class="go alt" id="createBack">Back</button></div>
-</div>
+<div id="create" hidden><main id="mkView"></main><div id="mkFull" hidden></div><input type="file" id="ownFile" hidden aria-label="Upload a character model"></div>
 <div class="screen mid" id="term" hidden>
   <h2 id="tmTitle"></h2>
   <div id="tmText"></div>
@@ -432,7 +445,6 @@ body.viewer #hud{display:none}
 </div>
 <style>
 .pc small.pt{color:var(--amber);opacity:1;font-weight:700}
-#skBox{display:grid;gap:8px;font-size:15px;line-height:1.35}
 #stBtns .go small{display:block;font-family:var(--body);font-size:13px;font-weight:500;letter-spacing:0;opacity:.85}
 #stBtns .go:disabled{opacity:.45}
 #skills{background:#0a0e1a;gap:10px;padding-bottom:0}
@@ -463,7 +475,7 @@ body.viewer #hud{display:none}
   <div id="skHead">
     <div id="skTop"><h2 id="skName"></h2><span id="skPts" role="status"></span></div>
     <div id="skTabs"></div>
-    <div id="skStep"><span>Points per tap</span><button data-n="1">1</button><button data-n="5">5</button><button data-n="10">10</button><button class="mini" id="skAuto">Pick for me</button></div>
+    <div id="skStep"><span>Points per tap</span><button data-n="1">1</button><button data-n="5">5</button><button data-n="10">10</button></div>
     <div id="skMsg" role="status"></div>
   </div>
   <div id="skList"></div>
@@ -495,13 +507,12 @@ body.viewer #hud{display:none}
 /* Small phones. This comes after the other styles so that it wins over them. */
 @media (max-width:420px){.card{grid-template-columns:minmax(0,1fr)}.card .row{justify-content:flex-start}}
 @media (max-width:374px){
-#form{padding:10px}#form .f2{grid-template-columns:68px minmax(0,1fr);gap:6px}#form .seg{gap:4px}#form .seg button{padding:0 1px}
 #skStep{flex-wrap:wrap}
 #acts button{min-width:74px;padding:0 8px}
 #vwOpts select{flex-basis:100%}
 body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBtns button{min-height:40px;padding:0 2px;font-size:12.5px}
 }
-@media (max-width:340px){.seg button small{font-size:10px}.sk .hd{grid-template-columns:minmax(0,1fr) 42px 34px 42px;gap:4px}.sk .hd b{font-size:15px}}
+@media (max-width:340px){.sk .hd{grid-template-columns:minmax(0,1fr) 42px 34px 42px;gap:4px}.sk .hd b{font-size:15px}}
 </style>
 <div class="screen mid" id="port" hidden>
   <h2 id="ptName"></h2>
@@ -534,6 +545,7 @@ body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBt
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="data.js"></script>
 <script src="skills.js"></script>
+<script src="outfit.js"></script>
 <script src="stories.js"></script>
 <script src="blockade.js"></script>
 <script>
@@ -596,15 +608,15 @@ const sfx={blam(){noise(.3,.5,1500);tone('sine',170,45,.25,.4);setTimeout(()=>no
 /* ---------- data ---------- */
 const STATS=['mig','aim','agi','vig','wit'],STATN={mig:'Might',aim:'Aim',agi:'Agility',vig:'Vigor',wit:'Wits'};
 const RACES={
-  mercurian:{label:'Mercurian',planet:'Mercury',mod:{agi:2,wit:1,vig:-1},move:1,trait:'Sunrunner: one extra move each turn. Pick a gender and one of four looks.',skin:0xc98a4a,css:'#e0a060'},
-  venusian:{label:'Venusian',planet:'Venus',mod:{vig:2,mig:1,agi:-1},armor:1,trait:'Acid-proof hide: 1 extra armor. Pick a gender and one of four looks.',skin:0x6fbf6a,css:'#c8c890'},
-  terran:{label:'Terran',planet:'Earth',mod:{mig:1,aim:1,agi:1,vig:1,wit:1},trait:'Adaptable: a little better at everything. Pick a gender and one of four looks.',skin:0xe0b090,css:'#e8c4a4'},
-  martian:{label:'Martian',planet:'Mars',mod:{aim:2,agi:1,mig:-1},crit:.1,trait:'Dust-eye: lands critical hits more often. Pick a gender and one of four looks.',skin:0xc8553a,css:'#e0664a'},
-  jovian:{label:'Jovian',planet:'Jupiter',mod:{mig:3,vig:1,agi:-2},melee:2,bulk:1.25,trait:'Heavy-worlder: short, broad and strong. Sabers and fists hit much harder. Pick a gender and one of four looks.',skin:0xc8703a,css:'#e0905a'},
+  mercurian:{label:'Mercurian',planet:'Mercury',mod:{agi:2,wit:1,vig:-1},move:1,trait:'Sunrunner: one extra move each turn.',skin:0xc98a4a,css:'#e0a060'},
+  venusian:{label:'Venusian',planet:'Venus',mod:{vig:2,mig:1,agi:-1},armor:1,trait:'Acid-proof hide: 1 extra armor.',skin:0x6fbf6a,css:'#c8c890'},
+  terran:{label:'Terran',planet:'Earth',mod:{mig:1,aim:1,agi:1,vig:1,wit:1},trait:'Adaptable: a little better at everything, with 15 extra skill points.',skin:0xe0b090,css:'#e8c4a4'},
+  martian:{label:'Martian',planet:'Mars',mod:{aim:2,agi:1,mig:-1},crit:.1,trait:'Dust-eye: lands critical hits more often.',skin:0xc8553a,css:'#e0664a'},
+  jovian:{label:'Jovian',planet:'Jupiter',mod:{mig:3,vig:1,agi:-2},melee:2,bulk:1.25,trait:'Heavy-worlder: short, broad and strong. Sabers and fists hit much harder.',skin:0xc8703a,css:'#e0905a'},
   saturnian:{label:'Saturnian',planet:'Saturn',mod:{wit:2,aim:1,mig:-1},boom:2,heal:5,trait:'Ring-tech: stronger grenades and potions.',skin:0xe8d070,css:'#f0dc80'},
-  uranian:{label:'Uranian',planet:'Uranus',mod:{aim:1,agi:1,wit:1,vig:-1},range:1,trait:'Far-sight: guns reach 1 tile further. Pick a gender and one of four looks.',skin:0x7fd8d8,css:'#8fe8e8'},
-  neptunian:{label:'Neptunian',planet:'Neptune',mod:{vig:2,mig:1,wit:-1},hp:6,trait:'Deep-born: 6 extra health. Pick a gender and one of four looks.',skin:0x4a6fe0,css:'#6a8ff0'},
-  holo:{label:'Holo',planet:'',mod:{wit:3,aim:1,vig:-2},armor:1,init:2,trait:'Hard light: 1 extra armor. Fights by itself, following your program. Pick a gender and one of four looks.',skin:0x4fe0ff,css:'#4fe0ff'}
+  uranian:{label:'Uranian',planet:'Uranus',mod:{aim:1,agi:1,wit:1,vig:-1},range:1,trait:'Far-sight: guns reach 1 tile further.',skin:0x7fd8d8,css:'#8fe8e8'},
+  neptunian:{label:'Neptunian',planet:'Neptune',mod:{vig:2,mig:1,wit:-1},hp:6,trait:'Deep-born: 6 extra health.',skin:0x4a6fe0,css:'#6a8ff0'},
+  holo:{label:'Holo',planet:'',mod:{wit:3,aim:1,vig:-2},armor:1,init:2,trait:'Hard light: 1 extra armor. Fights by itself, following your program.',skin:0x4fe0ff,css:'#4fe0ff'}
 };
 const LOOKS=[{suit:0x3a6fd0,acc:0x4fe0ff,hair:0x2a1a10,css:'#3a6fd0'},{suit:0xb8442a,acc:0xffc04a,hair:0xd8c8a8,css:'#b8442a'},{suit:0x3f8a5a,acc:0xc8ff6a,hair:0x101018,css:'#3f8a5a'},{suit:0x6a4fb0,acc:0xff7ad0,hair:0xc83a2a,css:'#6a4fb0'}];
 // blade: a handle held across the palm. pair: one in each hand, drawn from this weapon model. hits: blows or shots in one attack, each rolled on its own.
@@ -714,7 +726,7 @@ function loadWeapons(){
     await Promise.all(Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)));
     getShip=async k=>{if(SHIP_MODEL[k])return;await one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k);for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
     for(const k in SHIP_FILES)await getShip(k);
-    if(state==='create')draft.forEach((d,i)=>stageHero(i));})());
+    })());
 }
 const bladeGlow=(color,opacity)=>new THREE.MeshBasicMaterial({color,opacity,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
 function weaponMesh(arm,w,acc,grip){
@@ -1481,7 +1493,9 @@ function buildModel(h){
   rest();mixers.push({mixer,g,idle:0,after});
   // how long a throw takes until the grenade leaves the hand, and where the hands are, for what flies out of them
   const throwTime=()=>{const l=find('attack_throw');return nade&&l?Math.min(l[0].duration,1.6)*THROW.at:0;},handAt=left=>{const b=left?lh:hand;return b?b.getWorldPosition(new THREE.Vector3()):null;};
-  return{g,mats,arms:[],pose,demo,pace,throwTime,handAt};
+  // shirt and pants in other colors. dress: the crew screen wants to change them later
+  const outfit=h.shirt||h.pants||h.dress?dressUp(g,h):null;if(outfit)outfit.set(h);
+  return{g,mats,arms:[],pose,demo,pace,throwTime,handAt,outfit};
 }
 async function registerPack(def,srcOf){
   if(def&&def.format==='port-titan-character-pack'&&def.type==='model'){
@@ -1537,7 +1551,6 @@ async function loadPacks(){
   if(packsBusy)return;packsBusy=true;
   for(const id of Object.values(MODEL_PACK).concat('foes'))if(!PACKS[id])try{const r=await fetch('packs/'+id+'/pack.json');if(r.ok)await registerPack(await r.json(),async file=>'packs/'+id+'/'+file);}catch(e){}
   packsBusy=false;
-  if(state==='create'){for(let i=0;i<4;i++)stageHero(i);drawForm();}
 }
 // Shown where a crew member stands while their model downloads, or if it could not be: rings of light in the origin's color.
 function buildLoading(h){
@@ -2188,7 +2201,7 @@ function derive(h){
 function toast(t,sub,ms){const b=$('toast');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s);}b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
 function objective(){if(site)return'Search the site. Return to the ship when ready';const ch=chapterNow(),g=ch&&(ch.goals||[]).find(x=>x.id===run.goal);return g?g.text:'';}
 function drawParty(){
-  const p=$('party');p.textContent='';
+  const p=$('party');p.textContent='';p.style.setProperty('--n',party.length>4?3:4);
   party.forEach((h,i)=>{const b=document.createElement('button');b.className='pc'+(h===cur?' act':'')+(h.hp<=0?' down':'');b.style.setProperty('--k',RACES[h.race].css);
     const n=document.createElement('b');n.textContent=h.name;const s=document.createElement('small');s.textContent=h.hp<=0?'Down':h.hp+' / '+h.max;
     const hb=document.createElement('div');hb.className='hb';const f=document.createElement('i');f.style.transform='scaleX('+clamp(h.hp/h.max,0,1)+')';hb.append(f);b.append(n,s,hb);if(h.pts>0&&(state==='explore'||state==='space')){const q=document.createElement('small');q.className='pt';q.textContent='+'+h.pts+' skill pts';b.append(q);}
@@ -2202,7 +2215,7 @@ async function fade(on){$('fade').classList.toggle('on',on);await wait(.3);}
 let sheetI=0;
 function openSheet(i){
   if((state!=='explore'&&state!=='space')||busy)return;sheetI=i;const h=party[i],T=RACES[h.race];derive(h);
-  $('shName').textContent=h.name;$('shLine').textContent=T.label+' · '+(h.gender==='f'?'Female':'Male')+' · '+h.hp+' / '+h.max+' health';
+  $('shName').textContent=h.name;$('shLine').textContent=(h.cap?'Captain · ':'')+T.label+' · '+(h.gender==='f'?'Female':'Male')+' · '+h.hp+' / '+h.max+' health';
   for(const s of STATS)$('h_'+s).textContent=h.st[s];
   const fill=(sel,cur,table,empty)=>{sel.textContent='';if(empty){const o=document.createElement('option');o.value='';o.textContent='Empty';sel.append(o);}
     const ids=[...new Set([cur,...stash.filter(id=>table[id])].filter(Boolean))];for(const id of ids){const o=document.createElement('option');o.value=id;o.textContent=table[id].name+' ('+table[id].note+(table===ARMORS&&id!==cur&&!canWear(h,id)?wearNote(id):'')+')';if(table===ARMORS&&id!==cur&&!canWear(h,id))o.disabled=true;sel.append(o);}sel.value=cur||'';};
@@ -2216,22 +2229,22 @@ function swapGear(id){const h=party[sheetI];if(h.gear===id||!canWear(h,id))retur
 $('shW').onchange=e=>setWeapon(0,e.target.value);$('shW2').onchange=e=>setWeapon(1,e.target.value);$('shA').onchange=e=>swapGear(e.target.value);
 $('shCode').onclick=()=>openCoder(party[sheetI]);
 $('shClose').onclick=()=>{$('sheet').hidden=true;};
-$('shSk').onclick=()=>openSkills(party[sheetI],true);
+$('shSk').onclick=()=>openSkills(party[sheetI]);
 $('shPot').onclick=()=>{const h=party[sheetI];if(potions<1||h.hp>=h.max)return;potions--;h.hp=Math.min(h.max,h.hp+h.pot+extra(h,'heal',lr(h)));sfx.heal();drawParty();openSheet(sheetI);};
-/* ---------- the skills screen, used in crew creation and from the crew sheet ---------- */
-let skU=null,skFloor={},skLive=false,skGroup='combat',skBy=5;
-// live: a crew member in play. Points spent earlier stay spent; the ones added on this visit can still be moved until Done.
-function openSkills(h,live){
-  skU=h;skLive=live;skFloor=Object.assign({},live?h.sk:PTS.giftsOf(h.race));if(!SK.groups.some(g=>g.id===skGroup))skGroup='combat';$('skMsg').textContent=live?'':'New crew can take a skill to '+PTS.RULES.cap+'. '+RACES[h.race].label+' skills gain '+PTS.GAIN+' for every point.';
-  $('skName').textContent=(h.name||'Crew')+"'s skills";$('skAuto').hidden=live;$('skills').hidden=false;drawSkills();$('skills').scrollTop=0;
+/* ---------- the skills screen, opened from the crew sheet. New crew choose theirs in crew creation ---------- */
+let skU=null,skFloor={},skGroup='combat',skBy=5;
+// Points spent earlier stay spent; the ones added on this visit can still be moved until Done.
+function openSkills(h){
+  skU=h;skFloor=Object.assign({},h.sk);if(!SK.groups.some(g=>g.id===skGroup))skGroup='combat';$('skMsg').textContent='';
+  $('skName').textContent=(h.name||'Crew')+"'s skills";$('skills').hidden=false;drawSkills();$('skills').scrollTop=0;
 }
 function setSkill(k,up){
-  const cap=capNow(skLive?plevel:1),r=up?PTS.raise(SK,skU,k,skBy,cap):PTS.lower(SK,skU,k,skBy,skFloor);if(r.why){$('skMsg').textContent=r.why;return;}
-  $('skMsg').textContent='';const was=skU.max;skU.sk=Object.assign({},skU.sk,{[k.id]:r.to});skU.pts+=up?-r.pts:r.back;if(skLive){const hp=skU.hp;derive(skU);skU.hp=clamp(hp+skU.max-was,1,skU.max);}
+  const cap=capNow(plevel),r=up?PTS.raise(SK,skU,k,skBy,cap):PTS.lower(SK,skU,k,skBy,skFloor);if(r.why){$('skMsg').textContent=r.why;return;}
+  $('skMsg').textContent='';const was=skU.max;skU.sk=Object.assign({},skU.sk,{[k.id]:r.to});skU.pts+=up?-r.pts:r.back;const hp=skU.hp;derive(skU);skU.hp=clamp(hp+skU.max-was,1,skU.max);
   if(up&&r.to>=PTS.MAX&&k.perk)$('skMsg').textContent='Mastered: '+PTS.PERKS[k.perk];drawSkills(k.id+(up?'+':'-'));
 }
 function drawSkills(focusOn){
-  const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;},h=skU,cap=capNow(skLive?plevel:1),gifts=PTS.giftsOf(h.race);
+  const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;},h=skU,cap=capNow(plevel),gifts=PTS.giftsOf(h.race);
   $('skPts').textContent=h.pts+(h.pts===1?' point':' points')+' left';
   const tabs=$('skTabs');tabs.textContent='';for(const g of SK.groups){const b=mk('button',g.id===skGroup?'on':'',g.name);b.onclick=()=>{skGroup=g.id;$('skMsg').textContent='';drawSkills();$('skills').scrollTop=0;};tabs.append(b);}
   for(const b of $('skStep').querySelectorAll('[data-n]'))b.classList.toggle('on',+b.dataset.n===skBy);
@@ -2239,7 +2252,7 @@ function drawSkills(focusOn){
   if(g.story)box.append(mk('p','about','This story adds this tree. '+(g.blurb||'')));
   const put=(k,kid)=>{
     if(done.has(k.id))return;done.add(k.id);const v=PTS.val(h,k.id),miss=PTS.missing(h,k),c=mk('div','sk'+(kid?' kid':'')),hd=mk('div','hd'),nm=mk('span');
-    nm.append(mk('b','',k.name),mk('small','',PTS.titleOf(v)+' · '+k.stat+(gifts[k.id]?' · '+RACES[h.race].label+' gift':'')));
+    nm.append(mk('b','',k.name),mk('small','',PTS.titleOf(v)+' · '+k.stat+(gifts[k.id]?' · '+RACES[h.race].label+' gift':'')+(h.cap&&k.id==='leadership'?' · captain +'+PTS.LEAD:'')));
     const btn=(t,up)=>{const b=mk('button','',t),r=up?PTS.raise(SK,h,k,skBy,cap):PTS.lower(SK,h,k,skBy,skFloor);b.setAttribute('aria-label',(up?'Raise ':'Lower ')+k.name);b.dataset.k=k.id+(up?'+':'-');if(r.why)b.setAttribute('aria-disabled','true');b.onclick=()=>setSkill(k,up);return b;};
     hd.append(nm,btn('\u2212',false),mk('span','n',v),btn('+',true));const hb=mk('div','hb'),f=mk('i');f.style.transform='scaleX('+v/PTS.MAX+')';hb.append(f);c.append(hd,hb,mk('p','',k.effect));
     if(k.needs.length)c.append(mk('p',miss.length?'need':'top',(miss.length?'Needs ':'Opened by ')+PTS.needText(SK,k.needs)));
@@ -2249,8 +2262,7 @@ function drawSkills(focusOn){
   if(focusOn){const b=[...box.querySelectorAll('button')].find(x=>x.dataset.k===focusOn);if(b)b.focus({preventScroll:true});}
 }
 for(const b of $('skStep').querySelectorAll('[data-n]'))b.onclick=()=>{skBy=+b.dataset.n;drawSkills();};
-$('skAuto').onclick=()=>{Object.assign(skU,PTS.fresh(skU.race,1));PTS.autoPick(SK,skU,PTS.RULES.cap);$('skMsg').textContent='Picked a good start for a '+RACES[skU.race].label+'. Change anything you like.';drawSkills();};
-$('skDone').onclick=()=>{$('skills').hidden=true;if(skLive){drawParty();openSheet(party.indexOf(skU));autosave();}else drawForm();};
+$('skDone').onclick=()=>{$('skills').hidden=true;drawParty();openSheet(party.indexOf(skU));autosave();};
 let autoPlay=false,autoChoice=0;
 // A story's own pictures (story.pictures), shown above the text of a "say" or "choice" step. One that is not in this browser is left out.
 const PICS=new Map();
@@ -2817,21 +2829,21 @@ function worldArena(ek,n,extra=0,skip=new Set()){
   const P=tiles(px,pz),E=ex===px&&ez===pz?[]:tiles(ex,ez),inE=new Set(E);
   const flood=skip=>{const seen=new Set(P.filter(a=>open.has(a))),q=[...seen];for(let h=0;h<q.length;h++){const x=q[h]%GS,z=q[h]/GS|0;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],a=ak(nx,nz);if(inGrid(nx,nz)&&open.has(a)&&!seen.has(a)&&!(skip&&skip.has(a))){seen.add(a);q.push(a);}}}return q;};
   let reach=flood();
-  for(let guard=0;reach.length<n+6+extra&&guard<64;guard++){let pick=-1;for(const a of reach){const x=a%GS,z=a/GS|0;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],b=ak(nx,nz);if(inGrid(nx,nz)&&blocked.has(b)){pick=b;break;}}if(pick>=0)break;}if(pick<0)break;blocked.delete(pick);open.add(pick);reach=flood();}
+  for(let guard=0;reach.length<n+Math.max(6,party.length+2)+extra&&guard<64;guard++){let pick=-1;for(const a of reach){const x=a%GS,z=a/GS|0;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],b=ak(nx,nz);if(inGrid(nx,nz)&&blocked.has(b)){pick=b;break;}}if(pick>=0)break;}if(pick<0)break;blocked.delete(pick);open.add(pick);reach=flood();}
   const cen=arr=>{let x=0,z=0;for(const a of arr){x+=a%GS;z+=a/GS|0;}return[x/arr.length,z/arr.length];},pc=cen(P),ec=E.length?cen(E):[pc[0],pc[1]-SC-1],dist=(a,c)=>Math.hypot(a%GS-c[0],(a/GS|0)-c[1]);
   const src=E.filter(a=>open.has(a)),dE=new Map(src.map(a=>[a,0])),q=src.slice();
   for(let h=0;h<q.length;h++){const x=q[h]%GS,z=q[h]/GS|0;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],a=ak(nx,nz);if(inGrid(nx,nz)&&open.has(a)&&!dE.has(a)){dE.set(a,dE.get(q[h])+1);q.push(a);}}}
-  const gap=a=>dE.has(a)?dE.get(a):Math.round(dist(a,ec)),mine=new Set(flood(inE)),cand=reach.filter(a=>mine.has(a));let heroT=[];
+  const gap=a=>dE.has(a)?dE.get(a):Math.round(dist(a,ec)),mine=new Set(flood(inE)),cand=reach.filter(a=>mine.has(a)),crew=party.length;let heroT=[];
   const dP=new Map(P.filter(a=>mine.has(a)).map(a=>[a,0])),qp=[...dP.keys()];
   for(let h=0;h<qp.length;h++){const x=qp[h]%GS,z=qp[h]/GS|0;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],a=ak(nx,nz);if(inGrid(nx,nz)&&mine.has(a)&&!dP.has(a)){dP.set(a,dP.get(qp[h])+1);qp.push(a);}}}
   const near=a=>dP.has(a)?dP.get(a):99;
-  for(let need=3;need>=1&&heroT.length<4;need--)heroT=cand.filter(a=>gap(a)>=need).sort((a,b)=>near(a)-near(b)||dist(a,pc)-dist(b,pc)).slice(0,4);
+  for(let need=3;need>=1&&heroT.length<crew;need--)heroT=cand.filter(a=>gap(a)>=need).sort((a,b)=>near(a)-near(b)||dist(a,pc)-dist(b,pc)).slice(0,crew);
   heroT.sort((a,b)=>gap(a)-gap(b));
   const taken=new Set(heroT),hc=heroT.length?cen(heroT):pc;let rest=[];for(const thr of[3,2.2,1.2]){rest=reach.filter(a=>!mine.has(a)&&dist(a,hc)>thr);if(rest.length>=n)break;}
   if(rest.length<n)for(const thr of[2.2,1.2,0]){rest=reach.filter(a=>!taken.has(a)&&dist(a,hc)>thr);if(rest.length>=n)break;}
   const far=rest.filter(a=>inE.has(a)||dist(a,hc)>=Math.hypot(ec[0]-hc[0],ec[1]-hc[1])-.6);
   const foeT=(far.length>=n?far:rest).sort((a,b)=>(inE.has(b)-inE.has(a))||dist(a,ec)-dist(b,ec)).slice(0,n);
-  if(heroT.length<4||foeT.length<n)return null;
+  if(heroT.length<crew||foeT.length<n)return null;
   return{blocked,heroes:heroT.map(a=>[a%GS,a/GS|0]),foes:foeT.map(a=>[a%GS,a/GS|0])};
 }
 /* Story characters who fight beside the crew (allies in stories.js). They take their own turns, as enemies do, and are built anew for each battle,
@@ -2863,7 +2875,7 @@ async function battle(group,title,ek,fists,allies){
     ws.forEach(([a],i)=>{dm.position.set(wx(a%GS),.55,wx(a/GS|0));dm.scale.set(2,1.1,2);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});arena.add(im);obsMeshes.push(im);
     for(const[a,what]of lay.blocked){obs.add(a);if(what!=='wall')obsMeshes.push(add(arena,G.box,steelM,wx(a%GS),.45,wx(a/GS|0),1.5,.9,1.5));}}
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
-  const cols=[GS/2-1,GS/2,GS/2-2,GS/2+1],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>(WEAPONS[party[a].weapon].rng>1)-(WEAPONS[party[b].weapon].rng>1)).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
+  const cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>(WEAPONS[party[a].weapon].rng>1)-(WEAPONS[party[b].weapon].rng>1)).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
   party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,sprite:b.sprite,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
   const s=1+.2*(depth-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
   group.forEach(kind=>{const F=FOES[kind],b=buildFoe(kind),[x,z]=free.pop(),hp=Math.round(F.hp*s);
@@ -3391,7 +3403,7 @@ function fpProp(A,p,fd,pn,pole){
 // The triangles of a skinned mesh that belong to the bones in keep.
 const fpCuts=new WeakMap();
 function fpCut(o,keep,key){
-  const src=o.geometry,had=fpCuts.get(src)||fpCuts.set(src,{}).get(src);if(had[key])return had[key];
+  const src=o.geometry,had=fpCuts.get(src)||fpCuts.set(src,{}).get(src);if(had[key]){if(src.attributes.outfit)had[key].setAttribute('outfit',src.attributes.outfit);return had[key];}
   const I=src.attributes.skinIndex,W=src.attributes.skinWeight,n=I.count,on=new Uint8Array(n),use=o.skeleton.bones.map(b=>keep.has(b)),get=['getX','getY','getZ','getW'];
   for(let i=0;i<n;i++){let a=0,all=0;for(const f of get){const w=W[f](i);all+=w;if(use[I[f](i)])a+=w;}on[i]=a>all*.6?1:0;}
   const ix=src.index,m=ix?ix.count:n,list=[];for(let i=0;i<m;i+=3){const a=ix?ix.getX(i):i,b=ix?ix.getX(i+1):i+1,c=ix?ix.getX(i+2):i+2;if(on[a]&&on[b]&&on[c])list.push(a,b,c);}
@@ -3783,74 +3795,210 @@ addEventListener('keyup',e=>{if(fp)fp.keys.delete(e.code);});
 
 /* ---------- crew creation ---------- */
 const stage=new THREE.Scene();addSky(stage);stage.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));{const l=new THREE.DirectionalLight(0xfff0d8,.8);l.position.set(3,6,8);stage.add(l);}
-// A light in front of the crew, on only while choosing them. It fades out before it reaches the ship.
+// A light in front of the crew, on only while they stand on deck. It fades out before it reaches the ship.
 const crewL=new THREE.PointLight(0xfff4e6,0,10,1.2);crewL.position.set(0,2.4,5);stage.add(crewL);
 // The rigged models' textures come out much darker than the built-in figures. Lift their shadows and midtones here and in battle; whites stay as they are.
 const CREW_LIFT=2,HOLO_LIFT=1.35,MECH_LIFT=1.3; // bright paint on the mechs washes out at the crew's lift
-function brighten(g,race){const lift=race==='holo'?HOLO_LIFT:race==='mech'?MECH_LIFT:CREW_LIFT;g.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(!m.isMeshStandardMaterial||m.userData.lift)continue;m.userData.lift=true;
+const liftOf=race=>race==='holo'?HOLO_LIFT:race==='mech'?MECH_LIFT:CREW_LIFT;
+function brighten(g,race){const lift=liftOf(race);g.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(!m.isMeshStandardMaterial||m.userData.lift)continue;m.userData.lift=true;
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'lift';
   m.onBeforeCompile=s=>{base(s);s.uniforms.crewLift={value:1/lift};s.fragmentShader='uniform float crewLift;\n'+s.fragmentShader.replace('#include <encodings_fragment>','#include <encodings_fragment>\ngl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(crewLift));');};m.needsUpdate=true;}});}
+// The shirt and pants colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
+const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.race==='martian'&&h.look===1?'bib':''});
 {const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,32),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;stage.add(f);const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
-const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=true;sRing.scale.setScalar(.75);stage.add(sRing);
+const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=false;stage.add(sRing);
+let poseCur=null;
 const roll=()=>{const o={};for(const s of STATS){const d=[ri(1,6),ri(1,6),ri(1,6),ri(1,6)].sort((a,b)=>a-b);o[s]=d[1]+d[2]+d[3];}return o;};
-let draft=[],sel=0,stageG=[];
-function newDraft(){draft=[{name:'Kestrel',race:'terran',gender:'f',look:0},{name:'Brakka',race:'jovian',gender:'m',look:1},{name:'Sio',race:'saturnian',gender:'f',look:2},{name:'ECHO',race:'holo',gender:'m',look:3}];draft.forEach(d=>{d.base=roll();Object.assign(d,PTS.fresh(d.race,1));});}
-const stageP=[];let stageShown=[null,''],poseCur=null;
-// The line under the looks: what the chosen crew member's model is doing.
-let ownMsg='';
-function modelNote(){
-  const d=draft[sel];if(ownMsg)return ownMsg;const lost=d.custom&&PACKS.own.chars[d.custom];if(lost&&lost.missing&&lost.failed)return lost.failed;
-  if(!rigged(d))return'';ensurePack(d);const c=packPick(d);if(c&&c.own&&c.gltf)return c.note||'';
-  if(!c)return packsBusy?'Loading the model…':'The model could not be loaded. Check your connection and tap the look to try again.';
-  return c.gltf?'':charLoads[d.pack+'/'+c.id]?'Loading the model…':c.failed?'The model could not be loaded. Check your connection and tap the look to try again.':'';
+const CREW_NAMES={mercurian:['Solenne','Cass','Ember','Tarn','Ilex','Sorrel'],venusian:['Verda','Moss','Oriel','Thorne','Sable','Fen'],terran:['Kestrel','Rowan','Juno','Marlowe','Quill','Wells'],martian:['Rusk','Ochre','Vesta','Dara','Flint','Sienna'],jovian:['Brakka','Gorm','Hilda','Oskar','Tung','Magda'],saturnian:['Sio','Halo','Cassin','Mimas','Rhea','Janus'],uranian:['Ariel','Puck','Oberon','Mira','Titania','Belin'],neptunian:['Triton','Naia','Thal','Coral','Maren','Nereus'],holo:['ECHO','VECTOR','PIXEL','LUMEN','CIPHER','GLYPH']};
+// A new crew member as the crew screen holds them: base is the five rolls before the origin's bonuses.
+const newMember=o=>Object.assign({base:roll()},o,PTS.fresh(o.race,1));
+// The crew for trying out a floor from the editor.
+const testCrew=()=>[{name:'Kestrel',race:'terran',gender:'f',look:0,cap:true},{name:'Brakka',race:'jovian',gender:'m',look:1},{name:'Sio',race:'saturnian',gender:'f',look:2},{name:'ECHO',race:'holo',gender:'m',look:3}].map(newMember);
+// What a member of a new crew takes into the story.
+const crewOf=list=>list.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,cap:d.cap,shirt:d.shirt,pants:d.pants,st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined};});
+/* A new crew starts with its captain. Each person is made in five steps, and then the crew stands on deck, where more can join up to the story's limit
+   (PT_STORIES.crewMax). The page is drawn again from C after every tap (draw()), and ACT holds what each button does (data-a, with data-v). */
+const CREATE=(()=>{
+const STEPS=['Origin','Look','Stats','Skills','Name'],STATD={mig:'blades and fists',aim:'guns',agi:'moves and turn order',vig:'health',wit:'grenades and potions'};
+const DYES=[['#e8e8ea','White'],['#24262c','Black'],['#7d8590','Gray'],['#b3262a','Red'],['#dd7a24','Orange'],['#e0c040','Yellow'],['#2f8a48','Green'],['#1f9aa0','Teal'],['#2d5fc4','Blue'],['#6b3fa8','Purple'],['#c98a5a','Tan'],['#6a4228','Brown']];
+// name, action, weapon in hand, and whether it is played over and over
+const POSES=[['Stand','wait',''],['Walk','walk',''],['Run','run',''],['Aim','ready_gun','pistol'],['Shoot','attack_shoot','pistol',1],['Rifle','ready_gun','rifle'],['Sword','ready_swing','sword'],['Strike','attack_swing','sword',1],['Punch','attack_punch','',1],['Kick','attack_kick','',1],['Throw','attack_throw','pistol',1],['Take a hit','hit','',1],['Fall','down',''],['Celebrate','celebrate','']];
+// d is the person being made, at their place in the crew or -1 for a new one. seen is the furthest step reached.
+const C={view:'make',crew:[],d:null,at:-1,step:0,seen:0,swap:'',sel:0};
+let group='combat',note='',ownNote='',sure='',pose=POSES[0],full=false,held=false,dyes=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),max=()=>PT_STORIES.crewMax(pending),isCap=()=>C.at<0?!C.crew.length:C.at===0,cap=()=>PTS.RULES.cap;
+const newName=race=>{const used=C.crew.map(c=>c.name).concat(C.d?C.d.name:[]),l=CREW_NAMES[race].filter(n=>!used.includes(n));return pick1(l.length?l:CREW_NAMES[race]);};
+// Opens the steps, empty for a new person or filled in for the one at this place.
+function start(at){
+  C.view='make';C.at=at;C.swap=note=ownNote=sure='';full=false;pose=POSES[0];VIEW.reset();
+  if(at>=0){C.d=JSON.parse(JSON.stringify(C.crew[at]));C.step=C.seen=4;return;}
+  C.step=C.seen=0;C.d=null;const race='terran';C.d=newMember({name:newName(race),race,gender:pick1(['f','m']),look:ri(0,3),cap:isCap()});
 }
-function stageHero(i,retry){
-  const d=draft[i];ensurePack(d);const c=packPick(d),ld=needChar(d,retry);if(retry&&!c&&MODEL_PACK[d.race])loadPacks();
-  if(ld)ld.then(ok=>{if(state!=='create'||draft[i]!==d||!(packPick(d)===c||c.missing))return;if(ok)stageHero(i);drawForm();});
-  if(stageG[i])stage.remove(stageG[i]);const b=buildHero(Object.assign({weapon:'pistol'},d));b.g.position.set((i-1.5)*1.5,0,0);brighten(b.g,d.race);stage.add(b.g);stageG[i]=b.g;stageP[i]=b.pose||null;
+/* the parts of a page */
+const B=(a,v,html,o={})=>'<button data-a="'+a+'" data-v="'+esc(v)+'"'+(o.c?' class="'+o.c+'"':'')+(o.on!=null?' aria-pressed="'+!!o.on+'"':'')+(o.off?' disabled':'')+(o.x||'')+'>'+html+'</button>';
+const foot=(...b)=>'<div class="foot">'+b.join('')+'</div>';
+const face=(a,v,h,label,on)=>B(a,v,'<span style="--k:'+RACES[h.race].css+'"><img alt="" loading="lazy" src="packs/people/'+h.race+'-'+h.gender+h.look+'.webp"></span>'+label,{c:'face'+(h.race==='jovian'?' short':''),on});
+const stats=h=>finalStats(h.base,h.race),vital=h=>{const st=stats(h);return'Health '+(baseMax(st,h.race)+tot(h,'hp'))+', moves '+(baseMove(st,h.race)+tot(h,'move'));};
+const summary=h=>{const st=stats(h),l=SK.list.filter(k=>PTS.val(h,k.id)>0).sort((a,b)=>PTS.val(h,b.id)-PTS.val(h,a.id));
+  return'<div class="stats">'+STATS.map(s=>'<div><b>'+st[s]+'</b><small>'+STATN[s]+'</small></div>').join('')+'</div><p>'+vital(h)+'</p><p><small>'+l.map(k=>esc(k.name)+' '+PTS.val(h,k.id)).join(', ')+(h.pts?'. '+h.pts+' points left':'')+'</small></p>';};
+const holo=h=>h.race==='holo'?'<div class="lines"><p>A Holo takes its own turns in battle by running a JavaScript program that you write. Each Holo carries its own, and it starts with a working one.</p><div class="row">'+B('code','','Edit Holo program')+'</div></div>':'';
+/* the five steps */
+function origin(h){
+  const T=RACES[h.race],mods=STATS.filter(s=>T.mod[s]).map(s=>(T.mod[s]>0?'+':'−')+Math.abs(T.mod[s])+' '+STATN[s]).join(', '),gifts=Object.entries(PTS.giftsOf(h.race)).map(([k,v])=>SK.by.get(k).name+' '+v).join(', ');
+  return'<p>'+(T.planet?'From '+T.planet+'. ':'Not from any planet. ')+T.trait+'</p><p>'+mods+'<br><small>Starts with '+gifts+'</small></p><div class="faces">'+Object.keys(RACES).map(r=>face('race',r,{race:r,gender:h.gender,look:h.look},RACES[r].label,h.race===r)).join('')+'</div>';
 }
-function drawForm(){
-  const d=draft[sel],T=RACES[d.race],st=finalStats(d.base,d.race),mars=!!MODEL_PACK[d.race];ensurePack(d);stageP.forEach(p=>p&&p('stand'));
-  const note=modelNote(),mine=ownModel(d);$('packBox').hidden=!mars&&!note;$('packMsg').textContent=note;$('genRow').hidden=$('lookRow').hidden=false;
-  const os=$('ownSel');os.textContent='';for(const m of[{id:'',name:'None, use the look above'}].concat(OWN.list)){const o=document.createElement('option');o.value=m.id;o.textContent=m.name;os.append(o);}
-  os.value=mine?d.custom:'';os.hidden=!OWN.list.length;$('ownDel').hidden=!mine;if($('ownDel').dataset.sure!==d.custom){$('ownDel').textContent='Delete';delete $('ownDel').dataset.sure;}
-  for(let i=0;i<4;i++){const b=$('t'+i);b.textContent=draft[i].name||'Crew '+(i+1);b.classList.toggle('on',i===sel);b.style.setProperty('--k',RACES[draft[i].race].css);}
-  if(document.activeElement!==$('nm'))$('nm').value=d.name;$('race').value=d.race;
-  const mods=STATS.filter(s=>T.mod[s]).map(s=>(T.mod[s]>0?'+':'−')+Math.abs(T.mod[s])+' '+STATN[s]).join(', ');
-  $('raceInfo').textContent=(T.planet?'From '+T.planet+'. ':'Not from any planet. ')+mods+'. '+T.trait;
-  $('gF').classList.toggle('on',d.gender==='f');$('gM').classList.toggle('on',d.gender==='m');
-  for(let i=0;i<4;i++){const b=$('lk'+i);b.classList.toggle('on',!mine&&d.look===i);b.style.setProperty('--sw',LOOKS[i].css);b.textContent=String(i+1);if(mars){const n=document.createElement('small');n.textContent=LOOK_NAMES[i];b.append(n);}b.setAttribute('aria-label','Look '+(i+1)+(mars?', '+LOOK_NAMES[i].toLowerCase():''));}
-  for(const s of STATS)$('s_'+s).textContent=st[s];
-  $('derived').textContent='Health '+(baseMax(st,d.race)+tot(d,'hp'))+' · moves '+(baseMove(st,d.race)+tot(d,'move'));
-  $('skSum').textContent=SK.list.filter(k=>PTS.val(d,k.id)>0).sort((a,b)=>PTS.val(d,b.id)-PTS.val(d,a.id)).map(k=>k.name+' '+PTS.val(d,k.id)).join(', ');
-  $('skBtn').textContent=d.pts>0?'Choose skills ('+d.pts+' points left)':'Change skills';
-  $('holoBox').hidden=d.race!=='holo';sRing.position.set((sel-1.5)*1.5,.04,0);
+function dye(h,k,n){
+  const c=h[k]||'',own=c&&!DYES.some(x=>x[0]===c),off=dyes===false;
+  return'<div class="dye'+(off?' off':'')+'"><h3>'+n+'</h3>'+B('dye',k+'|','Original',{on:!c,off})+DYES.map(([v,l])=>B('dye',k+'|'+v,'',{c:'sw',on:c===v,off,x:' style="--c:'+v+'" aria-label="'+n+', '+l.toLowerCase()+'"'})).join('')+
+    '<label'+(own?' class="on" style="--c:'+c+'"':'')+' title="Any color"><input type="color" data-dye="'+k+'" aria-label="'+n+', any color" value="'+(c||'#4488cc')+'"'+(off?' disabled':'')+'></label></div>';
 }
-function fitStage(){
-  const w=innerWidth,h=innerHeight,r=$('stage').getBoundingClientRect(),sh=Math.max(80,r.height);
-  sCam.clearViewOffset();sCam.aspect=w/sh;sCam.updateProjectionMatrix();
-  for(let D=3;D<40;D+=.25){sCam.position.set(0,1.5,D);sCam.lookAt(0,1.1,0);sCam.updateMatrixWorld();let ok=true;for(const c of[[-3,0,0],[3,0,0],[-3,2.3,0],[3,2.3,0]]){v3.set(c[0],c[1],c[2]).project(sCam);if(Math.abs(v3.x)>.96||Math.abs(v3.y)>.94)ok=false;}if(ok)break;}
-  sCam.setViewOffset(w,sh,0,-r.top,w,h);
+function look(h){
+  return'<div class="faces eight">'+['f','m'].map(g=>LOOK_NAMES.map((n,i)=>face('look',g+i,{race:h.race,gender:g,look:i},n+'<br><small>'+(g==='f'?'Female':'Male')+'</small>',!h.custom&&h.gender===g&&h.look===i)).join('')).join('')+'</div>'+
+    dye(h,'shirt','Shirt')+dye(h,'pants','Pants')+(dyes===false?'<p><small>The shirt and pants of this model can\'t be told apart, so it keeps its own colors.</small></p>':'')+
+    '<div class="lines"><h3>Your own model</h3>'+(OWN.list.length?'<div class="row">'+OWN.list.map(m=>B('own',m.id,esc(m.name),{on:h.custom===m.id})).join('')+'</div>':'')+
+    '<div class="row">'+B('upload','','Upload .glb')+(h.custom?B('ownOff','','Use a game look')+B('ownDel','',sure?'Really delete?':'Delete'):'')+'</div><p role="status"><small>'+esc(ownNote||'It keeps the stats of the origin you picked. A model with a standard human skeleton can use every pose.')+'</small></p></div>';
 }
-function showCreate(){state='create';useTrees(pending);draft.forEach(d=>Object.assign(d,PTS.clean(SK,d.race,d.sk,d.pts)));ownMsg='';OWN.open().then(()=>{if(state==='create')drawForm();});show('create');$('create').scrollTop=0;sRing.visible=true;for(let i=0;i<4;i++)stageHero(i,true);drawForm();fitStage();}
-for(let i=0;i<4;i++){$('t'+i).onclick=()=>{sel=i;ownMsg='';drawForm();};$('lk'+i).onclick=()=>{draft[sel].look=i;useOwn(draft[sel],'');stageHero(sel,true);drawForm();};}
-$('nm').oninput=e=>{draft[sel].name=e.target.value.slice(0,12);$('t'+sel).textContent=draft[sel].name||'Crew '+(sel+1);};
-$('race').onchange=e=>{draft[sel].race=e.target.value;Object.assign(draft[sel],PTS.fresh(draft[sel].race,1));stageHero(sel,true);drawForm();};
-$('gF').onclick=()=>{draft[sel].gender='f';stageHero(sel,true);drawForm();};$('gM').onclick=()=>{draft[sel].gender='m';stageHero(sel,true);drawForm();};
-// Give a crew member one of the uploaded models, or none ('').
-function useOwn(d,id){ownMsg='';if(id)d.custom=id;else delete d.custom;delete d.pack;delete d.char;}
-$('ownSel').onchange=e=>{useOwn(draft[sel],e.target.value);stageHero(sel,true);drawForm();};
-$('ownAdd').onclick=()=>$('ownFile').click();
+function rolls(h){
+  const st=stats(h);return'<p>You rolled these numbers. Tap two stats to swap them.</p><div class="stats">'+STATS.map(k=>B('swap',k,'<b>'+st[k]+'</b><small>'+STATN[k]+'</small>',{on:C.swap===k})).join('')+'</div><div class="row"><span class="grow">'+vital(h)+'</span>'+B('roll','','Roll again')+
+    '</div><p><small>'+STATS.map(k=>STATN[k]+': '+STATD[k]).join('. ')+'. '+RACES[h.race].label+' bonuses are included.</small></p>';
+}
+function skills(h){
+  if(!SK.groups.some(g=>g.id===group))group='combat';const g=SK.groups.find(x=>x.id===group),floor=PTS.giftsOf(h.race);
+  return'<div class="row"><b class="grow gold">'+h.pts+' skill points left</b>'+B('auto','','Pick for me')+'</div><div class="scrollx" id="mkGroups">'+SK.groups.map(x=>B('group',x.id,esc(x.name),{on:group===x.id})).join('')+'</div>'+(note?'<p role="status" class="gold">'+esc(note)+'</p>':'')+(g.story?'<p>This story adds this tree. '+esc(g.blurb||'')+'</p>':'')+'<div>'+
+    SK.list.filter(k=>k.group===group).map(k=>{const up=PTS.raise(SK,h,k,5,cap()),dn=PTS.lower(SK,h,k,5,floor),miss=PTS.missing(h,k),name=esc(k.name);
+      return'<div class="msk"><div class="t"><strong>'+name+(h.cap&&k.id==='leadership'?' <small class="gold">captain +'+PTS.LEAD+'</small>':'')+'</strong><small>'+esc(miss.length?'Needs '+PTS.needText(SK,miss):k.effect)+'</small></div>'+B('dn',k.id,'−',{x:' aria-label="Lower '+name+'"'+(dn.why?' aria-disabled="true"':'')})+'<b>'+PTS.val(h,k.id)+'</b>'+B('up',k.id,'+',{x:' aria-label="Raise '+name+'"'+(up.why?' aria-disabled="true"':'')})+'</div>';}).join('')+'</div>';
+}
+const named=h=>'<div class="row"><input type="text" class="grow" id="mkName" aria-label="Name" maxlength="12" autocomplete="off" value="'+esc(h.name)+'">'+B('dice','','Another name')+'</div>'+summary(h)+holo(h);
+const PAGES=[origin,look,rolls,skills,named];
+function makePage(){
+  const h=C.d,s=C.step,title=C.at>=0?'Change '+esc(C.crew[C.at].name):isCap()?'Create your captain':'Add crew member '+(C.crew.length+1)+' of '+max();
+  return'<section class="scene"><div class="slot" aria-hidden="true"></div><div class="cap"><h1>'+title+'</h1>'+(h.cap?'<small class="gold">The captain gets +'+PTS.LEAD+' Leadership</small>':'')+'</div><div class="tools">'+(C.crew.length?B('deck','','Back to crew'):'')+B('full','','View in 3D')+'</div></section>'+
+    '<section class="body"><div class="steps">'+STEPS.map((n,i)=>B('step',i,n,{c:i<=C.seen&&i!==s?'done':'',off:i>C.seen,x:i===s?' aria-current="step"':''})).join('')+'</div>'+PAGES[s](h)+'</section>'+
+    foot(s?B('step',s-1,'Back'):C.crew.length?'':B('leave','','Back'),s<4?B('step',s+1,'Next: '+STEPS[s+1].toLowerCase(),{c:'go'}):B('join','',C.at>=0?'Save changes':isCap()?'Make captain':'Add to crew',{c:'go'}));
+}
+function deckPage(){
+  const n=C.crew.length,m=max(),c=C.crew[C.sel],over=n>m;
+  return'<section class="scene"><div class="cap"><h1>Your crew</h1><small'+(over?' class="gold"':'')+'>'+(over?'This story takes a crew of '+m+' at most. Remove '+(n-m)+' to start.':n+' of '+m+(n<m?'. Add more, or go as you are.':'. The crew is full.'))+'</small></div><div class="rank">'+
+    Array.from({length:Math.max(n,m)},(_,i)=>{const h=C.crew[i];return h?B('sel',i,'<span class="tag" style="--k:'+RACES[h.race].css+'">'+esc(h.name)+'<small>'+(h.cap?'Captain':RACES[h.race].label)+'</small></span>',{on:h===c}):B('add','','<span class="plus">+</span><span class="tag" style="--k:var(--cyan)">Add</span>',{x:' aria-label="Add a crew member"'});}).join('')+
+    '</div></section><section class="body"><div class="row"><h2 class="grow">'+esc(c.name)+'</h2>'+B('edit','','Change')+(c.cap?'':B('drop','','Remove'))+'</div>'+(c.cap?'<p class="gold">Captain: +'+PTS.LEAD+' Leadership</p>':'')+summary(c)+holo(c)+
+    '<p><small>Everyone starts with a blaster pistol, a space suit and one potion.</small></p><label class="keep"><input type="checkbox" id="keepTeam"'+(C.keep===false?'':' checked')+'> Save this crew for later stories</label><div class="row">'+B('leave','','Back')+B('reset','',sure?'Really start over?':'Start over')+'</div></section>'+foot(n<m?B('add','','Add crew'):'',B('go','','Step off the ship',{c:'go',off:over}));
+}
+const fullPage=()=>'<section class="scene"><div class="slot" aria-hidden="true"></div><div class="cap"><h2>'+esc(C.d.name)+'</h2><small>Drag to turn. Pinch or scroll to zoom.</small></div>'+B('full','','Done',{c:'out'})+'</section><footer><div class="poses">'+POSES.map((p,i)=>B('pose',i,p[0],{on:pose===p})).join('')+B('hold','',held?'Move again':'Freeze',{on:held})+'</div></footer>';
+let shown='';
+function draw(){
+  if(state!=='create')return;const V=$('mkView'),F=$('mkFull'),f=document.activeElement,fk=f&&f.dataset&&f.dataset.a&&$('create').contains(f)?f.dataset.a+'|'+f.dataset.v:'',gx=$('mkGroups')?$('mkGroups').scrollLeft:0;
+  const deck=C.view==='deck',page=C.view+C.step+C.at,old=V.querySelector('.body'),top=old&&page===shown?old.scrollTop:0;shown=page;if(deck)full=false;
+  V.className=deck?'deck':'';V.innerHTML=full?'':deck?deckPage():makePage();F.hidden=!full;F.innerHTML=full?fullPage():'';
+  if(!full)V.querySelector('.body').scrollTop=top;if($('mkGroups'))$('mkGroups').scrollLeft=gx;
+  VIEW.show();if(fk){const b=[...$('create').querySelectorAll('[data-a]')].find(x=>x.dataset.a+'|'+x.dataset.v===fk);if(b)b.focus({preventScroll:true});}
+}
+/* the figures, in two places: one person before their planet while they are made, and the whole crew in front of the ship */
+const VIEW=(()=>{
+  let room=null,sun=null,lamp=null,planet=null,fig=null,key='',ask=0,yaw=-.3,tilt=0,zoom=1,again=0,row=[],rowKey='';const cam=new THREE.PerspectiveCamera(17,1,.1,900),dCam=new THREE.PerspectiveCamera(24,1,.2,900),recent=[];
+  function build(){
+    room=new THREE.Scene();addSky(room,true);room.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));sun=new THREE.DirectionalLight(0xfff0d8,.8);sun.position.set(3,6,8);room.add(sun);lamp=new THREE.PointLight(0xfff4e6,.8,10,1.2);lamp.position.set(0,2.4,5);room.add(lamp);
+    const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;room.add(f);
+    // it hangs in front of the camera, so it stays behind the figure from every side
+    const c=document.createElement('canvas');c.width=c.height=256;planet=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));planet.material.map.encoding=THREE.sRGBEncoding;cam.add(planet);room.add(cam);
+  }
+  function paint(race){
+    if(planet.userData.race===race)return;planet.userData.race=race;const T=planet.material.map,g=T.image.getContext('2d'),k=new THREE.Color(RACES[race].css),mix=(to,n)=>'#'+k.clone().lerp(new THREE.Color(to),n).getHexString();g.clearRect(0,0,256,256);
+    if(race==='holo'){g.strokeStyle='rgba(79,224,255,.3)';for(let i=8;i<256;i+=20){g.strokeRect(i,0,0,256);g.strokeRect(0,i,256,0);}}
+    else{const r=g.createRadialGradient(78,68,4,110,110,170);r.addColorStop(0,mix(0xffffff,.22));r.addColorStop(.42,mix(0x000000,.38));r.addColorStop(.85,mix(0x04060e,.84));g.fillStyle=r;g.beginPath();g.arc(128,128,126,0,TAU);g.fill();}
+    T.needsUpdate=true;
+  }
+  const who=h=>h.custom||h.race+h.gender+h.look,person=(h,more)=>Object.assign({name:h.name,race:h.race,gender:h.gender,look:h.look,custom:h.custom,shirt:h.shirt,pants:h.pants,calm:true},more);
+  // Downloads the model of x if need be. True when it can be drawn. The last few stay in memory, and so do those of the crew; the others are let go.
+  async function fetchModel(x){
+    try{await loadingPacks;if(MODEL_PACK[x.race]&&!PACKS[MODEL_PACK[x.race]])await loadPacks();if(!x.bare)await loadWeapons();const job=needChar(x,true);if(job)await job;}catch(e){}
+    ensurePack(x);const c=packPick(x);if(!c||!c.gltf)return false;const i=recent.indexOf(c);if(i>=0)recent.splice(i,1);recent.push(c);return true;
+  }
+  function tidy(all){const mine=new Set(C.crew.concat(C.d||[]).map(h=>{const x=person(h);ensurePack(x);return packPick(x);}));for(let i=0,n=recent.length-(all?0:4);i<n;)if(mine.has(recent[i])||recent[i].own)i++;else{viewFree(recent.splice(i,1)[0]);n--;}}
+  function clear(){if(fig)room.remove(fig.b.g);fig=null;}
+  function put(x,b,wait){clear();fig={b,who:who(x),wait};brighten(b.g,x.race);room.add(b.g);act();}
+  function act(){if(!fig)return;fig.pose=pose;again=0;const p=fig.b.pose;if(!p)return;p(pose[2]==='sword'?'ready_swing':pose[2]?'ready_gun':'wait',true);if(pose[1]!=='wait')p(pose[1],true);}
+  async function load(h){
+    const n=++ask,x=person(h,{weapon:pose[2]||'pistol',bare:!pose[2],dress:true}),late=()=>n!==ask||state!=='create'||C.view!=='make';
+    if(!fig||fig.who!==who(h)){dyes=null;put(x,buildLoading(x),true);}
+    const ok=await fetchModel(x);if(late())return;
+    if(!ok){key='';if(h.custom){ownNote=(PACKS.own.chars[h.custom]||{}).failed||'That model could not be read.';delete C.d.custom;}else ownNote='The model could not be loaded. Check your connection and tap the look to try again.';if(C.step===1&&!full)draw();return;}
+    // the colors may have changed while it loaded
+    Object.assign(x,{shirt:C.d.shirt,pants:C.d.pants});put(x,buildHero(x));tidy();const can=!!fig.b.outfit;if(dyes!==can){dyes=can;if(C.step===1&&!full)draw();}
+  }
+  function lineUp(){
+    const k=C.crew.map(h=>who(h)+h.shirt+h.pants+h.race).join();if(k===rowKey)return;rowKey=k;row.forEach(o=>stage.remove(o.g));
+    row=C.crew.map(h=>{const o={g:null,pose:null},x=person(h,{weapon:'pistol'}),set=b=>{if(o.g)stage.remove(o.g);const at=o.g?o.g.position.x:0;o.g=b.g;o.pose=b.pose;b.g.position.x=at;brighten(b.g,h.race);stage.add(b.g);if(b.pose)b.pose('wait');};
+      ensurePack(x);const c=packPick(x);if(c&&c.gltf&&WEAPON_MODEL.pistol)set(buildHero(x));else{set(buildLoading(x));fetchModel(x).then(ok=>{if(ok&&row.includes(o))set(buildHero(x));});}return o;});
+  }
+  const fit=(c,r)=>{c.aspect=r.width/r.height;c.setViewOffset(r.width,r.height,-r.left,-r.top,innerWidth,innerHeight);};
+  return{
+    show(){
+      if(!room)build();if(C.view==='deck'){ask++;clear();key='';lineUp();return;}
+      row.forEach(o=>stage.remove(o.g));row=[];rowKey='';paint(C.d.race);
+      // a figure that has fallen is built anew to stand again
+      const k=who(C.d)+'|'+pose[2];if(k!==key||(fig&&fig.pose&&fig.pose[1]==='down'&&pose[1]!=='down')){key=k;load(C.d);}else if(fig&&fig.pose!==pose)act();
+      if(fig&&fig.b.outfit)fig.b.outfit.set(C.d);},
+    retry(){key='';},reset(){yaw=-.3;tilt=0;zoom=.88;held=false;},play(){if(fig)fig.pose=null;},
+    // Leaves the screen: nothing of it stays in memory but the models of the crew in play.
+    close(){ask++;clear();key=rowKey='';row.forEach(o=>stage.remove(o.g));row=[];sRing.visible=false;crewL.intensity=0;tidy(true);},
+    frame(dt){
+      if(C.view==='deck')return this.deck();const s=(full?$('mkFull'):$('mkView')).querySelector('.slot');if(!s||!fig)return;const r=s.getBoundingClientRect();if(!r.width||!r.height)return;
+      if(!held){again+=dt;if(pose[3]&&again>2.6&&fig.b.pose&&!fig.wait){again=0;fig.b.pose(pose[1],true);}}
+      fit(cam,r);const z=full?zoom:1,t=full?tilt:0,D=7.1*Math.max(1,.62/cam.aspect)/z,y=.93+(z-1)*.22,far=D+12,H=2*far*Math.tan(cam.fov*Math.PI/360);
+      cam.position.set(Math.sin(-yaw)*Math.cos(t)*D,Math.max(.05,y+Math.sin(t)*D+.17/z),Math.cos(yaw)*Math.cos(t)*D);cam.lookAt(0,y,0);
+      planet.position.set(0,H*.05,-far);planet.scale.setScalar(Math.min(.88*H,H*cam.aspect*1.05)/z);
+      // the lights go round with the camera, so the side you look at is always lit
+      sun.position.set(Math.sin(.36-yaw)*8.5,6,Math.cos(.36-yaw)*8.5);lamp.position.set(Math.sin(-yaw)*5,2.4,Math.cos(yaw)*5);renderer.render(room,cam);},
+    deck(){
+      const box=$('mkView').querySelector('.scene'),cols=[...$('mkView').querySelectorAll('.rank>button')];if(!box||!cols.length)return;const r=box.getBoundingClientRect(),c0=cols[0].getBoundingClientRect();if(!r.width||!r.height)return;
+      // meters for each pixel: a person fits their column, and stands between the heading and the name
+      const u=Math.max(.9/c0.width,2.15/Math.max(60,c0.height-50)),H=u*r.height;fit(dCam,r);const D=H/2/Math.tan(dCam.fov*Math.PI/360),y=H/2-52*u;dCam.position.set(0,y,D);dCam.lookAt(0,y,0);crewL.intensity=.8;
+      row.forEach((o,i)=>{const b=cols[i];if(!b)return;const q=b.getBoundingClientRect();o.g.position.x=(q.left+q.width/2-r.left-r.width/2)*u;o.g.rotation.y=i===C.sel?Math.sin(time*.9)*.5:0;if(i===C.sel)sRing.position.set(o.g.position.x,.04,0);});
+      sRing.visible=true;sRing.scale.setScalar(.42+Math.sin(time*5)*.02);renderer.render(stage,dCam);},
+    turn(dx,dy){yaw+=dx*.012;if(full)tilt=clamp(tilt+dy*.006,-.1,.9);},near(k){if(full)zoom=clamp(zoom*k,.7,3.2);},get moving(){return!held;}};
+})();
+/* one finger turns the figure, two pinch to zoom */
+{const box=$('create'),pts=new Map();let gap=0;const span=()=>{const[a,b]=[...pts.values()];return Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]));};
+  box.addEventListener('pointerdown',e=>{if(!e.target.classList.contains('slot'))return;pts.set(e.pointerId,[e.clientX,e.clientY]);try{box.setPointerCapture(e.pointerId);}catch(_){}if(pts.size===2)gap=span();});
+  box.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const s=span();VIEW.near(s/gap);gap=s;}else if(pts.size===1)VIEW.turn(dx,dy);});
+  for(const n of['pointerup','pointercancel','lostpointercapture'])box.addEventListener(n,e=>pts.delete(e.pointerId));
+  box.addEventListener('wheel',e=>{if(!e.target.classList.contains('slot'))return;e.preventDefault();VIEW.near(Math.exp(-e.deltaY*.0015));},{passive:false});}
+/* what the buttons do */
+const ownOff=()=>{delete C.d.custom;ownNote=sure='';},isOwnName=h=>h.name&&!Object.values(CREW_NAMES).some(l=>l.includes(h.name));
+const spend=(up,id)=>{const h=C.d,k=SK.by.get(id),r=up?PTS.raise(SK,h,k,5,cap()):PTS.lower(SK,h,k,5,PTS.giftsOf(h.race));note=r.why||'';if(!r.why){h.sk[id]=r.to;h.pts+=up?-r.pts:r.back;}};
+const ACT={
+  deck(){C.view='deck';C.d=null;pose=POSES[0];sure='';},step(v){C.step=+v;C.seen=Math.max(C.seen,C.step);C.swap=note=ownNote=sure='';},
+  // another origin has other gifts and points, so the skills are chosen again
+  race(v){const h=C.d;if(h.race===v)return VIEW.retry();if(!isOwnName(h))h.name=newName(v);h.race=v;Object.assign(h,PTS.fresh(v,1));if(v!=='holo')delete h.code;note='';},
+  look(v){const h=C.d;if(ownNote&&!h.custom)VIEW.retry();h.gender=v[0];h.look=+v[1];ownOff();},
+  full(){full=!full;pose=POSES[0];VIEW.reset();},pose(v){pose=POSES[+v];if(pose[1]==='down')VIEW.reset();held=false;VIEW.play();},hold(){held=!held;},
+  dye(v){const[k,c]=v.split('|');if(c)C.d[k]=c;else delete C.d[k];},
+  upload(){$('ownFile').click();},own(v){C.d.custom=v;ownNote=sure='';},ownOff,
+  ownDel(){const id=C.d.custom;if(sure!==id){sure=id;return;}ownOff();for(const c of C.crew)if(c.custom===id)delete c.custom;OWN.drop(id).then(draw);},
+  roll(){initAudio();sfx.pick();C.d.base=roll();C.swap='';},swap(v){if(!C.swap){C.swap=v;return;}const b=C.d.base,t=b[v];b[v]=b[C.swap];b[C.swap]=t;C.swap='';},
+  dice(){C.d.name=newName(C.d.race);},
+  auto(){const h=C.d;Object.assign(h,PTS.fresh(h.race,1));PTS.autoPick(SK,h,cap());note='Picked a good start for a '+RACES[h.race].label+'. Change anything you like.';},
+  group(v){group=v;note='';},up(v){spend(true,v);},dn(v){spend(false,v);},code(){openCoder(C.d||C.crew[C.sel]);},
+  join(){const h=C.d;h.name=(h.name||'').trim()||newName(h.race);if(C.at>=0){C.crew[C.at]=h;C.sel=C.at;}else C.sel=C.crew.push(h)-1;ACT.deck();},
+  sel(v){C.sel=+v;sure='';},add(){start(-1);},edit(){start(C.sel);},drop(){C.crew.splice(C.sel,1);C.sel=Math.max(0,C.sel-1);sure='';},
+  reset(){if(!sure){sure='reset';return;}C.crew=[];C.sel=0;start(-1);},
+  leave(){close();if(pending)showTeams(pending);else showTitle();return true;},
+  go(){const members=crewOf(C.crew),keep=$('keepTeam').checked;if(C.off)return true;C.off=true;(async()=>{if(keep)await DB.put('teams',teamRecord(members,1,0));close();C.crew=[];C.d=null;C.at=-1;C.off=false;if(pending)startStory(pending,members,null);else showStories();})();return true;}};
+// back to the ship behind the title screens, until a story starts
+function close(){full=false;VIEW.close();state='title';resize();$('mkView').textContent=$('mkFull').textContent='';shown='';}
+$('create').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!ACT[b.dataset.a](b.dataset.v))draw();});
+$('create').addEventListener('input',e=>{const t=e.target;if(t.id==='mkName')C.d.name=t.value.slice(0,12);if(t.dataset.dye){C.d[t.dataset.dye]=t.value;VIEW.show();}});
+$('create').addEventListener('change',e=>{if(e.target.dataset.dye)draw();if(e.target.id==='keepTeam')C.keep=e.target.checked;});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='create'&&full&&$('coder').hidden){ACT.full();draw();}});
 $('ownFile').onchange=async e=>{
-  const f=e.target.files[0],d=draft[sel],i=sel;e.target.value='';if(!f)return;ownMsg='Reading '+f.name+'…';drawForm();$('ownAdd').disabled=true;
-  try{const{id,kept}=await OWN.add(f);if(draft[i]===d){useOwn(d,id);if(state==='create')stageHero(i);}if(!kept)ownMsg='This browser would not store the model, so it will be gone when you leave the page.';}
-  catch(err){ownMsg=err&&err.message||'That model could not be read.';}
-  $('ownAdd').disabled=false;if(state==='create')drawForm();};
-$('ownDel').onclick=async()=>{const b=$('ownDel'),id=draft[sel].custom;if(b.dataset.sure!==id){b.dataset.sure=id;b.textContent='Really delete?';return;}
-  await OWN.drop(id);draft.forEach((d,i)=>{if(d.custom===id){useOwn(d,'');stageHero(i,true);}});drawForm();};
-$('rollBtn').onclick=()=>{initAudio();sfx.pick();draft[sel].base=roll();drawForm();};
-$('skBtn').onclick=()=>openSkills(draft[sel],false);
-$('editBtn').onclick=()=>openCoder(draft[sel]);$('create').addEventListener('scroll',fitStage,{passive:true});
+  const f=e.target.files[0],d=C.d;e.target.value='';if(!f||!d)return;ownNote='Reading '+f.name+'…';draw();
+  try{const{id,kept}=await OWN.add(f);if(C.d===d)d.custom=id;ownNote=(PACKS.own.chars[id].note||'The model is ready.')+(kept?'':' This browser would not store it, so it will be gone when you leave the page.');}
+  catch(err){ownNote=err&&err.message||'That model could not be read.';}
+  if(C.view==='make')draw();};
+return{C,ACT,draw,frame:dt=>VIEW.frame(dt),get moving(){return VIEW.moving;},
+  open(){state='create';useTrees(pending);for(const h of C.crew.concat(C.d||[]))Object.assign(h,PTS.clean(SK,h.race,h.sk,h.pts));if(!C.crew.length&&!C.d)start(-1);show('create');OWN.open().then(()=>{if(OWN.list.length&&C.step===1&&!full)draw();}).catch(()=>{});draw();}};
+})();
+const showCreate=()=>CREATE.open();
 /* ---------- model viewer ---------- */
 // A program on the wall terminals of a story with "modelViewer": true. It shows every model the game can draw, one at a time, and plays its animations.
 // The list is made from the packs and from FOES, SHIPS and WEAPONS each time it opens, so a new model is in it without any change here.
@@ -3991,16 +4139,19 @@ const DB={p:null,ok:true,mem:{stories:[],teams:[],saves:[],packs:[]},
   async keep(n,v){if(!this.ok)return false;try{const db=await this.open();return await new Promise(res=>{const t=db.transaction(n,'readwrite');t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false);t.objectStore(n).put(v);});}catch(e){return false;}},
   async put(n,v){await this.tx(n,'readwrite',o=>o.put(v));if(!this.ok){const a=this.mem[n],i=a.findIndex(x=>x.id===v.id);if(i>=0)a[i]=v;else a.push(v);}return this.ok;},
   async del(n,id){await this.tx(n,'readwrite',o=>o.delete(id));if(!this.ok)this.mem[n]=this.mem[n].filter(x=>x.id!==id);}};
-const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,st:h.st,weapon:h.weapon,weapons:h.weapons,wi:h.wi,gear:h.gear,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
+const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,cap:h.cap,shirt:h.shirt,pants:h.pants,st:h.st,weapon:h.weapon,weapons:h.weapons,wi:h.wi,gear:h.gear,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
 function hydrate(m,fresh){
   const race=RACES[m.race]?m.race:'terran',st={};for(const k of STATS)st[k]=clamp((m.st&&m.st[k])|0||10,3,20);
   const h={name:String(m.name||'Crew').slice(0,12),race,gender:m.gender==='m'?'m':'f',look:clamp(m.look|0,0,3),st,weapons:[(m.weapons||[])[0],(m.weapons||[])[1]||null],wi:m.wi?1:0,gear:ARMORS[m.gear]?m.gear:'suit',hero:true,cd:0};
+  if(m.cap===true)h.cap=true;for(const k of['shirt','pants'])if(/^#[0-9a-f]{6}$/i.test(m[k]||''))h[k]=m[k];
   // Crews from before skills had +1 damage for each level instead. They get their origin's skills and every point their level has earned.
   Object.assign(h,m.sk&&typeof m.sk==='object'?PTS.clean(SK,race,m.sk,m.pts):PTS.fresh(race,1+clamp(m.bonus|0,0,99)));
   if(!WEAPONS[h.weapons[0]])h.weapons[0]='pistol';if(!WEAPONS[h.weapons[1]])h.weapons[1]=null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];
   if(typeof m.code==='string')h.code=m.code;if(typeof m.custom==='string'&&/^m[a-z0-9]+$/.test(m.custom))h.custom=m.custom;if(typeof m.pack==='string'&&m.pack){h.pack=m.pack;h.char=String(m.char||'');}h.mx=m.mx|0||m.max|0||baseMax(st,race);h.hp=1;derive(h);h.hp=fresh||m.hp==null?h.max:clamp(m.hp|0,0,h.max);return h;
 }
-const wholeCrew=()=>[...party.map(pack),...((run&&run.away)||[]).map(a=>a.who)].slice(0,4);
+const wholeCrew=()=>[...party.map(pack),...((run&&run.away)||[]).map(a=>a.who)];
+// Every crew has one captain. Crews from before there were captains follow the first of them.
+function oneCaptain(list){const c=list.find(h=>h.cap)||list[0];for(const h of list)if(h===c)h.cap=true;else delete h.cap;}
 const teamRecord=(members,lv,x,name)=>({kind:'team',id:'t'+Date.now(),when:Date.now(),name:name||members[0].name+"'s crew",plevel:lv||1,xp:x||0,members});
 const whenText=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});}catch(e){return'';}};
 function card(box,title,sub,btns){
@@ -4013,7 +4164,7 @@ function showTitle(){
   if(trying)endTry();
   dropLive();
   fpClose();state='title';busy=false;document.body.classList.remove('game','combat','space','shipfight');for(const id of['over','win','story','sheet','port','shop','shipUI','landBtn','leaveBtn','menu','coder','skills'])$(id).hidden=true;$('labels').textContent='';$('fade').classList.remove('on');
-  stageG.forEach(g=>{if(g)g.visible=false;});sRing.visible=false;sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
+  sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
   DB.all('saves').then(a=>{$('tNote').textContent=DB.ok?(a.length?a.length+(a.length===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Your game will be gone when you leave the page.';});
 }
 async function showLoads(){
@@ -4079,16 +4230,16 @@ async function addStory(file,entry,over){
 $('storyAdd').onclick=()=>$('storyFile').click();
 $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addStory(f);};
 async function showTeams(st){
-  pending=st;show('teams');$('teamMsg').textContent='';$('teamFor').textContent='For the story "'+(st.title||'Untitled story')+'"';const box=$('teamList');box.textContent='';
+  pending=st;show('teams');$('teamMsg').textContent='';const most=PT_STORIES.crewMax(st);$('teamFor').textContent='For the story "'+(st.title||'Untitled story')+'". '+(most>1?'It takes a crew of up to '+most+'.':'You play it alone, as the captain.');const box=$('teamList');box.textContent='';
   // Acts that say how a crew arrives at them (begin) can be started from here.
   const first=st.chapters.find(c=>c.id===st.start)||st.chapters[0],acts=st.chapters.filter(c=>c===first||c.begin);$('teamAct').hidden=acts.length<2;
   $('teamActs').replaceChildren(...acts.map(c=>{const o=document.createElement('option');o.value=c===first?'':c.id;o.textContent=c.title||c.id;return o;}));
   const a=(await DB.all('teams')).sort((x,y)=>y.when-x.when);
-  for(const t of a)card(box,t.name,'Level '+(t.plevel||1)+' · '+t.members.map(m=>m.name).join(', '),[['Use',()=>startStory(pending,t.members,t)],['Delete',async()=>{await DB.del('teams',t.id);showTeams(st);},true]]);
+  for(const t of a)card(box,t.name,'Level '+(t.plevel||1)+' · '+t.members.map(m=>m.name).join(', ')+(t.members.length>most?'. Only the first '+(most>1?most+' go':'one goes')+' along':''),[['Use',()=>startStory(pending,t.members,t)],['Delete',async()=>{await DB.del('teams',t.id);showTeams(st);},true]]);
 }
 function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').value){
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
-  initAudio();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,4).map(m=>hydrate(m,true));
+  initAudio();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,PT_STORIES.crewMax(STORY)).map(m=>hydrate(m,true));oneCaptain(party);
   stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;ship.hull=ship.max;ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
   run={chapter:null,goal:null,flags:{},values:{},looks:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -4137,7 +4288,7 @@ function applySave(g){
     run.bodies=(run.bodies||[]).map(e=>e&&e.def?e:{sys:systemDef(run.system).id,def:e});if(!run.th)run.th={[systemDef(run.system).id]:g.th||{}};
     const ch=chapterNow();if(!ch)throw new Error('chapter');
     loadSystem(run.system);
-    party=g.party.slice(0,4).map(m=>hydrate(m));stash=(g.stash||[]).filter(i=>WEAPONS[i]||ARMORS[i]);potions=g.potions|0;grenades=g.grenades|0;credits=g.credits|0;bank=g.bank|0;plevel=g.plevel|0||1;xp=g.xp|0;wins=g.wins|0;depth=1;site=null;cur=null;busy=false;holoWarned=false;
+    party=g.party.slice(0,PT_STORIES.LIMITS.crew).map(m=>hydrate(m));oneCaptain(party.concat((run.away||[]).map(a=>a.who)));stash=(g.stash||[]).filter(i=>WEAPONS[i]||ARMORS[i]);potions=g.potions|0;grenades=g.grenades|0;credits=g.credits|0;bank=g.bank|0;plevel=g.plevel|0||1;xp=g.xp|0;wins=g.wins|0;depth=1;site=null;cur=null;busy=false;holoWarned=false;
     if(g.ship)Object.assign(ship,{x:g.ship.x|0,z:g.ship.z|0,hull:g.ship.hull|0,max:g.ship.max|0||60,moves:g.ship.moves|0,since:0});if(typeof g.holo==='string')holoCode=g.holo;
     for(const fid in g.run.floors||{}){const fd=(ch.floors||[]).find(f=>f.id===fid);if(!fd)continue;const m=makeFloor(fd),sv=g.run.floors[fid];
       if(sv.seen&&sv.seen.length===m.seen.length)m.seen=Uint8Array.from(sv.seen);const keep=new Set(sv.props||[]);for(const k of[...m.props.keys()])if(!keep.has(k)&&m.props.get(k).type!=='wallterm')m.props.delete(k);for(const[k,l]of sv.doors||[]){const p=m.props.get(k);if(p&&p.type==='door')p.locked=!!l;}
@@ -4149,27 +4300,21 @@ function applySave(g){
   }catch(e){showLoads().then(()=>{$('loadMsg').textContent='That save could not be read.';});}
 }
 $('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
-$('createBack').onclick=()=>{if(pending)showTeams(pending);else showTitle();};
 function openEditor(name,hash){$('edName').textContent=$('edframe').title=name;$('edframe').src='editor.html'+hash;$('edwrap').hidden=false;}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
 $('edClose').onclick=()=>{$('edwrap').hidden=true;$('edframe').removeAttribute('src');showTitle();};
-const crewOf=draft=>draft.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined,pack:d.race==='martian'&&d.pack?d.pack:undefined,char:d.race==='martian'&&d.pack?d.char:undefined};});
-/* Walk this floor: the floor editor sends a copy of its story, and a crew of the usual four is put down on one of its floors. Nothing of it is
+/* Walk this floor: the floor editor sends a copy of its story, and a crew of four (or as many as the story takes) is put down on one of its floors. Nothing of it is
    saved. The editor stays open behind the game, so leaving, winning or losing (they all end in showTitle) goes back to it as it was. */
 let trying=false;
 function endTry(){trying=false;$('tryBtn').hidden=true;$('mSave').hidden=$('mTeam').hidden=false;$('edwrap').hidden=false;}
 async function tryFloor({story,act,floor}){
   if(trying||busy||state!=='title')return;let st;try{st=PTF.clean(story);if(!st.chapters.some(c=>c.id===act&&c.floors.some(f=>f.id===floor)))return;}catch(e){return;}
-  const was=draft;newDraft();const crew=crewOf(draft);draft=was;
+  const crew=crewOf(testCrew());
   trying=true;$('edwrap').hidden=true;$('tryBtn').hidden=false;$('mSave').hidden=$('mTeam').hidden=true;
   await startStory(st,crew,null,act);if(trying&&state==='explore')await withBusy(()=>trigger('enter',floor));
 }
 addEventListener('message',e=>{if(e.source===$('edframe').contentWindow&&e.data&&e.data.type==='pt-try-floor')tryFloor(e.data);});
 $('tryBtn').onclick=()=>{if(!busy&&(state==='explore'||state==='space'))showTitle();};
-$('startBtn').onclick=async()=>{
-  const members=crewOf(draft);
-  if($('keepTeam').checked)await DB.put('teams',teamRecord(members,1,0));if(pending)startStory(pending,members,null);else showStories();
-};
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
 function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
 $('menuBtn').onclick=()=>{if(state==='fps')fpPause();else openMenu();};$('mBack').onclick=()=>{$('menu').hidden=true;};
@@ -4257,17 +4402,17 @@ document.addEventListener('contextmenu',e=>{if(!e.target||e.target.tagName!=='TE
 /* ---------- frame ---------- */
 function resize(){
   const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);
-  wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='create')fitStage();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();fpCam.aspect=w/h;fpCam.updateProjectionMatrix();
+  wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();fpCam.aspect=w/h;fpCam.updateProjectionMatrix();
 }
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
-const wasPlaying=readLive(),loadingPacks=loadPacks();newDraft();resize();showTitle();loadWeapons();if(wasPlaying)resumeLive(wasPlaying);
+const wasPlaying=readLive(),loadingPacks=loadPacks();resize();showTitle();loadWeapons();if(wasPlaying)resumeLive(wasPlaying);
 let last=performance.now(),time=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
-  frameNo++;for(let i=state==='viewer'||fp&&fp.paused?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
+  frameNo++;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
-  else if(state==='create'){crewL.intensity=.8;for(let i=0;i<4;i++)if(stageG[i])stageG[i].rotation.y=i===sel?Math.sin(time*.9)*.7:0;if(stageP[sel]){const pn=['wait','ready_gun','ready_swing','attack_shoot','attack_throw','attack_swing','attack_punch','attack_kick','hit','walk','celebrate'][Math.floor(time/1.7)%11];if(stageP[sel]!==stageShown[0]||pn!==stageShown[1]){stageShown=[stageP[sel],pn];stageP[sel](pn);}}sRing.scale.setScalar(.75+Math.sin(time*5)*.04);renderer.render(stage,sCam);}
+  else if(state==='create')CREATE.frame(dt);
   else if(state==='viewer')viewFrame(dt);
   else if(state==='fps')fpFrame(dt);
   else if(state==='combat'){
@@ -4294,7 +4439,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,get draft(){return draft;},stageHero,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>
