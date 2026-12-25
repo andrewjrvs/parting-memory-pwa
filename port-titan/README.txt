@@ -534,3 +534,8 @@ Change on 2026-12-25: a pilot seat, a control desk and a ship's engine, and unus
 - bake() leaves alone whatever modelOr() added, so a place in BAKE can also use models.
 - The seat came out of Tripo facing another way, so its yaw is 0. The desk was made lower and less deep than its original, to stay under the window.
 - freeProps() lets go of a furniture model that is neither on this floor nor on the one before. Crates, med stations and terminals always stay.
+
+Change on 2026-12-25: nested skills in character creation.
+- nestSkills() in index.html puts every skill below the one it builds on. The skills step of CREATE and the crew's own skills screen both use it. The skills step
+  moves each level 12 pixels in, for three levels at most.
+- "Full description" on a skill opens its whole text, what it gives at 100 and what opened it. The list itself shows two lines.
