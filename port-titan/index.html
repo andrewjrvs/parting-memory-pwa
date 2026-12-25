@@ -325,6 +325,8 @@ body.touch #fpBtns kbd{display:none}
 .card .naming{grid-column:1/-1}
 #loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}#loadList .card .mini{padding-left:12px;padding-right:12px}
 .paste select{padding:10px 8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit}
+#storyBox,#setStories{display:contents}#storyBox>*{flex-shrink:0}#updates .card{border-color:var(--amber)}#tUpd{max-width:min(320px,100%);padding:8px 14px}
+#settings .card{grid-template-columns:minmax(0,1fr)}#settings .card .row{justify-content:flex-start}#settings>.list>h3{font-size:22px;color:var(--amber)}
 .list h3{margin:10px 0 0;font-family:var(--display);font-size:18px}.list .note{margin:0}
 .note{font-size:14px;opacity:.85;min-height:1.2em}
 .stack{display:grid;gap:8px;width:min(320px,100%)}
@@ -339,7 +341,8 @@ body.touch #fpBtns kbd{display:none}
 <div class="screen mid" id="title">
   <h1>Port Titan</h1>
   <p>A crew, a ship and a solar system that is coming apart.</p>
-  <div class="stack"><button class="go" id="tLoad">Load a saved game</button><button class="go" id="tNew">Start a new story</button><button class="go alt" id="tEdit">Story editor</button><button class="go alt" id="tFloors">Floor editor</button></div>
+  <button class="mini" id="tUpd" hidden></button>
+  <div class="stack"><button class="go" id="tLoad">Load a saved game</button><button class="go" id="tNew">Start a new story</button><button class="go alt" id="tEdit">Story editor</button><button class="go alt" id="tFloors">Floor editor</button><button class="go alt" id="tSet">Settings</button></div>
   <p class="note" id="tNote"></p>
 </div>
 <div class="screen" id="loads" hidden>
@@ -351,12 +354,24 @@ body.touch #fpBtns kbd{display:none}
 </div>
 <div class="screen" id="stories" hidden>
   <h2>Pick a story</h2>
-  <div class="list" id="storyList"></div>
-  <div class="list" id="library" hidden></div>
-  <div class="paste"><span>Or add a story of your own from a .zip. It holds the story and any character models it needs.</span><button class="mini" id="storyAdd">Add a story</button><input type="file" id="storyFile" hidden aria-label="Add a story from a zip"></div>
-  <p class="note" id="storyMsg" role="status"></p>
-  <div class="row" id="storyAsk" hidden></div>
+  <div id="storyBox">
+    <div class="list" id="updates" hidden></div>
+    <div class="list" id="storyList"></div>
+    <div class="list" id="library" hidden></div>
+    <div class="paste"><span>Or add a story of your own from a .zip. It holds the story and any character models it needs. To update a story, add its newer .zip.</span><button class="mini" id="storyAdd">Add a story</button><input type="file" id="storyFile" hidden aria-label="Add a story from a zip"></div>
+    <p class="note" id="storyMsg" role="status"></p>
+    <div class="row" id="storyAsk" hidden></div>
+  </div>
   <button class="go alt" id="storyBack">Back</button>
+</div>
+<div class="screen" id="settings" hidden>
+  <h2>Settings</h2>
+  <div class="list"><h3>Stories</h3></div>
+  <div id="setStories"></div>
+  <div class="list" id="modelList"></div>
+  <div class="paste"><button class="mini" id="modelAdd">Add models</button><input type="file" id="modelFile" multiple hidden aria-label="Add character models"><input type="file" id="modelNew" hidden aria-label="Replace a character model"></div>
+  <p class="note" id="modelMsg" role="status"></p>
+  <button class="go alt" id="setBack">Back</button>
 </div>
 <div class="screen" id="teams" hidden>
   <h2>Pick a crew</h2>
@@ -378,7 +393,7 @@ body.touch #fpBtns kbd{display:none}
 /* The model viewer: the turntable fills the screen, and the controls sit under it, or beside it on a phone held sideways. */
 #viewer{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
-body.viewer #hud{display:none}
+body.viewer #hud{display:none}body.viewer #settings{visibility:hidden}
 #vwStage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
 #vwStage:active{cursor:grabbing}
 #vwTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
@@ -968,6 +983,7 @@ const OWN={list:[],files:{},max:60,
     PACKS.own.chars[id]=Object.assign({id,name,lazy:true,own:true,show:[],tint:{}},got);
     this.list=this.list.filter(x=>x.id!==id).concat({id,name});this.files[id]={data};
     const kept=await DB.keep('packs',{id:'own-file-'+id,data})&&await DB.keep('packs',{id:'own-models',list:this.list});if(kept)delete this.files[id];return{id,kept};},
+  async rename(id,name){this.list=this.list.map(x=>x.id===id?{id,name}:x);const c=PACKS.own.chars[id];if(c)c.name=name;return DB.keep('packs',{id:'own-models',list:this.list});},
   // For a saved game's zip. A model that this browser no longer lists still has a file if it is used.
   async give(id){await this.open();const r=this.files[id]||await DB.get('packs','own-file-'+id),m=this.list.find(x=>x.id===id);return r&&r.data?{name:m?m.name:'My model',data:r.data}:null;},
   async drop(id){this.list=this.list.filter(x=>x.id!==id);delete this.files[id];const c=PACKS.own.chars[id];if(c){c.missing=true;c.gltf=null;c.failed='';}await DB.del('packs','own-file-'+id);await DB.keep('packs',{id:'own-models',list:this.list});}
@@ -4029,7 +4045,7 @@ const ACT={
   full(){full=!full;pose=POSES[0];VIEW.reset();},pose(v){pose=POSES[+v];if(pose[1]==='down')VIEW.reset();held=false;VIEW.play();},hold(){held=!held;},
   dye(v){const[k,c]=v.split('|');if(c)C.d[k]=c;else delete C.d[k];},
   upload(){$('ownFile').click();},own(v){C.d.custom=v;ownNote=sure='';},ownOff,
-  ownDel(){const id=C.d.custom;if(sure!==id){sure=id;return;}ownOff();for(const c of C.crew)if(c.custom===id)delete c.custom;OWN.drop(id).then(draw);},
+  ownDel(){const id=C.d.custom;if(sure!==id){sure=id;return;}ownOff();CREATE.swap(id);OWN.drop(id).then(draw);},
   roll(){initAudio();sfx.pick();C.d.base=roll();C.swap='';},swap(v){if(!C.swap){C.swap=v;return;}const b=C.d.base,t=b[v];b[v]=b[C.swap];b[C.swap]=t;C.swap='';},
   dice(){C.d.name=newName(C.d.race);},
   auto(){const h=C.d;Object.assign(h,PTS.fresh(h.race,1));PTS.autoPick(SK,h,cap());note='Picked a good start for a '+RACES[h.race].label+'. Change anything you like.';},
@@ -4050,7 +4066,9 @@ $('ownFile').onchange=async e=>{
   try{const{id,kept}=await OWN.add(f);if(C.d===d)d.custom=id;ownNote=(PACKS.own.chars[id].note||'The model is ready.')+(kept?'':' This browser would not store it, so it will be gone when you leave the page.');}
   catch(err){ownNote=err&&err.message||'That model could not be read.';}
   if(C.view==='make')draw();};
-return{C,ACT,draw,frame:dt=>VIEW.frame(dt),get moving(){return VIEW.moving;},
+return{C,ACT,draw,
+  // the crew that is being made, when an upload is deleted (to is left out) or replaced
+  swap(id,to){for(const h of C.crew.concat(C.d||[]))if(h.custom===id){if(to)h.custom=to;else delete h.custom;}},frame:dt=>VIEW.frame(dt),get moving(){return VIEW.moving;},
   open(){state='create';useTrees(pending);for(const h of C.crew.concat(C.d||[]))Object.assign(h,PTS.clean(SK,h.race,h.sk,h.pts));if(!C.crew.length&&!C.d)start(-1);show('create');OWN.open().then(()=>{if(OWN.list.length&&C.step===1&&!full)draw();}).catch(()=>{});draw();}};
 })();
 const showCreate=()=>CREATE.open();
@@ -4080,12 +4098,13 @@ function viewScene(){
   const p=VW.lamp=new THREE.PointLight(0xfff4e6,.8,14,1.2);s.add(p);const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);
   const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;s.add(f);return s;
 }
-function openViewer(){
+// only: the id of one of the player's uploads, to show that model alone, as the settings do.
+function openViewer(only){
   return new Promise(async res=>{
     const back=state;state='viewer';document.body.classList.add('viewer');$('viewer').hidden=false;VW.scene=VW.scene||viewScene();$('vwName').textContent='Model viewer';$('vwCount').textContent='';viewMsg('Loading the list…');fitViewer();
     let shut=false;VW.done=()=>{shut=true;VW.done=null;VW.ask++;viewClear();while(VW.mine.length)viewFree(VW.mine.shift());$('viewer').hidden=true;document.body.classList.remove('viewer');state=back;resize();res();};
     await Promise.all([loadPacks(),OWN.open().catch(()=>{})]);if(shut)return;
-    const at=VW.list[VW.i],same=e=>at&&e.group===at.group&&e.name===at.name;VW.list=viewList();VW.i=Math.max(0,VW.list.findIndex(same));
+    const at=VW.list[VW.i],same=e=>at&&e.group===at.group&&e.name===at.name;VW.list=only?viewList().filter(e=>e.h&&e.h.custom===only):viewList();VW.i=Math.max(0,VW.list.findIndex(same));
     const L=$('vwList');L.textContent='';let g=null;VW.list.forEach((e,i)=>{if(!g||g.label!==e.group){g=document.createElement('optgroup');g.label=e.group;L.append(g);}const o=document.createElement('option');o.value=i;o.textContent=e.name;g.append(o);});
     const A=$('vwArm');A.textContent='';for(const[k,n]of Object.keys(WEAPONS).map(k=>[k,WEAPONS[k].name]).concat([['','No weapon']])){const o=document.createElement('option');o.value=k;o.textContent=n;A.append(o);}
     viewShow(VW.i);});
@@ -4214,13 +4233,14 @@ function card(box,title,sub,btns){
   const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent='Really delete?';}}:fn;r.append(e);}
   d.append(t,r);box.append(d);return d;
 }
-function show(id){for(const n of['title','loads','stories','teams','create'])$(n).hidden=n!==id;}
+function show(id){for(const n of['title','loads','stories','settings','teams','create'])$(n).hidden=n!==id;}
 function showTitle(){
   if(trying)endTry();
   dropLive();
   fpClose();state='title';busy=false;document.body.classList.remove('game','combat','space','shipfight');for(const id of['over','win','story','sheet','port','shop','shipUI','landBtn','leaveBtn','menu','coder','skills'])$(id).hidden=true;$('labels').textContent='';$('fade').classList.remove('on');
   sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
   DB.all('saves').then(a=>{$('tNote').textContent=DB.ok?(a.length?a.length+(a.length===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Your game will be gone when you leave the page.';});
+  signUpdates();
 }
 async function showLoads(){
   show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when);
@@ -4268,23 +4288,41 @@ $('gameFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addS
 let pending=null;
 const modelCount=st=>{const n=Array.isArray(st.models)?st.models.length:0;return n?' Has '+n+(n===1?' custom model.':' custom models.'):'';};
 const treeNote=st=>{const t=PTS.build(st.skillTrees).trees.filter(x=>x.skills.length);return t.length?' Adds '+(t.length===1?'a skill tree: ':t.length+' skill trees: ')+t.map(x=>x.name).join(', ')+'.':'';};
-async function showStories(say){
-  show('stories');$('storyMsg').textContent=typeof say==='string'?say:'';$('storyAsk').hidden=true;const box=$('storyList'),mine=(await DB.all('stories')).sort((x,y)=>(y.when||0)-(x.when||0));box.textContent='';
-  for(const st of mine)card(box,st.title||'Untitled story',(st.blurb||'')+(st.library?' From the library.':st.from?' Added from a zip.':' Made in the story editor.')+modelCount(st)+treeNote(st),[['Play',()=>showTeams(st)],['Delete',async()=>{await DB.del('stories',st.id);await tidyModels();showStories('Deleted "'+(st.title||'Untitled story')+'".');},true]]);
-  drawLibrary(mine);
+/* The list of stories, the library and the upload are one block (#storyBox). It is on Pick a story, where each story has a Play button, and in the settings. */
+const inSettings=()=>!$('settings').hidden;
+async function showStories(say){show('stories');$('storyBack').before($('storyBox'));await drawStories(say);}
+async function showSettings(){show('settings');$('setStories').append($('storyBox'));if(!working)tellModel('');await Promise.all([drawStories(),drawModels()]);}
+async function drawStories(say){
+  // a download that is still running goes on telling how far it is
+  if(!adding||say!=null){$('storyMsg').textContent=typeof say==='string'?say:'';$('storyAsk').hidden=true;}
+  const box=$('storyList'),set=inSettings(),mine=(await DB.all('stories')).sort((x,y)=>(y.when||0)-(x.when||0));if(set!==inSettings())return;box.textContent='';
+  for(const st of mine)card(box,st.title||'Untitled story',((set?'':st.blurb||'')+(st.library?' From the library.':st.from?' Added from a zip.':' Made in the story editor.')+modelCount(st)+treeNote(st)).trim(),[...(set?[]:[['Play',()=>showTeams(st)]]),['Delete',async()=>{await DB.del('stories',st.id);await tidyModels();drawStories('Deleted "'+(st.title||'Untitled story')+'".');},true]]);
+  if(!mine.length&&set){const e=document.createElement('p');e.className='note';e.textContent='No stories in this browser yet.';box.append(e);}
+  await drawLibrary(mine);if(say)$('storyMsg').scrollIntoView({block:'nearest'});
 }
 /* The story library: stories that come with the game but download only when the player adds one (see stories.js). A story that is here already
-   is left out of the list, unless the library has a newer version. st.version is set when a story is added and goes when the editor changes it. */
+   is left out of the list. If the library has a newer version, it is under Updates, and the title screen says so. st.version is set when a story is added and goes when the editor changes it. */
 let shelf=null,adding=false;const megabytes=n=>n<1e5?'under 0.1 MB':(n/1e6).toFixed(n<1e7?1:0)+' MB',ownCopy=(e,mine)=>mine.filter(s=>s.from===e.id||s.id===e.id);
-async function drawLibrary(mine){
-  const box=$('library');let bad=false;try{shelf=await PTF.readLibrary();}catch(e){bad=!shelf;}mine=mine||await DB.all('stories');
-  const list=(shelf||[]).filter(e=>!ownCopy(e,mine).some(s=>s.version===e.version));box.textContent='';box.hidden=!bad&&!(shelf||[]).length;if(box.hidden)return;
-  const h=document.createElement('h3');h.textContent='Story library';box.append(h);
-  if(!list.length){const p=document.createElement('p');p.className='note';p.textContent=bad?'The library could not be loaded. Check your connection and open this page again.':'You have every story in the library.';box.append(p);}
-  for(const e of list){const old=ownCopy(e,mine),plain=old.some(s=>s.version),here=new Set(old.flatMap(s=>[...s.models||[],...s.pictures||[]].map(m=>m.key)));
-    card(box,e.title,e.blurb+(plain?' A newer version is ready.':old.length?' You have your own copy of this one.':'')+' Download: '+megabytes(e.bytes+e.models.reduce((n,m)=>n+(here.has(m.key)?0:m.bytes),0))+'.',[[plain?'Update':'Add',()=>addFromLibrary(e)]]);}
-  for(const b of box.querySelectorAll('button'))b.disabled=adding;
+// The stories with a newer version in the library. A copy that was changed in the editor has no version, so it is not one of them.
+const newer=mine=>(shelf||[]).filter(e=>{const c=ownCopy(e,mine);return c.some(s=>s.version)&&!c.some(s=>s.version===e.version);});
+async function signUpdates(){
+  try{shelf=await PTF.readLibrary();}catch(e){}
+  const l=newer(await DB.all('stories')),b=$('tUpd');b.hidden=!l.length;b.textContent=l.length===1?'Story update ready: '+l[0].title:l.length+' story updates ready';
 }
+async function drawLibrary(mine){
+  const box=$('library'),top=$('updates');let bad=false;try{shelf=await PTF.readLibrary();}catch(e){bad=!shelf;}
+  const fresh=newer(mine),list=(shelf||[]).filter(e=>!fresh.includes(e)&&!ownCopy(e,mine).some(s=>s.version===e.version));box.textContent=top.textContent='';top.hidden=!fresh.length;box.hidden=!bad&&!(shelf||[]).length;
+  const head=(b,t)=>{const h=document.createElement('h3');h.textContent=t;b.append(h);};
+  const put=(b,e,label,say)=>{const here=new Set(ownCopy(e,mine).flatMap(s=>[...s.models||[],...s.pictures||[]].map(m=>m.key)));
+    card(b,e.title,say+' Download: '+megabytes(e.bytes+e.models.reduce((n,m)=>n+(here.has(m.key)?0:m.bytes),0))+'.',[[label,()=>addFromLibrary(e)]]);};
+  if(fresh.length){head(top,'Updates');for(const e of fresh)put(top,e,'Update','A newer version is ready.');}
+  if(!box.hidden){
+    head(box,'Story library');
+    if(!list.length){const p=document.createElement('p');p.className='note';p.textContent=bad?'The library could not be loaded. Check your connection and open this page again.':'You have every story in the library.';box.append(p);}
+    for(const e of list)put(box,e,'Add',e.blurb+(ownCopy(e,mine).length?' You have your own copy of this one.':''));}
+  for(const b of libBtns())b.disabled=adding;
+}
+const libBtns=()=>document.querySelectorAll('#library button,#updates button');
 function askStory(text,opts){$('storyMsg').textContent=text;const ask=$('storyAsk');ask.textContent='';for(const[label,fn]of[...opts,['Cancel',()=>{$('storyMsg').textContent='';}]]){const b=document.createElement('button');b.className='mini';b.textContent=label;b.onclick=()=>{ask.hidden=true;fn();};ask.append(b);}ask.hidden=false;ask.scrollIntoView({block:'nearest'});}
 const KEPT_SAVES=' Saved games keep the version they were started with.';
 // A copy that came from a zip before versions were kept, or that was changed in the editor, is only replaced if the player says so.
@@ -4297,8 +4335,8 @@ const tidyModels=async()=>{if(DB.ok)try{await PTF.tidy(await DB.open());}catch(e
 // Adds a story from a zip. Every model in it is opened first, so a story with a broken one is turned away here and not halfway through a game.
 // entry: the story comes from the library, and takes the place of the story with the id over, if there is one.
 async function addStory(file,entry,over){
-  if(adding)return;adding=true;for(const b of $('library').querySelectorAll('button'))b.disabled=true;
-  const tell=t=>{$('storyMsg').textContent=t;};$('storyAsk').hidden=true;$('storyAdd').disabled=true;tell('Reading '+(entry?'"'+entry.title+'"':file.name)+'…');
+  if(adding)return;adding=true;for(const b of libBtns())b.disabled=true;
+  const tell=t=>{$('storyMsg').textContent=t;};$('storyAsk').hidden=true;$('storyAdd').disabled=true;tell('Reading '+(entry?'"'+entry.title+'"':file.name)+'…');$('storyMsg').scrollIntoView({block:'center'});
   try{
     if(entry)file=await PTF.fetchStory(entry,keptModel,(n,all)=>tell('Downloading "'+entry.title+'": '+(n/1e6).toFixed(1)+' of '+megabytes(all)));
     const{story,files,notes,version}=await PTF.readZip(file),list=story.models||[];
@@ -4308,14 +4346,49 @@ async function addStory(file,entry,over){
     const twin=(await DB.all('stories')).find(s=>s.id===story.from||s.from===story.from),save=async id=>{
       story.id=id;story.when=Date.now();let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),story,files);}catch(e){}
       if(!kept){for(const[k,d]of files)TALES.files.set(k,d);await DB.put('stories',story);}else if(twin)await tidyModels();
-      adding=false;if(!$('stories').hidden)await showStories((over?'Updated "':'Added "')+story.title+'".'+(kept?'':' This browser would not store all of it, so its models will be gone when you leave the page.')+(notes.length?' '+notes.slice(0,6).join(' '):''));};
+      adding=false;if(!$('stories').hidden||inSettings())await drawStories((over?'Updated "':'Added "')+story.title+'".'+(kept?'':' This browser would not store all of it, so its models will be gone when you leave the page.')+(notes.length?' '+notes.slice(0,6).join(' '):''));};
     if(entry||!twin)await save(over||'s'+Date.now());
     else askStory('You already have this story, as "'+(twin.title||'Untitled story')+'".'+KEPT_SAVES,[['Replace it',()=>save(twin.id)],['Keep both',()=>save('s'+Date.now())]]);
   }catch(e){tell('That story was not added. '+(e&&e.message||'The zip could not be read.'));}
-  adding=false;$('storyAdd').disabled=false;for(const b of $('library').querySelectorAll('button'))b.disabled=false;
+  adding=false;$('storyAdd').disabled=false;for(const b of libBtns())b.disabled=false;if(!$('title').hidden)signUpdates();
 }
 $('storyAdd').onclick=()=>$('storyFile').click();
 $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addStory(f);};
+/* The player's own character models, in the settings. A crew member picks one while it is made (see CREATE). */
+let working=false;const tellModel=t=>{const m=$('modelMsg');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'});};
+const GONE=' This browser would not store all of it, so it will be gone when you leave the page.';
+async function drawModels(){
+  await OWN.open().catch(()=>{});const box=$('modelList');box.textContent='';const h=document.createElement('h3'),p=document.createElement('p');h.textContent='Your models';p.className='note';
+  p.textContent='Character models you can give to a crew member, as .glb files.'+(OWN.list.length?'':' You have not added any yet.');box.append(h,p);
+  for(const m of OWN.list){const d=card(box,m.name,'',[['View',()=>openViewer(m.id)],['Rename',()=>renameModel(m,d)],['Replace',()=>{if(working)return;swapping=m;$('modelNew').click();}],['Delete',async()=>{if(working)return;CREATE.swap(m.id);await OWN.drop(m.id);await drawModels();tellModel('Deleted "'+m.name+'". Crew members who used it go back to their usual look.');},true]]);}
+}
+function renameModel(m,d){
+  const was=d.querySelector('.naming');if(was)return was.remove();const f=document.createElement('form'),i=document.createElement('input'),b=document.createElement('button');f.className='naming';b.className='mini';b.textContent='Keep';
+  i.maxLength=30;i.autocomplete='off';i.enterKeyHint='done';i.setAttribute('aria-label','A name for this model');i.value=m.name;f.append(i,b);d.append(f);i.focus();
+  f.onsubmit=async e=>{e.preventDefault();const ok=await OWN.rename(m.id,i.value.trim()||m.name);await drawModels();tellModel(ok?'':'This browser would not store the name.');};
+}
+async function addModels(files){
+  if(working)return;working=true;$('modelAdd').disabled=true;const good=[],bad=[];
+  for(const f of files){tellModel('Reading '+f.name+'…');try{const{id,kept}=await OWN.add(f);good.push('Added "'+PACKS.own.chars[id].name+'". '+PACKS.own.chars[id].note+(kept?'':GONE));}catch(e){bad.push(f.name+' was not added. '+(e&&e.message||'That model could not be read.'));}}
+  working=false;$('modelAdd').disabled=false;await drawModels();tellModel(bad.concat(good).join(' '));
+}
+// A newer file for a model: it keeps the name, and everybody who used the old file, in saved crews and saved games too, gets the new one.
+let swapping=null;
+async function replaceModel(m,f){
+  if(working)return;working=true;$('modelAdd').disabled=true;tellModel('Reading '+f.name+'…');let say;
+  try{
+    const{id,kept}=await OWN.add(f);if(id===m.id){await OWN.rename(id,m.name);say='That is the same file, so nothing changed.';}
+    else{
+      await OWN.rename(id,m.name);let ok=kept;const turn=l=>{let n=0;for(const h of l||[])if(h&&h.custom===m.id){h.custom=id;n++;}return n;};
+      if(ok)for(const n of['teams','saves'])for(const r of await DB.all(n))if(turn(r.members)+turn(r.party)+turn(((r.run||{}).away||[]).map(a=>a&&a.who)))ok=await DB.keep(n,r)&&ok;
+      // the old file stays while something may still need it
+      if(ok){CREATE.swap(m.id,id);await OWN.drop(m.id);say='Replaced "'+m.name+'". '+PACKS.own.chars[id].note;}else say='The new model was added beside the old one, because this browser would not store all of the change.';}
+  }catch(e){say='"'+m.name+'" was not replaced. '+(e&&e.message||'That model could not be read.');}
+  working=false;$('modelAdd').disabled=false;await drawModels();tellModel(say);
+}
+$('modelAdd').onclick=()=>$('modelFile').click();
+$('modelFile').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)addModels(l);};
+$('modelNew').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&swapping)replaceModel(swapping,f);};
 async function showTeams(st){
   pending=st;show('teams');$('teamMsg').textContent='';const most=PT_STORIES.crewMax(st);$('teamFor').textContent='For the story "'+(st.title||'Untitled story')+'". '+(most>1?'It takes a crew of up to '+most+'.':'You play it alone, as the captain.');const box=$('teamList');box.textContent='';
   // Acts that say how a crew arrives at them (begin) can be started from here.
@@ -4386,7 +4459,7 @@ function applySave(g){
     drawParty();toast('Game loaded',objective(),2600);
   }catch(e){showLoads().then(()=>{$('loadMsg').textContent='That save could not be read.';});}
 }
-$('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
+$('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('setBack').onclick=showTitle;$('tSet').onclick=$('tUpd').onclick=()=>showSettings();$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
 function openEditor(name,hash){$('edName').textContent=$('edframe').title=name;$('edframe').src='editor.html'+hash;$('edwrap').hidden=false;}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
 $('edClose').onclick=()=>{$('edwrap').hidden=true;$('edframe').removeAttribute('src');showTitle();};

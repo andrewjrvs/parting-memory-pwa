@@ -505,3 +505,10 @@ Change on 2026-12-25: hands close properly in first person and in battle.
 - A skeleton whose fingers end at the third joint, with no bone at the tip, now bends that joint too.
 - In first person an arm too short to reach the weapon is brought up to it whole (near in fpSleeves).
 - A gun sits further ahead in the hand (at in gripAt), so that the web of the thumb is behind its grip.
+
+Change on 2026-12-25: a settings page, and a sign for story updates.
+- Settings on the title screen has everything a player adds: stories (from the library or a .zip) and their own character models (OWN). Starting a story and
+  crew creation still offer the same uploads. #storyBox is the one block of stories: showStories() and showSettings() move it to their own screen.
+- signUpdates() reads the library list each time the title screen opens, and shows a button (#tUpd) if a story the player has is newer there. It opens Settings,
+  where the update is at the top. A story changed in the editor is not counted. In the installable version a new library comes with the app's own update.
+- Replace on a model puts a newer file in its place in the saved crews and saved games too (replaceModel()), because a model's id is worked out from its file.
