@@ -4801,6 +4801,10 @@ function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='
 const OLD_WORDS=[['Chapter one: Port Titan','Act one: Port Titan'],['Chapter two: Open space','Act two: Open space'],['a story for a later chapter.','a story for a later act.'],
   ["Captain Dray stands in the bay door with his squad","A Saturnian captain stands in the bay door with her squad"],["slam down behind Dray and cut off half his troopers","slam down behind the captain and cut off half her troopers"],["Behind him, two troopers march","Behind her, two troopers march"],["Dray says.","the captain says."],["His whole squad turns","Her whole squad turns"],["With Dray down","With the captain down"],["where Captain Dray appears","where the Saturnian captain appears"],["Captain Dray","Saturnian captain"]];
 const actWords=(g,s)=>g.story&&g.story.id==='builtin-port-titan'?OLD_WORDS.reduce((t,[a,b])=>t.split(a).join(b),String(s)):s;
+// Brotherhood crews that started at Act Three were once not told which worlds they had been to, so nobody answered them in Act Four's signal room.
+// A save from then gets what Act Three now begins with, and what the signal room makes of it on the way in.
+const WORLDS_BEEN=['savedMiners','minersOwe','wonGracefully','noQuestions','followedSignal','doneMercury','doneMars','doneJupiter','doneNeptune','goodMercury','goodMars','goodJupiter','poorNeptune'];
+function mendWorlds(){const f=run.flags;if(STORY.id==='brotherhood'&&['act3','act4'].includes(run.chapter)&&!['Mercury','Venus','Earth','Mars','Jupiter','Neptune'].some(w=>f['done'+w]))for(const k of WORLDS_BEEN)f[k]=true;}
 /* A refresh carries on where the crew was. The game as it stands at the last quiet moment, when nobody is talking, fighting or walking, is kept
    in this tab's sessionStorage, and read again when the page opens. The story is kept apart, because it is large and never changes.
    So a refresh in a conversation or a fight goes back to just before it. In the opening of an act (redo) the opening is told again. */
@@ -4826,7 +4830,7 @@ function applySave(g){
     if(!g||g.kind!=='game'||!g.story||!Array.isArray(g.story.chapters)||!Array.isArray(g.party)||!g.run)throw new Error('bad');
     STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
     run.bodies=(run.bodies||[]).map(e=>e&&e.def?e:{sys:systemDef(run.system).id,def:e});if(!run.th)run.th={[systemDef(run.system).id]:g.th||{}};
-    const ch=chapterNow();if(!ch)throw new Error('chapter');
+    const ch=chapterNow();if(!ch)throw new Error('chapter');mendWorlds();
     loadSystem(run.system);
     party=g.party.slice(0,PT_STORIES.LIMITS.crew).map(m=>hydrate(m));oneCaptain(party.concat((run.away||[]).map(a=>a.who)));stash=(g.stash||[]).filter(i=>WEAPONS[i]||ARMORS[i]);potions=g.potions|0;grenades=g.grenades|0;credits=g.credits|0;bank=g.bank|0;plevel=g.plevel|0||1;xp=g.xp|0;wins=g.wins|0;depth=1;site=null;cur=null;busy=false;holoWarned=false;
     setCraft((g.ship||{}).kind);if(g.ship)Object.assign(ship,{x:g.ship.x|0,z:g.ship.z|0,hull:g.ship.hull|0,max:g.ship.max|0||60,moves:g.ship.moves|0,since:0});if(typeof g.holo==='string')holoCode=g.holo;
