@@ -736,3 +736,7 @@ Change on 2026-12-25: one first-person layout for touch, upright and on its side
 - The box at the top left (#fpTop) shows only the goal. A tap opens it (.open) for the name of the deck, Auto lock, Auto fire and Zone. #fpTogB is gone. When
   defending a place and in duels, the health bar and the wave stay visible, because they change all the time.
 - #fsBtn fills the screen and leaves it again. It shows in first person on touch screens whose browser has full screen (body.canfull), so not on an iPhone.
+
+Fix on 2026-12-25: the wrist bent about 75 degrees behind every gun in first person.
+- fpSleeves() in index.html now brings the arm in from FPBACK, almost straight, and turns the hand round the grip into line with it. The gun itself points
+  where it did. Blades have their own hold (fpBlade()). Fists, the left hand under a long gun and the views from behind are as they were.

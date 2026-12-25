@@ -3945,6 +3945,7 @@ function fpCut(o,keep,key){
   const g=new THREE.BufferGeometry();for(const k in src.attributes)g.setAttribute(k,k==='skinWeight'?new THREE.BufferAttribute(F,4):src.attributes[k]);g.setIndex(list);if(Array.isArray(o.material))o.material.forEach((_,i)=>g.addGroup(0,list.length,i));return had[key]=g;
 }
 const fpOwn=h=>rigged(h)&&(ensurePack(h),!!packChar(h))&&PACKS[h.pack].type==='model';
+const FPBACK=[.3,-.45,.84]; // from the grip of a gun in view to the shoulder, for the right hand
 // Puts the arms of h round the weapon in view, which has its grip at the origin of g. False if the model has none to use.
 function fpSleeves(g,h,w,m,shape){
   if(!fpOwn(h))return false;const b=buildHero(Object.assign({},h,{unarmed:true,bare:false})),H=fpHands(b.g),two=fpTwo(w),keep=new Set();
@@ -3955,7 +3956,13 @@ function fpSleeves(g,h,w,m,shape){
   // only the arms show, so each shoulder is moved to where its arm comes into view from below
   const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=fpRest(w,m),near=a=>from(a,...fpAt(a.up).add(a.miss).toArray()); // near: a short arm is brought up to the weapon whole
   if(isBlade(w)){g.add(b.g);g.userData.wield={A,shape,w,m,from:fpV(.33*m,-.44,.84).normalize().multiplyScalar((A.l1+A.l2)*.93)};fpWield(g,fpV(0,0,0),1,0);if(A.rig)A.rig.apply(fpCurl(w),1);return true;}
-  from(A,.17*m,-.3,.36);if(w==='fists')fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));else fpGrip(A,w,fpV(0,0,0),q,fpV(.35*m,-1,.1));near(A);if(A.rig)A.rig.apply(fpCurl(w),1);
+  if(w==='fists'){from(A,.17*m,-.3,.36);fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));}
+  else{
+    // behind a gun: the arm comes from FPBACK, almost straight, and the hand turns most of the way round the grip into line with it, so that the wrist stays straight while the gun points ahead
+    const k=fpPalm(A,w),back=fpV(FPBACK[0]*m,FPBACK[1],FPBACK[2]).normalize(),hq=q.clone().multiply(k.q.clone().invert()),f=A.palm.fd.clone().applyQuaternion(hq);
+    hq.premultiply(fpQ().slerp(fpQ().setFromUnitVectors(f,back.clone().negate()),.9));const at=k.at.clone().applyQuaternion(hq).negate();
+    from(A,...at.clone().addScaledVector(back,(A.l1+A.l2)*.985).toArray());fpReach(A,at,hq,fpV(.5*m,-1,0));}
+  near(A);if(A.rig)A.rig.apply(fpCurl(w),1);
   if(two){from(L,-.17,-.36,-.05);fpProp(L,fpV(.03,w==='plasma'?-.01:w==='rifle'||w==='machinegun'||w==='shotgun'?.04:.015,w==='plasma'?-.29:-.33),fpV(.5,.25,-.83).normalize(),fpV(.25,.95,.1),fpV(-.6,-1,0));near(L);if(L.rig)L.rig.apply('hold',1);}
   g.add(b.g);return true;
 }
