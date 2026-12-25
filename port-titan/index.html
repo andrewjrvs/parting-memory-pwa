@@ -126,7 +126,7 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 body.fps #fp{display:block}
 body.fps #bottom,body.fps #info,body.fps #leaveBtn,body.fps #tryBtn{display:none}
 body.fps #top{z-index:2;justify-content:flex-end;pointer-events:none}
-body.fps #map{opacity:.88}
+body.fps #map{opacity:.88}body.ring #map{visibility:hidden}
 body.roam #fpTop .hb{display:none}body.roam #fpTop #fpPost{font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:0}
 #fpUse{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:min(300px,60vw);min-height:48px;padding:6px 16px;border-radius:6px;border:1px solid var(--amber);background:var(--panel);font-weight:700;font-size:15px;line-height:1.2;pointer-events:auto;touch-action:none}
 .f2[hidden]{display:none}
@@ -166,10 +166,14 @@ body.touch #fpTog{display:grid}
 #fpTog button{pointer-events:auto;touch-action:none;min-height:38px;padding:0 2px;border-radius:4px;border:1px solid rgba(160,200,255,.5);background:rgba(8,12,24,.5);font-weight:700;font-size:12.5px;white-space:nowrap}
 #fpTog [aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1c1204}
 #fpTog button:disabled{opacity:.4}
-#fpList{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:236px}
-#fpList button{pointer-events:auto;touch-action:manipulation;min-height:46px;padding:2px 6px;border-radius:6px;border:1px solid rgba(160,200,255,.5);background:var(--panel);font-weight:700;font-size:13px;line-height:1.15}
-#fpList [aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
-#fpKit.open #fpList{display:grid}#fpKit.open #fpBtns{display:none}
+/* the weapon wheel: about as big as the stick, around the thumb that opened it, or in the middle for a mouse */
+#fpRing{position:absolute;inset:0;pointer-events:none}
+#fpRing>div{position:absolute;width:138px;height:138px;margin:-69px 0 0 -69px;border-radius:50%;pointer-events:auto;touch-action:none;border:2px solid rgba(160,200,255,.45);background:radial-gradient(circle,rgba(8,12,24,.55) 18px,rgba(8,12,24,.93) 21px)}
+#fpRing u{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 20px,#000 21px);mask:radial-gradient(circle,transparent 20px,#000 21px)}
+#fpRing svg{position:absolute;transform:translate(-50%,-50%);fill:#e6eeff;stroke:#e6eeff;stroke-width:0;stroke-linejoin:round}
+#fpRing svg.has{fill:var(--amber);stroke:var(--amber)}#fpRing svg.on{fill:#1c1204;stroke:#1c1204}
+#fpRing b{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:4px;background:rgba(8,12,24,.82);font-size:13px}
+#fpRing .low b{bottom:auto;top:calc(100% + 5px)}
 #fpKit{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:grid;justify-items:end;gap:8px}
 #fpArms{padding:6px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--line);font-size:14px;text-align:right;min-width:128px}
 #fpAmmo{display:block;font-family:var(--display);font-size:20px;min-height:1.2em;font-variant-numeric:tabular-nums}
@@ -179,7 +183,37 @@ body.touch #fpTog{display:grid}
 #fpBtns [hidden]{display:none}
 #fpBtns kbd{display:block;font:500 11px var(--body);opacity:.75}
 body.touch #fpBtns kbd{display:none}
-@media (orientation:landscape) and (max-height:560px){#fpKit{grid-template-columns:auto auto;align-items:end}#fpArms{grid-column:2;grid-row:1}#fpBtns,#fpList{grid-column:1;grid-row:2}#fpAim{grid-column:2;grid-row:2}#fpStick{bottom:calc(78px + env(safe-area-inset-bottom))}body.fps #map{width:88px;height:88px}}
+.lie{display:none}
+@media (orientation:landscape) and (max-height:560px){
+body:not(.touch) #fpKit{grid-template-columns:auto auto;align-items:end}body:not(.touch) #fpArms{grid-column:2;grid-row:1}body:not(.touch) #fpBtns{grid-column:1;grid-row:2}body.fps:not(.touch) #map{width:88px;height:88px}
+/* A phone on its side: everything has its own place round the edges, so the middle stays free. .lie is only shown here, and .up only in the other layouts. */
+body.touch.fps{--l:calc(12px + env(safe-area-inset-left));--r:calc(12px + env(safe-area-inset-right));--b:calc(8px + env(safe-area-inset-bottom));--t:calc(8px + env(safe-area-inset-top));--w:min(320px,41vw)}
+body.touch .lie{display:block}body.touch .up{display:none}
+body.touch #fpKit,body.touch #fpBtns{display:contents}
+/* top left: what to do, with the aiming switches folded away */
+body.touch #fpTop{left:var(--l);top:var(--t);width:var(--w);padding:5px 6px 5px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+body.touch #fpTop>#fpPost{grid-column:1/-1;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.touch #fpTop .hb{grid-column:1/-1;margin:3px 0}
+body.touch #fpWave{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+body.touch #fpTogB{pointer-events:auto;touch-action:none;min-height:32px;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:rgba(8,12,24,.5);font-weight:600;font-size:12.5px;white-space:nowrap}
+body.touch #fpTog{display:none;margin:0}body.touch #fpTog button{min-height:32px}body.touch .open>#fpTog{display:grid}body.touch .open>#fpWave{display:none}body.touch .open>#fpTogB{order:2}
+/* beside it: the view and the menu */
+body.touch #fpBtns #fpLook,body.touch.fps #menuBtn{position:fixed;top:var(--t);left:calc(var(--l) + var(--w) + 8px);width:58px;height:36px;min-height:36px;padding:0;font-size:13px;font-weight:700;border-radius:6px;border:1px solid rgba(160,200,255,.5);background:var(--panel)}
+body.touch.fps #menuBtn{left:calc(var(--l) + var(--w) + 72px)}
+/* top right: the weapons in the corner, and the map beside them */
+body.touch #fpBtns #fpSwap{position:absolute;top:var(--t);right:var(--r);width:72px;height:56px;padding:0}body.touch #fpSwap svg{width:54px;height:54px;margin:0 auto;fill:#e6eeff;stroke:#e6eeff;stroke-width:0}
+body.touch.fps #map{position:fixed;top:var(--t);right:calc(var(--r) + 80px);width:80px;height:80px}
+/* bottom right: the stick, a grenade and a kick above it on either side, and the ammunition below, which reloads */
+body.touch #fpAim{position:absolute;margin:0;right:calc(var(--r) + 28px);bottom:calc(var(--b) + 36px)}
+body.touch #fpBtns #fpGren,body.touch #fpBtns #fpKickB{position:absolute;width:52px;height:52px;padding:0;border-radius:50%;bottom:calc(var(--b) + 128px)}
+body.touch #fpBtns #fpGren{right:calc(var(--r) - 6px);border:2px solid #8ff0b0;background:rgba(34,128,68,.82)}body.touch #fpBtns #fpKickB{right:calc(var(--r) + 122px);border:2px solid rgba(255,176,58,.85);background:rgba(110,62,16,.8)}
+body.touch #fpGren .lie,body.touch #fpKickB .lie{width:32px;height:32px;margin:0 auto;fill:#fff}
+body.touch #fpGrenN{position:absolute;right:-3px;bottom:-4px;min-width:20px;padding:1px 4px;border-radius:10px;background:#0c1a12;border:1px solid #8ff0b0;font-size:12px}
+body.touch #fpArms{position:absolute;right:var(--r);bottom:var(--b);height:30px;padding:0 10px;display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap;pointer-events:auto;touch-action:none}body.touch #fpAmmo{display:inline;font-size:16px;min-height:0}body.touch #fpAmmo:empty,body.touch #fpBtns #fpLoad{display:none}
+/* bottom left: the health in one line, and the potions beside it */
+body.touch #fpMe{left:var(--l);bottom:var(--b);width:min(250px,34vw);height:30px;padding:0 10px;display:flex;align-items:center;gap:9px;white-space:nowrap}body.touch #fpMe .hb{flex:1;order:1;margin:0}body.touch #fpMe span{order:2}body.touch #fpName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
+body.touch #fpBtns #fpPot{position:absolute;left:calc(var(--l) + min(250px,34vw) + 8px);bottom:var(--b);height:38px;min-height:38px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:15px}body.touch #fpPot[hidden]{display:none}body.touch #fpPot .lie{width:20px;height:20px;fill:#7dffa8}
+body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(--b) + 38px)}
+}
 </style>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
@@ -193,15 +227,15 @@ body.touch #fpBtns kbd{display:none}
     <div id="fpHurt"></div><div id="fpFrom"></div>
     <div id="fpZone" hidden></div><div id="fpCross"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/><path class="x" d="M5 5l5 5M21 5l-5 5M5 21l5-5M21 21l-5-5"/></svg></div>
     <button id="fpUse" hidden><kbd>E</kbd><span></span></button>
-    <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
+    <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><button id="fpTogB" class="lie" aria-expanded="false"></button><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
     <div id="fpKit">
-      <div id="fpBtns"><button id="fpGren">Grenade <span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot">Potion <span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap">Swap<kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpKickB">Kick<kbd>F</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
-      <div id="fpList"></div>
+      <div id="fpBtns"><button id="fpGren" aria-label="Grenade"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h7v3h5l3 8-2 1-3-6h-3v2q7 3 7 9 0 8-10 8T6 21q0-6 6-9Z"/><path d="M8 19h16M8 24h16M13 13v15M19 13v15" fill="none" stroke="#1f7a40" stroke-width="1.6"/></svg><span class="up">Grenade </span><span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot" aria-label="Potion"><svg class="lie" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 1h6v2h-1v4l5 8q1 4-3 4H6q-4 0-3-4l5-8V3H7Z"/></svg><span class="up">Potion </span><span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap" aria-label="Weapons"><svg id="fpSwapI" class="lie" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="up">Weapons</span><kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpKickB" aria-label="Kick"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h10v11q1 3 6 4 6 1 6 6H8Z"/><path d="M8 26.500h22v2.500H8Z"/><path d="M1 10h5v2H1ZM0 16h6v2H0ZM1 22h5v2H1Z"/></svg><span class="up">Kick</span><kbd>F</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
       <div id="fpAim" aria-hidden="true"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></i></div>
       <div id="fpArms"><span id="fpGun"></span><span id="fpAmmo"></span></div>
     </div>
+    <div id="fpRing" hidden></div>
   </div>
   <div id="toast"></div>
   <div id="bottom">
@@ -316,6 +350,7 @@ body.touch #fpBtns kbd{display:none}
 .stats b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
 .stats small{font-size:12px;opacity:.8}
 .mini{min-height:42px;padding:0 14px;border-radius:4px;border:1px solid var(--amber);background:rgba(255,176,58,.16);font-weight:700;font-size:15px}
+.card.ask{grid-template-columns:minmax(0,1fr)}.card.ask .row{justify-content:flex-start}.mini[aria-pressed=true]{background:var(--amber);color:#1c1204}.mini:disabled{opacity:.4;cursor:default}
 #story{background:radial-gradient(ellipse at 50% 40%,rgba(7,10,20,.8),rgba(7,10,20,.96))}
 #stPic{display:block;width:min(640px,100%);aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid rgba(160,200,255,.28);background:#0a0f1e;flex:none}
 #stPic[hidden]{display:none}
@@ -2027,7 +2062,7 @@ function placeSet(g,place,name){
     b(0x6a4a30,0,.55,.55,4,1.1,.7);b(0x8a6440,0,.55,.91,3.7,.8,.03);b(0xd8cfb8,0,1.13,.55,4,.08,.95);b(0x6a4a30,0,2.95,.55,4,.62,.5);b(0xc8a050,0,2.62,.55,4,.05,.54);for(const x of[-1.95,1.95])b(0x7a5638,x,1.9,.55,.1,1.5,.42);
     for(const[x,w]of[[-1.3,1.2],[1.3,1.2]])add(g,G.box,lam(0xbfe0ff,{transparent:true,opacity:.16,depthWrite:false}),x,1.9,.55,w,1.46,.04);b(0xc8a050,-.7,1.9,.55,.04,1.46,.06);b(0xc8a050,.7,1.9,.55,.04,1.46,.06);
     b(0xf0ece0,1.2,1.21,.45,.5,.08,.6);b(0x2c5e4a,-1.2,1.24,.5,.34,.14,.24);y(0xc8a050,-.5,1.22,.75,.07,.08);sign(0,2.95,.81,3,'#20362c','#f4e6b8');b(0xfff2cc,0,2.58,.35,3.2,.04,.2,'bas');}
-  else if(place==='desk'){b(0x394760,0,.55,.1,2.6,1.1,.85);b(0xc8d0e0,0,1.13,.1,2.8,.07,1.0);b(0x10182a,-.75,1.5,.1,.75,.5,.06);b(0x4fe0ff,-.75,1.5,.065,.66,.4,.02,'bas');for(let i=0;i<3;i++)b(0xf0ece0,.55+i*.03,1.2+i*.05,.1+i*.02,.46,.045,.6);sign(0,.62,.535,2.0,'#0c1830','#c8f0ff');}
+  else if(place==='desk'){b(0x394760,0,.55,.1,2.6,1.1,.85);b(0x747c8c,0,1.13,.1,2.8,.07,1.0);b(0x10182a,-.75,1.5,.1,.75,.5,.06);b(0x4fe0ff,-.75,1.5,.065,.66,.4,.02,'bas');for(let i=0;i<3;i++)b(0xf0ece0,.55+i*.03,1.2+i*.05,.1+i*.02,.46,.045,.6);sign(0,.62,.535,2.0,'#0c1830','#c8f0ff');}
   else if(place==='bench'){b(0x8a94a8,0,.62,-.25,2.6,.09,.62);b(0x8a94a8,0,1.1,-.56,2.6,.5,.07);for(const x of[-1.1,1.1])b(0x20283a,x,.3,-.25,.1,.6,.55);b(0xa04a3a,1.55,.42,.35,.55,.84,.32);b(0x20242e,1.55,.95,.35,.2,.18,.06);b(0x3a6a9a,-1.6,.3,.3,.75,.6,.4);}
   else if(place==='cones'){for(const[x,z]of[[-1.55,1.35],[1.55,1.35],[-1.6,-1.45],[1.6,-1.45],[0,1.6]])cone(x,z);for(const z of[1.35]){b(0xffc020,-.78,.86,z+.12,1.55,.09,.02);b(0xffc020,.78,.86,z+.12,1.55,.09,.02);}
     const l=new THREE.Group();for(const x of[-.28,.28])add(l,G.box,pm(0xc9a06a),x,1.25,0,.07,2.5,.07);for(let i=0;i<6;i++)add(l,G.box,pm(0xc9a06a),0,.3+i*.4,0,.56,.05,.06);l.position.set(.15,0,-1.0);l.rotation.x=-.2;g.add(l);b(0xc8452e,.85,.22,.45,.75,.4,.4);b(0x8a94a8,.85,.47,.45,.3,.06,.06);}
@@ -3754,7 +3789,7 @@ async function fpPick(title,text,lend,bare){
 // Somebody in a first person view, with nothing decided yet. top: how high the ceiling is.
 const fpNew=top=>({x:0,z:0,yaw:0,pitch:0,vx:0,vz:0,lookX:0,lookY:0,bob:0,kick:0,lean:0,dip:1,hurt:0,hurtAt:0,quiet:9,med:0,
   top,solids:[],post:[],ways:[],foes:[],bolts:[],trails:[],ready:{},queue:[],wave:0,waves:[],rest:0,spawnIn:0,door:0,name:'',lend:null,duel:null,bare:false,boot:0,act:0,health:0,max:0,warned:1,
-  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,holds:new Map(),turner:null,turned:false,onto:-9,todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
+  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,shine:new Map(),holds:new Map(),turner:null,turned:false,onto:-9,todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
 async function fpFight(s,fl,waves,name,i){
   toast('Getting into position','',1500);await wait(.3);
   const kinds=[...new Set(waves.flat())],looks=kinds.map(k=>foeLook(k,!!s.duel&&!!s.fists)).filter(Boolean);
@@ -3787,7 +3822,7 @@ function fpTake(i){
   const more=needChar(h);if(more)more.then(()=>{if(fp&&fp.h===h){fpBuildGun(h.weapon,h);fpBodyMake();fpFootMake(h);}});
 }
 function fpDraw(n){
-  const h=fp.h;fp.todo=[];fp.burst=0;fp.hand=1;fp.swing=0;$('fpKit').classList.remove('open');fp.wi=(n+fp.arms.length)%fp.arms.length;h.weapon=fp.arms[fp.wi];h.bare=h.weapon==='fists';derive(h);fp.load=0;fp.cool=Math.max(fp.cool,.25);fp.dip=1;fpBuildGun(h.weapon,h);fpBodyMake();
+  const h=fp.h;fp.todo=[];fp.burst=0;fp.hand=1;fp.swing=0;fpRing.close();fp.wi=(n+fp.arms.length)%fp.arms.length;h.weapon=fp.arms[fp.wi];h.bare=h.weapon==='fists';derive(h);fp.load=0;fp.cool=Math.max(fp.cool,.25);fp.dip=1;fpBuildGun(h.weapon,h);fpBodyMake();
 }
 const fpGun=()=>GUNS[fp.h.weapon];
 function fpReload(){const G=fpGun();if(!G.mag||fp.load>0||fp.ammo[fp.h.weapon]>=G.mag||fp.down)return;fp.load=G.load;tone('square',240,180,.06,.07);tone('square',420,300,.05,.06,.12);}
@@ -4092,7 +4127,7 @@ function fpNear(w){let b=null;for(const f of fp.foes){if(f.dead)continue;const o
 // The enemy that the controls are holding on to, if any.
 const fpAimed=()=>!fpTouch||!fp?null:fpOpt.lock?fp.target:fp.caught;
 function fpOrder(how){const G=fpGun();if(fp.todo.length<(G.blast?1:G.reach?3:6))fp.todo.push({how,wait:.4});}
-function fpLetGo(){if(!fp)return;fp.fire=false;fp.look=fp.stick=null;fp.holds.clear();fp.todo=[];fp.burst=0;fp.lob=false;$('fpKit').classList.remove('open');}
+function fpLetGo(){if(!fp)return;fp.fire=false;fp.look=fp.stick=null;fp.holds.clear();fp.todo=[];fp.burst=0;fp.lob=false;fpRing.close();}
 // Auto lock: the next enemy in view on that side (x), or the nearest or furthest one (y).
 function fpSwitch(x,y){
   const l=fp.foes.filter(f=>!f.dead).map(f=>({f,o:fpOff(f)})).filter(e=>e.f!==fp.target&&e.o.seen());if(!l.length)return;
@@ -4168,7 +4203,7 @@ async function fpRelief(){
   // on a first person floor the next one steps in on the spot
   if(f.roam){roamOwn();run.lead=i;f.own=[party[i].weapon,party[i].wi];}else{f.x=map.sx*CELL;f.z=map.sz*CELL;f.yaw=-map.sdir*Math.PI/2;}f.pitch=0;f.nearK=-1;for(const o of f.foes)if(Math.hypot(o.x-f.x,o.z-f.z)<6)o.cool=Math.max(o.cool,1.5);fpTake(i);f.keys.clear();f.paused=false;
 }
-const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns keep firing while you hold and an enemy is in the crosshair. To fire anywhere else, hold your thumb still, or hold a second finger down. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, Q changes weapon, G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
+const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns keep firing while you hold and an enemy is in the crosshair. To fire anywhere else, hold your thumb still, or hold a second finger down. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Weapons, slide towards the one you want and let go. Or tap Weapons, and then tap one.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, holding Q opens the weapon wheel, where the mouse picks one, and a quick Q or the mouse wheel goes through them. G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
 async function fpPause(){
   if(!fp||fp.paused||fp.over||fp.down)return;if(fp.roam)return roamPause();const f=fp;f.paused=true;fpLetGo();f.keys.clear();fpUnlock();
   const n=await say('Paused',fpHelp(),['Back to the fight','Give up'],null,{at:0,deep:1});
@@ -4205,7 +4240,7 @@ function fpHud(all){
   txt('fpName',h.name);txt('fpHp',Math.ceil(h.hp)+' / '+h.max);bar('fpHpBar',clamp(h.hp/h.max,0,1));txt('fpGun',fpName(h.weapon));txt('fpAmmo',G.mag?F.load>0?'Reloading':F.ammo[h.weapon]+' / '+G.mag:'');
   set('fpZone',fpTouch&&!fpOpt.lock&&fpOpt.zone&&!F.down&&!F.over?(F.caught?'on ':'- ')+Math.round(Math.tan(FPTOUCH.zone)/Math.tan(wCam.fov*Math.PI/360)*innerHeight):null,(e,v)=>{e.hidden=v==null;if(v!=null){const[c,n]=v.split(' ');e.className=c==='on'?c:'';e.style.width=e.style.height=n+'px';}});
   const ready=!!G.heavy&&!fpOpt.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.hold);set('fpAim',(F.holds.size?'on ':'')+(ready?'strong ':'')+(F.load>0||F.cool>.35?'busy ':'')+(fpOpt.lock?'lock':''),(e,v)=>{e.className=v;});
-  txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
+  txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpSwapI',h.weapon,(e,v)=>{e.innerHTML=fpIcon(v);});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
   set('fpGren',!F.bare,(e,v)=>{e.hidden=!v;});
   const aim=!F.paused&&!G.blast&&fpOver(F.yaw,F.pitch,F.assist).best,over=!!aim&&(!G.reach||Math.hypot(aim.f.x-F.x,aim.f.z-F.z)<G.reach+aim.f.r);set('fpCross',(over?'on':'')+(F.mark>0?F.markBig?' big':' hit':''),(e,v)=>{e.className=v;});
   set('fpHurt',Math.round(Math.max(F.hurt*.6,!F.down&&h.hp<h.max*.3?.35:0)*20)/20,(e,v)=>{e.style.opacity=v;});
@@ -4224,8 +4259,44 @@ function fpMap(){
   for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))dot(f.x,f.z,f.big?4:2.7,'#ff4a4a');
   const[a,b]=at(fp.x,fp.z);c.save();c.translate(a,b);c.rotate(-fp.yaw);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,4.5);c.lineTo(-4,4.5);c.fill();c.restore();
 }
-function fpClear(){if(!fp)return;fpUnlock();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
+function fpClear(){if(!fp)return;for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
 function fpClose(){const on=isRoam();fpClear();document.body.classList.remove('fps','roam');if(on&&map&&state==='explore'){reveal();drawParty();}}
+// The outline of each weapon from the side, seen in its model by tools/silhouettes.py: how high it is when it is 100 wide, and its path.
+const FPSHAPE={pistol:[66,'M79 65 80 62 75 45 73 43 62 45 57 40 54 34 30 31 29 25 0 24 0 13 22 12 27 14 33 11 34 10 33 1 45 0 52 0 57 2 69 2 86 0 89 13 97 15 98 20 97 31 91 33 90 37 100 61 80 66 79 66 79 65ZM64 41 68 40 66 35 59 34 57 38 61 42 64 41Z'],
+  rifle:[52,'M66 51 66 46 62 34 60 33 48 33 47 33 44 26 28 25 27 27 25 27 21 22 0 22 0 12 1 12 1 9 2 9 1 7 2 7 2 4 4 4 4 6 7 9 8 8 9 9 10 8 11 9 12 8 14 9 14 8 16 9 16 8 18 9 20 8 25 9 31 8 43 8 43 6 41 5 41 0 45 0 50 0 50 5 49 6 49 8 48 8 63 8 71 12 99 12 100 13 99 35 97 35 97 34 95 34 95 32 90 24 74 23 71 25 70 29 78 44 73 46 72 48 66 52 66 51ZM55 32 56 27 54 25 47 26 47 27 46 28 48 32 55 32ZM59 32 60 30 57 26 58 28 56 32 59 32Z'],
+  machinegun:[44,'M59 43 51 42 55 30 55 26 56 25 55 15 52 15 50 14 24 15 22 14 22 13 21 12 22 10 0 10 0 7 1 6 7 7 7 2 9 2 9 7 20 7 22 6 22 5 24 4 50 4 51 3 53 3 53 1 54 0 56 1 74 1 76 4 83 3 85 7 97 8 98 7 100 8 99 24 98 24 97 23 96 15 85 15 85 16 82 17 80 18 80 20 85 28 84 29 81 31 78 31 78 29 74 21 72 24 68 24 66 23 64 17 62 30 60 44 59 43ZM72 23 74 18 72 18 72 21 71 23 71 21 70 18 68 18 66 21 68 23 72 23ZM73 4 73 2 57 2 56 3 58 3 60 4 60 5 72 5 73 4Z'],
+  shotgun:[24,'M73 24 73 22 69 16 66 17 61 16 60 14 56 14 56 13 49 11 44 10 43 12 19 11 18 9 5 9 4 8 0 8 0 5 4 3 5 0 6 0 7 2 32 2 33 3 38 1 48 1 50 2 57 2 67 1 68 3 71 3 75 5 95 5 97 5 97 6 98 5 100 5 99 21 95 21 83 12 75 12 75 14 80 21 73 24ZM67 15 67 14 67 12 67 14 66 15 65 12 62 12 62 15 63 16 67 15Z'],
+  launcher:[47,'M84 46 82 45 83 41 83 37 80 30 75 30 71 33 65 32 60 30 58 26 54 25 52 21 47 24 36 23 36 24 34 25 33 23 23 23 22 25 19 25 18 23 9 24 9 20 0 19 1 9 8 9 8 6 11 5 19 5 20 4 22 4 24 5 33 5 34 4 37 5 36 6 43 6 44 5 48 4 49 3 50 3 50 1 51 0 52 1 74 1 75 3 73 3 73 4 83 4 86 6 87 12 89 14 90 16 90 22 98 32 100 41 99 43 100 46 99 46 84 46ZM72 31 73 31 74 27 72 26 72 29 70 32 71 28 70 26 67 25 63 24 61 27 62 29 65 31 72 31Z'],
+  plasma:[26,'M91 25 89 22 80 22 70 25 64 24 62 21 35 20 33 16 29 16 21 18 18 16 10 16 0 10 0 6 3 4 9 2 32 1 33 2 52 2 56 1 68 2 71 0 77 0 81 1 84 6 86 7 93 7 97 12 100 13 99 20 94 26 93 26 91 25ZM75 20 75 17 71 19 73 21 75 21 75 20Z'],
+  saber:[4,'M76 4 0 4 0 0 76 0 77 1 99 1 100 4 77 3 76 4Z'],
+  sword:[20,'M76 20 76 12 19 12 8 12 0 10 8 8 22 8 76 8 75 1 76 0 77 0 77 8 95 9 97 8 99 9 100 10 98 12 79 11 77 12 77 20 76 20Z'],
+  knife:[24,'M60 24 59 23 60 17 49 17 43 16 12 16 0 13 15 8 37 7 60 7 61 0 63 0 62 6 64 7 66 8 81 8 87 9 98 7 100 10 100 17 98 19 94 19 92 18 78 19 64 17 62 18 61 24 60 24Z']};
+// The picture of a weapon on the wheel, in a square of 100. Blades lie across it, and a pair is drawn twice.
+function fpIcon(w){
+  if(w==='fists')return'<path d="M22 44q0-9 8-9h2v-5q0-8 8-8 6 0 8 4 3-4 8-4 6 0 8 5 3-3 7-3 8 0 8 9v24q0 9-6 15v14H38V73Q22 66 22 54Z"/>';
+  const k=(WEAPONS[w]||{}).pair||w,[h,d]=FPSHAPE[k]||FPSHAPE.pistol,at=(x,y,a,z,t)=>'<path d="'+d+'" fill-rule="evenodd" stroke-width="'+(t||0)+'" transform="translate('+x+' '+y+') rotate('+a+') scale('+z+') translate(-50 '+-h/2+')"/>';
+  if(w==='knives')return at(50,50,45,1.05,4)+at(50,50,135,1.05,4);if(w==='pistols')return at(38,34,0,.66)+at(62,68,0,.66);
+  return isBlade(w)?at(50,50,45,1.1,k==='saber'?6:4):at(50,50,0,k==='pistol'?.86:1);
+}
+/* The weapon wheel. open() puts it round a point, with the weapons in a ring and the first at the top. aim() takes where the thumb or the mouse is, from its middle,
+   and marks the weapon that way, and close(true) takes it out. A tap on the open wheel counts from its middle in the same way. */
+const fpRing={on:false,n:0,pick:null,dx:0,dy:0,at:0,dead:15,
+  open(x,y){
+    const el=$('fpRing'),n=this.n=fp.arms.length,R=48,size=Math.min(40,Math.round(TAU*R/n*.98));if(n<2)return;
+    this.x=x=clamp(x,73,innerWidth-73);const low=y<98;this.y=y=clamp(y,73,innerHeight-73-(low?25:0));
+    el.innerHTML='<div'+(low?' class="low"':'')+' style="left:'+x+'px;top:'+y+'px"><u></u>'+fp.arms.map((w,i)=>{const t=i*TAU/n-Math.PI/2;
+      return'<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" class="'+(i===fp.wi?'has':'')+'" style="left:'+(67+Math.cos(t)*R)+'px;top:'+(67+Math.sin(t)*R)+'px">'+fpIcon(w)+'</svg>';}).join('')+'<b></b></div>';
+    const d=el.firstChild;d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const q=d.getBoundingClientRect();this.aim(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2);this.close(true);});
+    this.on=true;this.pick=null;this.dx=this.dy=0;this.name();el.hidden=false;document.body.classList.add('ring');
+  },
+  name(){const w=fp.arms[this.pick==null?fp.wi:this.pick];$('fpRing').querySelector('b').textContent=fpName(w)+(GUNS[w].mag?'  '+fp.ammo[w]+' / '+GUNS[w].mag:'');},
+  aim(x,y){
+    if(!this.on)return;this.dx=x;this.dy=y;const p=Math.hypot(x,y)>this.dead?Math.round((Math.atan2(y,x)+Math.PI/2)/TAU*this.n+this.n)%this.n:null;if(p===this.pick)return;
+    const el=$('fpRing'),a=360/this.n;this.pick=p;el.querySelectorAll('svg').forEach((o,i)=>o.classList.toggle('on',i===p));
+    el.querySelector('u').style.background=p==null?'':'conic-gradient(from '+(p-.5)*a+'deg,var(--amber) '+a+'deg,transparent 0)';this.name();if(p!=null)sfx.step();
+  },
+  close(take){if(!this.on)return;const p=this.pick;this.on=false;this.pick=null;$('fpRing').hidden=true;document.body.classList.remove('ring');if(take&&p!=null&&fp&&!fp.paused&&!fp.over&&!fp.down&&p!==fp.wi)fpDraw(p);}
+};
 let fpTouch=matchMedia('(pointer:coarse)').matches,fpNoLock=false,fpHeld=0;
 const fpLocked=()=>document.pointerLockElement===canvas;
 function fpUnlock(){if(fpLocked())document.exitPointerLock();}
@@ -4237,7 +4308,7 @@ function fpLock(){
 document.addEventListener('pointerlockerror',()=>{if(fpLive()&&!fp.again){fpNoLock=true;toast('Drag to aim, Space fires','This window cannot hold the mouse',3200);}});
 document.addEventListener('pointerlockchange',()=>{fpHeld=performance.now();if(fpLive()&&!fpLocked())fpPause();});
 // the first movement after the mouse is caught can be the jump to where it is held, so it does not count
-document.addEventListener('mousemove',e=>{if(fp&&!fp.paused&&fpLocked()&&performance.now()-fpHeld>60){fp.lookX-=clamp(e.movementX,-300,300)*.0022;fp.lookY-=clamp(e.movementY,-300,300)*.0022;}});
+document.addEventListener('mousemove',e=>{if(fp&&!fp.paused&&fpLocked()&&performance.now()-fpHeld>60){if(fpRing.on){let x=fpRing.dx+clamp(e.movementX,-300,300),y=fpRing.dy+clamp(e.movementY,-300,300);const d=Math.hypot(x,y),k=d>90?90/d:1;return fpRing.aim(x*k,y*k);}fp.lookX-=clamp(e.movementX,-300,300)*.0022;fp.lookY-=clamp(e.movementY,-300,300)*.0022;}});
 document.addEventListener('mousedown',e=>{if(!fp||fp.paused||!fpLocked())return;if(e.button===0)fp.fire=true;else if(e.button===2&&fpGun().heavy&&!fp.down&&!fp.over)fpOrder('heavy');});document.addEventListener('mouseup',()=>{if(fp&&!fpTouch)fp.fire=false;});
 document.addEventListener('wheel',e=>{if(fp&&!fp.paused&&fpLocked()&&fp.arms.length>1&&performance.now()-(fp.rolled||0)>250){fp.rolled=performance.now();fpDraw(fp.wi+(e.deltaY>0?1:-1));}},{passive:true});
 addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&fpLive())fpPause();});
@@ -4257,26 +4328,33 @@ addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener(
     if(o.kind==='turn'){aimK.style.transform='translate('+x*SPAN*.6+'px,'+y*SPAN*.6+'px)';if(fp){fp.look=d<.12?null:{x,y};if(d>FPTOUCH.drag)fp.turned=true;}return;}knob.style.transform='translate('+x*SPAN*.8+'px,'+y*SPAN*.8+'px)';if(fp)fp.stick=d<.12?null:{x,y:-y};};
   pad.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(!fp||fp.paused)return;if(e.pointerType==='mouse'){fpTouch=false;document.body.classList.remove('touch');fp.assist=.01;if(!fpNoLock)return fpLock();}else{fpTouch=true;document.body.classList.add('touch');fp.assist=.028;}
     try{pad.setPointerCapture(e.pointerId);}catch(_){}
-    $('fpKit').classList.remove('open');
+    fpRing.close();
     const has=k=>[...hold.values()].some(o=>o.kind===k),left=e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&!has('move'),kind=left?'move':e.pointerType==='mouse'?'look':has('turn')?'tap':'turn';hold.set(e.pointerId,{kind,x:e.clientX,y:e.clientY});
     if(kind==='turn'||kind==='tap')fp.holds.set(e.pointerId,fp.t);
     if(kind==='turn'){fp.turner=e.pointerId;fp.turned=false;const r=aimS.getBoundingClientRect();aimS.style.transform='translate('+(e.clientX-r.left-r.width/2)+'px,'+(e.clientY-r.top-r.height/2)+'px)';}
     if(left){base.classList.add('on');base.style.cssText='left:'+(e.clientX-60)+'px;top:'+(e.clientY-60)+'px;bottom:auto';}});
   const gren=$('fpGren');gren.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(!fpCanThrow())return;if(grenades<1)return fpGrenade();try{gren.setPointerCapture(e.pointerId);}catch(_){}hold.set(e.pointerId,{kind:'lob'});fp.lob=true;});
   for(const el of[pad,gren]){el.addEventListener('pointermove',move);for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,drop);el.addEventListener('contextmenu',e=>e.preventDefault());}
-  // a long list of weapons opens in place of the buttons
-  const pickGun=()=>{if(fp.arms.length<3)return fpDraw(fp.wi+1);const l=$('fpList');l.textContent='';fp.arms.forEach((w,i)=>{const b=document.createElement('button');b.textContent=fpName(w);b.setAttribute('aria-pressed',i===fp.wi);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fpDraw(i);});l.append(b);});$('fpKit').classList.add('open');};
-  const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;};show();
+  // Weapons: hold, slide towards one and let go. A tap leaves the wheel open to tap one, and with two weapons it takes the other.
+  const sw=$('fpSwap');let by=null;
+  sw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(!fp||fp.paused||fp.over||fp.down)return;if(fpRing.on)return fpRing.close();try{sw.setPointerCapture(e.pointerId);}catch(_){}by={id:e.pointerId,x:e.clientX,y:e.clientY,far:false};fpRing.open(e.clientX,e.clientY);});
+  sw.addEventListener('pointermove',e=>{if(!by||by.id!==e.pointerId)return;const x=e.clientX-by.x,y=e.clientY-by.y;if(Math.hypot(x,y)>fpRing.dead)by.far=true;if(by.far)fpRing.aim(e.clientX-fpRing.x,e.clientY-fpRing.y);});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])sw.addEventListener(ev,e=>{if(!by||by.id!==e.pointerId)return;const far=by.far;by=null;if(!fpRing.on)return;if(e.type!=='pointerup'||far)return fpRing.close(e.type==='pointerup');if(fp.arms.length<3)fpDraw(fp.wi+1);});
+  const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;
+    $('fpTogB').textContent=$('fpTop').classList.contains('open')?'▴':([fpOpt.lock?'Auto lock':fpOpt.zone?'Zone':'',fpOpt.auto?'Auto fire':''].filter(Boolean).join(', ')||'Aiming')+' ▾';};show();
+  // on a phone on its side the switches are folded away
+  $('fpTogB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();$('fpTogB').setAttribute('aria-label','Aiming switches');$('fpTogB').setAttribute('aria-expanded',$('fpTop').classList.toggle('open'));show();});
   for(const[id,k]of[['fpLockT','lock'],['fpAutoT','auto'],['fpZoneT','zone']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&fp.paused)return;fpOpt[k]=!fpOpt[k];store('fp'+k,fpOpt[k]?1:0);if(fp){fp.todo=[];fp.burst=0;fp.target=null;}show();});
-  for(const[id,fn]of[['fpSwap',pickGun],['fpLoad',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
+  for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
-  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'||c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+(c==='KeyQ'?-1:1));}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
+  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
   e.preventDefault();
 }
-addEventListener('keyup',e=>{if(fp)fp.keys.delete(e.code);});
+// a quick press of Q changes to the weapon before, and holding it keeps the wheel open
+addEventListener('keyup',e=>{if(!fp)return;fp.keys.delete(e.code);if(e.code==='KeyQ'&&fpRing.on){if(fpRing.pick==null&&e.timeStamp-fpRing.at<250)fpDraw(fp.wi-1);else fpRing.close(true);}});
 
 /* ---------- first person floors ----------
    A floor with "fps": true is explored in first person from start to finish: free movement in place of steps, with the enemies already standing there.
@@ -4364,7 +4442,7 @@ function roamFoeStep(f,dt,dp){
 function roamTile(){
   const F=fp,[x,z]=fpTile(F),k=kk(x,z),was=F.tile;F.tile=k;F.goal=objective();
   if(isOpen(x,z)&&!map.props.has(k)){const moved=pos.x!==x||pos.z!==z;Object.assign(pos,{x,z,px:x*CELL,pz:z*CELL});F.at=[x,z];if(moved)run.beat=((run.beat|0)+1)%5040;}
-  roamFacing();reveal();F.spots=spots();fpMap();
+  roamFacing();reveal();F.spots=spots();F.needs=roamNeeds(F.spots);fpMap();
   // a marked tile counts when somebody walks onto it, not when the floor is built again around them
   if(k!==F.trod){F.trod=k;for(const c in map.marks){const L=(map.data.legend||{})[c];if(L&&L.kind==='mark'&&map.marks[c].includes(k)&&(L.place!=='light'||litNow(k))){if(findEvent('step',c))F.events.push(()=>trigger('step',c));break;}}}
 }
@@ -4379,8 +4457,8 @@ function roamStep(dt){
   const was=F.after;F.after=F.foes.reduce((n,f)=>n+(f.alert&&!f.dead?1:0),0);
   if(was&&!F.after){F.keep=true;for(const h of party)if(h.hp<=0){h.hp=Math.max(1,Math.round(h.max*.3));toast(h.name+' is back on their feet','',1500);}}
   for(const d of F.drops.slice()){d.g.rotation.y+=dt*1.4;if(Math.hypot(d.x-F.x,d.z-F.z)<ROAM.grab)roamGrab(d);}
-  if(F.hot){if(F.hot.foes.length&&F.hot.foes.every(f=>f.dead&&f.t>.9)){const h=F.hot;F.hot=null;sfx.win();h.res(true);}F.use=null;return;}
-  if((F.look2-=dt)<=0){F.look2=.1;F.use=roamNear();}
+  if(F.hot){if(F.hot.foes.length&&F.hot.foes.every(f=>f.dead&&f.t>.9)){const h=F.hot;F.hot=null;sfx.win();h.res(true);}F.use=null;roamShine();return;}
+  if((F.look2-=dt)<=0){F.look2=.1;F.use=roamNear();roamShine();}{const w=Math.sin(F.t*4.5);for(const[k,l,a,b]of[[0,0,.55,.15],[0,1,.95,.05],[1,0,.32,.12],[1,1,.7,.25]])for(const m of SHINE[k][l])m.opacity=a+b*w;}
   if(F.events.length&&!busy){roamDo(F.events.shift());return;}
   // the last quiet moment, which the crew goes back to if everybody falls
   if(F.keep&&!F.after&&!busy){F.keep=false;roamFacing();F.check=JSON.stringify(Object.assign(snapshot('check',''),{story:null}));keepLive();autosave();}
@@ -4393,6 +4471,31 @@ function roamDo(fn){
 }
 
 /* ----- using things ----- */
+/* What can be used glows yellow: brightly for the one that the button is for, and faintly for what the goal needs, from wherever it can be seen.
+   Objects share their materials, so the glow is two more copies of each mesh in its place: light added on top, and a yellow rim that is the same shape
+   pushed a little outwards on the screen and seen from behind. roamShine() keeps F.shine, which holds the copies of every object that glows. It makes them
+   again when the object gets another mesh, such as a model that has just loaded. */
+function shineMat(rim,skinning){
+  const m=new THREE.MeshBasicMaterial({color:rim?0xffdc28:0xffb400,transparent:true,depthWrite:false,fog:false,side:rim?THREE.BackSide:THREE.FrontSide,blending:rim?THREE.NormalBlending:THREE.AdditiveBlending,polygonOffset:!rim,polygonOffsetFactor:-1,polygonOffsetUnits:-2,skinning});
+  if(rim){m.onBeforeCompile=o=>{o.vertexShader=o.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 rimN=vec4(normal,0.);\n#ifdef USE_SKINNING\nrimN=bindMatrix*rimN;rimN=bindMatrixInverse*(boneMatX*rimN*skinWeight.x+boneMatY*rimN*skinWeight.y+boneMatZ*rimN*skinWeight.z+boneMatW*rimN*skinWeight.w);\n#endif\nvec2 rimD=(normalMatrix*rimN.xyz).xy;gl_Position.xy+=rimD/max(length(rimD),.0001)*min(.011*gl_Position.w,.05)*vec2(projectionMatrix[0][0]/projectionMatrix[1][1],1.);');};m.customProgramCacheKey=()=>'rim';}
+  return m;
+}
+// by kind (0 use, 1 goal), then light or rim, then without or with bones
+const SHINE=[0,1].map(()=>[false,true].map(rim=>[false,true].map(skin=>shineMat(rim,skin))));
+// The tiles of what the goal needs, and of the first closed door on the way to each.
+function roamNeeds(l){
+  const W=map.W,at=fpTile(fp),k0=kk(at[0],at[1]),from=new Map([[k0,-1]]),all=l.flat(),out=new Set(all);
+  for(const k of from.keys()){const p=map.props.get(k);if(k!==k0&&p&&p.type!=='door')continue;for(let d=0;d<4;d++){const x=k%W+DX[d],z=(k/W|0)+DZ[d],n=kk(x,z);if(x>=0&&z>=0&&x<W&&z<map.H&&!from.has(n)&&(isOpen(x,z)||map.props.has(n)))from.set(n,k);}}
+  for(const g of all){let door=-1;for(let k=from.has(g)?from.get(g):-1;k>=0;k=from.get(k)){const p=map.props.get(k);if(p&&p.type==='door')door=k;}if(door>=0)out.add(door);}
+  return out;
+}
+function roamShine(){
+  const F=fp,want=new Map();if(!F.hot){for(const k of F.needs||[]){const p=map.props.get(k);if(p&&p.mesh)want.set(p.mesh,1);}if(F.use&&F.use.p.mesh)want.set(F.use.p.mesh,0);}
+  const parts=o=>{const l=[],thin=[];o.traverseVisible(m=>{if(!m.isMesh||m.userData.shine)return;const a=[].concat(m.material)[0];if(!(a.alphaTest>0))(a.transparent&&!a.depthWrite?thin:l).push(m);});return l.length?l:thin;}; // a Holo is see-through all over
+  for(const[o,s]of F.shine){const l=want.has(o)?parts(o):[];if(want.get(o)!==s.kind||l.length!==s.of.length||l.some((m,i)=>m!==s.of[i])){for(const c of s.copies)if(c.parent)c.parent.remove(c);F.shine.delete(o);}}
+  for(const[o,kind]of want)if(!F.shine.has(o)){const of=parts(o),copies=of.flatMap(m=>SHINE[kind].map(mats=>{const skin=m.isSkinnedMesh,c=skin?new THREE.SkinnedMesh(m.geometry,mats[1]):new THREE.Mesh(m.geometry,mats[0]);
+    if(skin){c.bind(m.skeleton,m.bindMatrix);c.frustumCulled=false;}c.userData.shine=true;c.renderOrder=2;m.add(c);return c;}));F.shine.set(o,{kind,of,copies});}
+}
 const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
 function roamNear(){
   const F=fp,s=-Math.sin(F.yaw),c=-Math.cos(F.yaw);let best=null;
@@ -4451,7 +4554,7 @@ async function roamPause(){
   const F=fp;F.paused=true;fpLetGo();F.keys.clear();fpUnlock();
   for(;;){
     const os=[['back','Back to the game'],...party.filter(h=>h.hp>0).length>1?[['lead','Somebody else leads']]:[],['crew','Crew and skills'],['help','How to play'],['menu','Save or quit']],n=os[await say('Paused',[named(map.name)+'. '+F.goal],os.map(o=>o[1]),null,{at:0,deep:1})][0];if(fp!==F)return;
-    if(n==='help'){await say('How to play',fpHelp().concat(fpTouch?'A button appears under the crosshair when there is something to open, take or talk to.':'E opens doors and crates, and talks to people. Q and the mouse wheel change weapon.').concat('An enemy who has not noticed you takes double damage. They hear shots, but not through a closed door.'),['Back'],null,{at:0,deep:2});if(fp!==F)return;continue;}
+    if(n==='help'){await say('How to play',fpHelp().concat(fpTouch?'A button appears under the crosshair when there is something to open, take or talk to.':'E opens doors and crates, and talks to people. Hold Q for the weapon wheel.').concat('An enemy who has not noticed you takes double damage. They hear shots, but not through a closed door.'),['Back'],null,{at:0,deep:2});if(fp!==F)return;continue;}
     if(n==='lead'){const l=party.map(h=>({label:h.name,off:h.hp<=0||h===F.h,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(h===F.h?', leading now':'')})),i=await say('Who leads?',['The others stay close behind.'],l.concat('Back'),null,{at:l.length,deep:2});if(fp!==F)return;if(i<party.length){roamOwn();roamTake(i);}else continue;}
     if(n==='crew'){const i=party.length>1?await say('Crew and skills',['Whose?'],party.map(h=>({label:h.name,note:h.pts>0?h.pts+' skill points to spend':''})).concat('Back'),null,{at:party.length,deep:2}):0;if(fp!==F)return;if(i>=party.length)continue;
       roamOwn();openSheet(i);while(fp===F&&roamMenu())await wait(.15);if(fp!==F)return;roamTake(party.indexOf(F.h));}
@@ -5006,12 +5109,23 @@ $('modelAdd').onclick=()=>$('modelFile').click();
 $('modelFile').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)addModels(l);};
 $('modelNew').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&swapping)replaceModel(swapping,f);};
 async function showTeams(st){
-  pending=st;show('teams');$('teamMsg').textContent='';const most=PT_STORIES.crewMax(st);$('teamFor').textContent='For the story "'+(st.title||'Untitled story')+'". '+(most>1?'It takes a crew of up to '+most+'.':'You play it alone, as the captain.');const box=$('teamList');box.textContent='';
+  pending=st;show('teams');$('teamMsg').textContent='';const most=PT_STORIES.crewMax(st);$('teamFor').textContent='For the story "'+(st.title||'Untitled story')+'". '+(most>1?'It takes a crew of up to '+most+'.':'You play it alone, as the captain.');$('teamNew').textContent=most>1?'Create a new crew':'Create a new character';const box=$('teamList');box.textContent='';
   // Acts that say how a crew arrives at them (begin) can be started from here.
   const first=st.chapters.find(c=>c.id===st.start)||st.chapters[0],acts=st.chapters.filter(c=>c===first||c.begin);$('teamAct').hidden=acts.length<2;
   $('teamActs').replaceChildren(...acts.map(c=>{const o=document.createElement('option');o.value=c===first?'':c.id;o.textContent=c.title||c.id;return o;}));
   const a=(await DB.all('teams')).sort((x,y)=>y.when-x.when);
-  for(const t of a)card(box,t.name,'Level '+(t.plevel||1)+' · '+t.members.map(m=>m.name).join(', ')+(t.members.length>most?'. Only the first '+(most>1?most+' go':'one goes')+' along':''),[['Use',()=>startStory(pending,t.members,t)],['Delete',async()=>{await DB.del('teams',t.id);showTeams(st);},true]]);
+  for(const t of a)card(box,t.name,'Level '+(t.plevel||1)+' · '+t.members.map(m=>m.name).join(', ')+(t.members.length>most?'. You choose '+(most>1?'the '+most+' who go':'who goes'):''),[['Use',e=>{if(t.members.length>most)pickTeam(t,most,e.target.closest('.card'));else startStory(pending,t.members,t);}],['Delete',async()=>{await DB.del('teams',t.id);showTeams(st);},true]]);
+}
+// A saved crew that is too big for the story: its card asks who goes along. The saved crew stays as it is.
+function pickTeam(t,most,old){
+  const ask=document.createElement('div'),on=new Set(),who=h=>h.name+', '+((RACES[h.race]||{}).label||h.race);
+  const c=card(ask,most>1?'Who goes along? Pick up to '+most:'Who goes? This story takes one',t.name,t.members.map((h,i)=>[who(h),e=>{
+    if(most<2)return startStory(pending,[h],t);
+    if(!on.delete(i)&&on.size<most)on.add(i);e.target.setAttribute('aria-pressed',on.has(i));go.disabled=!on.size;}]));
+  c.classList.add('ask');const row=c.querySelector('.row'),b=(label,fn)=>{const x=document.createElement('button');x.className='mini';x.textContent=label;x.onclick=fn;row.append(x);return x;};
+  if(most>1)for(const x of row.children)x.setAttribute('aria-pressed',false);
+  const go=most>1?b('Start',()=>startStory(pending,t.members.filter((h,i)=>on.has(i)),t)):null;if(go)go.disabled=true;
+  b('Cancel',()=>c.replaceWith(old));old.replaceWith(c);row.firstChild.focus();
 }
 function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').value){
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
@@ -5295,7 +5409,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={BACK,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={BACK,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>

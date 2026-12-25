@@ -404,7 +404,7 @@ Change on 2026-12-24: new touch controls and more weapons in the first person de
 - GUNS has the sword, twin knives, twin pistols and machine gun too. heavy is the harder blow after a longer hold, or with the right mouse button. auto keeps firing
   while the thumb is down. A pair is drawn once in each hand, and fpRest() says how each weapon is held.
 - A grenade has its own button: holding it draws the path and where it lands (fpArcStep), and letting go throws it.
-- "lend" can list several weapons. With three or more, Swap opens a list to pick from.
+- "lend" can list several weapons, which are picked on the weapon wheel (fpRing).
 
 Change on 2026-12-24: running a blockade, an arcade shooter.
 - The step "blockade" opens blockade.js over the page: seven short parts, drawn on a 2D canvas, the last against a warship called "title". runBlockade() in
@@ -472,7 +472,7 @@ Change on 2026-12-24: Mia's secret mission, and a second ship for the crew.
 
 Change on 2026-12-25: a crew starts with its captain, and people are made step by step.
 - A new crew is one person, the captain, and more can join up to the story's limit. The limit is 4 with the captain, or "maxCrew" in the story, from 1 to
-  LIMITS.crew (6): crewMax() in stories.js, "Largest crew" in the editor. A saved crew that is too big for a story leaves its last members out.
+  LIMITS.crew (6): crewMax() in stories.js, "Largest crew" in the editor. For a saved crew that is too big for a story, pickTeam() asks who goes along.
 - The captain is the crew member with cap: true, and has 5 more Leadership. PTS.val() adds it (LEAD in skills.js), and h.sk holds only the points that were
   spent, which is what PTS.own() reads. oneCaptain() makes the first of an older crew the captain.
 - CREATE in index.html is the whole screen: five steps for each person (PAGES), the crew on deck (deckPage()) and the figures (VIEW). The page is drawn again
@@ -694,3 +694,25 @@ Change on 2026-12-25: a story that needs a newer version of the game says so.
 Change on 2026-12-25: a machine gun no longer fires while the player only looks round.
 - On a touch screen the thumb that aims also fired the rifle and the machine gun for as long as it was down. fpTrigger() now lets it fire on an enemy in the
   crosshair, or at nobody if the thumb has stayed put (fp.turned, FPTOUCH.still and drag) or a second finger is down. Letting go after a look does not fire them either.
+
+Change on 2026-12-25: Nine Decks is for one person.
+- "maxCrew": 1 in its story.json. A saved crew with more people than a story takes is asked about on its card (pickTeam() in index.html): who goes, or which
+  ones when the story takes several. The saved crew is not changed.
+
+Change on 2026-12-25: a weapon wheel in first person.
+- Holding Weapons opens fpRing round the thumb: slide towards a weapon and let go. A tap leaves it open to tap one, and with two weapons takes the other.
+  With a mouse, holding Q opens it in the middle of the screen. The fight goes on meanwhile.
+- It is about as big as the movement stick, whatever the number of weapons, and shows the outline of each. FPSHAPE holds the outlines, made from the weapon
+  models: node tools/silhouettes.js FOLDER, then python3 tools/silhouettes.py FOLDER. A new weapon needs one, or it is shown as a pistol. fpIcon() draws them.
+
+Change on 2026-12-25: what can be used glows yellow on first person floors.
+- The object that the button is for glows brightly. What the goal needs glows faintly from wherever it can be seen, and so does the first closed door on the
+  way to it (roamNeeds(), from the same spots that the map circles).
+- roamShine() adds two copies of each mesh of the object, light and rim, because objects share their materials. SHINE holds the materials, and roamStep() pulses them.
+- The top of the "desk" place is a darker gray. It was so pale that it had no shading under a warm light.
+
+Change on 2026-12-25: a layout of its own for first person on a phone on its side.
+- It is the media query for landscape with a height of up to 560 in the style of #fp, for touch only. The groups (#fpKit, #fpBtns) are display: contents there,
+  so each button has its own place. What is .lie shows only in it, and what is .up only elsewhere. Upright phones and a mouse keep the layout they had.
+- The aiming switches fold away (#fpTogB), tapping the ammunition reloads, and the weapon button shows what is in hand.
+- The wheel moves away from an edge it would cross, so fpRing.aim() takes where the thumb is from its middle, and not how far it has moved.
