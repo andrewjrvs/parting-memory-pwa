@@ -2007,16 +2007,16 @@
       {
        "t": "say",
        "title": "The stranger",
-       "text": "You come around the corner too fast and walk straight into somebody. It is like walking into a statue.\n\nHe is a Uranian, tall, with white hair and a red sash across a very good black coat. It is the sash of somebody important, on a station full of somebodies. He catches the nearest of you by the elbow, so that nobody falls.",
+       "text": "You come around the corner too fast and walk straight into somebody. It is like walking into a statue.\n\nHe is a Uranian, tall, with white hair and a red sash across a very good black coat. It is the sash of somebody important, on a station full of somebodies. He catches {the nearest of you|you} by the elbow, so that {nobody falls|you don't fall}.",
        "picture": "stranger"
       },
       {
        "t": "choice",
        "title": "The stranger",
-       "text": "\"No harm done,\" he says, and smiles. It is an excellent smile. He looks at each of you in turn, and then at all of you together, as if you were a sum that didn't add up.\n\n\"What a varied little crew. Do you find it works?\"",
+       "text": "\"No harm done,\" he says, and smiles. It is an excellent smile. He looks {at each of you in turn, and then at all of you together|past you for the others, and then at you again}, as if you were a sum that didn't add up.\n\n\"{What a varied little crew|All by yourself, on a ship that size}. Do you find it works?\"",
        "options": [
         {
-         "label": "\"We look after each other.\"",
+         "label": "\"{We look after each other|I look after people}.\"",
          "flag": "answeredWarmly"
         },
         {
@@ -2024,7 +2024,7 @@
          "flag": "answeredProudly"
         },
         {
-         "label": "\"We're in a hurry.\"",
+         "label": "\"{We're|I'm} in a hurry.\"",
          "flag": "answeredCoolly"
         }
        ]
@@ -2032,7 +2032,7 @@
       {
        "t": "say",
        "title": "The stranger",
-       "text": "\"Each other,\" he repeats, politely, like a man handed something he has no pocket for. \"How generous.\"",
+       "text": "\"{Each other|People},\" he repeats, politely, like a man handed something he has no pocket for. \"How generous.\"",
        "ifFlag": "answeredWarmly"
       },
       {
@@ -2175,7 +2175,7 @@
       {
        "t": "say",
        "title": "The guard at the door",
-       "text": "\"Suit yourselves,\" the guard says. His eyes follow you across the concourse.",
+       "text": "\"Suit {yourselves|yourself},\" the guard says. His eyes follow you across the concourse.",
        "ifNot": "toldGuard"
       },
       {
@@ -2280,7 +2280,7 @@
       {
        "t": "choice",
        "title": "Service corridor C",
-       "text": "A plain grey door, not quite closed. The recording said this was the way out. It might also be a way in.\n\nYou could go after them yourselves, now, without telling anybody.",
+       "text": "A plain grey door, not quite closed. The recording said this was the way out. It might also be a way in.\n\nYou could go after them {yourselves|yourself}, now, without telling anybody.",
        "options": [
         {
          "label": "Go in alone",
@@ -2548,7 +2548,7 @@
       {
        "t": "say",
        "title": "The stranger",
-       "text": "He is good. He is better than anybody in a coat like that should be. But there is one of him, and all of you.\n\nYour last punch catches him clean, and he goes backward, one step, two, into the open conduit.\n\nThe corridor turns white. He doesn't scream until it lets him go.",
+       "text": "He is good. He is better than anybody in a coat like that should be. But {there is one of him, and all of you|he has never had to do it on his own}.\n\nYour last punch catches him clean, and he goes backward, one step, two, into the open conduit.\n\nThe corridor turns white. He doesn't scream until it lets him go.",
        "picture": "conduit"
       },
       {
@@ -2658,7 +2658,7 @@
       {
        "t": "say",
        "title": "The stranger",
-       "text": "\"I did ask whether it works, a crew like yours,\" he says. \"Shall we find out?\"",
+       "text": "\"I did ask whether it works, a crew {like yours|of one},\" he says. \"Shall we find out?\"",
        "ifNot": "leaderKnowsCrew"
       }
      ],
@@ -2913,7 +2913,7 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "The ramp closes, and the noise of the station goes away.\n\nNobody says much. Somebody makes tea. On every screen the same few seconds play again and again: a raised hand, an oath, a crowd on its feet.\n\nNone of the screens show a man in a red sash. Nobody is even looking for him yet, except you."
+       "text": "The ramp closes, and the noise of the station goes away.\n\n{Nobody says much. Somebody makes|You don't put any music on. You make} tea. On every screen the same few seconds play again and again: a raised hand, an oath, a crowd on its feet.\n\nNone of the screens show a man in a red sash. Nobody is even looking for him yet, except you."
       },
       {
        "t": "say",
@@ -6625,7 +6625,7 @@
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "The Chairman gets up to meet you, which nobody expected, least of all the aide.\n\n\"I am told that I am alive because of you,\" he says. He shakes hands with every one of you, and doesn't skip anybody. \"I would like to remain so. Sit. The chairs are terrible. It keeps the meetings short.\"",
+       "text": "The Chairman gets up to meet you, which nobody expected, least of all the aide.\n\n\"I am told that I am alive because of you,\" he says. He shakes {hands with every one of you, and doesn't skip anybody|your hand, and doesn't hurry it}. \"I would like to remain so. Sit. The chairs are terrible. It keeps the meetings short.\"",
        "picture": "chairman",
        "ifFlag": "triedToStop"
       },
@@ -6639,7 +6639,7 @@
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "The Chairman stays in his chair. One arm is strapped across his chest and his face is the colour of paper. He looks at you for a long moment.\n\n\"You knew,\" he says, \"and you went to your ship. I've read the report.\" He lets that stand in the room. \"You are also the only people alive who saw that man's face up close. So I need you, and I'll have to manage without liking it.\"",
+       "text": "The Chairman stays in his chair. One arm is strapped across his chest and his face is the colour of paper. He looks at you for a long moment.\n\n\"You knew,\" he says, \"and you went to your ship. I've read the report.\" He lets that stand in the room. \"You are also the only {people|person} alive who saw that man's face up close. So I need you, and I'll have to manage without liking it.\"",
        "picture": "chairman",
        "ifFlag": "ignoredPlot"
       },
@@ -6651,13 +6651,13 @@
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "He notices the door. Two delegates have stopped in it, staring at the Uranian among you. They leave when he looks up.\n\n\"You will get that everywhere now,\" he says. \"One Uranian fired at me, and people have decided that it was all of them. I'd like you to come back with the truth before they decide anything else.\"",
+       "text": "He notices the door. Two delegates have stopped in it, staring at {the Uranian among you|you}. They leave when he looks up.\n\n\"You will get that everywhere now,\" he says. \"One Uranian fired at me, and people have decided that it was all of them. I'd like you to come back with the truth before they decide anything else.\"",
        "ifCrew": "uranian"
       },
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "\"One more thing. The pass I'm giving you says 'crew'. It doesn't say which of you count.\" He glances at the Holo light along the edge of the desk. \"There are worlds out there where somebody will tell you that a Holo isn't crew. Show them the pass. It won't change their minds, but it will open the door.\"",
+       "text": "\"One more thing. The pass I'm giving you says 'crew'. It doesn't say {which of you count|what sort}.\" He glances at the Holo light along the edge of the desk. \"There are worlds out there where somebody will tell you that a Holo isn't crew. Show them the pass. It won't change their minds, but it will open the door.\"",
        "ifCrew": "holo"
       },
       {
@@ -6666,7 +6666,7 @@
        "text": "\"Find out who they are. Start with the man you burned. Will you do it?\"",
        "options": [
         {
-         "label": "\"We'll find them.\"",
+         "label": "\"{We'll|I'll} find them.\"",
          "flag": "tookTask",
          "add": {
           "reputation": 2
@@ -6677,7 +6677,7 @@
          "flag": "askedPay"
         },
         {
-         "label": "\"We want to see the file first.\"",
+         "label": "\"{We|I} want to see the file first.\"",
          "flag": "askedFile",
          "add": {
           "information": 3
@@ -6791,7 +6791,7 @@
          }
         },
         {
-         "label": "\"You want us to go.\"",
+         "label": "\"You want {us|me} to go.\"",
          "flag": "wasAskedToGo"
         },
         {
@@ -6806,7 +6806,7 @@
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "\"Three people in this room, and all of you,\" he says. \"Let's keep it that way.\"",
+       "text": "\"Three people in this room, and {all of you|you},\" he says. \"Let's keep it that way.\"",
        "ifFlag": "keptQuiet"
       },
       {
@@ -6817,7 +6817,7 @@
       {
        "t": "say",
        "title": "Somewhere cold",
-       "text": "A long table, and one chair with its back to the light.\n\n\"Someone has been asking questions,\" says the man on his knees. \"On four worlds. They have a ship called the Wren.\"\n\nThe one in the chair touches the ruined side of his face. He has stopped wearing the bandage.\n\n\"The varied little crew,\" he says. \"I did ask whether it worked.\" He is quiet for a while. \"Leave the door on the latch, brother. Let them come.\"",
+       "text": "A long table, and one chair with its back to the light.\n\n\"Someone has been asking questions,\" says the man on his knees. \"On four worlds. They have a ship called the Wren.\"\n\nThe one in the chair touches the ruined side of his face. He has stopped wearing the bandage.\n\n\"The {varied little crew|crew of one},\" he says. \"I did ask whether it worked.\" He is quiet for a while. \"Leave the door on the latch, brother. Let them come.\"",
        "picture": "chair"
       },
       {
@@ -7107,7 +7107,7 @@
        "text": "\"I did what I could for him. I'd like you to know that I would do it again. He was hurt, and I am a doctor.\"",
        "options": [
         {
-         "label": "\"We understand.\"",
+         "label": "\"{We|I} understand.\"",
          "flag": "kindToDoctor",
          "add": {
           "reputation": 3
@@ -7493,7 +7493,7 @@
       {
        "t": "say",
        "title": "The dispatcher",
-       "text": "Then she hears an accent, and really looks at you for the first time. \"One of you is from the Kettle,\" she says. \"You grew up on this ground. Do you still know the Seam?\"\n\nYou never forget the Seam. It is a crack in the crust that stays in shadow for an hour longer than anywhere else, and it comes out right beside Shaft Nine.",
+       "text": "Then she hears an accent, and really looks at you for the first time. \"{One of you is|You're} from the Kettle,\" she says. \"You grew up on this ground. Do you still know the Seam?\"\n\nYou never forget the Seam. It is a crack in the crust that stays in shadow for an hour longer than anywhere else, and it comes out right beside Shaft Nine.",
        "ifCrew": "mercurian"
       },
       {
@@ -7679,7 +7679,7 @@
       {
        "t": "say",
        "title": "The families",
-       "text": "The bench is full of people holding on to each other. Somebody hugs one of you by mistake, realises, and does it again on purpose."
+       "text": "The bench is full of people holding on to each other. Somebody hugs {one of you|you} by mistake, realises, and does it again on purpose."
       }
      ],
      "floor": "sunward"
@@ -8040,7 +8040,7 @@
       {
        "t": "say",
        "title": "The last of the dark",
-       "text": "You are the last ones up the ladder. The rover jumps forward before the door is shut.\n\nBehind you the sun comes up. It isn't like a sunrise at home. It is like a door opening on a furnace. It finds the mouth of the shaft and pours down it, and the whole tower lights up from the inside like a lamp.\n\nNobody says anything until the foreman starts to laugh, and then nobody can stop.",
+       "text": "You are the last {ones|one} up the ladder. The rover jumps forward before the door is shut.\n\nBehind you the sun comes up. It isn't like a sunrise at home. It is like a door opening on a furnace. It finds the mouth of the shaft and pours down it, and the whole tower lights up from the inside like a lamp.\n\nNobody says anything until the foreman starts to laugh, and then nobody can stop.",
        "ifFlag": "savedMiners"
       },
       {
@@ -8247,7 +8247,7 @@
        "text": "\"You want my spare,\" says Lucan Fane, without looking up from his cards. \"Everybody does. My terms are always the same. Beat me. House rules: coats off, no blades, and nobody sulks afterwards.\"\n\nHe is very large for a man with such clean gloves.",
        "options": [
         {
-         "label": "Take your coats off",
+         "label": "Take your {coats|coat} off",
          "flag": "foughtLucan"
         },
         {
@@ -8414,7 +8414,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "She has a rose-red ball gown, and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, darlings. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see anybody sitting at them? They were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
+       "text": "She has a rose-red ball gown, and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, {darlings|darling}. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see anybody sitting at them? They were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
        "picture": "venus"
       },
       {
@@ -8443,7 +8443,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "She takes a rose petal out of somebody's hair, and a tuft of white fur off somebody's sleeve.\n\n\"I watched from the window,\" says Madam Oriel Vane. \"So did everybody else. I told them that it was a performance. They thought the ending was very moving.\" She takes your arm. \"You've saved my party, darlings. Come away from the bankers.\""
+       "text": "She takes a rose petal out of somebody's hair, and a tuft of white fur off somebody's sleeve.\n\n\"I watched from the window,\" says Madam Oriel Vane. \"So did everybody else. I told them that it was a performance. They thought the ending was very moving.\" She takes your arm. \"You've saved my party, {darlings|darling}. Come away from the bankers.\""
       },
       {
        "t": "draw",
@@ -8463,7 +8463,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"I know every charity in the system, darlings, because they all ask me for money. The Tilt Benevolent Fund never has. It spends. It hired forty men with rifles in a month. I asked its treasurer what widows want with rifles, and he left before the soup.\"",
+       "text": "\"I know every charity in the system, {darlings|darling}, because they all ask me for money. The Tilt Benevolent Fund never has. It spends. It hired forty men with rifles in a month. I asked its treasurer what widows want with rifles, and he left before the soup.\"",
        "ifDrawn": "clueMoney"
       },
       {
@@ -8540,7 +8540,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"Through the winter garden, darlings, and out of the glass door. Follow the noise of chewing.\""
+       "text": "\"Through the winter garden, {darlings|darling}, and out of the glass door. Follow the noise of chewing.\""
       }
      ],
      "floor": "gala"
@@ -8929,7 +8929,7 @@
       {
        "t": "say",
        "title": "Window One",
-       "text": "But one of you grew up here, and has been to this hall with a mother, a lunch and a blanket. You know that Window Seven will send you to Four, and that Four will send you back to One.\n\nYou also know about Window Nine.",
+       "text": "But {one of you grew up here, and has|you grew up here, and have} been to this hall with a mother, a lunch and a blanket. You know that Window Seven will send you to Four, and that Four will send you back to One.\n\nYou also know about Window Nine.",
        "ifCrew": "terran"
       },
       {
@@ -9342,7 +9342,7 @@
       {
        "t": "choice",
        "title": "Archivist Ilex",
-       "text": "Archivist Ilex blows the dust off the box, which does nothing at all, and then lets one of you do it.\n\n\"Ah,\" says the archivist. \"Somebody asked for this to be sealed, on the day of the attack. The request is illegal, so it'll be thrown out, tonight, when the office closes. You could wait. Or you could file a public appeal, and I would have to read it aloud, on every screen in the building, now.\"\n\n\"I should mention,\" the archivist adds, \"that somebody has been sitting on the front steps since yesterday, watching who comes in.\"",
+       "text": "Archivist Ilex blows the dust off the box, which does nothing at all, and then lets {one of you|you} do it.\n\n\"Ah,\" says the archivist. \"Somebody asked for this to be sealed, on the day of the attack. The request is illegal, so it'll be thrown out, tonight, when the office closes. You could wait. Or you could file a public appeal, and I would have to read it aloud, on every screen in the building, now.\"\n\n\"I should mention,\" the archivist adds, \"that somebody has been sitting on the front steps since yesterday, watching who comes in.\"",
        "options": [
         {
          "label": "Wait for the official release",
@@ -9676,8 +9676,8 @@
       {
        "t": "say",
        "title": "Red Well",
-       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. The roof ladder only holds one, so the rest of you are up there with me. I've got lamps.\"",
-       "button": "Pick somebody",
+       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. {The roof ladder only holds one, so the rest of you are up there with me|You take the yard, and I'll take the roof}. I've got lamps.\"",
+       "button": "{Pick somebody|Get ready}",
        "ifFlag": "goRedWell"
       },
       {
@@ -9685,7 +9685,7 @@
        "ifFlag": "goRedWell",
        "flag": "redWellHeld",
        "floor": "redwell",
-       "title": "One of you stays by the pump",
+       "title": "{One of you stays|You stay} by the pump",
        "text": "A locker by the pump has what the last shift left behind.",
        "guard": "E",
        "from": "x",
@@ -9804,8 +9804,8 @@
       {
        "t": "say",
        "title": "Red Well",
-       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. The roof ladder only holds one, so the rest of you are up there with me. I've got lamps.\"",
-       "button": "Pick somebody",
+       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. {The roof ladder only holds one, so the rest of you are up there with me|You take the yard, and I'll take the roof}. I've got lamps.\"",
+       "button": "{Pick somebody|Get ready}",
        "ifFlag": "goRedWell"
       },
       {
@@ -9813,7 +9813,7 @@
        "ifFlag": "goRedWell",
        "flag": "redWellHeld",
        "floor": "redwell",
-       "title": "One of you stays by the pump",
+       "title": "{One of you stays|You stay} by the pump",
        "text": "A locker by the pump has what the last shift left behind.",
        "guard": "E",
        "from": "x",
@@ -9946,7 +9946,7 @@
       {
        "t": "say",
        "title": "The keeper of the lists",
-       "text": "Then she stops, and looks at the hands of one of you. \"Canyon-born,\" she says. \"You don't need a sponsor. You were on the lists the day you learned to walk.\" She writes it down without asking how to spell it. \"Tell the clerk at the ropes. And stretch first.\"",
+       "text": "Then she stops, and looks at {the hands of one of you|your hands}. \"Canyon-born,\" she says. \"You don't need a sponsor. You were on the lists the day you learned to walk.\" She writes it down without asking how to spell it. \"Tell the clerk at the ropes. And stretch first.\"",
        "ifCrew": "martian"
       },
       {
@@ -10171,7 +10171,7 @@
       {
        "t": "say",
        "title": "The clerk at the ropes",
-       "text": "A clerk in a waistcoat runs one finger down a very long list. Behind him, in the ring, somebody is kicked in the ribs.\n\n\"Here you are,\" he says. \"Three rounds. One of you at a time, against one of them. Fists and feet. No weapons, no biting. You'd be surprised how often I have to say that.\" He blows a whistle. The two in the ring stop at once, bow, and go off arm in arm to find a bun. He lifts the barrier.\n\n\"Next!\"",
+       "text": "A clerk in a waistcoat runs one finger down a very long list. Behind him, in the ring, somebody is kicked in the ribs.\n\n\"Here you are,\" he says. \"Three rounds. {One of you at a time, against one of them|You, against one of them at a time}. Fists and feet. No weapons, no biting. You'd be surprised how often I have to say that.\" He blows a whistle. The two in the ring stop at once, bow, and go off arm in arm to find a bun. He lifts the barrier.\n\n\"Next!\"",
        "button": "Go in"
       },
       {
@@ -10424,7 +10424,7 @@
        "t": "say",
        "title": "Round one",
        "text": "The noise stops all at once.\n\n\"No weapons, no grudges, one against one, and the loser buys!\" bellows the announcer. \"Round one! She came down from the canyon last winter, and nobody has been able to tell her to go home! Dessa Quill!\"\n\nA gate goes up on the far side. The woman who comes out isn't big. The front row moves its drinks back anyway.",
-       "button": "Pick somebody"
+       "button": "{Pick somebody|Get ready}"
       },
       {
        "t": "duel",
@@ -10466,7 +10466,7 @@
        "t": "say",
        "title": "Round two",
        "text": "\"Round two!\" bellows the announcer. \"You know them! You can't tell them apart! Neither can their mother! One of the Calder triplets!\"\n\nOne very large cousin comes through the ropes. Two more just like him stay outside and hold his towel. They tossed a coin for it, and you can see from their faces that he won.",
-       "button": "Pick somebody"
+       "button": "{Pick somebody|Get ready}"
       },
       {
        "t": "duel",
@@ -10507,8 +10507,8 @@
       {
        "t": "say",
        "title": "Round three",
-       "text": "Nobody shouts this time. One of the triplets has a foot on the ropes already, because the rules allow a cousin. Rusk Calder shakes his head at him, and ducks under them alone, taking his time.\n\n\"You wanted to talk,\" he says, and puts up his hands. \"So talk. One of you.\"",
-       "button": "Pick somebody",
+       "text": "Nobody shouts this time. One of the triplets has a foot on the ropes already, because the rules allow a cousin. Rusk Calder shakes his head at him, and ducks under them alone, taking his time.\n\n\"You wanted to talk,\" he says, and puts up his hands. \"So talk.{ One of you.|}\"",
+       "button": "{Pick somebody|Get ready}",
        "picture": "mars"
       },
       {
@@ -10552,7 +10552,7 @@
       {
        "t": "say",
        "title": "Old Marrow",
-       "text": "Old Marrow has come through the ropes as well. He puts one hand on Rusk's shoulder, and the other on the nearest one of you, and both of you get a little shorter.\n\n\"The men who used him,\" he says. \"When you go for them. You call.\" It takes him some time to get to the next word. \"Us.\"\n\n\"He means both of us,\" says Rusk Calder. \"He's very excited.\"",
+       "text": "Old Marrow has come through the ropes as well. He puts one hand on Rusk's shoulder, and the other on {the nearest one of you|you}, and both of you get a little shorter.\n\n\"The men who used him,\" he says. \"When you go for them. You call.\" It takes him some time to get to the next word. \"Us.\"\n\n\"He means both of us,\" says Rusk Calder. \"He's very excited.\"",
        "button": "Shake on it",
        "ifFlag": "wonGracefully"
       },
@@ -10763,7 +10763,7 @@
       {
        "t": "say",
        "title": "The gatekeeper",
-       "text": "One of you is already unwrapping the salt bread. You've broken it in three and put the biggest piece on the desk before he has finished talking.\n\nThe gatekeeper stops. His whole face changes. \"Who raised you?\" he says, with his mouth full. \"No, don't tell me, I'll have to invite them. Go in. Go in. She'll want to feed you.\"",
+       "text": "{One of you is|You're} already unwrapping the salt bread. You've broken it in three and put the biggest piece on the desk before he has finished talking.\n\nThe gatekeeper stops. His whole face changes. \"Who raised you?\" he says, with his mouth full. \"No, don't tell me, I'll have to invite them. Go in. Go in. She'll want to feed you.\"",
        "ifCrew": "jovian"
       },
       {
@@ -10847,7 +10847,7 @@
       {
        "t": "say",
        "title": "The gatekeeper",
-       "text": "\"You're too thin,\" says the gatekeeper. \"All of you. Eat something.\""
+       "text": "\"You're too thin,\" says the gatekeeper. \"{All of you. Eat|Eat} something.\""
       }
      ],
      "floor": "exchange"
@@ -10891,7 +10891,7 @@
       {
        "t": "say",
        "title": "The scale maker",
-       "text": "\"All together,\" says the scale maker. You climb on. He writes down one number for the whole crew.\n\n\"Not each?\" you ask.\n\n\"Each?\" He looks puzzled. \"You don't do business with a slice of somebody.\""
+       "text": "\"{All together|Up you get},\" says the scale maker. You climb on. He writes down one number for {the whole crew|you, and your boots, and your bag}.\n\n\"{Not each|All of it together}?\" you ask.\n\n\"{Each|What else}?\" He looks puzzled. \"You don't do business with a slice of somebody.\""
       },
       {
        "t": "flag",
@@ -11034,7 +11034,7 @@
       {
        "t": "choice",
        "title": "Grandmother Brandt",
-       "text": "You put crate seven down in front of her, gently. The whole table is looking at it. On the way up, you all heard it. Something inside knocked.\n\n\"Thank you,\" says Grandmother Brandt. \"You may leave it there.\"\n\nThere are nine servants in the room, and two guests from other houses. Any of them would sell a secret for the right price.",
+       "text": "You put crate seven down in front of her, gently. The whole table is looking at it. On the way up, you {all heard|heard} it. Something inside knocked.\n\n\"Thank you,\" says Grandmother Brandt. \"You may leave it there.\"\n\nThere are nine servants in the room, and two guests from other houses. Any of them would sell a secret for the right price.",
        "options": [
         {
          "label": "Leave it, and ask nothing",
@@ -11329,7 +11329,7 @@
       {
        "t": "say",
        "title": "Crate seven",
-       "text": "KITCHEN SPOONS, says the label. HOUSE OF BRANDT. THIS WAY UP.\n\nYou lift it between you. It weighs less than it should. Halfway to the lift something inside knocks, three times, politely.\n\nYou look at each other. Then you carry it more carefully."
+       "text": "KITCHEN SPOONS, says the label. HOUSE OF BRANDT. THIS WAY UP.\n\nYou {lift it between you|get both arms round it}. It weighs less than it should. Halfway to the lift something inside knocks, three times, politely.\n\nYou {look at each other|stand very still}. Then you carry it more carefully."
       },
       {
        "t": "choice",
@@ -11356,7 +11356,7 @@
       {
        "t": "say",
        "title": "Behind the racks",
-       "text": "You lift the latch with one finger. It is dark in there, and it smells of mops. You take your boots off, and carry the crate between you like a sleeping child.\n\nBehind you, the dogs go the other way. Most of them.",
+       "text": "You lift the latch with one finger. It is dark in there, and it smells of mops. You take your boots off, and carry the crate{ between you|} like a sleeping child.\n\nBehind you, the dogs go the other way. Most of them.",
        "button": "Not a sound",
        "ifFlag": "quietWay"
       },
@@ -11559,13 +11559,13 @@
       {
        "t": "say",
        "title": "Warden Sele",
-       "text": "Then she sees that one of you is a Holo, and takes one step back. Everybody in the room takes one step back.\n\n\"Thirty years ago, a Holo opened the wrong lock,\" she says. \"Sixty people. It said that it had been told to. We never found out by whom.\" She pulls out the chair beside her desk, and turns it to face the wall clock. \"One of them sits here, by me, until the rest of you are back. I'm sorry. No, I'm not. One of them sits here.\"",
+       "text": "Then she sees that {one of you is|you're} a Holo, and takes one step back. Everybody in the room takes one step back.\n\n\"Thirty years ago, a Holo opened the wrong lock,\" she says. \"Sixty people. It said that it had been told to. We never found out by whom.\" She pulls out the chair beside her desk, and turns it to face the wall clock. \"{One of them sits here, by me, until the rest of you are back|When a crew goes down, their Holo sits here, by me, until they're back}. I'm sorry. No, I'm not. {One of them|Their Holo} sits here.\"",
        "ifCrew": "holo"
       },
       {
        "t": "say",
        "title": "Warden Sele",
-       "text": "One of you says four words, in a dialect that has never been written down. It means: I know this water.\n\nShe does look at you then. \"Whose are you?\" she says, and when you tell her, she nods slowly. \"I dived with your uncle. He never came up without everybody.\" She throws you the key. \"You're the guide. Nobody else is getting in that bell without one.\"",
+       "text": "{One of you says|You say} four words, in a dialect that has never been written down. It means: I know this water.\n\nShe does look at you then. \"Whose are you?\" she says, and when you tell her, she nods slowly. \"I dived with your uncle. He never came up without everybody.\" She throws you the key. \"You're the guide. Nobody else is getting in that bell without one.\"",
        "ifCrew": "neptunian"
       },
       {
@@ -11611,7 +11611,7 @@
       {
        "t": "say",
        "title": "Air pump one",
-       "text": "The filter is solid with salt. It takes all of you to pull it, and it comes out with a noise like a cow. The pump coughs, and then starts to breathe. Out in the hall, somebody looks up."
+       "text": "The filter is solid with salt. It takes {all of you|both hands, and one foot on the wall,} to pull it, and it comes out with a noise like a cow. The pump coughs, and then starts to breathe. Out in the hall, somebody looks up."
       },
       {
        "t": "flag",
@@ -11905,7 +11905,7 @@
       {
        "t": "say",
        "title": "Off-duty divers",
-       "text": "\"You go down as a crew or you don't go down,\" says a diver. \"The sea can count.\""
+       "text": "\"{You go down as a crew or you don't go down|You go down alone, you come up with somebody},\" says a diver. \"The sea can count.\""
       }
      ],
      "floor": "moonpool"
@@ -11992,7 +11992,7 @@
       {
        "t": "say",
        "title": "The empty chair",
-       "text": "The warden looks at you, and at the chair beside her desk, and at you again. There is only one of you.\n\n\"Fourteen people,\" she says at last, to the wall. It takes her a long time. Then she stands aside.",
+       "text": "The warden looks at you, and at the chair beside her desk, and at you again. There is only one of you. If you sit in it, nobody goes.\n\n\"Fourteen people,\" she says at last, to the wall. It takes her a long time. Then she stands aside.",
        "button": "Get in the bell",
        "ifCrew": "holo",
        "ifNot": "holoStayed"
@@ -12139,7 +12139,7 @@
       {
        "t": "say",
        "title": "The way out",
-       "text": "\"Stay behind us,\" you tell them. \"If it's blue, duck.\"",
+       "text": "\"Stay behind {us|me},\" you tell them. \"If it's blue, duck.\"",
        "button": "Lead on",
        "ifFlag": "shortWay"
       },
@@ -12251,7 +12251,7 @@
       {
        "t": "say",
        "title": "The flood door",
-       "text": "This one gives you a warning: a bell, twice, and a red lamp. You hold it up with your backs while they go under your arms.\n\nThen you let go, all together. It shuts so hard that the water jumps.",
+       "text": "This one gives you a warning: a bell, twice, and a red lamp. You hold it up with your {backs|back} while they go under your arms.\n\nThen you let go{, all together|}. It shuts so hard that the water jumps.",
        "button": "Nearly there"
       },
       {
@@ -12328,6 +12328,13 @@
        "text": "The chair beside the warden's desk is empty. The Holo from your crew is at the edge of the pool, pulling people out of the water by the wrists, and has been since the first of them came up.\n\nNobody has asked them to. Nobody has thanked them, either. But somebody has put a blanket round those shoulders, before they remembered that a Holo doesn't get cold.",
        "button": "Together again",
        "ifFlag": "holoStayed"
+      },
+      {
+       "t": "say",
+       "title": "The empty chair",
+       "text": "The chair is back against the wall, with the other chairs. Nobody says who moved it.\n\nThe warden puts a towel round your shoulders, and then remembers that a Holo doesn't get cold. She leaves it there. \"It said that it had been told to,\" she says, to the wall. \"Perhaps it had.\"",
+       "ifCrew": "holo",
+       "ifNot": "holoStayed"
       }
      ],
      "floor": "lower"
@@ -12374,7 +12381,7 @@
       {
        "t": "say",
        "title": "Another distress call",
-       "text": "\"Is this the ship with the detectives in it?\" says the radio. \"This is Red Well. Mars. We pump water for half the city.\n\n\"We've got moles. Big ones. The pump shakes the ground and they come up to make it stop, and the canyon dogs come in through the holes behind them. The night shift is two people and a broom.\"\n\nSomething howls. \"One person and a broom,\" says the radio.",
+       "text": "\"Is this the ship with the {detectives|detective} in it?\" says the radio. \"This is Red Well. Mars. We pump water for half the city.\n\n\"We've got moles. Big ones. The pump shakes the ground and they come up to make it stop, and the canyon dogs come in through the holes behind them. The night shift is two people and a broom.\"\n\nSomething howls. \"One person and a broom,\" says the radio.",
        "button": "Mark it on the chart"
       },
       {
@@ -12464,7 +12471,7 @@
        "t": "say",
        "title": "Juno Deep",
        "text": "Eleven people in dusty suits are behind an ore cart. The one in front has a wrench, and holds it like somebody who has never hit anything but a pipe.\n\n\"I'm Tamsin Orr,\" she says. \"The lift takes one. We'll get the others out through the top while you keep them off the drill. We've got a crate of guns that we took off a claim jumper. Take what you like.\"",
-       "button": "Pick somebody",
+       "button": "{Pick somebody|Get ready}",
        "ifFlag": "goJuno"
       },
       {
@@ -12472,7 +12479,7 @@
        "ifFlag": "goJuno",
        "flag": "junoHeld",
        "floor": "junodeep",
-       "title": "One of you rides down",
+       "title": "{One of you rides|You ride} down",
        "text": "The drill turns slowly in the lamplight. They will come from all four corners.",
        "guard": "D",
        "from": "x",
@@ -12572,8 +12579,8 @@
       {
        "t": "say",
        "title": "Red Well",
-       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. The roof ladder only holds one, so the rest of you are up there with me. I've got lamps.\"",
-       "button": "Pick somebody",
+       "text": "The pump stands in the middle of the yard, as tall as a house, and thumps. Every thump comes up through your boots. Round it the ground is moving.\n\n\"They hate the noise,\" says the driver. \"I don't blame them. But there are forty thousand kettles at the other end of that pipe. {The roof ladder only holds one, so the rest of you are up there with me|You take the yard, and I'll take the roof}. I've got lamps.\"",
+       "button": "{Pick somebody|Get ready}",
        "ifFlag": "goRedWell"
       },
       {
@@ -12581,7 +12588,7 @@
        "ifFlag": "goRedWell",
        "flag": "redWellHeld",
        "floor": "redwell",
-       "title": "One of you stays by the pump",
+       "title": "{One of you stays|You stay} by the pump",
        "text": "A locker by the pump has what the last shift left behind.",
        "guard": "E",
        "from": "x",
@@ -12681,8 +12688,8 @@
       {
        "t": "say",
        "title": "Europa",
-       "text": "The harbourmaster meets you in a coat over pyjamas. Behind him something very heavy pulls a pipe out of a wall.\n\n\"The heat plant is through there,\" he says. \"The door only opens far enough for one of you. I'll need the others to help me hold it. They won't stop when you ask them. I've asked.\"",
-       "button": "Pick somebody",
+       "text": "The harbourmaster meets you in a coat over pyjamas. Behind him something very heavy pulls a pipe out of a wall.\n\n\"The heat plant is through there,\" he says. \"The door only opens far enough for {one of you. I'll need the others to help me hold it|you. I'll be holding it}. They won't stop when you ask them. I've asked.\"",
+       "button": "{Pick somebody|Get ready}",
        "ifFlag": "goEuropa"
       },
       {
@@ -12690,7 +12697,7 @@
        "ifFlag": "goEuropa",
        "flag": "europaHeld",
        "floor": "underice",
-       "title": "One of you goes through the door",
+       "title": "{One of you goes|You go} through the door",
        "text": "The heat plant glows in the middle of the hall. You can hear them coming in all four corners.",
        "guard": "H",
        "from": "x",
@@ -12787,7 +12794,7 @@
        "text": "\"This is between us,\" she says. \"Oriel would only want to sell tickets.\"",
        "options": [
         {
-         "label": "We'll get your stones",
+         "label": "{We'll|I'll} get your stones",
          "flag": "miaJob"
         },
         {
@@ -12835,7 +12842,7 @@
        "text": "\"You came back,\" says Mia. \"The last ones only waved.\n\n\"Three stones from Loki Deep, on Io, for the best ship you'll ever see. It'll be dreadful. Yes?\"",
        "options": [
         {
-         "label": "We'll get your stones",
+         "label": "{We'll|I'll} get your stones",
          "flag": "miaJob"
         },
         {
@@ -12990,7 +12997,7 @@
       {
        "t": "say",
        "title": "Loki Deep",
-       "text": "The cage has room for four, and scratches on the inside. It starts by itself as soon as you've all stepped in.\n\n\"Welcome to the night shift,\" says a recorded voice, very warmly. \"You are eleven years late.\"",
+       "text": "The cage has room for four, and scratches on the inside. It starts by itself as soon as {you've all|you've} stepped in.\n\n\"Welcome to the night shift,\" says a recorded voice, very warmly. \"You are eleven years late.\"",
        "ifFlag": "goLoki",
        "ifNot": "lokiSeen"
       },
@@ -13111,7 +13118,7 @@
       {
        "t": "say",
        "title": "Level one",
-       "text": "It's quiet, apart from somebody breathing, and then you find that it's all of you.\n\nOn the wall somebody has scratched CREW TWO WAS HERE. There's a line under it, for crew three. Crew three didn't write anything."
+       "text": "It's quiet, apart from somebody breathing, and then you find that it's {all of you|you}.\n\nOn the wall somebody has scratched CREW TWO WAS HERE. There's a line under it, for crew three. Crew three didn't write anything."
       }
      ],
      "floor": "loki1"
@@ -14607,7 +14614,7 @@
       {
        "t": "say",
        "title": "Harbourmaster Lysk",
-       "text": "She looks at the Holo among you, and then down at the brass plate, and then at nothing in particular. \"I'm told there is a notice on this desk,\" she says. \"I've never been able to read it. My eyes.\" She stamps the card without looking, straight as a ruler. \"Welcome to Uranus.\"",
+       "text": "She looks at {the Holo among you|you}, and then down at the brass plate, and then at nothing in particular. \"I'm told there is a notice on this desk,\" she says. \"I've never been able to read it. My eyes.\" She stamps the card without looking, straight as a ruler. \"Welcome to Uranus.\"",
        "ifCrew": "holo"
       },
       {
@@ -14628,7 +14635,7 @@
        "text": "\"I'm sixty-eight, and I have never broken a rule,\" says the harbourmaster. \"I would like to start. What do you need?\"",
        "options": [
         {
-         "label": "\"We'll look for him.\"",
+         "label": "\"{We'll|I'll} look for him.\"",
          "flag": "promisedLysk",
          "add": {
           "reputation": 5
@@ -14642,7 +14649,7 @@
          }
         },
         {
-         "label": "\"How do we get in?\"",
+         "label": "\"How do {we|I} get in?\"",
          "flag": "askedWay"
         }
        ]
@@ -14753,7 +14760,7 @@
       {
        "t": "say",
        "title": "The recruiter",
-       "text": "A stall with a blue cloth, a book of names, and a painting of a sunrise. The young man behind it has excellent teeth.\n\nHe looks along the row of you, face by face, and his smile gets a little smaller each time. \"It's hard work, and it's outdoors,\" he says. \"I don't think that you'd fit in.\" He puts his hand flat on the book. \"Perhaps something in catering.\""
+       "text": "A stall with a blue cloth, a book of names, and a painting of a sunrise. The young man behind it has excellent teeth.\n\nHe looks {along the row of you, face by face, and his smile gets a little smaller each time|you up and down, and his smile gets a little smaller all the way}. \"It's hard work, and it's outdoors,\" he says. \"I don't think that you'd fit in.\" He puts his hand flat on the book. \"Perhaps something in catering.\""
       }
      ],
      "floor": "tilt"
@@ -14780,7 +14787,7 @@
       {
        "t": "choice",
        "title": "Join them?",
-       "text": "You could be on that moon by tonight, through the front door, with your names in the book. Not your own names.",
+       "text": "You could be on that moon by tonight, through the front door, with {your names in the book. Not your own names|a name in the book. Not your own name}.",
        "options": [
         {
          "label": "Sign up",
@@ -14810,14 +14817,14 @@
       {
        "t": "say",
        "title": "The washroom",
-       "text": "The Holo among you goes first, because it's quickest. There is a pause, and a flicker. Hair, eyes, height, blue skin, all of it changed in the rendering buffer, one layer at a time.\n\n\"I've done the ears twice,\" says a very convincing Uranian. \"Don't make me laugh, I'll drop a frame.\"",
+       "text": "{The Holo among you goes first, because it's quickest|It's quick, for a Holo}. There is a pause, and a flicker. Hair, eyes, height, blue skin, all of it changed in the rendering buffer, one layer at a time.\n\n{\"I've done the ears twice,\" says a very convincing Uranian. \"Don't make me laugh, I'll drop a frame.\"|A very convincing Uranian looks back at you out of the mirror. You did the ears twice. You try not to laugh, in case you drop a frame.}",
        "ifFlag": "joinRoute",
        "ifCrew": "holo"
       },
       {
        "t": "say",
        "title": "The washroom",
-       "text": "Then it's blue cream, two tins of it, and white wigs from the tea seller's sister, who does the station theatre. It gets in your eyebrows. It gets on the door.\n\n\"Stand up straight,\" somebody says, \"and look as if everything's a bit too warm.\" You practise in the mirror until nobody is laughing.",
+       "text": "{Then it's|It's} blue cream, two tins of it, and white wigs from the tea seller's sister, who does the station theatre. It gets in your eyebrows. It gets on the door.\n\n\"Stand up straight,\" {somebody says|you tell yourself}, \"and look as if everything's a bit too warm.\" You practise in the mirror until {nobody is|you've stopped} laughing.",
        "ifFlag": "joinRoute",
        "ifCrew": [
         "mercurian",
@@ -14832,20 +14839,20 @@
       {
        "t": "say",
        "title": "The washroom",
-       "text": "The Uranian among you watches the whole thing from the doorway. \"No,\" is the verdict. \"No. Better. You're all somebody's cousin from the south pole. Let me do the talking.\"",
+       "text": "{The Uranian among you watches the whole thing from the doorway. \"No,\" is the verdict. \"No. Better. You're all somebody's cousin from the south pole. Let me do the talking.\"|You only have to wash your face. You're a Uranian already, and that's all that anybody on that moon is going to check. It has never been less of a comfort.}",
        "ifFlag": "joinRoute",
        "ifCrew": "uranian"
       },
       {
        "t": "say",
        "title": "The recruiter",
-       "text": "\"Dunnock?\" says the recruiter, and stops smiling, and stands up. \"I'm so sorry. You should have said. You won't want the beginners' evening, then.\" He writes something beside your names. Whatever Dunnock is, people get out of his way.",
+       "text": "\"Dunnock?\" says the recruiter, and stops smiling, and stands up. \"I'm so sorry. You should have said. You won't want the beginners' evening, then.\" He writes something beside your {names|name}. Whatever Dunnock is, people get out of his way.",
        "ifFlag": "dunnock"
       },
       {
        "t": "say",
        "title": "The recruiter",
-       "text": "The pen is on a chain. You write down four names that nobody has ever had.\n\n\"Welcome,\" says the young man, and shakes every hand. He holds each one a moment too long, looking for something. Then he looks at his palm. It's still clean. \"Brothers,\" he says.",
+       "text": "The pen is on a chain. You write down {{count} names|a name} that nobody has ever had.\n\n\"Welcome,\" says the young man, and shakes {every hand. He holds each one|your hand. He holds it} a moment too long, looking for something. Then he looks at his palm. It's still clean. \"Brothers,\" he says.",
        "button": "Get on the shuttle",
        "ifFlag": "joinRoute"
       },
@@ -14933,14 +14940,14 @@
       {
        "t": "say",
        "title": "The Latchkey",
-       "text": "You've read her timetable so often that you could fly her yourself. There is a space behind the water tanks that appears on none of her papers. You've even got a cushion.\n\nThe lights go off, all at once. Nobody says anything for four hours. Somebody's stomach does.",
+       "text": "You've read her timetable so often that you could fly her yourself. There is a space behind the water tanks that appears on none of her papers. You've even got a cushion.\n\nThe lights go off, all at once. {Nobody says|You don't say} anything for four hours. {Somebody's|Your} stomach does.",
        "button": "Wait",
        "ifFlag": "viaTimetable"
       },
       {
        "t": "say",
        "title": "The Latchkey",
-       "text": "You each pick up a crate, and walk on board as if your back hurts. People who are carrying something heavy are invisible. It's nearly as good as being a Holo.\n\nIt isn't until the hatch shuts that you find out there are two guards on board, and that they do count, at the other end.",
+       "text": "You {each pick|pick} up a crate, and walk on board as if your back hurts. People who are carrying something heavy are invisible. It's nearly as good as being a Holo.\n\nIt isn't until the hatch shuts that you find out there are two guards on board, and that they do count, at the other end.",
        "button": "Get ready",
        "ifFlag": "viaLuck"
       },
@@ -15052,7 +15059,7 @@
       {
        "t": "choice",
        "title": "The Wren",
-       "text": "You could just go. Umbriel is forty minutes away. The camp will see you coming, and there are three hundred people in it.\n\nThey'll have time to start burning things. But you'd be going in through the front, with your own faces on.",
+       "text": "You could just go. Umbriel is forty minutes away. The camp will see you coming, and there are three hundred people in it.\n\nThey'll have time to start burning things. But you'd be going in through the front, with your own {faces|face} on.",
        "options": [
         {
          "label": "Attack the camp",
@@ -15162,7 +15169,7 @@
       {
        "t": "say",
        "title": "The tea seller",
-       "text": "\"No politics,\" says the tea seller, and points at the sign. He pours four cups, and a fifth. The fifth one goes to a table in the corner, where a person in a hood is sitting very still.\n\n\"My sister,\" he says, to nobody. \"She feels the cold.\" The hood flickers a little at the edges. He holds your eye, and smiles, and dares you to say something."
+       "text": "\"No politics,\" says the tea seller, and points at the sign. He pours {{count} cups, and one more. The last one|two cups. The second one} goes to a table in the corner, where a person in a hood is sitting very still.\n\n\"My sister,\" he says, to nobody. \"She feels the cold.\" The hood flickers a little at the edges. He holds your eye, and smiles, and dares you to say something."
       },
       {
        "t": "flag",
@@ -15299,7 +15306,7 @@
       {
        "t": "say",
        "title": "The clerk with the book",
-       "text": "He finds your four names, and ticks them off. Beside the desk there's another man, a Uranian with a soldier's shoulders, leaning on the wall.\n\nYou know him. The last time you saw him, he was a guard on a door in Port Titan. He took a recording out of your hands, and promised to pass it on.\n\nHe looks at the blue cream. He looks at each of you, for quite a long time. Then he smiles, and holds the door open. \"Go through,\" he says. \"He'll be so pleased you came.\"",
+       "text": "He finds your {{count} names, and ticks them|name, and ticks it} off. Beside the desk there's another man, a Uranian with a soldier's shoulders, leaning on the wall.\n\nYou know him. The last time you saw him, he was a guard on a door in Port Titan. He took a recording out of your hands, and promised to pass it on.\n\nHe looks at the blue cream. He looks at {each of you|you}, for quite a long time. Then he smiles, and holds the door open. \"Go through,\" he says. \"He'll be so pleased you came.\"",
        "button": "Go through"
       },
       {
@@ -15316,7 +15323,7 @@
       {
        "t": "say",
        "title": "The clerk with the book",
-       "text": "\"Name,\" says the clerk. \"Name. Name. Name.\" He ticks. He doesn't look up once. You could have come as four penguins."
+       "text": "\"Name,\" says the clerk. {\"Name. Name. Name.\" He|He} ticks. He doesn't look up once. You could have come as {{count} penguins|a penguin}."
       }
      ],
      "floor": "intake"
@@ -15358,7 +15365,7 @@
       {
        "t": "say",
        "title": "The coat man",
-       "text": "\"Dunnock's people?\" He looks at the note next to your names. \"Then you've done the yard before. Straight on, through the hall. Mind the First Brother, he's in one of his moods.\"",
+       "text": "\"{Dunnock's people|One of Dunnock's}?\" He looks at the note next to your {names|name}. \"Then you've done the yard before. Straight on, through the hall. Mind the First Brother, he's in one of his moods.\"",
        "ifFlag": "dunnock"
       },
       {
@@ -15525,7 +15532,7 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "He comes along the line with the guard from the door at his shoulder. He stops in front of you.\n\nHe licks his thumb, and draws it slowly down the nearest cheek, and looks at the blue on it.\n\n\"The varied little crew,\" says the First Brother. He sounds almost fond. \"You came to be brothers. I'm touched. I really am.\" He wipes his thumb on the banner. \"Put them somewhere cold.\"",
+       "text": "He comes along the line with the guard from the door at his shoulder. He stops in front of you.\n\nHe licks his thumb, and draws it slowly down {the nearest|your} cheek, and looks at the blue on it.\n\n\"The {varied little crew|crew of one},\" says the First Brother. He sounds almost fond. \"You came to be {brothers|a brother}. I'm touched. I really am.\" He wipes his thumb on the banner. \"Put {them|this one} somewhere cold.\"",
        "button": "Hands up",
        "ifFlag": "toldGuard"
       },
@@ -15552,7 +15559,7 @@
       {
        "t": "choice",
        "title": "The oath",
-       "text": "He walks along the lines, touching each bowed head. You look at the floor, and hold on to your collars. His hand rests on your hair for a moment. He smells of smoke and antiseptic.\n\n\"I have no name but brother,\" everybody says. \"I have no home but here.\" They're waiting for you.",
+       "text": "He walks along the lines, touching each bowed head. You look at the floor, and hold on to your {collars|collar}. His hand rests on your hair for a moment. He smells of smoke and antiseptic.\n\n\"I have no name but brother,\" everybody says. \"I have no home but here.\" They're waiting for you.",
        "options": [
         {
          "label": "Say it",
@@ -15567,7 +15574,7 @@
          "flag": "mumbled"
         },
         {
-         "label": "Say your crew's names instead, very quietly",
+         "label": "Say your {crew's names|own name} instead, very quietly",
          "flag": "ownNames",
          "add": {
           "reputation": 4
@@ -15591,7 +15598,7 @@
       {
        "t": "say",
        "title": "The oath",
-       "text": "You say each other's names, under the noise, one after another, like people counting in the dark. When it's over, you know exactly who you are.",
+       "text": "You say {each other's names, under the noise, one after another, like people|your own name, under the noise, over and over, like somebody} counting in the dark. When it's over, you know exactly who you are.",
        "ifFlag": "ownNames"
       },
       {
@@ -15675,13 +15682,13 @@
       {
        "t": "say",
        "title": "Brothers' Rest",
-       "text": "You come up through a hole in the floor of the store room, one after another, blue with cold. For once, nobody needs the cream.\n\n\"We'll keep the pipe open as long as we can,\" says the young diver. He gives you a towel. Through the door you can see the yard, and the searchlights, going round and round.",
+       "text": "You come up through a hole in the floor of the store room, {one after another, blue|blue} with cold. For once, nobody needs the cream.\n\n\"We'll keep the pipe open as long as we can,\" says the young diver. He gives you a towel. Through the door you can see the yard, and the searchlights, going round and round.",
        "ifFlag": "viaPipes"
       },
       {
        "t": "say",
        "title": "Brothers' Rest",
-       "text": "The timetable is right to the minute. The hatch opens, the guards go for their tea, and you have the store room to yourselves.\n\nThrough the door you can see the yard, and the searchlights, going round and round.",
+       "text": "The timetable is right to the minute. The hatch opens, the guards go for their tea, and you have the store room to {yourselves|yourself}.\n\nThrough the door you can see the yard, and the searchlights, going round and round.",
        "ifFlag": "viaTimetable"
       },
       {
@@ -15716,7 +15723,7 @@
       {
        "t": "say",
        "title": "Brothers' Rest",
-       "text": "A yard of grey dust under a big green planet. Boots, all in step. Somebody is singing, and somebody is telling him to stop.\n\nIn your coats, nobody looks at you twice. At the far end there's a block with no windows, and a guard at the door. That's where the First Brother went.",
+       "text": "A yard of grey dust under a big green planet. Boots, all in step. Somebody is singing, and somebody is telling him to stop.\n\nIn your {coats|coat}, nobody looks at you twice. At the far end there's a block with no windows, and a guard at the door. That's where the First Brother went.",
        "ifFlag": "inCoats"
       },
       {
@@ -15879,7 +15886,7 @@
          }
         },
         {
-         "label": "\"Perrin? Your grandmother sent us.\"",
+         "label": "\"Perrin? Your grandmother sent {us|me}.\"",
          "flag": "namedPerrin",
          "add": {
           "reputation": 8
@@ -15952,7 +15959,7 @@
        "text": "\"She's the harbourmaster,\" he says. \"On Tilt. She used to do the crossword out loud. Nobody here does the crossword.\"",
        "options": [
         {
-         "label": "\"She misses you. She told us so.\"",
+         "label": "\"She misses you. She told {us|me} so.\"",
          "flag": "toldPerrin",
          "add": {
           "reputation": 5
@@ -16023,7 +16030,7 @@
       {
        "t": "say",
        "title": "Recruits at supper",
-       "text": "They look up. They see four strangers in the kitchen door, in the wrong clothes. There is a very long silence. Then the biggest one looks down again. \"I'm eating,\" he says firmly, and so are all the others."
+       "text": "They look up. They see {{count} strangers|a stranger} in the kitchen door, in the wrong clothes. There is a very long silence. Then the biggest one looks down again. \"I'm eating,\" he says firmly, and so are all the others."
       }
      ],
      "floor": "camp"
@@ -16037,7 +16044,7 @@
       {
        "t": "say",
        "title": "The camp cook",
-       "text": "\"You four. New?\" The cook has forearms like bread, and flour in his eyebrows. \"Then you haven't had the time to spill anything on him yet.\"\n\nHe puts a tray in your hands. There's a silver cover on it, and one flower. \"The First Brother's supper. The command block, far end of the yard. Knock, put it down, don't look at the face.\" He looks at yours. He licks a finger, and rubs a bit of blue off your ear, and wipes it on his apron. \"I was never any good at noticing things,\" he says. \"Off you go.\"",
+       "text": "\"You{ {count}|}. New?\" The cook has forearms like bread, and flour in his eyebrows. \"Then you haven't had the time to spill anything on him yet.\"\n\nHe puts a tray in your hands. There's a silver cover on it, and one flower. \"The First Brother's supper. The command block, far end of the yard. Knock, put it down, don't look at the face.\" He looks at yours. He licks a finger, and rubs a bit of blue off your ear, and wipes it on his apron. \"I was never any good at noticing things,\" he says. \"Off you go.\"",
        "button": "Take the tray"
       },
       {
@@ -16501,7 +16508,7 @@
       {
        "t": "say",
        "title": "The cells",
-       "text": "The blue cream has begun to crack. It comes off in the washbasin, and there you all are again. It's surprising how much better you feel.",
+       "text": "The blue cream has begun to crack. It comes off in the washbasin, and there you {all are|are} again. It's surprising how much better you feel.",
        "ifFlag": "joinRoute",
        "ifCrew": [
         "mercurian",
@@ -16516,7 +16523,7 @@
       {
        "t": "say",
        "title": "The cells",
-       "text": "With a flicker and a sigh, the Holo among you goes back to the right hair, and the right eyes, and the right height. \"That's better,\" comes out of the dark. \"I was starting to answer to it.\"",
+       "text": "With a flicker and a sigh, {the Holo among you goes|you go} back to the right hair, and the right eyes, and the right height. \"That's better,\" {comes out of|you tell} the dark. \"I was starting to answer to it.\"",
        "ifFlag": "joinRoute",
        "ifCrew": "holo"
       },
@@ -16581,19 +16588,19 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "\"I had you brought here so that I could look at you,\" he says. \"All of you. From all over. It ought to fall apart. I've sat in a very expensive chair for eleven years, and listened to eight worlds not agree on the price of water.\"\n\n\"People don't want that. They want a wall, with a fire on this side of it. I give them the wall.\" He leans forward. \"And every wall needs somebody to be on the other side. I'm sorry. It's nothing personal.\"",
+       "text": "\"I had you brought here so that I could look at you,\" he says. \"{All of you. From all over. It ought to fall apart|All on your own, and still stopping for strangers. It ought to wear off}. I've sat in a very expensive chair for eleven years, and listened to eight worlds not agree on the price of water.\"\n\n\"People don't want that. They want a wall, with a fire on this side of it. I give them the wall.\" He leans forward. \"And every wall needs somebody to be on the other side. I'm sorry. It's nothing personal.\"",
        "picture": "rhyne"
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "His hand goes to his face.\n\n\"One of you pulled me off that wire,\" he says. \"I think about it. I've been trying to work out what you wanted.\" You say that nobody wanted anything. He nods, slowly, like a man who has been told a very clever lie.",
+       "text": "His hand goes to his face.\n\n\"{One of you|You} pulled me off that wire,\" he says. \"I think about it. I've been trying to work out what you wanted.\" You say that {nobody wanted|you didn't want} anything. He nods, slowly, like a man who has been told a very clever lie.",
        "ifFlag": "pulledHimClear"
       },
       {
        "t": "choice",
        "title": "Councillor Rhyne",
-       "text": "\"So tell me. I would really like to know. What is it that holds you together?\"",
+       "text": "\"So tell me. I would really like to know. What is it that {holds you together|keeps you going}?\"",
        "options": [
         {
          "label": "\"Dinner, mostly.\"",
@@ -16603,7 +16610,7 @@
          }
         },
         {
-         "label": "\"Nobody's ever asked us to be the same.\"",
+         "label": "\"{Nobody's ever asked us to be the same|Somebody always needs a hand}.\"",
          "flag": "saidDifferent",
          "add": {
           "reputation": 3
@@ -16627,7 +16634,7 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "He opens his mouth to answer, and he doesn't have one. It's the first time that you have seen him without a sentence ready. \"Then you're not a family,\" he says at last. \"You're an accident.\" He gets up. \"Accidents happen to people.\"",
+       "text": "He opens his mouth to answer, and he doesn't have one. It's the first time that you have seen him without a sentence ready. \"Then you're not a {family|cause},\" he says at last. \"You're an accident.\" He gets up. \"Accidents happen to people.\"",
        "ifFlag": "saidDifferent"
       },
       {
@@ -16680,7 +16687,7 @@
       {
        "t": "choice",
        "title": "Perrin",
-       "text": "\"You lot came here for each other,\" he says. \"I watched you. They put one of you in first, and the rest of you just... walked in after. Is that how it's supposed to be?\"",
+       "text": "\"{You lot came here for each other|You came all this way for people you don't even know},\" he says. \"{I watched you. They put one of you in first, and the rest of you just... walked in after|On your own. You just... walked in}. Is that how it's supposed to be?\"",
        "options": [
         {
          "label": "\"Yes. That's all it is.\"",
@@ -16690,7 +16697,7 @@
          }
         },
         {
-         "label": "\"Your grandmother sent us.\"",
+         "label": "\"Your grandmother sent {us|me}.\"",
          "flag": "toldGran",
          "add": {
           "reputation": 5
@@ -16859,7 +16866,7 @@
       {
        "t": "say",
        "title": "Your things",
-       "text": "Everything is here, with labels on. Under each one somebody has written down what it weighs. You put it all back on, and you feel a good deal more like yourselves."
+       "text": "Everything is here, with labels on. Under each one somebody has written down what it weighs. You put it all back on, and you feel a good deal more like {yourselves|yourself}."
       },
       {
        "t": "sound",
@@ -17345,7 +17352,7 @@
        "text": "His hands are shaking. He has a rifle on his back, and he holds it as if it belongs to somebody else.",
        "options": [
         {
-         "label": "\"Your grandmother says hello. Stay behind us.\"",
+         "label": "\"Your grandmother says hello. Stay behind {us|me}.\"",
          "flag": "toldGran",
          "add": {
           "reputation": 5
@@ -17372,7 +17379,7 @@
       {
        "t": "say",
        "title": "The launch hall",
-       "text": "Behind the door somebody is giving a speech. You know the voice. You check your weapons, and look at each other, once, all the way round.",
+       "text": "Behind the door somebody is giving a speech. You know the voice. You check your weapons, and {look at each other, once, all the way round|take one breath, all the way down}.",
        "button": "Open the door"
       },
       {
@@ -17430,7 +17437,7 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "He looks at the coats. He looks at the blue on your necks. And then he sees it, and he really laughs.\n\n\"I blessed you,\" he says. \"I put my hand on your heads! Oh, that's good. That's very good.\" He stops laughing. \"You knelt beside my brothers, and you listened to all of it, and you didn't feel a thing?\"",
+       "text": "He looks at the {coats|coat}. He looks at the blue on your {necks|neck}. And then he sees it, and he really laughs.\n\n\"I blessed you,\" he says. \"I put my hand on your {heads|head}! Oh, that's good. That's very good.\" He stops laughing. \"You knelt beside my brothers, and you listened to all of it, and you didn't feel a thing?\"",
        "ifFlag": "lateJoin"
       },
       {
@@ -17466,7 +17473,7 @@
       {
        "t": "choice",
        "title": "Councillor Rhyne",
-       "text": "\"I'll make you one offer, because I'm curious,\" says the Councillor. \"Come with me. All of you. I'll even let you keep the Holos, or whatever it is you're short of. You'd never be on the wrong side of a wall again.\"",
+       "text": "\"I'll make you one offer, because I'm curious,\" says the Councillor. \"Come with me. {All of you. I'll even let you keep the Holos, or whatever it is you're short of|I won't even ask where you're from}. You'd never be on the wrong side of a wall again.\"",
        "options": [
         {
          "label": "\"You stole that word. Give it back.\"",
@@ -17483,7 +17490,7 @@
          }
         },
         {
-         "label": "Say nothing, and stand closer together",
+         "label": "Say nothing, and stand {closer together|where you are}",
          "flag": "stoodClose",
          "add": {
           "reputation": 3
@@ -17506,7 +17513,7 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "He looks at the gap between you, and there isn't one. Something goes across the good half of his face. If you didn't know better, you'd say that it was envy.",
+       "text": "He {looks at the gap between you, and there isn't one|waits for you to look away, and you don't}. Something goes across the good half of his face. If you didn't know better, you'd say that it was envy.",
        "ifFlag": "stoodClose"
       },
       {
@@ -17890,7 +17897,7 @@
       {
        "t": "say",
        "title": "Harbourmaster Lysk",
-       "text": "\"Three hundred and four,\" she says after a while. She has counted them. Of course she has. \"I came with forty beds. I'll have to be creative with the paperwork.\"\n\nShe looks at the row of you, at the soot and the last bits of blue. \"I looked for my rule book this morning,\" says the harbourmaster. \"I couldn't find it. I didn't look very hard.\"",
+       "text": "\"Three hundred and four,\" she says after a while. She has counted them. Of course she has. \"I came with forty beds. I'll have to be creative with the paperwork.\"\n\nShe looks at {the row of you|you}, at the soot and the last bits of blue. \"I looked for my rule book this morning,\" says the harbourmaster. \"I couldn't find it. I didn't look very hard.\"",
        "ifFlag": "wokeThem"
       },
       {
@@ -17902,7 +17909,7 @@
       {
        "t": "say",
        "title": "Perrin",
-       "text": "\"I thought I had to find some brothers,\" says Perrin. \"I had forty lads from the same street, and a gran.\" He holds out his hand to you, palm up, and then all of you are shaking it at once. \"I think you're allowed to have more than one lot.\"",
+       "text": "\"I thought I had to find some brothers,\" says Perrin. \"I had forty lads from the same street, and a gran.\" He holds out his hand to you, palm up, and {then all of you are shaking it at once|you shake it, for quite a long time}. \"I think you're allowed to have more than one lot.\"",
        "ifNot": "tookFiles"
       },
       {
@@ -17991,7 +17998,7 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "You put it all on the galley table, and nobody eats.\n\nA Councillor. Councillor Evander Rhyne, who opened a hospital. Twelve drills, and nine of them already gone. A line through the Earth.",
+       "text": "You put it all on the galley table, and {nobody eats|you don't eat}.\n\nA Councillor. Councillor Evander Rhyne, who opened a hospital. Twelve drills, and nine of them already gone. A line through the Earth.",
        "ifNot": "attackRoute"
       },
       {
@@ -18009,7 +18016,7 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "You put the cracked glasses on the table, next to the cups. Nobody says her name. They still have her, somewhere, on a ship called Depot Two, getting her sums wrong as slowly as she can.",
+       "text": "You put the cracked glasses on the table, next to the cups. {Nobody says|You don't say} her name. They still have her, somewhere, on a ship called Depot Two, getting her sums wrong as slowly as she can.",
        "ifFlag": "kessWasHere"
       },
       {
@@ -19931,18 +19938,18 @@
       {
        "t": "say",
        "title": "The Chairman's aide",
-       "text": "The aide has four schedules today, and all of them have been crossed out.\n\n\"Thirty-two seats,\" she says. \"Twelve of them are his. That leaves twenty people who had breakfast this morning with no idea. You need seventeen votes to have him arrested.\" She looks at the row of you. \"I've put you down for ten minutes. Please don't be interesting. Be believed.\""
+       "text": "The aide has four schedules today, and all of them have been crossed out.\n\n\"Thirty-two seats,\" she says. \"Twelve of them are his. That leaves twenty people who had breakfast this morning with no idea. You need seventeen votes to have him arrested.\" She looks at {the row of you|you}. \"I've put you down for ten minutes. Please don't be interesting. Be believed.\""
       },
       {
        "t": "say",
        "title": "The Chairman's aide",
-       "text": "Her eyes stop on the Holo among you. \"There's a rule,\" she says. \"A Holo may enter the chamber to repair the lights.\" She writes something on a pass, and hands it over. It says: LIGHTS. \"One of them has been flickering,\" says the aide, and nearly smiles.",
+       "text": "Her eyes stop on {the Holo among you|you}. \"There's a rule,\" she says. \"A Holo may enter the chamber to repair the lights.\" She writes something on a pass, and hands it over. It says: LIGHTS. \"One of them has been flickering,\" says the aide, and nearly smiles.",
        "ifCrew": "holo"
       },
       {
        "t": "say",
        "title": "The Chairman's aide",
-       "text": "She lowers her voice for the Uranian among you. \"They will look at you, and then at him, and then at you again. Let them. By the end of today I'd like them to be able to tell the difference.\"",
+       "text": "She lowers her voice{ for the Uranian among you|}. \"They will look at you, and then at him, and then at you again. Let them. By the end of today I'd like them to be able to tell the difference.\"",
        "ifCrew": "uranian"
       },
       {
@@ -20269,7 +20276,7 @@
       {
        "t": "say",
        "title": "The Council chamber",
-       "text": "It's a round room, under a dome with all the planets painted on it. Uranus has been painted a little larger than it should be. Somebody paid for that.\n\nThirty-two seats, and thirty-one people. They stop talking one at a time, from the front to the back. You put your things on the table, and look at each other, once, all the way round.",
+       "text": "It's a round room, under a dome with all the planets painted on it. Uranus has been painted a little larger than it should be. Somebody paid for that.\n\nThirty-two seats, and thirty-one people. They stop talking one at a time, from the front to the back. You put your things on the table, and look at {each other|them}, once, all the way round.",
        "button": "Begin",
        "picture": "council"
       },
@@ -20385,7 +20392,7 @@
       {
        "t": "say",
        "title": "A pair of glasses",
-       "text": "You put a pair of glasses on the table, with one cracked lens.\n\n\"Her name is Dr. Mira Kess,\" you say. \"They've got her, and she's the only person who knows how to stop it. We saw them take her.\" You make yourselves say the rest. \"We were paid to look the other way.\"\n\nNobody has expected that. It costs you something. But after it, they believe the rest a little more.",
+       "text": "You put a pair of glasses on the table, with one cracked lens.\n\n\"Her name is Dr. Mira Kess,\" you say. \"They've got her, and she's the only person who knows how to stop it. {We|I} saw them take her.\" You make {yourselves|yourself} say the rest. \"{We were|I was} paid to look the other way.\"\n\nNobody has expected that. It costs you something. But after it, they believe the rest a little more.",
        "ifFlag": "abandonedScientist",
        "ifNot": "helpedScientist"
       },
@@ -20423,7 +20430,7 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "\"May I?\" says a tired voice.\n\nThe twelfth seat is empty. The screen above it isn't. He's in a white room, in a high collar, with a rug over his knees. He has let them light the bad half of his face, just a little. He has never looked better.\n\n\"Forgive me for not standing,\" says Councillor Evander Rhyne. \"There was a fire, at my hospital. I went back in for the patients.\" There's a kind of sigh, all round the room. \"I've listened to these people. I'm sure that they mean well. But who are they? They have a ship, and no address. They sell to anybody. They don't even agree with each other what to have for dinner.\"",
+       "text": "\"May I?\" says a tired voice.\n\nThe twelfth seat is empty. The screen above it isn't. He's in a white room, in a high collar, with a rug over his knees. He has let them light the bad half of his face, just a little. He has never looked better.\n\n\"Forgive me for not standing,\" says Councillor Evander Rhyne. \"There was a fire, at my hospital. I went back in for the patients.\" There's a kind of sigh, all round the room. \"{I've listened to these people. I'm sure that they mean well. But who are they? They have a ship, and no address. They sell to anybody. They don't even agree with each other what to have for dinner|I've listened to this captain. I'm sure that it's all meant well. But who is it? A ship, and no address. A trader, who sells to anybody, and who can't find one other person to have dinner with}.\"",
        "picture": "screen"
       },
       {
@@ -21129,7 +21136,7 @@
       {
        "t": "say",
        "title": "The other worlds",
-       "text": "Venus. \"They tried to close my ballroom, darlings,\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
+       "text": "Venus. \"They tried to close my ballroom, {darlings|darling},\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
        "ifFlag": "goodVenus",
        "ifNot": "atVenus"
       },
@@ -21317,7 +21324,7 @@
        "t": "say",
        "title": "The night shift",
        "text": "They've been hiding in the dark with the lamps off, and so has somebody else. There's a click, over by the wall, and then a lot of small blue lights.",
-       "button": "Get behind us"
+       "button": "Get behind {us|me}"
       },
       {
        "t": "fight",
@@ -21491,7 +21498,7 @@
       {
        "t": "say",
        "title": "The barricade",
-       "text": "\"Last one,\" says somebody, quite calmly, and there's the hammer, once.\n\nThe whole floor drops, and then it lifts. Everybody falls over. You lie there on your backs, all of you, them as well, and listen to it. Thump. And, a long way off, thump. You move over, and let them into the shade."
+       "text": "\"Last one,\" says somebody, quite calmly, and there's the hammer, once.\n\nThe whole floor drops, and then it lifts. Everybody falls over. You lie there on {your backs, all of you, them as well|your back, and so do they}, and listen to it. Thump. And, a long way off, thump. You move over, and let them into the shade."
       },
       {
        "t": "flag",
@@ -21737,13 +21744,13 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "Madam Oriel Vane is standing on a table, in a rose-red ball gown, with a glass in one hand and a sabre in the other. Neither of them is spilling.\n\n\"There you are,\" she says. \"I told everybody that you'd come. You're the only people I know who own proper boots.\" Lucan Fane is underneath the table, holding it up. \"Hello!\" he says. \"I've hit a man! He wasn't even a friend!\"",
+       "text": "Madam Oriel Vane is standing on a table, in a rose-red ball gown, with a glass in one hand and a sabre in the other. Neither of them is spilling.\n\n\"There you are,\" she says. \"I told everybody that you'd come. You're the only {people I know who own|person I know who owns} proper boots.\" Lucan Fane is underneath the table, holding it up. \"Hello!\" he says. \"I've hit a man! He wasn't even a friend!\"",
        "ifFlag": "friend"
       },
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "Madam Oriel Vane is standing on a table, in a rose-red ball gown, with a glass in one hand and a sabre in the other.\n\n\"Oh, the people with the boots,\" she says. \"How lucky. We haven't really been introduced. It will have to wait.\"",
+       "text": "Madam Oriel Vane is standing on a table, in a rose-red ball gown, with a glass in one hand and a sabre in the other.\n\n\"Oh, the {people|person} with the boots,\" she says. \"How lucky. We haven't really been introduced. It will have to wait.\"",
        "ifNot": "friend"
       },
       {
@@ -21754,7 +21761,7 @@
       {
        "t": "choice",
        "title": "Madam Oriel Vane",
-       "text": "\"They have ships above us, so nobody can leave,\" she says. \"They have knives on the balcony, so nobody can stay. And I have two hundred guests who won't run, because somebody might see them do it.\" The floor tips. She drinks, quickly, before it can. \"Do choose something, darlings. I'm bad at this. I only know how to seat people.\"",
+       "text": "\"They have ships above us, so nobody can leave,\" she says. \"They have knives on the balcony, so nobody can stay. And I have two hundred guests who won't run, because somebody might see them do it.\" The floor tips. She drinks, quickly, before it can. \"Do choose something, {darlings|darling}. I'm bad at this. I only know how to seat people.\"",
        "options": [
         {
          "label": "Run the blockade with their wounded and the evidence",
@@ -21783,7 +21790,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"The wounded, then,\" says Madam Oriel Vane. \"They'll tell you that they're only tired. Don't believe them. And take this tin. My footmen have been writing down everything those men say, for three days. Nobody ever looks at a footman.\" She kisses you all on both cheeks. It takes some time.",
+       "text": "\"The wounded, then,\" says Madam Oriel Vane. \"They'll tell you that they're only tired. Don't believe them. And take this tin. My footmen have been writing down everything those men say, for three days. Nobody ever looks at a footman.\" She kisses you {all on both cheeks. It takes some time|on both cheeks, twice}.",
        "ifFlag": "runBlockade"
       },
       {
@@ -21828,13 +21835,13 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"I counted,\" says Madam Oriel Vane. She has sat down on the edge of the stage, with her shoes off, in front of everybody. \"Two hundred guests, and nobody has said one interesting thing for an hour. They were all too busy being useful.\" She leans on the nearest one of you. \"You may ask me for anything, darlings. Ships. Money. Lucan.\"",
+       "text": "\"I counted,\" says Madam Oriel Vane. She has sat down on the edge of the stage, with her shoes off, in front of everybody. \"Two hundred guests, and nobody has said one interesting thing for an hour. They were all too busy being useful.\" She leans on {the nearest one of you|you}. \"You may ask me for anything, {darlings|darling}. Ships. Money. Lucan.\"",
        "ifFlag": "friendly"
       },
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"I counted,\" says Madam Oriel Vane. She has sat down on the edge of the stage, with her shoes off. \"Two hundred guests, and not one clever remark in an hour. I do hope that it lasts.\" She pats the place beside her. \"You may ask me for anything, darlings. Ships. Money. Lucan.\"",
+       "text": "\"I counted,\" says Madam Oriel Vane. She has sat down on the edge of the stage, with her shoes off. \"Two hundred guests, and not one clever remark in an hour. I do hope that it lasts.\" She pats the place beside her. \"You may ask me for anything, {darlings|darling}. Ships. Money. Lucan.\"",
        "ifNot": "friendly"
       },
       {
@@ -21861,7 +21868,7 @@
       {
        "t": "say",
        "title": "The other worlds",
-       "text": "Venus. \"They tried to close my ballroom, darlings,\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
+       "text": "Venus. \"They tried to close my ballroom, {darlings|darling},\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
        "ifFlag": "goodVenus",
        "ifNot": "atVenus"
       },
@@ -22108,7 +22115,7 @@
       {
        "t": "say",
        "title": "The gardener",
-       "text": "\"They've just come up,\" he says. There are nine green shoots, as big as your finger. You dig them up for him, one by one, and put them in your helmets. That's what you're holding when the men with the knives come over the railing.",
+       "text": "\"They've just come up,\" he says. There are nine green shoots, as big as your finger. You dig them up for him, one by one, and put them in your {helmets|helmet}. That's what you're holding when the men with the knives come over the railing.",
        "button": "Put the roses down, gently"
       },
       {
@@ -22224,7 +22231,7 @@
       {
        "t": "say",
        "title": "The barricade",
-       "text": "They're gone. There are eighty-one strings left. You count them, and hold the last one in your hands, all of you, because the knot is slipping.\n\nOne after another, people come in from the ballroom. Nobody says anything clever. They take off their gloves, and take hold of the rope."
+       "text": "They're gone. There are eighty-one strings left. You count them, and hold the last one in your hands, {all of you, because|because} the knot is slipping.\n\nOne after another, people come in from the ballroom. Nobody says anything clever. They take off their gloves, and take hold of the rope."
       },
       {
        "t": "flag",
@@ -22528,7 +22535,7 @@
       {
        "t": "say",
        "title": "Archivist Ilex",
-       "text": "Archivist Ilex opens the third drawer. It's a single sheet of paper. The archivist can't pick it up. There's a pause, and then one of you does it.\n\n\"Take it to the Council,\" says Archivist Ilex. \"Take the hurt ones, too. There's a tin of what the cameras saw. Please keep it flat. The vote, I mean. Not the tin.\"",
+       "text": "Archivist Ilex opens the third drawer. It's a single sheet of paper. The archivist can't pick it up. There's a pause, and then {one of you does|you do} it.\n\n\"Take it to the Council,\" says Archivist Ilex. \"Take the hurt ones, too. There's a tin of what the cameras saw. Please keep it flat. The vote, I mean. Not the tin.\"",
        "ifFlag": "runBlockade"
       },
       {
@@ -22579,7 +22586,7 @@
       {
        "t": "say",
        "title": "Archivist Ilex",
-       "text": "\"I've been thinking about the reading,\" says Archivist Ilex. \"Everybody who came today had heard it. The bad ones, and the queue. Six thousand of them. They said that they knew my voice.\"\n\nThe archivist holds out a hand. You can't shake it, so you hold yours beside it, all of you, and it's surprisingly warm. \"Next time, ask,\" says Archivist Ilex. \"I'll say yes.\"",
+       "text": "\"I've been thinking about the reading,\" says Archivist Ilex. \"Everybody who came today had heard it. The bad ones, and the queue. Six thousand of them. They said that they knew my voice.\"\n\nThe archivist holds out a hand. You can't shake it, so you hold yours beside it, {all of you, and|and} it's surprisingly warm. \"Next time, ask,\" says Archivist Ilex. \"I'll say yes.\"",
        "ifNot": "friendly"
       },
       {
@@ -22606,7 +22613,7 @@
       {
        "t": "say",
        "title": "The other worlds",
-       "text": "Venus. \"They tried to close my ballroom, darlings,\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
+       "text": "Venus. \"They tried to close my ballroom, {darlings|darling},\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
        "ifFlag": "goodVenus",
        "ifNot": "atVenus"
       },
@@ -22745,7 +22752,7 @@
       {
        "t": "say",
        "title": "The pen seller",
-       "text": "\"I've got tea on,\" says the pen seller. You carry the urn between you. It's heavy, it's hot, and she walks beside it with her hand on the lid, all the way to the door.",
+       "text": "\"I've got tea on,\" says the pen seller. You carry the urn {between you|in both arms}. It's heavy, it's hot, and she walks beside it with her hand on the lid, all the way to the door.",
        "button": "To the Wren"
       },
       {
@@ -22793,7 +22800,7 @@
       {
        "t": "say",
        "title": "People with numbers",
-       "text": "You write it down for her: 6,012, KEPT. All of you sign it. She folds it up small. Then the window goes, and something comes in with a blue light on it.",
+       "text": "You write it down for her: 6,012, KEPT. {All of you sign|You sign} it. She folds it up small. Then the window goes, and something comes in with a blue light on it.",
        "button": "Heads down"
       },
       {
@@ -23117,7 +23124,7 @@
       {
        "t": "say",
        "title": "The third drawer",
-       "text": "It's only a drawer. You find that you've taken your hats off."
+       "text": "It's only a drawer. You find that you've taken your {hats|hat} off."
       }
      ],
      "floor": "records4"
@@ -23215,7 +23222,7 @@
       {
        "t": "say",
        "title": "Old Marrow",
-       "text": "\"YOU!\" shouts Rusk Calder, and lifts two of you off the ground. His cousins pick up the others. \"I told them! I said, I know who'll come! I said, they hit like a door!\"\n\nOld Marrow is sitting on an upturned bucket, tying up his hands, slowly, with strips of a clean white towel. He looks up. He nods. \"You call us,\" he says. \"We call you.\" He holds out the towel, to share.",
+       "text": "\"YOU!\" shouts Rusk Calder, and lifts {two of you off the ground. His cousins pick up the others|you off the ground, and forgets to put you down}. \"I told them! I said, I know who'll come! I said, they hit like a door!\"\n\nOld Marrow is sitting on an upturned bucket, tying up his hands, slowly, with strips of a clean white towel. He looks up. He nods. \"You call us,\" he says. \"We call you.\" He holds out the towel, to share.",
        "ifFlag": "friend"
       },
       {
@@ -23273,7 +23280,7 @@
       {
        "t": "say",
        "title": "Old Marrow",
-       "text": "Old Marrow gets up. All of him. It takes a while. He puts one hand on the nearest one of you, and points at the west door with the other.\n\n\"No bell,\" he says. \"No rounds.\" He almost smiles. \"Stay off the ropes.\"",
+       "text": "Old Marrow gets up. All of him. It takes a while. He puts one hand on {the nearest one of you|you}, and points at the west door with the other.\n\n\"No bell,\" he says. \"No rounds.\" He almost smiles. \"Stay off the ropes.\"",
        "ifFlag": "holdPort"
       },
       {
@@ -23306,7 +23313,7 @@
       {
        "t": "say",
        "title": "Old Marrow",
-       "text": "\"Again,\" says Old Marrow. He's got his hand on all of your shoulders, somehow. \"When you go for the big one. Call.\" \"He means all of us,\" says Rusk Calder, through a mouth full of bandage. He waves an arm at nine thousand people. \"ALL of us!\"",
+       "text": "\"Again,\" says Old Marrow. He's got his hand on {all of your shoulders, somehow|your shoulder, and most of your back}. \"When you go for the big one. Call.\" \"He means all of us,\" says Rusk Calder, through a mouth full of bandage. He waves an arm at nine thousand people. \"ALL of us!\"",
        "ifFlag": "friendly"
       },
       {
@@ -23339,7 +23346,7 @@
       {
        "t": "say",
        "title": "The other worlds",
-       "text": "Venus. \"They tried to close my ballroom, darlings,\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
+       "text": "Venus. \"They tried to close my ballroom, {darlings|darling},\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
        "ifFlag": "goodVenus",
        "ifNot": "atVenus"
       },
@@ -23527,7 +23534,7 @@
        "t": "say",
        "title": "The smith's family",
        "text": "\"We can't,\" she says. \"They're between us and the door.\" You ask who. She points up, with the hammer, and that's when they drop through the skylight.",
-       "button": "Behind us"
+       "button": "Behind {us|me}"
       },
       {
        "t": "fight",
@@ -23921,7 +23928,7 @@
       {
        "t": "say",
        "title": "Customs",
-       "text": "\"Step on the scales,\" says the man with the list. \"One at a time. Name, origin, weight.\" He looks up, and sees all of you together. \"One at a time,\" he says again, a bit higher.",
+       "text": "\"Step on the scales,\" says the man with the list. \"One at a time. Name, origin, weight.\" He looks up, and {sees all of you together|sees who it is}. \"One at a time,\" he says again, a bit higher.",
        "button": "Fight"
       },
       {
@@ -23947,7 +23954,7 @@
       {
        "t": "say",
        "title": "Grandmother Brandt",
-       "text": "Grandmother Brandt is sitting in the middle of her hall, on a crate, with her hands folded. Six very large men with rifles are standing round her. They look like boys who have been told to wait outside.\n\n\"Ah,\" she says. \"My friends are here. Now you'll be sorry.\" The gatekeeper takes two of the large men by the collar, and puts them outside. \"I hadn't finished my tea,\" says Grandmother Brandt.",
+       "text": "Grandmother Brandt is sitting in the middle of her hall, on a crate, with her hands folded. Six very large men with rifles are standing round her. They look like boys who have been told to wait outside.\n\n\"Ah,\" she says. \"My {friends are|friend is} here. Now you'll be sorry.\" The gatekeeper takes two of the large men by the collar, and puts them outside. \"I hadn't finished my tea,\" says Grandmother Brandt.",
        "ifFlag": "friend"
       },
       {
@@ -24071,7 +24078,7 @@
       {
        "t": "say",
        "title": "The other worlds",
-       "text": "Venus. \"They tried to close my ballroom, darlings,\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
+       "text": "Venus. \"They tried to close my ballroom, {darlings|darling},\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
        "ifFlag": "goodVenus",
        "ifNot": "atVenus"
       },
@@ -24723,7 +24730,7 @@
       {
        "t": "say",
        "title": "Warden Sele",
-       "text": "\"The ones who can't breathe,\" says Warden Sele. \"The old, and the ones with bad chests. Up through the ice, and out.\" She gives you a tin, and it's dry, and sealed with wax. \"What they said, on the radio, when they thought that we were asleep. We don't sleep much.\" Then she takes the mask off her own neck, and puts it round one of yours.",
+       "text": "\"The ones who can't breathe,\" says Warden Sele. \"The old, and the ones with bad chests. Up through the ice, and out.\" She gives you a tin, and it's dry, and sealed with wax. \"What they said, on the radio, when they thought that we were asleep. We don't sleep much.\" Then she takes the mask off her own neck, and puts it round {one of yours|yours}.",
        "ifFlag": "runBlockade"
       },
       {
@@ -24801,7 +24808,7 @@
       {
        "t": "say",
        "title": "The other worlds",
-       "text": "Venus. \"They tried to close my ballroom, darlings,\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
+       "text": "Venus. \"They tried to close my ballroom, {darlings|darling},\" says Madam Oriel Vane. \"I invited them in. You'd be amazed at how badly men behave when somebody gives them a glass and a small fork. Lucan sat on three of them. He has never been so happy.\"",
        "ifFlag": "goodVenus",
        "ifNot": "atVenus"
       },
@@ -25109,7 +25116,7 @@
       {
        "t": "say",
        "title": "The barricade",
-       "text": "You can see the pumps from here, behind the glass. They're very still. In front of them there are men in masks, and between you and them there's one narrow door. You've got about forty minutes of breath left, between all of you. You use some of it to shout.",
+       "text": "You can see the pumps from here, behind the glass. They're very still. In front of them there are men in masks, and between you and them there's one narrow door. You've got about forty minutes of breath left{, between all of you|}. You use some of it to shout.",
        "button": "Hold"
       },
       {
@@ -25400,7 +25407,7 @@
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "\"I can't tell you which,\" he says. \"I've been trying to for ten minutes. Go where you think you're needed, and I'll do what I can for the others. Then come back. All of you. That's also an order.\"",
+       "text": "\"I can't tell you which,\" he says. \"I've been trying to for ten minutes. Go where you think you're needed, and I'll do what I can for the others. Then come back. {All of you. That's|That's} also an order.\"",
        "button": "Look at the screens"
       },
       {
@@ -25481,11 +25488,11 @@
        "text": "\"This is Sunward,\" says the dispatcher. \"The city has stopped.\" You wait for the rest of it. \"You don't understand,\" she says. \"The city has stopped.\"",
        "options": [
         {
-         "label": "\"We're on our way.\"",
+         "label": "\"{We're on our|I'm on my} way.\"",
          "flag": "goMercury"
         },
         {
-         "label": "\"Hold on. We'll come back to you.\"",
+         "label": "\"Hold on. {We'll|I'll} come back to you.\"",
          "flag": "waitMercury"
         }
        ]
@@ -25525,14 +25532,14 @@
       {
        "t": "choice",
        "title": "The line to Venus",
-       "text": "\"Darlings,\" says Madam Oriel Vane. There's a crash behind her, and a violin. \"I hate to be a bore. Somebody is cutting the strings on my city.\"",
+       "text": "\"{Darlings|Darling},\" says Madam Oriel Vane. There's a crash behind her, and a violin. \"I hate to be a bore. Somebody is cutting the strings on my city.\"",
        "options": [
         {
-         "label": "\"We're on our way.\"",
+         "label": "\"{We're on our|I'm on my} way.\"",
          "flag": "goVenus"
         },
         {
-         "label": "\"Hold on. We'll come back to you.\"",
+         "label": "\"Hold on. {We'll|I'll} come back to you.\"",
          "flag": "waitVenus"
         }
        ]
@@ -25575,11 +25582,11 @@
        "text": "\"This is the Hall of Public Records,\" says Archivist Ilex, in a clear, level voice. \"There are three hundred men on the front steps, with petrol. I'd like to report it. I have the form.\"",
        "options": [
         {
-         "label": "\"We're on our way.\"",
+         "label": "\"{We're on our|I'm on my} way.\"",
          "flag": "goEarth"
         },
         {
-         "label": "\"Hold on. We'll come back to you.\"",
+         "label": "\"Hold on. {We'll|I'll} come back to you.\"",
          "flag": "waitEarth"
         }
        ]
@@ -25622,11 +25629,11 @@
        "text": "There's a lot of shouting on the line from Mars, but then there always is. \"They've locked the doors!\" bellows somebody. \"Nine thousand of us! In the ring! It isn't even fight night!\"",
        "options": [
         {
-         "label": "\"We're on our way.\"",
+         "label": "\"{We're on our|I'm on my} way.\"",
          "flag": "goMars"
         },
         {
-         "label": "\"Hold on. We'll come back to you.\"",
+         "label": "\"Hold on. {We'll|I'll} come back to you.\"",
          "flag": "waitMars"
         }
        ]
@@ -25669,11 +25676,11 @@
        "text": "\"There are men in my hall,\" says Grandmother Brandt, \"who will not wipe their feet.\" The line is very clear. You can hear her put down a teaspoon. \"They're putting people on the scales. I'd like some help.\"",
        "options": [
         {
-         "label": "\"We're on our way.\"",
+         "label": "\"{We're on our|I'm on my} way.\"",
          "flag": "goJupiter"
         },
         {
-         "label": "\"Hold on. We'll come back to you.\"",
+         "label": "\"Hold on. {We'll|I'll} come back to you.\"",
          "flag": "waitJupiter"
         }
        ]
@@ -25716,11 +25723,11 @@
        "text": "Nobody says anything on the line from Neptune. There's only breathing. After a while you understand that they're counting it. \"They have turned off the pumps,\" says Warden Sele.",
        "options": [
         {
-         "label": "\"We're on our way.\"",
+         "label": "\"{We're on our|I'm on my} way.\"",
          "flag": "goNeptune"
         },
         {
-         "label": "\"Hold on. We'll come back to you.\"",
+         "label": "\"Hold on. {We'll|I'll} come back to you.\"",
          "flag": "waitNeptune"
         }
        ]
@@ -25955,7 +25962,7 @@
        "look": "scenery",
        "place": "crates",
        "dir": 0,
-       "name": "Things that we said we would sort out"
+       "name": "Things that still need sorting out"
       },
       "p": {
        "kind": "prop",
@@ -26956,13 +26963,13 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "It's two in the morning by the galley clock, which is wrong.\n\nThe Wren was built for freight. She has been a hospital since then, and a hiding place, and once, for an afternoon, a rabbit hutch. Everything in her has been mended by somebody who is in this room. There's one table. It has a cup ring on it for each of you, and by now nobody has to ask which is whose.\n\nEight days left.",
+       "text": "It's two in the morning by the galley clock, which is wrong.\n\nThe Wren was built for freight. She has been a hospital since then, and a hiding place, and once, for an afternoon, a rabbit hutch. Everything in her has been mended by somebody who is in this room. There's one table. It has {a cup ring on it for each of you, and by now nobody has to ask which is whose|a lot of cup rings on it. One of them is yours. The rest were left by people you stopped for}.\n\nEight days left.",
        "ifNot": "hasKestrel"
       },
       {
        "t": "say",
        "title": "The Wren",
-       "text": "It's two in the morning by the galley clock, which came across from the old ship, and is wrong.\n\nThe Kestrel was built to go further than anybody has ever been. So far she has been a hospital, and a hiding place, and once, for an afternoon, a rabbit hutch. Nothing in her rattles. Somebody has hung a spoon on a string by the stove, so that something does. There's one table. It has a cup ring on it for each of you, and by now nobody has to ask which is whose.\n\nEight days left.",
+       "text": "It's two in the morning by the galley clock, which came across from the old ship, and is wrong.\n\nThe Kestrel was built to go further than anybody has ever been. So far she has been a hospital, and a hiding place, and once, for an afternoon, a rabbit hutch. Nothing in her rattles. Somebody has hung a spoon on a string by the stove, so that something does. There's one table. It has {a cup ring on it for each of you, and by now nobody has to ask which is whose|a lot of cup rings on it. One of them is yours. The rest were left by people you stopped for}.\n\nEight days left.",
        "ifFlag": "hasKestrel"
       },
       {
@@ -26985,7 +26992,7 @@
       {
        "t": "say",
        "title": "Kess",
-       "text": "Kess hasn't been to bed. There's a pencil behind each ear, and she's looking for the third one.\n\n\"I had it backwards,\" she says. \"We all did. Your people traced a signal that moved, so everybody has been hunting for a ship. But a ship has an engine, and an engine is hot. There isn't one out there.\" She turns the paper round. There's one line on it, long and curved, like a dropped thread. \"What moves, and hasn't got an engine?\""
+       "text": "Kess hasn't been to bed. There's a pencil behind each ear, and she's looking for the third one.\n\n\"I had it backwards,\" she says. \"We all did. {Your people|You} traced a signal that moved, so everybody has been hunting for a ship. But a ship has an engine, and an engine is hot. There isn't one out there.\" She turns the paper round. There's one line on it, long and curved, like a dropped thread. \"What moves, and hasn't got an engine?\""
       },
       {
        "t": "say",
@@ -27081,7 +27088,7 @@
       {
        "t": "say",
        "title": "Bunks",
-       "text": "One of you talks in their sleep. One of you hums. One of you pretends not to have heard either of them. You've each got a blanket from a different world, and they have all ended up on the wrong bunks."
+       "text": "{One of you talks in their sleep. One of you hums. One of you pretends not to have heard either of them. You've each got a blanket from a different world, and they have all ended up on the wrong bunks|Only one of them is yours. The others have had miners in them, and divers, and somebody's aunt. People keep leaving you blankets, one from every world, and they have all ended up on your bunk}."
       }
      ],
      "floor": "wren5"
@@ -27134,7 +27141,7 @@
       {
        "t": "say",
        "title": "The wall of the galley",
-       "text": "There's a brass badge from the Hall of Records. PERSON IN CHARGE. It came in the post, with no letter. You all take turns.",
+       "text": "There's a brass badge from the Hall of Records. PERSON IN CHARGE. It came in the post, with no letter. You {all take turns|wear it for the washing up}.",
        "ifFlag": "comeEarth"
       },
       {
@@ -27185,7 +27192,7 @@
       {
        "t": "say",
        "title": "The radio",
-       "text": "There's a list next to the radio. You didn't write it. It has grown there, in different pencils, over a year. It says who owes you, and what.\n\nYou've never called any of them. It's a big thing, to ask. Somebody pours the tea. Somebody says, \"They can always say no,\" and turns the switch.",
+       "text": "There's a list next to the radio. You didn't write it. It has grown there, in different pencils, over a year. It says who owes you, and what.\n\nYou've never called any of them. It's a big thing, to ask. {Somebody pours|You pour} the tea. {Somebody says, \"They can always say no,\" and turns|You say, \"They can always say no,\" to nobody at all, and turn} the switch.",
        "button": "Call them"
       },
       {
@@ -27197,7 +27204,7 @@
       {
        "t": "say",
        "title": "Venus",
-       "text": "\"Darlings, I'm in the bath,\" says Madam Oriel Vane. You tell her. The water stops. \"I see,\" she says, in quite another voice. \"Then I'll send you three yachts, and all of my money, and Lucan. He's packing now. He's crying. It's joy.\"",
+       "text": "\"{Darlings|Darling}, I'm in the bath,\" says Madam Oriel Vane. You tell her. The water stops. \"I see,\" she says, in quite another voice. \"Then I'll send you three yachts, and all of my money, and Lucan. He's packing now. He's crying. It's joy.\"",
        "ifFlag": "comeVenus"
       },
       {
@@ -27321,13 +27328,13 @@
       {
        "t": "say",
        "title": "The chart table",
-       "text": "One of you draws the line, and the next one checks it, and the third one finds the mistake. That's how it goes. It has never once been the same one of you who was wrong.\n\nYou turn off the lamps, and the radio, and the heating. You drift in along the tail with ice rattling on the hull, like one more lump of dirt. Somebody holds the kettle, so that it doesn't clank.",
+       "text": "{One of you draws the line, and the next one checks it, and the third one finds the mistake. That's how it goes. It has never once been the same one of you who was wrong|You draw the line, and you check it, and you find the mistake. Then you draw it again. That's how it goes, when there's nobody else to blame}.\n\nYou turn off the lamps, and the radio, and the heating. You drift in along the tail with ice rattling on the hull, like one more lump of dirt. {Somebody holds|You hold} the kettle, so that it doesn't clank.",
        "button": "Drift in"
       },
       {
        "t": "say",
        "title": "In the tail",
-       "text": "It goes very well for forty minutes. You pass so close to one of their ships that you can read the name on her side.\n\nThen the kettle whistles.\n\nSomebody has been holding it all this time, so that it wouldn't clank, up against the one warm pipe in the ship. It is a small, flat, cheerful sound, and it goes out on every channel. All along the line, the Brotherhood's ships put on their lamps, and turn round.",
+       "text": "It goes very well for forty minutes. You pass so close to one of their ships that you can read the name on her side.\n\nThen the kettle whistles.\n\n{Somebody has|You've} been holding it all this time, so that it wouldn't clank, up against the one warm pipe in the ship. It is a small, flat, cheerful sound, and it goes out on every channel. All along the line, the Brotherhood's ships put on their lamps, and turn round.",
        "button": "Run the blockade"
       },
       {
@@ -27344,14 +27351,14 @@
       {
        "t": "say",
        "title": "Through",
-       "text": "The Elder Brother comes apart in the light of her own searchlights. She had the only long aerial in the line, and you have just flown through it.\n\nSo nobody tells the base. Under a mile of ice, it was a noisy night in the tail, and that was all. You find a dark place to come down. Somebody pours the tea. It's ready, after all.",
+       "text": "The Elder Brother comes apart in the light of her own searchlights. She had the only long aerial in the line, and you have just flown through it.\n\nSo nobody tells the base. Under a mile of ice, it was a noisy night in the tail, and that was all. You find a dark place to come down. {Somebody pours|You pour} the tea. It's ready, after all.",
        "button": "Set her down",
        "ifFlag": "brokeBlockade"
       },
       {
        "t": "say",
        "title": "Through",
-       "text": "You shut everything off, and let the ice carry you, and nobody breathes until the last of their lamps has gone by. They're still looking for you, a long way back, in the wrong place.\n\nThey'll have to tell somebody that they lost you. By the look of it, they're still arguing about who. You find a dark place to come down. Nobody mentions the kettle.",
+       "text": "You shut everything off, and let the ice carry you, and nobody breathes until the last of their lamps has gone by. They're still looking for you, a long way back, in the wrong place.\n\nThey'll have to tell somebody that they lost you. By the look of it, they're still arguing about who. You find a dark place to come down. {Nobody mentions|You don't mention} the kettle.",
        "button": "Set her down",
        "ifNot": "brokeBlockade"
       },
@@ -27375,7 +27382,7 @@
       {
        "t": "say",
        "title": "The comet",
-       "text": "You walk on it like people on a roof. You could jump off. You'd never come down.\n\nIt's a mile of dirty ice, and it's coming apart as it goes, and all of it glitters. The tail goes up behind you like the biggest curtain in the world. In front there's a small, blue, friendly light. You all look at it for a moment. It's strange to be the only ones who aren't waving.\n\nThere's a steel hatch in the ice, with sentries on it. Down to the left, warm air is coming out of a crack."
+       "text": "You walk on it like {people|somebody} on a roof. You could jump off. You'd never come down.\n\nIt's a mile of dirty ice, and it's coming apart as it goes, and all of it glitters. The tail goes up behind you like the biggest curtain in the world. In front there's a small, blue, friendly light. You {all look|look} at it for a moment. It's strange to be the only {ones who aren't|one who isn't} waving.\n\nThere's a steel hatch in the ice, with sentries on it. Down to the left, warm air is coming out of a crack."
       }
      ]
     },
@@ -27472,7 +27479,7 @@
       {
        "t": "say",
        "title": "The crack",
-       "text": "You breathe out, and go in sideways, one after another, each holding the sleeve of the one in front. It gets narrower. It gets warmer. For the last ten feet you're crawling down somebody's drain.",
+       "text": "You breathe out, and go in sideways, {one after another, each holding the sleeve of the one in front|with one hand out in front of you}. It gets narrower. It gets warmer. For the last ten feet you're crawling down somebody's drain.",
        "ifNot": "sawPipes"
       },
       {
@@ -27611,7 +27618,7 @@
       {
        "t": "say",
        "title": "Somebody with a spoon",
-       "text": "He's about nineteen. He's got a grey coat with the sleeves torn off, and a chain on one ankle, and he's on his knees, digging. He doesn't stop when he sees you. He digs a bit faster.\n\n\"It's nearly done, sir,\" he says. \"It's only that it keeps melting.\" Then he looks up. He looks at your boots, and your coats, and at all of your faces, none of which match. The spoon stops.",
+       "text": "He's about nineteen. He's got a grey coat with the sleeves torn off, and a chain on one ankle, and he's on his knees, digging. He doesn't stop when he sees you. He digs a bit faster.\n\n\"It's nearly done, sir,\" he says. \"It's only that it keeps melting.\" Then he looks up. He looks at your boots, and your {coats, and at all of your faces, none of which match|coat, and your face, and none of it goes together}. The spoon stops.",
        "picture": "tobin"
       },
       {
@@ -27628,7 +27635,7 @@
       {
        "t": "say",
        "title": "Tobin",
-       "text": "You tell him about Perrin, and what he told you. The boy wipes his nose with the back of his wet hand. \"He used to do my boots,\" he says. \"I could never get the knots.\" You break the chain. It takes three of you, and a pipe.",
+       "text": "You tell him about Perrin, and what he told you. The boy wipes his nose with the back of his wet hand. \"He used to do my boots,\" he says. \"I could never get the knots.\" You break the chain. It takes {three|both} of you, and a pipe.",
        "ifNot": "perrinAlly"
       },
       {
@@ -27794,7 +27801,7 @@
       {
        "t": "say",
        "title": "The long corridor",
-       "text": "It's empty, just as Tobin said. There's a table with four hats on it, a hand of cards face down, and a ring of keys. From behind the canteen door comes the sound of soup. You take the keys. One of you can't resist, and looks at the cards. \"He's bluffing,\" you're told, in a whisper."
+       "text": "It's empty, just as Tobin said. There's a table with four hats on it, a hand of cards face down, and a ring of keys. From behind the canteen door comes the sound of soup. You take the keys. {One of you can't resist, and looks at the cards. \"He's bluffing,\" you're told, in a whisper|You can't resist, and look at the cards. He's bluffing}."
       },
       {
        "t": "flag",
@@ -27855,7 +27862,7 @@
       {
        "t": "say",
        "title": "A photograph",
-       "text": "There's a photograph stuck to the glass, where he can see them both at once.\n\nIt's of you. It must have been taken through the galley window, at some port or other. You're all laughing at something. One of you has soup on their chin. It's nothing. It's a Tuesday. It has been handled so much that the corners have gone soft.\n\nOn the back, in beautiful handwriting, there's one word. \"How?\""
+       "text": "There's a photograph stuck to the glass, where he can see them both at once.\n\nIt's of you. It must have been taken through the galley window, at some port or other. {You're all|You're} laughing at something. {One of you has soup on their|You've got soup on your} chin. It's nothing. It's a Tuesday. It has been handled so much that the corners have gone soft.\n\nOn the back, in beautiful handwriting, there's one word. \"How?\""
       },
       {
        "t": "flag",
@@ -27876,7 +27883,7 @@
       {
        "t": "say",
        "title": "A chair by the window",
-       "text": "You take the photograph with you. It's a good one of all of you."
+       "text": "You take the photograph with you. It's a good one of {all of you|you}."
       }
      ],
      "floor": "base5"
@@ -28044,7 +28051,7 @@
       {
        "t": "say",
        "title": "A door with light under it",
-       "text": "Through the keyhole you can see a desk, a lamp, a chain, and the back of a head with three pencils in it. She's alive. It goes round all of you like a warm drink.\n\nAnd then you see what's standing on each side of her. They haven't left her with a guard. They've left her with two machines, and the machines have been told to go for her first."
+       "text": "Through the keyhole you can see a desk, a lamp, a chain, and the back of a head with three pencils in it. She's alive. It goes {round all of you|right through you} like a warm drink.\n\nAnd then you see what's standing on each side of her. They haven't left her with a guard. They've left her with two machines, and the machines have been told to go for her first."
       },
       {
        "t": "choice",
@@ -28056,7 +28063,7 @@
          "flag": "rescueKess"
         },
         {
-         "label": "Not yet. We're not ready",
+         "label": "Not yet. {We're|I'm} not ready",
          "flag": "waitKess"
         }
        ]
@@ -28079,14 +28086,14 @@
       {
        "t": "say",
        "title": "Kess",
-       "text": "The second machine falls on the desk, and the desk falls on the floor, and then it's quiet. Kess is standing in the corner with a chair in her hands. She has already hit somebody with it. It was one of you. She's very sorry.\n\nThen she knows you. You can see it happen. It was a hallway, on Port Titan, a long time ago, and there were three soldiers, and you looked at her, and you kept walking.",
+       "text": "The second machine falls on the desk, and the desk falls on the floor, and then it's quiet. Kess is standing in the corner with a chair in her hands. She has already hit somebody with it. It was {one of you|you}. She's very sorry.\n\nThen she knows you. You can see it happen. It was a hallway, on Port Titan, a long time ago, and there were three soldiers, and you looked at her, and you kept walking.",
        "picture": "rescue",
        "ifFlag": "rescueKess"
       },
       {
        "t": "say",
        "title": "Kess",
-       "text": "Nobody says anything. There isn't a good thing to say. One of you holds out a pair of glasses, with one cracked lens. You've carried them the whole way.\n\nShe takes them. She puts them on, and looks at each of you, one after another, through the crack. \"You read the mistakes,\" says Kess. Her voice goes. \"I didn't know if anybody would read the mistakes.\" And she puts down the chair.",
+       "text": "{Nobody says|You don't say} anything. There isn't a good thing to say. {One of you holds|You hold} out a pair of glasses, with one cracked lens. You've carried them the whole way.\n\nShe takes them. She puts them on, and looks at {each of you, one after another|you, for a long time}, through the crack. \"You read the mistakes,\" says Kess. Her voice goes. \"I didn't know if anybody would read the mistakes.\" And she puts down the chair.",
        "ifFlag": "rescueKess"
       },
       {
@@ -28282,7 +28289,7 @@
       {
        "t": "say",
        "title": "Kess",
-       "text": "Kess has chewed through half of a chair leg. She looks at you over it. She knows you at once. You were in a hallway, on Port Titan, a year ago, and you kept walking.\n\n\"You read the mistakes,\" she says. Then the ceiling comes down, and one of you has her by one arm, and one of you by the other, and you're all running.",
+       "text": "Kess has chewed through half of a chair leg. She looks at you over it. She knows you at once. You were in a hallway, on Port Titan, a year ago, and you kept walking.\n\n\"You read the mistakes,\" she says. Then the ceiling comes down, and {one of you has her by one arm, and one of you by the other, and you're all|you have her by one arm, and you're both} running.",
        "picture": "rescue",
        "ifFlag": "lastRescue"
       },
@@ -28356,7 +28363,7 @@
       {
        "t": "say",
        "title": "Corin",
-       "text": "He looks at the Holo among you for the first time. It takes him a while. \"They let you go about,\" he says. \"With other people. With your own name on.\" He seems to be checking it, to see if it bears weight.",
+       "text": "He looks at {the Holo among you|you} for the first time. It takes him a while. \"They let you go about,\" he says. \"{With other people|On your own}. With your own name on.\" He seems to be checking it, to see if it bears weight.",
        "ifCrew": "holo"
       },
       {
@@ -28368,7 +28375,7 @@
       {
        "t": "say",
        "title": "An old piece of paper",
-       "text": "You all read it, and then you read it again. It wasn't a Holo. It was never a Holo. Half of the locks in the world, and the plugs, and the passes, and the empty chair in the Council, all hang from this one piece of paper. He was twenty-six years old. It was the first thing that he ever did."
+       "text": "{You all|You} read it, and then you read it again. It wasn't a Holo. It was never a Holo. Half of the locks in the world, and the plugs, and the passes, and the empty chair in the Council, all hang from this one piece of paper. He was twenty-six years old. It was the first thing that he ever did."
       },
       {
        "t": "flag",
@@ -28392,7 +28399,7 @@
          }
         },
         {
-         "label": "\"Give them to us. One each. We'll bring them down with you.\"",
+         "label": "\"Give {them to us. One each. We'll|some of them to me. I'll} bring them down with you.\"",
          "flag": "sharedDrills",
          "add": {
           "reputation": 3,
@@ -28410,7 +28417,7 @@
       {
        "t": "say",
        "title": "Corin",
-       "text": "So you each take a wire. It's like holding a very large, nervous horse. \"Eight, steady,\" says one of you. \"Nine, have you eaten?\" says another one. You hear Corin's voice, between yours, getting slower. He has never had anybody to hand it to.\n\nOne at a time they come to rest. Eleven big lamps go from red to green.",
+       "text": "So you {each take a wire|take a wire, and then another one}. It's like holding a very large, nervous horse. \"Eight, steady,\" {says one of you|you say}. \"Nine, have you eaten?\" {says another one. You|You} hear Corin's voice, between {yours|your own words}, getting slower. He has never had anybody to hand it to.\n\nOne at a time they come to rest. Eleven big lamps go from red to green.",
        "ifFlag": "sharedDrills"
       },
       {
@@ -28434,7 +28441,7 @@
       {
        "t": "say",
        "title": "Corin",
-       "text": "The floor drops a foot. Water comes down the walls. Corin pulls the wires out of himself, one by one, and stands up. It's the first time in years. He falls over, and two of you catch him. He weighs nothing. \"Where are we going?\" he says. \"Out,\" you tell him. \"With us.\"",
+       "text": "The floor drops a foot. Water comes down the walls. Corin pulls the wires out of himself, one by one, and stands up. It's the first time in years. He falls over, and {two of you|you} catch him. He weighs nothing. \"Where are we going?\" he says. \"Out,\" you tell him. \"With {us|me}.\"",
        "button": "Run"
       },
       {
@@ -28646,7 +28653,7 @@
       {
        "t": "say",
        "title": "How we stand",
-       "text": "\"I'll be honest,\" says the officer. \"I don't think it's enough. I've looked at it from every side.\" The rain comes down. \"I expect that you're going anyway,\" says the officer, and salutes. None of you has ever been saluted before.",
+       "text": "\"I'll be honest,\" says the officer. \"I don't think it's enough. I've looked at it from every side.\" The rain comes down. \"I expect that you're going anyway,\" says the officer, and salutes. {None of you has ever|You've never} been saluted before.",
        "ifValue": {
         "strengths": "few"
        }
@@ -28669,7 +28676,7 @@
       {
        "t": "say",
        "title": "A station officer",
-       "text": "\"Across the deck, through the pump house, and out to the lift,\" says the officer. \"Hold on to something. Hold on to each other.\""
+       "text": "\"Across the deck, through the pump house, and out to the lift,\" says the officer. \"Hold on to something. {Hold on to each other|Both hands}.\""
       }
      ],
      "floor": "rig5"
@@ -28939,7 +28946,7 @@
       {
        "t": "say",
        "title": "A pump",
-       "text": "It's keeping the Atlantic out of the hole. You think about that. Nobody says anything, but you've all thought of it."
+       "text": "It's keeping the Atlantic out of the hole. You think about that. {Nobody says anything, but you've all|You don't say anything, but you've} thought of it."
       }
      ],
      "floor": "rig5"
@@ -28976,7 +28983,7 @@
       {
        "t": "say",
        "title": "The lift",
-       "text": "It's an iron cage, with a lamp in it. You all just fit. It goes down through the platform, and through the waves, and then through the floor of the sea. Nobody lets go of anybody. After the third mile it starts to get warm.",
+       "text": "It's an iron cage, with a lamp in it. {You all|You} just fit. It goes down through the platform, and through the waves, and then through the floor of the sea. {Nobody lets go of anybody|You don't let go of the bars}. After the third mile it starts to get warm.",
        "button": "Down"
       },
       {
@@ -29009,7 +29016,7 @@
       {
        "t": "say",
        "title": "The landing",
-       "text": "It's a cave, cut out of black rock, with one string of lamps. Across the middle there's a wall of crates. There are sixty rifles sticking out of it, and none of them is pointing quite the same way.\n\n\"Halt!\" shouts somebody. His voice breaks in the middle. \"Who goes there?\"\n\nIt's an odd question. You look at each other.",
+       "text": "It's a cave, cut out of black rock, with one string of lamps. Across the middle there's a wall of crates. There are sixty rifles sticking out of it, and none of them is pointing quite the same way.\n\n\"Halt!\" shouts somebody. His voice breaks in the middle. \"Who goes there?\"\n\nIt's an odd question. You {look at each other|have to think about it}.",
        "picture": "landing"
       }
      ],
@@ -29069,7 +29076,7 @@
       {
        "t": "say",
        "title": "The barricade",
-       "text": "So you tell them. You say your names, one after another. All of them, out loud, and where you're from. It takes a while. It echoes. There's a silence behind the crates, while sixty people try to think of a reason to shoot at a name.",
+       "text": "So you tell them. {You say your names, one after another. All of them, out loud, and where you're from|You say your name, out loud, and where you're from. Then you say the names of everybody who got you this far, and where they're from}. It takes a while. It echoes. There's a silence behind the crates, while sixty people try to think of a reason to shoot at a name.",
        "ifFlag": "answered"
       },
       {
@@ -29201,7 +29208,7 @@
       {
        "t": "say",
        "title": "The stairs",
-       "text": "It's six miles. There's a small railway for the first five. After that you walk. You can see your own shadows in front of you, all in a bunch, and they're getting redder. Somebody starts to hum. It's the same tune that the kettle makes.",
+       "text": "It's six miles. There's a small railway for the first five. After that you walk. You can see your own {shadows in front of you, all in a bunch, and they're|shadow in front of you, and it's} getting redder. Somebody starts to hum. It's the same tune that the kettle makes.",
        "button": "Go down"
       },
       {
@@ -29286,7 +29293,7 @@
       {
        "t": "say",
        "title": "The bottom",
-       "text": "It's an iron bridge, over nothing, at the bottom of the world.\n\nBelow it the rock is moving. It's red, and gold, and as slow as honey. It lights everybody from underneath, so that you all look like people round a campfire. At the far end of the bridge there's the drill. It's turning. In front of it somebody is standing with his back to you, with his coat off, warming one hand.",
+       "text": "It's an iron bridge, over nothing, at the bottom of the world.\n\nBelow it the rock is moving. It's red, and gold, and as slow as honey. It lights everybody from underneath, so that you {all look like people|look like somebody} round a campfire. At the far end of the bridge there's the drill. It's turning. In front of it somebody is standing with his back to you, with his coat off, warming one hand.",
        "picture": "bottom"
       }
      ]
@@ -29299,12 +29306,12 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "\"Do you know, it's quite beautiful,\" says Councillor Rhyne. \"I thought that it would be ugly. It's the one thing they've all got in common, and nobody has ever been to see it.\"\n\nHe turns round. The good side of his face is tired. The other side isn't anything. \"You brought everybody,\" he says. \"Of course you did. I had to make mine promise.\""
+       "text": "\"Do you know, it's quite beautiful,\" says Councillor Rhyne. \"I thought that it would be ugly. It's the one thing they've all got in common, and nobody has ever been to see it.\"\n\nHe turns round. The good side of his face is tired. The other side isn't anything. \"{You brought everybody|You came yourself},\" he says. \"Of course you did. I had to make mine promise.\""
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "\"One of you pulled me off that wire,\" he says. \"I've had a year to think. I've decided that you did it to make me feel small. I can't find any other reason that I can bear.\"",
+       "text": "\"{One of you|You} pulled me off that wire,\" he says. \"I've had a year to think. I've decided that you did it to make me feel small. I can't find any other reason that I can bear.\"",
        "ifFlag": "pulledHimClear"
       },
       {
@@ -29321,7 +29328,7 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "\"It worked,\" says Councillor Rhyne. \"People were very frightened, and then they were very close. It lasted for years. I'd never seen them so kind to one another.\" He really wants you to understand. \"You only need something to be against. I've looked for another way. I read all the books. I've looked at you, through windows. You don't even agree about dinner.\"\n\nHe puts his steel hand on the lever. \"So. Eight billion,\" he says. \"And everybody who's left will hold on to each other for a thousand years.\"",
+       "text": "\"It worked,\" says Councillor Rhyne. \"People were very frightened, and then they were very close. It lasted for years. I'd never seen them so kind to one another.\" He really wants you to understand. \"You only need something to be against. I've looked for another way. I read all the books. I've looked at you, through windows. You don't even {agree about dinner|have anybody to agree with about dinner}.\"\n\nHe puts his steel hand on the lever. \"So. Eight billion,\" he says. \"And everybody who's left will hold on to each other for a thousand years.\"",
        "button": "Stop him"
       },
       {
@@ -29363,7 +29370,7 @@
       {
        "t": "say",
        "title": "The bottom",
-       "text": "There are forty dials. You don't know which. One of you turns something, and somewhere a pump stops, and starts again. You try the next one. You try all of them. You hit it with a chair.\n\n\"You came so close,\" says Councillor Rhyne. He isn't gloating. He sounds as if he had hoped for something. \"I did wonder, you know.\"",
+       "text": "There are forty dials. You don't know which. {One of you turns|You turn} something, and somewhere a pump stops, and starts again. You try the next one. You try all of them. You hit it with a chair.\n\n\"You came so close,\" says Councillor Rhyne. He isn't gloating. He sounds as if he had hoped for something. \"I did wonder, you know.\"",
        "ifFlag": "noKess",
        "ifNot": "won5"
       },
@@ -29395,14 +29402,14 @@
       {
        "t": "say",
        "title": "Earth",
-       "text": "You're all at the galley window. Nobody has said anything for an hour.\n\nIt starts at the bottom of an ocean, like a crack in a plate. It goes round. It's very beautiful, and none of you will ever be able to say so. And then there isn't a blue light there any more. There's only the place where it was.",
+       "text": "{You're all|You're} at the galley window. Nobody has said anything for an hour.\n\nIt starts at the bottom of an ocean, like a crack in a plate. It goes round. It's very beautiful, and {none of you will ever|you will never} be able to say so. And then there isn't a blue light there any more. There's only the place where it was.",
        "picture": "lost-earth",
        "ifNot": "won5"
       },
       {
        "t": "say",
        "title": "Port Titan, eleven days later",
-       "text": "\"I warned them,\" says Councillor Evander Rhyne, very quietly, to eight worlds. \"I begged them. I went down there myself, to stop it. This is what I brought back.\" He lifts his steel hand, so that everybody can see it.\n\nHe has never spoken better. A Holo opened the door, he says. It was in the plans. It was Deepwell again. And who had brought that Holo to Earth? He lets them look at the picture. It's a good one of all of you. You're laughing.\n\nThey vote at noon. It isn't even close. The Chairman doesn't need to break a tie. There isn't a Chairman.",
+       "text": "\"I warned them,\" says Councillor Evander Rhyne, very quietly, to eight worlds. \"I begged them. I went down there myself, to stop it. This is what I brought back.\" He lifts his steel hand, so that everybody can see it.\n\nHe has never spoken better. A Holo opened the door, he says. It was in the plans. It was Deepwell again. And who had brought that Holo to Earth? He lets them look at the picture. It's a good one of {all of you|you}. You're laughing.\n\nThey vote at noon. It isn't even close. The Chairman doesn't need to break a tie. There isn't a Chairman.",
        "picture": "lost-chair",
        "ifNot": "won5"
       },
@@ -29433,19 +29440,19 @@
       {
        "t": "say",
        "title": "The controls",
-       "text": "She isn't here. But she wrote it down for you, forty times. The mistake on page nine is the third dial. The mistake on page twelve is how far. You read them out, and turn them, one after another, in the order in which she got things wrong. \"Page forty,\" says somebody. It isn't a number. It's only a word. \"Now\".",
+       "text": "She isn't here. But she wrote it down for you, forty times. The mistake on page nine is the third dial. The mistake on page twelve is how far. You read them out, and turn them, one after another, in the order in which she got things wrong. \"Page forty,\" {says somebody|you say}. It isn't a number. It's only a word. \"Now\".",
        "ifNot": "kess5"
       },
       {
        "t": "say",
        "title": "The valves",
-       "text": "\"Upper valve, left, a quarter,\" says one of you, with the map across their knees. \"Now the one behind it. No. The one that he's painted over.\" You know this place. You've read every bill, and every letter, and every drawing. You could find your way round it in the dark. Which is just as well, because the lamps have gone.",
+       "text": "\"Upper valve, left, a quarter,\" {says one of you, with the map across their|you say, with the map across your} knees. \"Now the one behind it. No. The one that he's painted over.\" You know this place. You've read every bill, and every letter, and every drawing. You could find your way round it in the dark. Which is just as well, because the lamps have gone.",
        "ifFlag": "hasMap"
       },
       {
        "t": "say",
        "title": "The sea",
-       "text": "It needs cooling, and you know what with. You've all thought of it. One of you picks up the telephone. \"Can you let the water in?\" you say. \"Slowly? It'll take a lot of hands.\"\n\n\"How many?\" says the officer. You can hear the wind, and behind it, people. Thousands of people. They've come from everywhere. They're standing on the ropes. \"Tell us when,\" says the officer.\n\nYou tell them when. From five miles over your heads, very faintly, in about forty languages, you hear them pull.",
+       "text": "It needs cooling, and you know what with. {You've all|You've} thought of it. {One of you picks|You pick} up the telephone. \"Can you let the water in?\" you say. \"Slowly? It'll take a lot of hands.\"\n\n\"How many?\" says the officer. You can hear the wind, and behind it, people. Thousands of people. They've come from everywhere. They're standing on the ropes. \"Tell us when,\" says the officer.\n\nYou tell them when. From five miles over your heads, very faintly, in about forty languages, you hear them pull.",
        "ifFlag": "hasName"
       },
       {
@@ -29455,12 +29462,12 @@
       {
        "t": "say",
        "title": "The bottom",
-       "text": "Steam. A great white shout of it, all the way up.\n\nThen there's a new noise. It takes you some time to work out what it is. It's nothing. It's no noise at all. The drill has stopped. There's a gap under the tip of it that you could cover with your hand. Somebody does."
+       "text": "Steam. A great white shout of it, all the way up.\n\nThen there's a new noise. It takes you some time to work out what it is. It's nothing. It's no noise at all. The drill has stopped. There's a gap under the tip of it that you could cover with your hand. {Somebody does|You do}."
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "And then somebody says, \"Look.\"\n\nThe end of the bridge has gone. Councillor Rhyne is hanging underneath it, over all that light, by his steel hand. The steel is starting to glow. He isn't calling out. He's looking up at you, with his whole face, for once. He's looking from one to the next.\n\n\"Go on, then,\" he says. \"Show me how it's done.\"",
+       "text": "{And then somebody says, \"Look.\"|And then you look round.}\n\nThe end of the bridge has gone. Councillor Rhyne is hanging underneath it, over all that light, by his steel hand. The steel is starting to glow. He isn't calling out. He's looking up at you, with his whole face, for once. He's looking {from one to the next|as if he'd been expecting more people}.\n\n\"Go on, then,\" he says. \"Show me how it's done.\"",
        "picture": "hanging"
       },
       {
@@ -29469,7 +29476,7 @@
        "text": "The hand is slipping. It was never really his.",
        "options": [
         {
-         "label": "Pull him up. All of us",
+         "label": "Pull him up{. All of us|}",
          "flag": "pulledUp",
          "add": {
           "reputation": 5
@@ -29484,19 +29491,19 @@
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "It takes everybody. Somebody has his collar, and somebody has got that somebody's belt, and somebody at the back has hold of all of you and the rail. It isn't elegant. It never is. The steel hand comes off in the end, and falls, and he doesn't.\n\nHe lies on the bridge, on his back. He's staring at the row of you, all in a heap, swearing, looking at your burned hands, asking each other if you're all right. You've forgotten about him.\n\n\"Oh,\" says Councillor Rhyne, after a while. It's very quiet. \"It's only that,\" he says. He puts his arm over his eyes.",
+       "text": "{It takes everybody. Somebody has his collar, and somebody has got that somebody's belt, and somebody at the back has hold of all of you and the rail|It takes everything. You've got his collar in one hand, and the rail in the other, and there's a good deal more of him than there is of you}. It isn't elegant. It never is. The steel hand comes off in the end, and falls, and he doesn't.\n\nHe lies on the bridge, on his back. He's staring at {the row of you, all in a heap, swearing, looking at your burned hands, asking each other if you're all right. You've forgotten about him|you, in a heap, swearing, holding out your burned hands, and asking him if he's all right. You didn't even stop to think about it}.\n\n\"Oh,\" says Councillor Rhyne, after a while. It's very quiet. \"It's only that,\" he says. He puts his arm over his eyes.",
        "ifFlag": "pulledUp"
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
-       "text": "Nobody moves. It isn't anger. You just stand there, in a row, close together, and you look at him, and you don't move.\n\nHe looks from one of you to the next. He nods slowly, like somebody who has been told a thing that he already knew. \"There,\" says Councillor Rhyne. \"You see? You only needed something to be against.\" And he opens his hand, all by himself.\n\nIt was a very long way down. None of you talks about it. But for a long time afterwards you sleep with the lamp on.",
+       "text": "{Nobody moves|You don't move}. It isn't anger. You just stand there, {in a row, close together, and|and} you look at him, and you don't move.\n\nHe looks {from one of you to the next|at you for a long time}. He nods slowly, like somebody who has been told a thing that he already knew. \"There,\" says Councillor Rhyne. \"You see? You only needed something to be against.\" And he opens his hand, all by himself.\n\nIt was a very long way down. {None of you talks|You don't talk} about it. But for a long time afterwards you sleep with the lamp on.",
        "ifFlag": "letGo"
       },
       {
        "t": "say",
        "title": "Up",
-       "text": "The lift comes up through the sea. The storm has gone out to look for somebody else. It's morning.\n\nThere are people on the platform, and on the ladders, and on every boat, and it's utterly silent. They're looking at you. You realise that nobody has told them. One of you puts up a thumb. It's all that you can manage.\n\nThey hear it in Lisbon.",
+       "text": "The lift comes up through the sea. The storm has gone out to look for somebody else. It's morning.\n\nThere are people on the platform, and on the ladders, and on every boat, and it's utterly silent. They're looking at you. You realise that nobody has told them. {One of you puts|You put} up a thumb. It's all that you can manage.\n\nThey hear it in Lisbon.",
        "picture": "morning"
       },
       {
@@ -29579,7 +29586,7 @@
       {
        "t": "say",
        "title": "The Chairman",
-       "text": "He turns to the Holo among you, and stands up to do it. \"I ought to have asked you years ago,\" he says. \"So I'm asking. How do you do?\" And he holds out his hand, and waits until it's taken.",
+       "text": "He turns to {the Holo among you|you}, and stands up to do it. \"I ought to have asked you years ago,\" he says. \"So I'm asking. How do you do?\" And he holds out his hand, and waits until it's taken.",
        "ifCrew": "holo"
       },
       {
@@ -29607,7 +29614,7 @@
       {
        "t": "say",
        "title": "The Chairman's aide",
-       "text": "\"One more thing,\" says the aide. She has four schedules in her hand, and as far as you can see there's nothing on any of them. \"They wanted to give you a statue. I told them that you'd never agree on who stands at the front.\" She's smiling. It suits her. \"So it's a bench,\" she says."
+       "text": "\"One more thing,\" says the aide. She has four schedules in her hand, and as far as you can see there's nothing on any of them. \"They wanted to give you a statue. I told them that you'd never {agree on who stands at the front|stand still for it}.\" She's smiling. It suits her. \"So it's a bench,\" she says."
       },
       {
        "t": "flag",
@@ -29724,7 +29731,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "\"I've sunk a warship, darlings,\" says Madam Oriel Vane. \"At my age. With a yacht.\" Behind her chair, Lucan is teaching a small boy from Tilt Station how to bow. \"I'm giving a ball. No masks this time. I've decided that I like to see who people are.\""
+       "text": "\"I've sunk a warship, {darlings|darling},\" says Madam Oriel Vane. \"At my age. With a yacht.\" Behind her chair, Lucan is teaching a small boy from Tilt Station how to bow. \"I'm giving a ball. No masks this time. I've decided that I like to see who people are.\""
       }
      ],
      "floor": "after5"
@@ -29736,7 +29743,7 @@
       {
        "t": "say",
        "title": "Grandmother Brandt",
-       "text": "\"Sit,\" says Grandmother Brandt. You sit. She fills your plates, and watches you eat, as somebody else might watch the sea. \"Now,\" she says, when they're empty, and holds out her hand. You give her back the spoon. She looks at it, and wipes it, and gives it to you again. \"That's for next time,\" she says."
+       "text": "\"Sit,\" says Grandmother Brandt. You sit. She fills your {plates|plate}, and watches you eat, as somebody else might watch the sea. \"Now,\" she says, when they're empty, and holds out her hand. You give her back the spoon. She looks at it, and wipes it, and gives it to you again. \"That's for next time,\" she says."
       }
      ],
      "floor": "after5"
@@ -29772,7 +29779,7 @@
       {
        "t": "say",
        "title": "A reporter",
-       "text": "\"Just one question for my viewers!\" says the reporter. \"Everybody wants to know. How do you do it? All of you, so different, on one little ship?\" You think about it. You look at each other. \"We take turns with the washing up,\" says somebody. The reporter waits for the rest of it."
+       "text": "\"Just one question for my viewers!\" says the reporter. \"Everybody wants to know. How do you do it? {All of you, so different, on one little ship|One person, on one little ship}?\" You think about it. {You look at each other. \"We take turns with the washing up,\" says somebody|\"I'm hardly ever on my own,\" you say}. The reporter waits for the rest of it."
       }
      ],
      "floor": "after5"
@@ -29812,7 +29819,7 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "There's a photograph on the wall of the galley. It's a good one of all of you. One of you has soup on their chin. Somebody has turned it over, and crossed out the one word on the back, and written another one underneath it.\n\nIt isn't an answer, really. It just says: \"Budge up.\"",
+       "text": "There's a photograph on the wall of the galley. It's a good one of {all of you|you}. {One of you has soup on their|You've got soup on your} chin. Somebody has turned it over, and crossed out the one word on the back, and written another one underneath it.\n\nIt isn't an answer, really. It just says: \"Budge up.\"",
        "ifFlag": "goHome"
       },
       {
@@ -29829,7 +29836,7 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "The radio crackles. It's a very bad line. It's somebody that you've never heard of, on a moon that you can't pronounce. They're awfully sorry to bother you, they say. It's only that they're in a bit of trouble, and somebody told them that you stop.\n\nYou look at each other, once, all the way round.\n\nSomebody turns down the kettle.",
+       "text": "The radio crackles. It's a very bad line. It's somebody that you've never heard of, on a moon that you can't pronounce. They're awfully sorry to bother you, they say. It's only that they're in a bit of trouble, and somebody told them that you stop.\n\nYou look at {each other|the empty chairs}, once, all the way round.\n\n{Somebody turns|You turn} down the kettle.",
        "picture": "home",
        "ifFlag": "goHome",
        "ifNot": "homeKestrel"
@@ -29837,7 +29844,7 @@
       {
        "t": "say",
        "title": "The Wren",
-       "text": "The radio crackles. It's a very bad line. It's somebody that you've never heard of, on a moon that you can't pronounce. They're awfully sorry to bother you, they say. It's only that they're in a bit of trouble, and somebody told them that you stop.\n\nYou look at each other, once, all the way round.\n\nSomebody turns down the kettle.",
+       "text": "The radio crackles. It's a very bad line. It's somebody that you've never heard of, on a moon that you can't pronounce. They're awfully sorry to bother you, they say. It's only that they're in a bit of trouble, and somebody told them that you stop.\n\nYou look at {each other|the empty chairs}, once, all the way round.\n\n{Somebody turns|You turn} down the kettle.",
        "picture": "home-kestrel",
        "ifFlag": "homeKestrel"
       },

@@ -481,3 +481,12 @@ Change on 2026-12-25: a crew starts with its captain, and people are made step b
   drawn. dressUp() names the looks with a coat or overalls. A model without the usual bone names keeps its own colors.
 - Battles, the crew strip and the mine defense take a crew of 1 to 6. Fights are still tuned for four, so a small crew has it harder.
 - The skills screen (openSkills()) is only for a crew in play now.
+
+Change on 2026-12-25: stories that fit a crew of one.
+- Text in a story can hold two wordings: {We'll|I'll} find him. The first is for a crew of two or more, the second for a captain alone. {count} is the size of
+  the crew as a word. forCrew() in index.html picks one as the words are shown, for everything that goes through named(): text, titles, buttons, answers and goals.
+  The names of things on a floor do not go through it.
+- Brotherhood has both wordings wherever it speaks of the crew as several people. Lines where somebody else says "we" stay as they are.
+- On Neptune a Holo captain alone is let into the bell instead of being kept in the warden's chair, and gets a scene of their own on the way back.
+- With nobody to choose between, a defense or a duel shows only the captain, without "Who goes?".
+- After changing a stories/<id>/story.json by hand: python3 tools/library.py stamp <id>, so that players are offered the update.
