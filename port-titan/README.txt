@@ -432,6 +432,17 @@ Change on 2026-12-24: harder missiles and clearer friends in the blockade.
   everything within SHIELD of the Wren, Earth's jamming crackles on every enemy, and Neptune's blast goes off when the ship is halfway up.
 - Help that runs when a part ends goes on into the next one. A call that would be wasted (a whole hull, or nothing in sight) is not used up.
 
+Change on 2026-12-24: Mia, one Terran woman in five outfits, for any story.
+- packs/terrans has mia-gown-f, mia-brotherhood-f, mia-yoga-f, mia-jumpsuit-f and mia-judge-f, figures 10 to 14. No story uses her yet, Brotherhood included.
+  She is in no other pack: ensurePack() draws the Terran model whatever origin and gender a character with these figures has.
+- A story changes her clothes by giving her several characters, one for each figure. She is 28, with brown eyes and dirty blonde hair, down with the gown and in a bun
+  otherwise.
+- Made in Tripo. Her head is a model of its own, one with the hair up and one with it down, set on the neck of each outfit, so every outfit has three pictures: the
+  clothes, the head, and the front of the face, which is kept in one piece so that it stays clean from a distance. The Brotherhood uniform is trooper-f's own body and beret.
+- The gown went through tools/gown.py with -legs 0 -still -one -lining, then hair.py -clear -back -split, before it got the head. The judge's robe is a skirt too,
+  with -legs .055 -still.
+- tools/glbpack.py now sizes the pictures of every material, and -size 2048 keeps a larger colour picture.
+
 Change on 2026-12-24: a shotgun.
 - "shotgun" in WEAPONS: near is extra damage to someone on the next tile, and pellets is how many balls of light one shot is drawn with. It is one hit, rolled once.
 - Its clip, attack_pump, kicks hard and then pumps: fore in a pose slides the left hand along the barrel.
