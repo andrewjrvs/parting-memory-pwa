@@ -121,7 +121,8 @@ function build(raw){
 const giftsOf=race=>(ORIGINS[race]||{gifts:{}}).gifts,startPts=(race,lv)=>RULES.start+((ORIGINS[race]||{}).extra||0)+RULES.per*((lv||1)-1);
 const gainOf=(race,id)=>giftsOf(race)[id]?GAIN:1;
 /* Everything below takes a crew member h with h.sk = {skill id: value} and the catalog C. b is a lucky boost, 0 for none. */
-const val=(h,id)=>(h&&h.sk&&h.sk[id])|0;
+// own: the points put into a skill. val: what it counts as, with the captain's bonus. h.sk only ever holds the points.
+const LEAD=5,bonus=(h,id)=>h&&h.cap&&id==='leadership'?LEAD:0,own=(h,id)=>(h&&h.sk&&h.sk[id])|0,val=(h,id)=>Math.min(MAX,own(h,id)+bonus(h,id));
 const missing=(h,k)=>k.needs.filter(n=>val(h,n.id)<n.rank);
 const readAt=(h,k,b)=>{const v=val(h,k.id);return b&&k.id!=='luck'&&!missing(h,k).length?Math.min(MAX,v+b):v;};
 function total(C,h,kind,b){if(!h||!h.sk)return 0;if(!KINDS[kind].roll)b=0;let t=0;for(const k of C.list)for(const f of k.fx)if(f.k===kind)t+=amount(f,readAt(h,k,b));return t;}
@@ -132,7 +133,7 @@ const lucky=k=>k.id!=='luck'&&(!k.fx.length||k.fx.some(f=>KINDS[f.k].roll));
 
 /* What + would do for skill k with n points to spend. floor: values that cannot be taken back. */
 function raise(C,h,k,n,cap){
-  const v=val(h,k.id),m=missing(h,k),g=gainOf(h.race,k.id);
+  const v=own(h,k.id),m=missing(h,k),g=gainOf(h.race,k.id);
   if(v>=MAX)return{why:k.name+' is already at 100, the highest.'};
   if(m.length)return{why:k.name+' needs '+needText(C,m)+' first.'};
   if(v>=cap)return{why:'New crew stop at '+cap+'. Reach crew level 2 to go further.'};
@@ -140,8 +141,8 @@ function raise(C,h,k,n,cap){
   const pts=Math.min(n,h.pts,Math.ceil((cap-v)/g));return{pts,to:Math.min(cap,v+pts*g)};
 }
 function lower(C,h,k,n,floor){
-  const v=val(h,k.id),f0=floor[k.id]||0,g=gainOf(h.race,k.id);if(v<=f0)return{why:v?k.name+' cannot go below '+f0+'.':k.name+' has no points to take back.'};
-  let f=f0,by=null;for(const o of C.list)if(val(h,o.id)>0)for(const q of o.needs)if(q.id===k.id&&q.rank>f){f=q.rank;by=o;}
+  const v=own(h,k.id),f0=floor[k.id]||0,g=gainOf(h.race,k.id);if(v<=f0)return{why:v?k.name+' cannot go below '+f0+'.':k.name+' has no points to take back.'};
+  let f=f0,by=null;for(const o of C.list)if(own(h,o.id)>0)for(const q of o.needs)if(q.id===k.id&&q.rank-bonus(h,k.id)>f){f=q.rank-bonus(h,k.id);by=o;}
   if(v<=f)return{why:by.name+' needs '+k.name+' '+f+'. Take those points back first.'};
   const paid=Math.ceil((v-f0)/g),to=Math.max(f,f0+g*(paid-n));return{to,back:paid-Math.ceil((to-f0)/g)};
 }
@@ -151,7 +152,7 @@ const fresh=(race,lv)=>({sk:Object.assign({},giftsOf(race)),pts:startPts(race,lv
 /* Checks saved skills. Points spent on a tree this story does not have come back to be spent again. */
 function clean(C,race,sk,pts){const out=Object.assign({},giftsOf(race));let back=0;
   for(const id in sk||{}){const v=whole(sk[id],0,MAX,0);if(C.by.has(id))out[id]=Math.max(out[id]||0,v);else back+=v;}return{sk:out,pts:Math.max(0,whole(pts,0,99999,0))+back};}
-function autoPick(C,h,cap){for(const[id,want]of PICKS[h.race]||[]){const k=C.by.get(id),g=gainOf(h.race,id);if(!k||missing(h,k).length)continue;const v=val(h,id),pts=Math.min(h.pts,Math.max(0,Math.ceil((Math.min(cap,want)-v)/g)));if(pts){h.sk[id]=Math.min(cap,v+pts*g);h.pts-=pts;}}}
+function autoPick(C,h,cap){for(const[id,want]of PICKS[h.race]||[]){const k=C.by.get(id),g=gainOf(h.race,id);if(!k||missing(h,k).length)continue;const v=own(h,id),pts=Math.min(h.pts,Math.max(0,Math.ceil((Math.min(cap,want)-v)/g)));if(pts){h.sk[id]=Math.min(cap,v+pts*g);h.pts-=pts;}}}
 
-return{MAX,GAIN,NEED,RULES,TITLES,KINDS,PERKS,GROUPS,CORE,ORIGINS,WEAR,titleOf,sentence,readTrees,build,giftsOf,startPts,gainOf,val,missing,readAt,total,perk,luck,lucky,raise,lower,needText,fresh,clean,autoPick};
+return{MAX,LEAD,GAIN,NEED,RULES,TITLES,KINDS,PERKS,GROUPS,CORE,ORIGINS,WEAR,titleOf,sentence,readTrees,build,giftsOf,startPts,gainOf,own,val,missing,readAt,total,perk,luck,lucky,raise,lower,needText,fresh,clean,autoPick};
 })();

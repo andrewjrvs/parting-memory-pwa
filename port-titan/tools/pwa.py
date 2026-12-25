@@ -19,7 +19,7 @@ if OUT == SRC or OUT in SRC.parents:
 shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(parents=True)
 
-for name in ('data.js', 'skills.js', 'stories.js', 'blockade.js', 'floors.js', 'editor.html'):
+for name in ('data.js', 'skills.js', 'outfit.js', 'stories.js', 'blockade.js', 'floors.js', 'editor.html'):
     shutil.copy(SRC / name, OUT / name)
 shutil.copytree(SRC / 'packs', OUT / 'packs')
 shutil.copytree(SRC / 'stories', OUT / 'stories')

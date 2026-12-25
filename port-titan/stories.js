@@ -28,6 +28,8 @@
 // An act with "begin" can be picked as the place to start: {"flags": [...], "values": {...}, "looks": {who: model}, "credits": 250, "level": 3}
 // is what the crew is taken to have done before it. readBegin() checks it.
 //
+// "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
+//
 // A story's models are kept apart from the game's own, so a story can add to the game but not replace any of it.
 //
 // A zip can come from anyone. Only story.json and the models and pictures it names are unpacked, each with a size limit that is counted while
@@ -35,7 +37,7 @@
 window.PT_STORIES=(()=>{
 'use strict';
 const D=window.PT_DATA,MB=1048576;
-const LIMITS={zip:300*MB,json:4*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,allies:4,pictures:60,picture:8*MB};
+const LIMITS={zip:300*MB,json:4*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,crew:6,allies:4,pictures:60,picture:8*MB};
 const ID=/^[a-z0-9-]{1,40}$/i,KEY=/^[0-9a-f]{40}$/,FILE='story-file-';
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),list=v=>Array.isArray(v)?v:[],txt=(v,n)=>String(v==null?'':v).slice(0,n);
 const oops=m=>{throw new Error(m);};
@@ -116,10 +118,12 @@ const wants=w=>(Array.isArray(w)?w:[w]).filter(x=>typeof x==='string');
 // How a crew that starts at this act arrives, as if it had played the acts before: flags that are on, global values, looks, credits and level.
 const readBegin=raw=>{const b=obj(raw)?raw:{},nums=o=>Object.fromEntries(Object.entries(obj(o)?o:{}).filter(([,v])=>typeof v==='number')),n=(v,d,hi)=>Math.max(d,Math.min(hi,Math.round(+v)||d));
   return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20)};};
+// How many people a crew can have in this story, the captain included.
+const crewMax=st=>{const n=st&&st.maxCrew;return typeof n==='number'&&n>=1?Math.min(LIMITS.crew,Math.floor(n)):4;};
 // Returns a story that has everything the game relies on, or throws with what is wrong.
 function clean(raw){
   if(!obj(raw)||raw.kind!=='story'||!Array.isArray(raw.chapters))oops('That is not a Port Titan story.');
-  const st=scrub(raw);st.title=txt(st.title,120)||'Untitled story';st.blurb=txt(st.blurb,1000);
+  const st=scrub(raw);st.title=txt(st.title,120)||'Untitled story';st.blurb=txt(st.blurb,1000);if(st.maxCrew!=null){if(st.maxCrew)st.maxCrew=crewMax(st);else delete st.maxCrew;}
   st.chapters=withId(st.chapters).slice(0,LIMITS.acts);if(!st.chapters.length)oops('That story has no acts.');
   for(const c of st.chapters){c.title=txt(c.title,120);c.start=obj(c.start)?c.start:{};if(c.begin!=null)c.begin=readBegin(c.begin);c.goals=withId(c.goals);c.bodies=withId(c.bodies).slice(0,40);if(!obj(c.foeLooks))c.foeLooks={};for(const k in c.foeLooks)if(!has(D.FOES,k)||!obj(c.foeLooks[k]))delete c.foeLooks[k];
     c.floors=withId(c.floors).slice(0,LIMITS.floors);setAllies(c);
@@ -267,5 +271,5 @@ async function tidy(db){
     const p=t.objectStore('packs');p.getAllKeys().onsuccess=c=>{for(const k of c.target.result)if(String(k).startsWith(FILE)&&!used.has(k))p.delete(k);};};};
   return done(t);
 }
-return{LIMITS,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,keyOf,readZip,writeZip,readLibrary,fetchStory,keep,tidy};
+return{LIMITS,crewMax,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,keyOf,readZip,writeZip,readLibrary,fetchStory,keep,tidy};
 })();

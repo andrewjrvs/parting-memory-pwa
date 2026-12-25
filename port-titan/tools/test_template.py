@@ -18,7 +18,7 @@ async def main():
         await pg.route('**/*',r)
         await pg.goto(U+'index.html');await pg.wait_for_timeout(3000)
         await pg.tap('#tNew');await pg.wait_for_timeout(300);await pg.tap('#storyList button');await pg.wait_for_timeout(300);await pg.tap('#teamNew');await pg.wait_for_timeout(400)
-        await pg.evaluate("()=>document.getElementById('startBtn').click()")
+        await pg.evaluate("()=>{const c=__game.CREATE;for(const s of [1,2,3,4])c.ACT.step(s);c.ACT.join();c.draw();c.ACT.go();}")   # a captain on their own
         for i in range(60):
             await pg.wait_for_timeout(300)
             if not await pg.evaluate("()=>document.getElementById('story').hidden"): break
