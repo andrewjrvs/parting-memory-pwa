@@ -36,10 +36,12 @@
 //
 // A zip can come from anyone. Only story.json and the models and pictures it names are unpacked, each with a size limit that is counted while
 // unpacking, and clean() checks the story before anything else reads it.
+//
+// A saved game is a zip too: save.json, the story.json it is played with, and every file the two need. See "a saved game in a zip" below.
 window.PT_STORIES=(()=>{
 'use strict';
 const D=window.PT_DATA,MB=1048576;
-const LIMITS={zip:300*MB,json:4*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,crew:6,allies:4,pictures:60,picture:8*MB};
+const LIMITS={zip:300*MB,save:700*MB,json:4*MB,saveJson:16*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,crew:6,allies:4,pictures:60,picture:8*MB};
 const ID=/^[a-z0-9-]{1,40}$/i,KEY=/^[0-9a-f]{40}$/,FILE='story-file-';
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),list=v=>Array.isArray(v)?v:[],txt=(v,n)=>String(v==null?'':v).slice(0,n);
 const oops=m=>{throw new Error(m);};
@@ -84,14 +86,15 @@ function zip(files){
 
 /* ---------- checking a story ---------- */
 // Copies plain data, leaving out names that mean something to JavaScript itself, and game ids that do not exist.
-function scrub(v){
-  let left=200000;const known={group:D.FOES,items:D.ITEMS,stock:D.SHOP};
-  const go=(x,deep)=>{if(--left<0)oops('That story is too big for the game to read.');if(deep>14)oops('That story is not laid out the way the game expects.');
-    if(typeof x==='string')return x.slice(0,20000);if(typeof x==='number')return isFinite(x)?x:0;if(typeof x==='boolean'||x===null)return x;
+// A saved game (save) is bigger, and its own flags and values may be called "race" or "stock", so there those names mean nothing special.
+function scrub(v,save){
+  let left=save?1e6:200000;const known=save?{}:{group:D.FOES,items:D.ITEMS,stock:D.SHOP},longest=save?200000:20000;
+  const go=(x,deep)=>{if(--left<0)oops('That '+(save?'saved game':'story')+' is too big for the game to read.');if(deep>14)oops('That '+(save?'saved game':'story')+' is not laid out the way the game expects.');
+    if(typeof x==='string')return x.slice(0,longest);if(typeof x==='number')return isFinite(x)?x:0;if(typeof x==='boolean'||x===null)return x;
     if(Array.isArray(x))return x.map(y=>go(y,deep+1));if(!obj(x))return null;
     const o={};for(const k of Object.keys(x)){if(k==='__proto__'||k==='constructor'||k==='prototype')continue;let y=x[k];
       if(known[k])y=list(y).filter(i=>typeof i==='string'&&has(known[k],i)).slice(0,k==='group'?LIMITS.group:100);
-      if(k==='race'&&!(typeof y==='string'&&has(D.ORIGINS,y)))y='';
+      if(!save&&k==='race'&&!(typeof y==='string'&&has(D.ORIGINS,y)))y='';
       o[k]=go(y,deep+1);}
     return o;};
   return go(v,0);
@@ -213,9 +216,11 @@ const versionOf=async(json,keys)=>keyOf(new TextEncoder().encode([await keyOf(js
 
 /* ---------- a story in a zip ---------- */
 // Returns {story, files: Map of key -> ArrayBuffer, notes}. The story keeps the id it came with; the caller gives it one of its own.
-async function readZip(file){
-  if(!/\.zip$/i.test(file.name))oops('Pick a file that ends in .zip.');if(file.size>LIMITS.zip)oops('That zip is over '+LIMITS.zip/MB+' MB.');
-  const buf=await file.arrayBuffer(),all=entries(buf),names=[...all.keys()],depth=n=>n.split('/').length,base=n=>n.split('/').pop();
+const openZip=async(file,max)=>{if(!/\.zip$/i.test(file.name))oops('Pick a file that ends in .zip.');if(file.size>max)oops('That zip is over '+max/MB+' MB.');return file.arrayBuffer();};
+async function readZip(file){const buf=await openZip(file,LIMITS.zip);return storyIn(buf,entries(buf));}
+// lost: a list that gets the names of files that are not in the zip. Without it, a missing file is an error.
+async function storyIn(buf,all,lost){
+  const names=[...all.keys()],depth=n=>n.split('/').length,base=n=>n.split('/').pop();
   const jsons=names.filter(n=>/\.json$/i.test(n)).sort((a,b)=>depth(a)-depth(b)),jn=jsons.find(n=>base(n).toLowerCase()==='story.json')||(jsons.length===1?jsons[0]:null);if(!jn)oops('There is no story.json in that zip.');
   let raw;const bytes=await unpack(buf,jn,all.get(jn),LIMITS.json),text=new TextDecoder().decode(bytes);try{raw=JSON.parse(text);}catch(e){oops(base(jn)+' has a mistake in it, so it could not be read. '+txt(e.message,120));}
   const story=clean(raw),dir=jn.slice(0,jn.length-base(jn).length),files=new Map(),notes=[],used=new Set();let total=0;
@@ -223,6 +228,7 @@ async function readZip(file){
   for(const m of named){
     const pic=pics.has(m),want=m.file.replace(/\\/g,'/').replace(/^(\.?\/)+/,''),same=names.filter(n=>base(n).toLowerCase()===base(want).toLowerCase());
     const fn=!want?null:all.has(dir+want)?dir+want:all.has(want)?want:same.length===1?same[0]:null;
+    if(!fn&&lost){lost.push(m.name||m.id);continue;}
     if(!fn)oops('The story needs '+(m.file||'a file for the '+(pic?'picture "'+m.id:'model "'+m.name)+'"')+', which is not in the zip.');
     if(used.has(fn)){m.key=named.find(x=>x.from===fn).key;m.from=fn;continue;}
     const u=await unpack(buf,fn,all.get(fn),pic?LIMITS.picture:LIMITS.model);total+=u.length;if(total>LIMITS.all)oops('The models and pictures in that zip are over '+LIMITS.all/MB+' MB together.');
@@ -232,11 +238,59 @@ async function readZip(file){
   notes.push(...problems(story));return{story,files,notes,version:await versionOf(bytes,[...files.keys()])};
 }
 // The other way round. get(key) gives a model's ArrayBuffer.
-async function writeZip(st,get){
+async function writeZip(st,get){return zip(await storyOut(st,get));}
+// lost: as in storyIn, for files that are not in this browser. Such a model or picture keeps its key and has no file.
+async function storyOut(st,get,lost){
   const s=JSON.parse(JSON.stringify(st)),out=[];s.id=s.from||s.id;delete s.from;delete s.when;delete s.version;delete s.library;
-  for(const m of s.models||[]){const data=m.key&&await get(m.key);if(!data)oops('The file for the custom model "'+(m.name||m.id)+'" is not in this browser. Pick its .glb again first.');delete m.key;m.file='models/'+m.id+'.glb';out.push([m.file,new Uint8Array(data)]);}
-  for(const m of s.pictures||[]){const data=m.key&&await get(m.key);if(!data)oops('The file for the picture "'+m.id+'" is not in this browser.');delete m.key;const u=new Uint8Array(data);m.file='pictures/'+m.id+(u[0]===0xff?'.jpg':u[0]===0x89?'.png':'.webp');out.push([m.file,u]);}
-  return zip([['story.json',new TextEncoder().encode(JSON.stringify(s,null,1))],...out]);
+  for(const m of s.models||[]){const data=m.key&&await get(m.key);if(!data&&lost){lost.push(m.name||m.id);m.file='';continue;}if(!data)oops('The file for the custom model "'+(m.name||m.id)+'" is not in this browser. Pick its .glb again first.');delete m.key;m.file='models/'+m.id+'.glb';out.push([m.file,new Uint8Array(data)]);}
+  for(const m of s.pictures||[]){const data=m.key&&await get(m.key);if(!data&&lost){lost.push(m.name||m.id);m.file='';continue;}if(!data)oops('The file for the picture "'+m.id+'" is not in this browser.');delete m.key;const u=new Uint8Array(data);m.file='pictures/'+m.id+(u[0]===0xff?'.jpg':u[0]===0x89?'.png':'.webp');out.push([m.file,u]);}
+  return[['story.json',new TextEncoder().encode(JSON.stringify(s,null,1))],...out];
+}
+
+/* ---------- a saved game in a zip ---------- */
+// story.json, models/ and pictures/ are the story the save is played with, laid out as in a story zip. crew/<id>.glb are the models the player
+// uploaded for the crew, and save.json is the rest:
+//   {"format": "port-titan-save", "version": 1, "story": {"id": ..., "from": ...}, "crewModels": [{"id": "m1abc", "name": "...", "file": "crew/m1abc.glb"}], "save": {...}}
+// "story" is what the browser knew the story by. A file that cannot be found is left out, because the game can be played without it.
+const SAVE='port-titan-save',OWN=/^m[a-z0-9]{1,30}$/;
+// The id of an uploaded crew model comes from the file, so uploading it again brings back characters whose copy was lost.
+function ownId(u){let h=2166136261;for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);return'm'+(h>>>0).toString(36)+u.length.toString(36);}
+const crewIn=g=>[...list(g.party),...list(obj(g.run)&&g.run.away).map(a=>obj(a)&&a.who)].filter(obj);
+// get(key) gives the ArrayBuffer of a story's model or picture, own(id) gives {name, data} of an uploaded crew model. Returns {zip, lost}.
+async function writeSave(g,get,own){
+  const lost=[],files=await storyOut(g.story,get,lost),crewModels=[],save=Object.assign({},g),story={};delete save.story;delete save.id;
+  for(const k of['id','from','when','version','library'])if(g.story[k]!=null)story[k]=g.story[k];
+  for(const id of new Set(crewIn(g).map(h=>h.custom).filter(c=>OWN.test(c||'')))){const m=await own(id);if(!m||!m.data){lost.push((crewIn(g).find(h=>h.custom===id).name||'A crew member')+"'s own model");continue;}
+    const file='crew/'+id+'.glb';crewModels.push({id,name:m.name,file});files.push([file,new Uint8Array(m.data)]);}
+  return{zip:zip([['save.json',new TextEncoder().encode(JSON.stringify({format:SAVE,version:1,story,crewModels,save}))],...files]),lost};
+}
+// Returns {save, files: as from readZip, own: [{id, name, data}], lost}. The save has no id; the caller gives it one.
+async function readSave(file){
+  const buf=await openZip(file,LIMITS.save),all=entries(buf),names=[...all.keys()],sn=names.filter(n=>/(^|\/)save\.json$/i.test(n)).sort((a,b)=>a.length-b.length)[0];
+  if(!sn)oops(names.some(n=>/(^|\/)story\.json$/i.test(n))?'It holds a story, not a saved game. Add it under Start a new story.':'There is no saved game in that zip.');
+  let raw;try{raw=JSON.parse(new TextDecoder().decode(await unpack(buf,sn,all.get(sn),LIMITS.saveJson)));}catch(e){oops(e instanceof SyntaxError?'save.json has a mistake in it, so it could not be read.':e.message);}
+  if(!obj(raw)||raw.format!==SAVE)oops('That is not a Port Titan saved game.');if(raw.version!==1)oops('That saved game was made by a newer version of the game.');
+  const g=scrub(raw.save,true);if(!obj(g)||g.kind!=='game'||!obj(g.run)||!list(g.party).some(obj))oops('That is not a Port Titan saved game.');
+  g.party=g.party.filter(obj).slice(0,LIMITS.crew);g.run.away=list(g.run.away).filter(a=>obj(a)&&obj(a.who)).slice(0,LIMITS.crew);g.run.bodies=list(g.run.bodies).filter(obj);
+  g.name=txt(g.name,200)||'Saved game';if(g.about!=null)g.about=txt(g.about,200);if(!(g.when>0&&g.when<=Date.now()))g.when=Date.now();delete g.id;
+  // only the folder save.json is in counts, so the story is the one next to it
+  const dir=sn.slice(0,-9),here=new Map([...all].filter(([n])=>n.startsWith(dir)&&n!==sn).map(([n,e])=>[n.slice(dir.length),e])),lost=[],{story,files}=await storyIn(buf,here,lost),was=obj(raw.story)?raw.story:{};
+  if(!story.chapters.some(c=>c.id===g.run.chapter))oops('The saved game and the story in that zip do not belong together.');
+  for(const k of['id','from'])if(typeof was[k]==='string'&&/^[\w-]{1,60}$/.test(was[k]))story[k]=was[k];if(typeof was.when==='number')story.when=was.when;if(KEY.test(was.version||''))story.version=was.version;if(was.library===true)story.library=true;
+  g.story=story;
+  const own=[];for(const id of new Set(crewIn(g).map(h=>h.custom).filter(c=>typeof c==='string'&&OWN.test(c)))){const m=list(raw.crewModels).find(x=>obj(x)&&x.id===id),e=here.get('crew/'+id+'.glb');if(!m||!e){lost.push((txt(crewIn(g).find(h=>h.custom===id).name,40)||'A crew member')+"'s own model");continue;}
+    const u=await unpack(buf,'crew/'+id+'.glb',e,LIMITS.model);if(ownId(u)!==id)oops('A crew model in that zip is damaged.');own.push({id,name:txt(m.name,30)||'My model',data:u.buffer});}
+  return{save:g,files,own,lost};
+}
+
+/* ---------- handing a file to the player ---------- */
+// On claude.ai the page may not start a download itself, so it asks the app around it. Opened as a plain web page, it can.
+// Returns false if the player said no.
+async function saveFile(filename,data){
+  let api=null;for(const w of[window,window.parent])try{if(!api&&w.claude&&w.claude.use)api=w.claude;}catch(e){}
+  if(!api){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;}
+  const d=await api.use('downloads');if(!d)throw new Error('This view cannot save files. Open the game on claude.ai in a browser and try again.');
+  try{await d.save({filename,data});return true;}catch(e){if(e&&e.code==='declined')return false;throw new Error(e&&e.code==='rate_limited'?'Too many saves at once. Wait a moment and try again.':'This view could not save the file. Open the game on claude.ai in a browser and try again.');}
 }
 
 /* ---------- the story library ---------- */
@@ -266,6 +320,12 @@ async function fetchStory(e,have,tell){
 const done=t=>new Promise((res,rej)=>{t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>rej(t.error||new Error('storage'));});
 // Saves a story and its models together, or neither.
 async function keep(db,story,files){const t=db.transaction(['stories','packs'],'readwrite'),p=t.objectStore('packs');for(const[key,data]of files)p.put({id:FILE+key,data});if(story)t.objectStore('stories').put(story);return done(t);}
+// The same for a saved game. own are the crew models that came with it; they join the list of the player's uploads.
+async function keepSave(db,save,files,own){
+  const t=db.transaction(['saves','packs'],'readwrite'),p=t.objectStore('packs');for(const[key,data]of files)p.put({id:FILE+key,data});for(const m of own)p.put({id:'own-file-'+m.id,data:m.data});
+  if(own.length)p.get('own-models').onsuccess=r=>{const had=list(r.target.result&&r.target.result.list);p.put({id:'own-models',list:had.concat(own.filter(m=>!had.some(x=>x.id===m.id)).map(({id,name})=>({id,name})))});};
+  t.objectStore('saves').put(save);return done(t);
+}
 // Removes models that no story and no saved game uses any more.
 async function tidy(db){
   const t=db.transaction(['stories','saves','packs'],'readwrite'),used=new Set(),note=s=>{for(const m of[...list(s&&s.models),...list(s&&s.pictures)])if(m&&m.key)used.add(FILE+m.key);};
@@ -273,5 +333,5 @@ async function tidy(db){
     const p=t.objectStore('packs');p.getAllKeys().onsuccess=c=>{for(const k of c.target.result)if(String(k).startsWith(FILE)&&!used.has(k))p.delete(k);};};};
   return done(t);
 }
-return{LIMITS,crewMax,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,keyOf,readZip,writeZip,readLibrary,fetchStory,keep,tidy};
+return{LIMITS,crewMax,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,keyOf,readZip,writeZip,ownId,writeSave,readSave,saveFile,readLibrary,fetchStory,keep,keepSave,tidy};
 })();

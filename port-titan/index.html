@@ -323,7 +323,7 @@ body.touch #fpBtns kbd{display:none}
 .naming{display:flex;gap:6px;width:min(520px,100%)}
 .naming input{flex:1;min-width:0;min-height:42px;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text;touch-action:auto}
 .card .naming{grid-column:1/-1}
-#loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}
+#loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}#loadList .card .mini{padding-left:12px;padding-right:12px}
 .paste select{padding:10px 8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit}
 .list h3{margin:10px 0 0;font-family:var(--display);font-size:18px}.list .note{margin:0}
 .note{font-size:14px;opacity:.85;min-height:1.2em}
@@ -345,6 +345,7 @@ body.touch #fpBtns kbd{display:none}
 <div class="screen" id="loads" hidden>
   <h2>Saved games</h2>
   <div class="list" id="loadList"></div>
+  <div class="paste"><span>Or add a saved game from a .zip that was downloaded here or on another device.</span><button class="mini" id="gameAdd">Add a saved game</button><input type="file" id="gameFile" hidden aria-label="Add a saved game from a zip"></div>
   <p class="note" id="loadMsg" role="status"></p>
   <button class="go alt" id="loadBack">Back</button>
 </div>
@@ -963,11 +964,12 @@ const OWN={list:[],files:{},max:60,
   async add(file){
     if(!/\.glb$/i.test(file.name))throw new Error('Pick a file that ends in .glb.');if(file.size>this.max*1048576)throw new Error('That file is over '+this.max+' MB. Try a smaller version of the model.');
     await this.open();const data=await file.arrayBuffer(),name=file.name.replace(/\.glb$/i,'').replace(/[_\s]+/g,' ').trim().slice(0,30)||'My model',got=await this.read(data,file.name);
-    // the id comes from the file, so uploading it again brings back characters whose copy was lost
-    let h=2166136261;const u=new Uint8Array(data);for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);const id='m'+(h>>>0).toString(36)+u.length.toString(36);
+    const id=PTF.ownId(new Uint8Array(data));
     PACKS.own.chars[id]=Object.assign({id,name,lazy:true,own:true,show:[],tint:{}},got);
     this.list=this.list.filter(x=>x.id!==id).concat({id,name});this.files[id]={data};
     const kept=await DB.keep('packs',{id:'own-file-'+id,data})&&await DB.keep('packs',{id:'own-models',list:this.list});if(kept)delete this.files[id];return{id,kept};},
+  // For a saved game's zip. A model that this browser no longer lists still has a file if it is used.
+  async give(id){await this.open();const r=this.files[id]||await DB.get('packs','own-file-'+id),m=this.list.find(x=>x.id===id);return r&&r.data?{name:m?m.name:'My model',data:r.data}:null;},
   async drop(id){this.list=this.list.filter(x=>x.id!==id);delete this.files[id];const c=PACKS.own.chars[id];if(c){c.missing=true;c.gltf=null;c.failed='';}await DB.del('packs','own-file-'+id);await DB.keep('packs',{id:'own-models',list:this.list});}
 };
 // Some tools, Tripo among them, export a character facing sideways. The arms show which way it looks, and it is turned to face forward.
@@ -4220,13 +4222,45 @@ async function showLoads(){
   show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when);
   if(!a.length){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
   // A save the player has named also says where it was made (about). The autosave is written over all the time, so it has no name to give.
-  for(const g of a){const own=!String(g.id).startsWith('auto-'),d=card(box,actWords(g,g.name),(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when),[['Load',()=>applySave(g)],...(own?[['Rename',()=>renameSave(g,d)]]:[]),['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);}
+  for(const g of a){const own=!String(g.id).startsWith('auto-'),d=card(box,actWords(g,g.name),(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when),[['Load',()=>applySave(g)],...(own?[['Rename',()=>renameSave(g,d)]]:[]),['Download',()=>downloadSave(g)],['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);}
 }
 function renameSave(g,d){
   const was=d.querySelector('.naming');if(was)return was.remove();const f=document.createElement('form'),i=document.createElement('input'),b=document.createElement('button');f.className='naming';b.className='mini';b.textContent='Keep';
   i.maxLength=40;i.autocomplete='off';i.enterKeyHint='done';i.placeholder='Name this save';i.setAttribute('aria-label','A name for this save');i.value=g.about&&g.about!==g.name?g.name:'';f.append(i,b);d.append(f);i.focus();
   f.onsubmit=async e=>{e.preventDefault();const about=g.about||g.name,ok=await DB.put('saves',Object.assign({},g,{name:i.value.trim()||about,about}));await showLoads();if(!ok)$('loadMsg').textContent='This browser would not store the name.';};
 }
+// A saved game as a zip, with everything it needs on another device: see stories.js. The game's own models are not in it.
+let packing=false;
+const tellSave=t=>{const m=$('loadMsg');m.textContent=t;m.scrollIntoView({block:'nearest'});},someOf=l=>l.slice(0,5).join('; ')+(l.length>5?' and '+(l.length-5)+' more':'');
+async function downloadSave(g){
+  if(packing)return;packing=true;const tell=tellSave;tell('Making the zip…');
+  try{
+    const{zip,lost}=await PTF.writeSave(g,keptModel,id=>OWN.give(id)),name=actWords(g,g.name).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60).replace(/^-|-$/g,'')||'saved-game';
+    const ok=await PTF.saveFile(name+'.zip',zip);tell(!ok?'Not downloaded.':'Downloaded as '+name+'.zip ('+megabytes(zip.size)+').'+(lost.length?' Not in it, because this browser does not have the files: '+someOf(lost)+'.':''));
+  }catch(e){tell('That save was not downloaded. '+(e&&e.message||'The zip could not be made.'));}
+  packing=false;
+}
+// Every model is opened first, as when a story is added.
+async function addSave(file){
+  if(packing)return;packing=true;$('gameAdd').disabled=true;const tell=tellSave;tell('Reading '+file.name+'…');
+  try{
+    const{save:g,files,own,lost}=await PTF.readSave(file),models=(g.story.models||[]).filter(m=>files.has(m.key)).map(m=>[m.name,files.get(m.key),{height:m.height,gender:m.gender}]).concat(own.map(m=>[m.name,m.data]));
+    // the autosave comes in as a save of its own, so that playing on does not write over it
+    const plain=t=>t.replace(/^Autosave · /,''),name=plain(g.name);g.about=plain(g.about||name);g.name=name;
+    const twin=(await DB.all('saves')).find(x=>!String(x.id).startsWith('auto-')&&x.when===g.when&&x.story&&x.story.id===g.story.id);
+    if(twin)tell('You already have this saved game, as "'+actWords(twin,twin.name)+'".');
+    else{
+      for(let i=0;i<models.length;i++){const[n,data,more]=models[i];tell('Checking model '+(i+1)+' of '+models.length+': '+n+'…');try{await OWN.read(data,n,more);}catch(e){throw new Error(n+': '+(e&&e.message||'that model could not be read.'));}}
+      await OWN.open();g.id='g'+Date.now();let kept=false;if(DB.ok)try{kept=await PTF.keepSave(await DB.open(),g,files,own);}catch(e){}
+      if(!kept){for(const[k,d]of files)TALES.files.set(k,d);for(const m of own)OWN.files[m.id]={data:m.data};await DB.put('saves',g);}
+      for(const{id,name}of own){if(!OWN.list.some(x=>x.id===id))OWN.list=OWN.list.concat({id,name});const c=PACKS.own.chars[id];if(c&&c.missing)delete PACKS.own.chars[id];}
+      if(!$('loads').hidden)await showLoads();
+      tell('Added "'+actWords(g,g.name)+'".'+(kept?'':' This browser would not store all of it, so some of it will be gone when you leave the page.')+(lost.length?' Not in the zip, so the usual look is shown instead: '+someOf(lost)+'.':''));}
+  }catch(e){tell('That saved game was not added. '+(e&&e.message||'The zip could not be read.'));}
+  packing=false;$('gameAdd').disabled=false;
+}
+$('gameAdd').onclick=()=>$('gameFile').click();
+$('gameFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addSave(f);};
 let pending=null;
 const modelCount=st=>{const n=Array.isArray(st.models)?st.models.length:0;return n?' Has '+n+(n===1?' custom model.':' custom models.'):'';};
 const treeNote=st=>{const t=PTS.build(st.skillTrees).trees.filter(x=>x.skills.length);return t.length?' Adds '+(t.length===1?'a skill tree: ':t.length+' skill trees: ')+t.map(x=>x.name).join(', ')+'.':'';};
