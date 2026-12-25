@@ -1292,6 +1292,8 @@ function clothRig(m,kind){
   const own=cols[0][0].userData.cloth;if(own&&Array.isArray(own.hang)&&own.hang.length===2&&own.hang.every(v=>v>=0&&v<=1))K=Object.assign({},K,{hang:own.hang});
   // a gown's skirt goes all the way round, so its last column is also tied to its first: cloth:{closed:true}
   const closed=!!(own&&own.closed);
+  // legs:true, for a gown over real legs: the cloth between the joints is kept in front of the legs too, or a knee would come through it
+  const wraps=closed&&own.legs===true?['left','right'].flatMap(s=>[['up.?leg','leg',.25,.24],['leg','foot',.26,.22],['foot','toe.?base',.18,.13]].map(([a,b,r,q])=>({a:findBone(m,new RegExp(s+'.?'+a+'$','i')),b:findBone(m,new RegExp(s+'.?'+b+'$','i')),r,q,p:new THREE.Vector3(),d:new THREE.Vector3()}))).filter(k=>k.a&&k.b):[];
   let seated=null;const V=()=>new THREE.Vector3(),nc=cols.length,nr=cols[0].length,at=(c,r)=>c*nr+r,bones=[].concat(...cols),n=bones.length,rest=bones.map(b=>b.quaternion.clone()),P=bones.map(V),O=bones.map(V),T=bones.map(V),down=new Float32Array(n),across=new Float32Array(n),seam=new Float32Array(cols[0].length);
   const caps=K.limbs.map(([a,b,r,q])=>({a:findBone(m,a),b:findBone(m,b),r,q,p:V(),d:V()})).filter(k=>k.a&&k.b),arms=K.sleeves.map(([a,b])=>({a:findBone(m,a),b:findBone(m,b),p:V(),d:V()})).filter(k=>k.a&&k.b),hips=findBone(m,/hips$/i),neck=findBone(m,/neck$/i),a=V(),b=V(),d=V(),e=V(),q=new THREE.Quaternion(),wq=new THREE.Quaternion(),pq=new THREE.Quaternion();
   let live=false,acc=0,size=1,floor=-1e9;const mid=V();
@@ -1317,14 +1319,25 @@ function clothRig(m,kind){
         for(let c=0;c<nc;c++){let r=1;while(r<nr-1&&T[at(c,r)].y>a.y)r++;const hi=T[at(c,r-1)],lo=T[at(c,r)];e.copy(hi).lerp(lo,ramp(hi.y-a.y,0,Math.max(1e-6,hi.y-lo.y))).sub(mc).setY(0);const l=e.length(),g=Math.max(1e-4,e.dot(d)/(l||1))**12;R+=l*g;sum+=g;}
         const turn=Math.atan((R/sum*.95+.12*size-far)*low/a.distanceTo(b));if(turn>most){most=turn;v.copy(d).addScaledVector(so,.6).normalize();ax.subVectors(a,b).cross(v).normalize();}}
       if(most<.005)break;most=Math.min(most,left);left-=most;q.setFromAxisAngle(ax,most);k.top.getWorldQuaternion(wq);k.top.parent.getWorldQuaternion(pq);k.top.quaternion.copy(pq.invert().multiply(q.multiply(wq)));k.top.updateMatrixWorld(true);}};
+  // Every point of the skirt, joints and the middles between them, lies further out from the body than the legs at that place.
+  const out=wraps.length?bones.map(V):[],wrap=()=>{for(let c=0;c<nc;c++){const c2=(c+1)%nc;for(let r=1;r<nr;r++)for(let k=0;k<8;k++){const f=(k&3)/4,g=1-f,mid=k&4,i=at(c,r),j=at(c2,r);
+    e.copy(out[i]).multiplyScalar(g).addScaledVector(out[j],f).normalize();v.copy(P[i]).multiplyScalar(g).addScaledVector(P[j],f);if(mid)v.multiplyScalar(.5).addScaledVector(P[i-1],g/2).addScaledVector(P[j-1],f/2);
+    let most=0;for(const w of wraps){const h=Math.max(0,Math.min(1,a.subVectors(v,w.p).dot(w.d)/(w.d.lengthSq()||1))),R=(w.r+(w.q-w.r)*h)*size;b.copy(w.p).addScaledVector(w.d,h);a.subVectors(v,b);const s=a.dot(e),side=a.lengthSq()-s*s;if(side<R*R)most=Math.max(most,Math.sqrt(R*R-side)-s);}
+    if(!most)continue;most=Math.min(most,size*.3)/(g*g+f*f);P[i].addScaledVector(e,most*g);P[j].addScaledVector(e,most*f);if(mid&&r>1){P[i-1].addScaledVector(e,most*g/2);P[j-1].addScaledVector(e,most*f/2);}}}};
   /* Someone in a gown who sits: the legs of such a model move with the skirt, so there is no cloth to work out. Each joint goes where it
      would be as part of the hips, the thighs or the shins (both together, or the cloth and shoes between them would tear): over the lap, down from the knees and round both shins. */
   const sit=()=>{const f=['left','right'].map(s=>({t:findBone(m,new RegExp(s+'.?up.?leg$','i')),k:findBone(m,new RegExp(s+'.?leg$','i'))}));if(!closed||!hips||f.some(l=>!l.t||!l.k))return false;
     const inv=o=>sk.boneInverses[sk.bones.indexOf(o)],use=[hips,f[0].t,f[0].k,f[1].t,f[1].k].map(o=>({o,inv:inv(o),M:new THREE.Matrix4()})),cen=home(f[0].t).add(home(f[1].t)).multiplyScalar(.5),leg=home(f[0].k).add(home(f[1].k)).multiplyScalar(.5).sub(cen);
-    seated={use,at:bones.map(o=>inv(o).clone().invert()),M:new THREE.Matrix4(),X:new THREE.Matrix4(),one:V(),w:H.map(p=>{a.subVectors(p,cen);const h=a.dot(leg)/leg.lengthSq(),lap=ramp(h,0,.4),shin=ramp(h,.8,1.2),th=lap*(1-shin)/2,sh=lap*shin/2;return[1-lap,th,sh,th,sh];})};return true;};
+    seated={use,at:bones.map(o=>inv(o).clone().invert()),M:new THREE.Matrix4(),kid:bones.map((o,i)=>(bones[i+1]||o).position.clone()),go:bones.map(()=>new THREE.Matrix4()),away:H.map((p,i)=>p.clone().sub(home(hips)).addScaledVector(upH,-p.clone().sub(home(hips)).dot(upH)).normalize()),one:V(),w:H.map(p=>{a.subVectors(p,cen);const h=a.dot(leg)/leg.lengthSq(),lap=ramp(h,0,.4),shin=ramp(h,.8,1.2),th=lap*(1-shin)/2,sh=lap*shin/2;return[1-lap,th,sh,th,sh];})};return true;};
+  const place=l=>{for(const k of l){k.p.setFromMatrixPosition(k.a.matrixWorld);k.d.setFromMatrixPosition(k.b.matrixWorld).sub(k.p);}};
   const settle=()=>{for(const u of seated.use)u.M.multiplyMatrices(u.o.matrixWorld,u.inv);
-    for(let c=0;c<nc;c++)for(let r=1;r<nr;r++){const i=at(c,r),X=seated.X.elements.fill(0),bo=bones[i];seated.w[i].forEach((w,k)=>{const s=seated.use[k].M.elements;if(w)for(let j=0;j<16;j++)X[j]+=s[j]*w;});
-      seated.M.copy(bo.parent.matrixWorld).invert().multiply(seated.X).multiply(seated.at[i]).decompose(bo.position,bo.quaternion,seated.one);bo.updateMatrixWorld(true);}};
+    for(let i=0;i<n;i++){const G=seated.go[i],X=G.elements.fill(0);seated.w[i].forEach((w,k)=>{const s=seated.use[k].M.elements;if(w)for(let j=0;j<16;j++)X[j]+=s[j]*w;});
+      if(out.length)out[i].copy(seated.away[i]).transformDirection(G);P[i].setFromMatrixPosition(G.multiply(seated.at[i]));}
+    // over real legs, the lap and the front of the skirt lie on top of both
+    if(out.length){size=a.setFromMatrixPosition(hips.matrixWorld).distanceTo(b.setFromMatrixPosition(neck.matrixWorld));place(wraps);for(let s=0;s<CLOTH.passes;s++)wrap();
+      for(let i=0;i<n;i++)if(i%nr<nr-1){const G=seated.go[i];a.copy(seated.kid[i]).transformDirection(G);b.subVectors(P[i+1],P[i]).normalize();G.premultiply(seated.M.makeRotationFromQuaternion(q.setFromUnitVectors(a,b)));}}
+    for(let c=0;c<nc;c++)for(let r=out.length?0:1;r<nr;r++){const i=at(c,r),bo=bones[i];seated.go[i].setPosition(P[i]);
+      seated.M.copy(bo.parent.matrixWorld).invert().multiply(seated.go[i]).decompose(bo.position,bo.quaternion,seated.one);bo.updateMatrixWorld(true);}};
   return{sit,update(dt){
     for(let i=0;i<n;i++)bones[i].quaternion.copy(rest[i]);if(!live)m.updateWorldMatrix(true,false);m.updateMatrixWorld(true);if(seated)return settle();
     for(let i=0;i<n;i++)T[i].setFromMatrixPosition(bones[i].matrixWorld);
@@ -1340,14 +1353,16 @@ function clothRig(m,kind){
       for(let i=0;i<n;i++){P[i].copy(T[i]);O[i].copy(T[i]);}
       if(!live)for(let c=0;c<nc;c++)for(let r=0;r<nr;r++){const i=at(c,r);down[i]=r?T[i].distanceTo(T[i-1]):0;across[i]=c?T[i].distanceTo(T[i-nr]):0;if(!c)seam[r]=T[i].distanceTo(T[at(nc-1,r)]);}live=true;acc=0;}
     if(closed)clear();
-    for(const k of caps.concat(arms)){k.p.setFromMatrixPosition(k.a.matrixWorld);k.d.setFromMatrixPosition(k.b.matrixWorld).sub(k.p);}
-    floor=m.parent?m.parent.getWorldPosition(a).y+.03*size:-1e9;
+    if(out.length)d.copy(upH).transformDirection(hips.matrixWorld);for(let i=0;i<out.length;i++){out[i].subVectors(T[i-i%nr],mc);out[i].addScaledVector(d,-out[i].dot(d)).normalize();}
+    place(caps);place(arms);place(wraps);
+    floor=m.parent?m.parent.getWorldPosition(a).y+(out.length?.06:.03)*size:-1e9;
     acc=Math.min(acc+dt,CLOTH.step*4);
     while(acc>=CLOTH.step){acc-=CLOTH.step;const h=CLOTH.step;
       for(let c=0;c<nc;c++){P[at(c,0)].copy(T[at(c,0)]);for(let r=1;r<nr;r++){const i=at(c,r);d.subVectors(P[i],O[i]).multiplyScalar(CLOTH.damp);O[i].copy(P[i]);P[i].add(d);P[i].y-=CLOTH.grav*h*h;P[i].lerp(T[i],st0+(st1-st0)*(r-1)/Math.max(1,nr-2));}}
       for(let s=0;s<CLOTH.passes;s++){
         for(let c=1;c<nc;c++)for(let r=1;r<nr;r++)tie(at(c-1,r),at(c,r),across[at(c,r)],.5);
         if(closed)for(let r=1;r<nr;r++)tie(at(nc-1,r),at(0,r),seam[r],.5);
+        if(wraps.length)wrap();
         for(let c=0;c<nc;c++)for(let r=1;r<nr;r++){const i=at(c,r);push(P[i],T[i],i);d.subVectors(P[i],P[i-1]);P[i].copy(P[i-1]).addScaledVector(d,down[i]/(d.length()||1));}}}
     for(let c=0;c<nc;c++)for(let r=0;r<nr-1;r++){const i=at(c,r),bo=bones[i];e.setFromMatrixPosition(bo.matrixWorld);a.setFromMatrixPosition(bones[i+1].matrixWorld).sub(e).normalize();b.subVectors(P[i+1],e).normalize();
       if(a.dot(b)<.99999){q.setFromUnitVectors(a,b);bo.getWorldQuaternion(wq);bo.parent.getWorldQuaternion(pq);bo.quaternion.copy(pq.invert().multiply(q.multiply(wq)));}bo.updateMatrixWorld(true);}
