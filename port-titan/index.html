@@ -4471,7 +4471,7 @@ function viewStand(b){VW.b=b;VW.scene.add(b.g);for(let i=mixers.length-1;i>=0;i-
 function viewPut(e){
   viewClear();viewMsg('');let b;
   if(e.ship)b={g:buildShip(0,0,e.ship)};
-  else if(e.gun){const g=new THREE.Group(),t=new THREE.Group();t.rotation.x=-Math.PI/2;g.add(t);if(isPair(e.gun)){for(const x of[-1,1]){const o=new THREE.Group();o.position.x=x*.12;t.add(o);weaponMesh(o,e.gun,bas(0x4fe0ff),0);}}else weaponMesh(t,e.gun,bas(0x4fe0ff),0);g.updateMatrixWorld(true);const m=skinBox(g).getCenter(new THREE.Vector3());t.position.set(-m.x,1-m.y,-m.z);b={g};}
+  else if(e.gun){const g=new THREE.Group(),t=new THREE.Group();if(!isKit(e.gun))t.rotation.x=-Math.PI/2;g.add(t);if(isPair(e.gun)){for(const x of[-1,1]){const o=new THREE.Group();o.position.x=x*.12;t.add(o);weaponMesh(o,e.gun,bas(0x4fe0ff),0);}}else weaponMesh(t,e.gun,bas(0x4fe0ff),0);g.updateMatrixWorld(true);const m=skinBox(g).getCenter(new THREE.Vector3());t.position.set(-m.x,1-m.y,-m.z);b={g};}
   else{
     const F=e.kind&&FOES[e.kind];b=buildHero(Object.assign({calm:true},e.h,F?{}:{weapon:VW.arm||'pistol',bare:!VW.arm}));if(F)b.g.scale.setScalar(F.scale);
     if(F&&F.model==='drone'){const s=glow(0x4fe0ff,1.1,.45);s.position.y=1.07;b.g.add(s);}brighten(b.g,F&&isMachine(e.kind)?'mech':e.h.race);}
