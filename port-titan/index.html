@@ -223,7 +223,7 @@ body.touch #fpBtns kbd{display:none}
 <style>
 .screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 30%,rgba(7,10,20,.72),rgba(7,10,20,.95));overflow-y:auto;touch-action:pan-y}
 .screen>*{flex-shrink:0}
-.screen.mid{justify-content:center}
+.screen.mid{justify-content:center;justify-content:safe center}
 .screen[hidden]{display:none}
 .screen h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(28px,8vw,48px);letter-spacing:.1em;line-height:1;text-transform:uppercase;text-shadow:0 0 24px rgba(79,224,255,.7)}
 .screen h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,6vw,36px);letter-spacing:.04em;text-wrap:balance}
@@ -237,15 +237,15 @@ body.touch #fpBtns kbd{display:none}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:min(520px,100%)}
 #tabs button{min-height:44px;padding:4px;border-radius:4px;border:1px solid var(--line);border-top:3px solid var(--k,#888);background:var(--panel);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tabs button.on{border-color:var(--amber);background:rgba(255,176,58,.22)}
-#form{display:grid;gap:9px;width:min(520px,100%);text-align:left;padding:12px;border-radius:4px;border:1px solid var(--line);background:rgba(8,12,24,.86)}
-.f2{display:grid;grid-template-columns:76px 1fr;gap:8px;align-items:center;font-size:15px}
+#form{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:min(520px,100%);text-align:left;padding:12px;border-radius:4px;border:1px solid var(--line);background:rgba(8,12,24,.86)}
+.f2{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;font-size:15px}
 #form input,#form select,#sheet select{min-height:42px;min-width:0;width:100%;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:16px;-webkit-user-select:text;user-select:text}
 #raceInfo{font-size:14px;opacity:.9;line-height:1.35}
 .seg{display:flex;gap:6px}
-.seg button{flex:1;min-height:42px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:15px;border-bottom:4px solid var(--sw,transparent)}
+.seg button{flex:1 1 0;min-width:0;min-height:42px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:15px;border-bottom:4px solid var(--sw,transparent)}
 .seg button.on{border-color:var(--amber);background:rgba(255,176,58,.22);font-weight:700}
 .seg button small{display:block;font-size:11px;font-weight:500;opacity:.85;line-height:1.1}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center}
 .stats div{padding:6px 2px;border-radius:4px;background:#0e1428;border:1px solid rgba(160,200,255,.2)}
 .stats b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
 .stats small{font-size:12px;opacity:.8}
@@ -445,11 +445,11 @@ body.viewer #hud{display:none}
 #skTabs button.on,#skStep button.on{border-color:var(--amber);background:rgba(255,176,58,.22);font-weight:700}
 #skStep{display:flex;align-items:center;gap:6px;font-size:14px}#skStep button{min-width:44px}#skAuto{margin-left:auto}
 #skMsg{font-size:14px;line-height:1.35;min-height:1.35em;text-align:left;color:var(--amber)}
-#skList{display:grid;gap:8px;width:min(560px,100%);text-align:left}
+#skList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(560px,100%);text-align:left}
 #skList .about{font-size:14px;opacity:.85}
 .sk{display:grid;gap:7px;padding:11px 12px;border-radius:4px;border:1px solid var(--line);background:rgba(8,12,24,.9);line-height:1.35}
 .sk.kid{margin-left:16px;border-left:3px solid rgba(79,224,255,.45)}
-.sk .hd{display:grid;grid-template-columns:1fr 46px 46px 46px;gap:6px;align-items:center}
+.sk .hd{display:grid;grid-template-columns:minmax(0,1fr) 46px 46px 46px;gap:6px;align-items:center}
 .sk .hd b{font-size:17px}.sk .hd small{display:block;font-size:13px;opacity:.8}
 .sk .n{text-align:center;font-family:var(--display);font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}
 .sk .hd button{height:46px;border-radius:4px;border:1px solid var(--amber);background:rgba(255,176,58,.16);font-weight:700;font-size:22px;line-height:1}
@@ -492,6 +492,16 @@ body.viewer #hud{display:none}
 .shrow b{display:block;font-size:16px}.shrow small{font-size:13px;opacity:.8}
 .shrow button:disabled{opacity:.35}
 .shead{font-family:var(--display);font-size:15px;color:var(--amber);margin-top:6px}
+/* Small phones. This comes after the other styles so that it wins over them. */
+@media (max-width:420px){.card{grid-template-columns:minmax(0,1fr)}.card .row{justify-content:flex-start}}
+@media (max-width:374px){
+#form{padding:10px}#form .f2{grid-template-columns:68px minmax(0,1fr);gap:6px}#form .seg{gap:4px}#form .seg button{padding:0 1px}
+#skStep{flex-wrap:wrap}
+#acts button{min-width:74px;padding:0 8px}
+#vwOpts select{flex-basis:100%}
+body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBtns button{min-height:40px;padding:0 2px;font-size:12.5px}
+}
+@media (max-width:340px){.seg button small{font-size:10px}.sk .hd{grid-template-columns:minmax(0,1fr) 42px 34px 42px;gap:4px}.sk .hd b{font-size:15px}}
 </style>
 <div class="screen mid" id="port" hidden>
   <h2 id="ptName"></h2>

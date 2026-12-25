@@ -436,3 +436,8 @@ Change on 2026-12-24: a shotgun.
 - "shotgun" in WEAPONS: near is extra damage to someone on the next tile, and pellets is how many balls of light one shot is drawn with. It is one hit, rolled once.
 - Its clip, attack_pump, kicks hard and then pumps: fore in a pose slides the left hand along the barrel.
 - In GUNS, pellets, push and rack are new. Every pellet has its own spread, so it is strong up close and weak far away, and what lands on one enemy is added up.
+
+Change on 2026-12-25: small phones.
+- The last styles in index.html, under "Small phones", are for screens narrower than 420, 375 and 341 pixels. Keep them after the other styles.
+- A grid column of 1fr grows to fit its widest word and pushes the box off the screen. Use minmax(0,1fr) in forms and lists.
+- .screen.mid is centred "safe", so the top of a page that is taller than the screen can still be reached.
