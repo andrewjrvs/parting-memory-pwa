@@ -5046,6 +5046,7 @@ function mendWorlds(){const f=run.flags;if(STORY.id==='brotherhood'&&['act3','ac
 /* A refresh carries on where the crew was. The game as it stands at the last quiet moment, when nobody is talking, fighting or walking, is kept
    in this tab's sessionStorage, and read again when the page opens. The story is kept apart, because it is large and never changes.
    So a refresh in a conversation or a fight goes back to just before it. In the opening of an act (redo) the opening is told again. */
+let resuming=false; // the crew is on its way back into the game
 let liveStory=null;const LIVE='portTitan.live',LIVE_STORY='portTitan.liveStory';
 function keepLive(redo){
   if(trying||!run||!run.chapter||!STORY||site||(busy&&!redo)||(state!=='explore'&&state!=='space'))return;
@@ -5057,9 +5058,9 @@ function keepLive(redo){
 function dropLive(){liveStory=null;try{sessionStorage.removeItem(LIVE);sessionStorage.removeItem(LIVE_STORY);}catch(e){}}
 function readLive(){try{const g=JSON.parse(sessionStorage.getItem(LIVE));if(!g||g.kind!=='game')return null;const s=sessionStorage.getItem(LIVE_STORY);return{g,story:s?JSON.parse(s):null};}catch(e){return null;}}
 async function resumeLive({g,story}){
-  busy=true;show(null);$('fade').classList.add('on');
+  resuming=true;  busy=true;show(null);$('fade').classList.add('on');
   try{const id=g.story.id;g.story=story||((await DB.get('saves','auto-'+id))||{}).story||await DB.get('stories',id);await Promise.race([loadingPacks,wait(8)]);}catch(e){}
-  busy=false;applySave(g);if(state!=='explore'&&state!=='space'){$('fade').classList.remove('on');return;}
+  busy=false;applySave(g);resuming=false;if(state!=='explore'&&state!=='space'){$('fade').classList.remove('on');return;}
   if(g.redo){busy=true;keepLive(true);await openChapter(chapterNow());}else keepLive();
 }
 for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{if(ev==='pagehide'||document.hidden)keepLive();});
@@ -5211,6 +5212,8 @@ const BACK=(()=>{
     if(on('teams')||on('create'))L.push(()=>{showStories();});
     if(on('create'))L.push(...times(CREATE.deep,CREATE.back));
     if(on('over')||on('win'))L.push(showTitle);
+    // the game itself: with nothing open, Back opens the menu, or pauses in first person. In a fight there is no menu, so it only stays
+    if(!trying&&(resuming||document.body.classList.contains('game')))L.push(()=>{if(resuming)return false;$('menuBtn').click();});
     if(on('mini')&&!miniOut)L.push(()=>{$('miniLeave').click();return miniOut;});
     if(on('port')||on('shop')&&!shopAlone)L.push(()=>$('ptBtns').lastElementChild.click());   // lift off
     if(on('shop'))L.push(tap('shBack'));
@@ -5235,6 +5238,7 @@ const BACK=(()=>{
       for(let L=layers();L.length>have;){const n=L.length;if(L[n-1]()===false)break;L=layers();if(L.length>=n)break;}
       sync();});
     const seen=new MutationObserver(sync);for(const id of WATCH)seen.observe($(id),{attributes:true,attributeFilter:['hidden']});
+    seen.observe(document.body,{attributes:true,attributeFilter:['class']});
     sync(); // after a refresh the entries are still there, but nothing is open
   }
   return{sync,layers};
