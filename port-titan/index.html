@@ -416,7 +416,7 @@ body.touch #fpBtns kbd{display:none}
 /* The model viewer: the turntable fills the screen, and the controls sit under it, or beside it on a phone held sideways. */
 #viewer{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column}
 #viewer[hidden]{display:none}
-body.viewer #hud{display:none}body.viewer #settings{visibility:hidden}
+body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility:hidden}
 #vwStage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
 #vwStage:active{cursor:grabbing}
 #vwTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
@@ -2655,7 +2655,9 @@ function picture(id){
 }
 let picNow=0;
 function showPicture(id){const im=$('stPic'),p=picture(id),n=++picNow;im.hidden=!p;im.removeAttribute('src');if(!p)return;im.alt=p.alt;p.src.then(s=>{if(n!==picNow)return;if(s)im.src=s;else im.hidden=true;});}
-function say(title,paras,choices,pic){
+// out: which choice the browser's Back button takes, and how many menus deep this one is. Without it, Back leaves the scene standing.
+let sayOut=null;
+function say(title,paras,choices,pic,out){
   return new Promise(res=>{if(autoPlay){const i=Math.min(autoChoice,choices.length-1);return res(choices[i].off?choices.findIndex(c=>!c.off):i);}sfx.talk();
     title=named(title);paras=paras.map(named);showPicture(pic);$('stTitle').textContent=title;const t=$('stText');t.textContent='';for(const p of paras){const e=document.createElement('p');e.textContent=p;t.append(e);}
     // The tap that walked the crew into this scene must not also press a button that appears under the finger:
@@ -2663,7 +2665,7 @@ function say(title,paras,choices,pic){
     const shown=performance.now(),fresh=()=>performance.now()-shown>350;holdStops.forEach(f=>f());
     const b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';e.textContent=named(c.label||c);if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;let armed=false;
       e.addEventListener('pointerdown',()=>{armed=fresh();});e.onclick=ev=>{if(!(armed||(ev.detail===0&&fresh())))return;$('story').hidden=true;res(i);};b.append(e);});
-    $('story').hidden=false;$('story').scrollTop=0;});
+    sayOut=out?{deep:out.deep,go(){$('story').hidden=true;res(out.at);}}:null;$('story').hidden=false;$('story').scrollTop=0;});
 }
 
 
@@ -2680,28 +2682,30 @@ function findEvent(when,key){
   for(let i=0;i<evs.length;i++){const e=evs[i];if(e.when!==when||(e.key||'')!==(key||''))continue;if(e.floor&&fid&&e.floor!==fid)continue;if(e.once&&run.fired[run.chapter+':'+i])continue;if(!cond(e))continue;return e;}
   return null;
 }
-function termScreen(title,lines,buttons){
+// deep: how many screens into the terminal this one is. The last button is the way back, and the browser's Back button takes it too.
+let termOut=null;
+function termScreen(title,lines,buttons,deep=2){
   return new Promise(res=>{
     const shown=performance.now(),fresh=()=>performance.now()-shown>350;holdStops.forEach(f=>f());
     $('tmTitle').textContent=named(title);const t=$('tmText');t.textContent='';for(const l of lines){const p=document.createElement('p');if(l&&l.dim){p.className='dim';p.textContent=named(l.dim);}else p.textContent=named(l);t.append(p);}
     const b=$('tmBtns');b.textContent='';for(const[label,val,off]of buttons){const e=document.createElement('button');e.className=val==='back'||val==='off'?'go alt':'go';e.textContent=named(label);if(off)e.disabled=true;let armed=false;
       e.addEventListener('pointerdown',()=>{armed=fresh();});e.onclick=ev=>{if(!(armed||(ev.detail===0&&fresh())))return;res(val);};b.append(e);}
-    $('term').hidden=false;$('term').scrollTop=0;});
+    termOut={deep,go(){if(!--this.deep)$('term').hidden=true;res(buttons[buttons.length-1][1]);}};$('term').hidden=false;$('term').scrollTop=0;BACK.sync();});
 }
 async function openTerminal(p){
   const name=p.name||'Terminal';sfx.pick();
   for(;;){
     const n=unread(),here=aboard(),act=!here&&p.letter&&findEvent('terminal',p.letter);
     const pick=await termScreen(name,[here?hullText()+'. Port network in range.':'Port network, public access.',n?(n===1?'You have 1 unread message.':'You have '+n+' unread messages.'):{dim:'No unread messages.'}],
-      [['Messages'+(n?' ('+n+' new)':''),'mail'],['Bank account','bank'],['Send a message','send']].concat(act?[[(p.action||'Use this terminal')+(p.rating?' (lock '+p.rating+')':''),'act']]:[]).concat(STORY.modelViewer?[['Model viewer','models']]:[]).concat([['Log off','off']]));
+      [['Messages'+(n?' ('+n+' new)':''),'mail'],['Bank account','bank'],['Send a message','send']].concat(act?[[(p.action||'Use this terminal')+(p.rating?' (lock '+p.rating+')':''),'act']]:[]).concat(STORY.modelViewer?[['Model viewer','models']]:[]).concat([['Log off','off']]),1);
     if(pick==='off')break;
-    if(pick==='models'){$('term').hidden=true;await openViewer();continue;}
+    if(pick==='models'){await openViewer();continue;}
     if(pick==='mail'){
       for(;;){const list=inbox().slice().reverse();
         const m=await termScreen('Messages',list.length?[{dim:'Newest first. Unread messages are marked with a dot.'}]:[{dim:'Your inbox is empty.'}],list.map(m=>[(m.read?'':'● ')+(m.from||'Unknown')+': '+(m.subject||'No subject'),m]).concat([['Back','back']]));
         if(m==='back')break;
         const first=!m.read;m.read=true;if(first&&m.flag)run.flags[m.flag]=true;updateMail();
-        await termScreen(m.subject||'No subject',[{dim:'From '+(m.from||'Unknown')}].concat(paras(m.text)),[['Back','back']]);
+        await termScreen(m.subject||'No subject',[{dim:'From '+(m.from||'Unknown')}].concat(paras(m.text)),[['Back','back']],3);
         if(first){$('term').hidden=true;const done=await trigger('read',m.id);autosave();if(done&&state!=='explore')return;}
       }
     }else if(pick==='bank'){
@@ -3430,7 +3434,7 @@ async function openPort(b){
   $('port').hidden=false;drawParty();
 }
 // The best trader haggles once for each visit, so opening the shop again does not roll again.
-let haggle={key:'',off:0};
+let haggle={key:'',off:0},shopAlone=false; // shopAlone: the shop was not opened from the dock
 const priceOf=(id,b)=>{const key=b.id+':'+ship.moves;if(haggle.key!==key)haggle={key,off:0,luck:party.map(h=>PTS.luck(h))};const off=Math.min(45,party.reduce((m,h,i)=>h.hp>0?Math.max(m,tot(h,'price',haggle.luck[i])):m,0));haggle.off=off;return Math.max(1,Math.round(PRICE[id]*(1-off/100)));};
 function openShop(b){
   const sellOf=id=>anyHas('sell')?priceOf(id,b):Math.min(PRICE[id]>>1,priceOf(id,b));
@@ -3442,7 +3446,7 @@ function openShop(b){
   if(stash.length){const hd=document.createElement('div');hd.className='shead';hd.textContent='Sell spare gear';L.append(hd);
     stash.forEach((id,i)=>row(itemName(id),'spare','Sell for '+sellOf(id),()=>{credits+=sellOf(id);stash.splice(i,1);sfx.pick();openShop(b);}));}
   $('shTitle').textContent=b.title||'Shop';$('shBack').textContent=b.done?'Leave the shop':'Back to the dock';
-  $('shBack').onclick=()=>{$('shop').hidden=true;if(b.done)b.done();else openPort(b);};$('port').hidden=true;$('shop').hidden=false;$('shop').scrollTop=0;
+  $('shBack').onclick=()=>{$('shop').hidden=true;if(b.done)b.done();else openPort(b);};shopAlone=!!b.done;$('port').hidden=true;$('shop').hidden=false;$('shop').scrollTop=0;
 }
 $('landBtn').onclick=async()=>{const b=bodyAt(ship.x,ship.z);if(!b||state!=='space'||busy)return;if(run.sealed[b.id])return openPort(b);let handled=false;await withBusy(async()=>{handled=await trigger('land',b.id);});if(state==='space'&&!busy&&bodyAt(ship.x,ship.z)===b){if(b.gate){if(!handled)toast(b.name,'The gate is dark. Nothing answers');}else openPort(b);}};
 function enterSite(b){
@@ -3590,6 +3594,7 @@ async function minigameFile(kind,name){
   if(kind==='model'&&(STORY.models||[]).some(m=>m.key===name))return TALES.files.get(name)||((await DB.get('packs',PTF.FILE+name))||{}).data||null;
   return null;
 }
+let miniOut=false; // the player is already on the way out
 async function runMinigame(s){
   const g=(STORY.minigames||[]).find(m=>m&&m.id===s.game),title=s.title||(g&&g.name)||'Mini-game',at=s.at?[...map.props].find(([,o])=>o.letter===s.at):null;
   if(!g||!PTF.KEY.test(g.key||'')){toast('Story error','There is no mini-game called '+(s.game||''));return;}
@@ -3601,8 +3606,8 @@ async function runMinigame(s){
   // The frame is told about whoever plays and how far this story is, and draws only the few people nearest to the place, to save memory on a phone.
   const h=party[i],W=map.W,k0=at?at[0]:kk(pos.x,pos.z),far=k=>Math.hypot(k%W-k0%W,(k/W|0)-(k0/W|0)),near=[];let n=0;for(const[k,o]of[...map.props].filter(([k,o])=>o.type==='person'&&k!==k0).sort((a,b)=>far(a[0])-far(b[0]))){if(n>=4)break;near.push(k);n+=1+(o.with||[]).length;}
   const save=snapshot('minigame','');Object.assign(save,{party:[pack(h)],stash:[],credits:0,bank:0,potions:0,grenades:0,holo:''});Object.assign(save.run,{inbox:[],away:[]});const own=h.custom?await OWN.give(h.custom).catch(()=>null):null;
-  const box=$('mini'),paid='minigame-paid-'+run.loc.id+'-'+g.id;let G=null,o=null,end=null;busy=true;initAudio();await fade(true);$('miniWait').textContent='Getting '+title+' ready…';box.classList.add('wait');box.hidden=false;state='minigame';document.body.classList.add('minigame');
-  $('miniLeave').onclick=()=>{if(G)G.leave();else if(o&&o.quit)o.quit();};
+  const box=$('mini'),paid='minigame-paid-'+run.loc.id+'-'+g.id;let G=null,o=null,end=null;busy=true;initAudio();await fade(true);$('miniWait').textContent='Getting '+title+' ready…';box.classList.add('wait');miniOut=false;box.hidden=false;state='minigame';document.body.classList.add('minigame');
+  $('miniLeave').onclick=()=>{if(G)G.leave();else if(o&&o.quit)o.quit();else return;miniOut=true;};
   try{
     o={code,box,file:minigameFile,data:{save,near,at:at?k0:null,settings:PT_MINIGAMES.settings(s.settings),own:own?{id:h.custom,name:own.name,data:own.data}:null}};G=await PT_MINIGAMES.host(o);
     for(;;){
@@ -4166,7 +4171,7 @@ async function fpRelief(){
 const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns keep firing while you hold and an enemy is in the crosshair. To fire anywhere else, hold your thumb still, or hold a second finger down. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, Q changes weapon, G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
 async function fpPause(){
   if(!fp||fp.paused||fp.over||fp.down)return;if(fp.roam)return roamPause();const f=fp;f.paused=true;fpLetGo();f.keys.clear();fpUnlock();
-  const n=await say('Paused',fpHelp(),['Back to the fight','Give up']);
+  const n=await say('Paused',fpHelp(),['Back to the fight','Give up'],null,{at:0,deep:1});
   if(fp!==f)return;f.paused=false;if(n===1)fpFinish(false);
 }
 
@@ -4445,10 +4450,10 @@ async function roamLost(F){
 async function roamPause(){
   const F=fp;F.paused=true;fpLetGo();F.keys.clear();fpUnlock();
   for(;;){
-    const os=[['back','Back to the game'],...party.filter(h=>h.hp>0).length>1?[['lead','Somebody else leads']]:[],['crew','Crew and skills'],['help','How to play'],['menu','Save or quit']],n=os[await say('Paused',[named(map.name)+'. '+F.goal],os.map(o=>o[1]))][0];if(fp!==F)return;
-    if(n==='help'){await say('How to play',fpHelp().concat(fpTouch?'A button appears under the crosshair when there is something to open, take or talk to.':'E opens doors and crates, and talks to people. Q and the mouse wheel change weapon.').concat('An enemy who has not noticed you takes double damage. They hear shots, but not through a closed door.'),['Back']);if(fp!==F)return;continue;}
-    if(n==='lead'){const l=party.map(h=>({label:h.name,off:h.hp<=0||h===F.h,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(h===F.h?', leading now':'')})),i=await say('Who leads?',['The others stay close behind.'],l.concat('Back'));if(fp!==F)return;if(i<party.length){roamOwn();roamTake(i);}else continue;}
-    if(n==='crew'){const i=party.length>1?await say('Crew and skills',['Whose?'],party.map(h=>({label:h.name,note:h.pts>0?h.pts+' skill points to spend':''})).concat('Back')):0;if(fp!==F)return;if(i>=party.length)continue;
+    const os=[['back','Back to the game'],...party.filter(h=>h.hp>0).length>1?[['lead','Somebody else leads']]:[],['crew','Crew and skills'],['help','How to play'],['menu','Save or quit']],n=os[await say('Paused',[named(map.name)+'. '+F.goal],os.map(o=>o[1]),null,{at:0,deep:1})][0];if(fp!==F)return;
+    if(n==='help'){await say('How to play',fpHelp().concat(fpTouch?'A button appears under the crosshair when there is something to open, take or talk to.':'E opens doors and crates, and talks to people. Q and the mouse wheel change weapon.').concat('An enemy who has not noticed you takes double damage. They hear shots, but not through a closed door.'),['Back'],null,{at:0,deep:2});if(fp!==F)return;continue;}
+    if(n==='lead'){const l=party.map(h=>({label:h.name,off:h.hp<=0||h===F.h,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(h===F.h?', leading now':'')})),i=await say('Who leads?',['The others stay close behind.'],l.concat('Back'),null,{at:l.length,deep:2});if(fp!==F)return;if(i<party.length){roamOwn();roamTake(i);}else continue;}
+    if(n==='crew'){const i=party.length>1?await say('Crew and skills',['Whose?'],party.map(h=>({label:h.name,note:h.pts>0?h.pts+' skill points to spend':''})).concat('Back'),null,{at:party.length,deep:2}):0;if(fp!==F)return;if(i>=party.length)continue;
       roamOwn();openSheet(i);while(fp===F&&roamMenu())await wait(.15);if(fp!==F)return;roamTake(party.indexOf(F.h));}
     if(n==='menu')openMenu();
     break;}
@@ -4560,7 +4565,7 @@ function draw(){
   const deck=C.view==='deck',page=C.view+C.step+C.at,old=V.querySelector('.body'),top=old&&page===shown?old.scrollTop:0;shown=page;if(deck)full=false;
   V.className=deck?'deck':'';V.innerHTML=full?'':deck?deckPage():makePage();F.hidden=!full;F.innerHTML=full?fullPage():'';
   if(!full)V.querySelector('.body').scrollTop=top;if($('mkGroups'))$('mkGroups').scrollLeft=gx;
-  VIEW.show();if(fk){const b=[...$('create').querySelectorAll('[data-a]')].find(x=>x.dataset.a+'|'+x.dataset.v===fk);if(b)b.focus({preventScroll:true});}
+  BACK.sync();VIEW.show();if(fk){const b=[...$('create').querySelectorAll('[data-a]')].find(x=>x.dataset.a+'|'+x.dataset.v===fk);if(b)b.focus({preventScroll:true});}
 }
 /* the figures, in two places: one person before their planet while they are made, and the whole crew in front of the ship */
 const VIEW=(()=>{
@@ -4666,6 +4671,9 @@ $('ownFile').onchange=async e=>{
   catch(err){ownNote=err&&err.message||'That model could not be read.';}
   if(C.view==='make')draw();};
 return{C,ACT,draw,
+  // for the browser's Back button: how many pages in this is, and one page back, by the same way as the buttons
+  get deep(){const crew=C.crew.length?1:0;return C.view==='deck'?1:crew+1+(C.at<0?C.step:0)+(full?1:0);},
+  back(){if(C.off)return false;const left=full?ACT.full():C.view==='deck'?ACT.leave():C.at<0&&C.step?ACT.step(C.step-1):C.crew.length?ACT.deck():ACT.leave();if(!left)draw();},
   // the crew that is being made, when an upload is deleted (to is left out) or replaced
   swap(id,to){for(const h of C.crew.concat(C.d||[]))if(h.custom===id){if(to)h.custom=to;else delete h.custom;}},frame:dt=>VIEW.frame(dt),get moving(){return VIEW.moving;},
   open(){state='create';useTrees(pending);for(const h of C.crew.concat(C.d||[]))Object.assign(h,PTS.clean(SK,h.race,h.sk,h.pts));if(!C.crew.length&&!C.d)start(-1);show('create');OWN.open().then(()=>{if(OWN.list.length&&C.step===1&&!full)draw();}).catch(()=>{});draw();}};
@@ -5038,6 +5046,7 @@ function mendWorlds(){const f=run.flags;if(STORY.id==='brotherhood'&&['act3','ac
 /* A refresh carries on where the crew was. The game as it stands at the last quiet moment, when nobody is talking, fighting or walking, is kept
    in this tab's sessionStorage, and read again when the page opens. The story is kept apart, because it is large and never changes.
    So a refresh in a conversation or a fight goes back to just before it. In the opening of an act (redo) the opening is told again. */
+let resuming=false; // the crew is on its way back into the game
 let liveStory=null;const LIVE='portTitan.live',LIVE_STORY='portTitan.liveStory';
 function keepLive(redo){
   if(trying||!run||!run.chapter||!STORY||site||(busy&&!redo)||(state!=='explore'&&state!=='space'))return;
@@ -5049,9 +5058,9 @@ function keepLive(redo){
 function dropLive(){liveStory=null;try{sessionStorage.removeItem(LIVE);sessionStorage.removeItem(LIVE_STORY);}catch(e){}}
 function readLive(){try{const g=JSON.parse(sessionStorage.getItem(LIVE));if(!g||g.kind!=='game')return null;const s=sessionStorage.getItem(LIVE_STORY);return{g,story:s?JSON.parse(s):null};}catch(e){return null;}}
 async function resumeLive({g,story}){
-  busy=true;show(null);$('fade').classList.add('on');
+  resuming=true;  busy=true;show(null);$('fade').classList.add('on');
   try{const id=g.story.id;g.story=story||((await DB.get('saves','auto-'+id))||{}).story||await DB.get('stories',id);await Promise.race([loadingPacks,wait(8)]);}catch(e){}
-  busy=false;applySave(g);if(state!=='explore'&&state!=='space'){$('fade').classList.remove('on');return;}
+  busy=false;applySave(g);resuming=false;if(state!=='explore'&&state!=='space'){$('fade').classList.remove('on');return;}
   if(g.redo){busy=true;keepLive(true);await openChapter(chapterNow());}else keepLive();
 }
 for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{if(ev==='pagehide'||document.hidden)keepLive();});
@@ -5074,9 +5083,11 @@ function applySave(g){
   }catch(e){showLoads().then(()=>{$('loadMsg').textContent='That save could not be read.';});}
 }
 $('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('setBack').onclick=showTitle;$('tSet').onclick=$('tUpd').onclick=()=>showSettings();$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
-function openEditor(name,hash){$('edName').textContent=$('edframe').title=name;$('edframe').src='editor.html'+hash;$('edwrap').hidden=false;}
+// The frame's page is replaced, so that the editor adds no steps of its own to the browser's history. edDeep: how many pages into the editor the player is.
+let edDeep=0;const edGo=url=>$('edframe').contentWindow.location.replace(url);
+function openEditor(name,hash){$('edName').textContent=$('edframe').title=name;edDeep=0;edGo(new URL('editor.html'+hash,document.baseURI).href);$('edwrap').hidden=false;}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
-$('edClose').onclick=()=>{$('edwrap').hidden=true;$('edframe').removeAttribute('src');showTitle();};
+$('edClose').onclick=()=>{$('edwrap').hidden=true;edGo('about:blank');showTitle();};
 /* Walk this floor: the floor editor sends a copy of its story, and a crew of four (or as many as the story takes) is put down on one of its floors. Nothing of it is
    saved. The editor stays open behind the game, so leaving, winning or losing (they all end in showTitle) goes back to it as it was. */
 let trying=false;
@@ -5087,7 +5098,7 @@ async function tryFloor({story,act,floor}){
   trying=true;$('edwrap').hidden=true;$('tryBtn').hidden=false;$('mSave').hidden=$('mTeam').hidden=true;
   await startStory(st,crew,null,act);if(trying&&state==='explore')await withBusy(()=>trigger('enter',floor));
 }
-addEventListener('message',e=>{if(e.source===$('edframe').contentWindow&&e.data&&e.data.type==='pt-try-floor')tryFloor(e.data);});
+addEventListener('message',e=>{if(e.source!==$('edframe').contentWindow||!e.data)return;if(e.data.type==='pt-try-floor')tryFloor(e.data);else if(e.data.type==='pt-editor-deep'){edDeep=e.data.deep|0;BACK.sync();}});
 $('tryBtn').onclick=()=>{if(!busy&&(state==='explore'||state==='space'))showTitle();};
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
 function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
@@ -5183,6 +5194,55 @@ $('map').addEventListener('contextrestored',()=>{if(state==='space')drawSpace();
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
 // This page as the inside of that box: the same floor without its menus, for the one mini-game.
 const KIT=window.PT_KIT||null;
+/* ---------- the browser's Back button ----------
+   Back closes whatever is open on top, as its own Close or Back button would. The browser's history holds one entry for each open layer:
+   sync() adds entries when layers open and takes them away when they are closed with a button. Entries are added at the tap that opens
+   a layer, never on the way back, because browsers skip entries that a page adds without the player doing anything.
+   A new popup needs a line in layers() and its id in WATCH. */
+const BACK=(()=>{
+  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini'];
+  const on=id=>!$(id).hidden,tap=id=>()=>$(id).click(),times=(n,fn)=>Array(Math.max(0,n)).fill(fn);
+  let have=(history.state&&history.state.ptBack)|0,moving=false,timer=0;
+  // What is open, from the bottom up: how to close each. One that answers false stays.
+  function layers(){
+    const L=[];
+    if(on('edwrap')||trying)L.push(tap('edClose'),...times(edDeep,()=>{edDeep--;$('edframe').contentWindow.postMessage({type:'pt-editor-back'},'*');}));
+    if(trying)L.push(()=>{if(busy)return false;showTitle();});
+    if(on('settings')||on('loads')||on('stories')||on('teams')||on('create'))L.push(showTitle);
+    if(on('teams')||on('create'))L.push(()=>{showStories();});
+    if(on('create'))L.push(...times(CREATE.deep,CREATE.back));
+    if(on('over')||on('win'))L.push(showTitle);
+    // the game itself: with nothing open, Back opens the menu, or pauses in first person. In a fight there is no menu, so it only stays
+    if(!trying&&(resuming||document.body.classList.contains('game')))L.push(()=>{if(resuming)return false;$('menuBtn').click();});
+    if(on('mini')&&!miniOut)L.push(()=>{$('miniLeave').click();return miniOut;});
+    if(on('port')||on('shop')&&!shopAlone)L.push(()=>$('ptBtns').lastElementChild.click());   // lift off
+    if(on('shop'))L.push(tap('shBack'));
+    if(on('menu'))L.push(tap('mBack'));
+    if(on('sheet'))L.push(tap('shClose'));
+    if(on('skills'))L.push(tap('skDone'));
+    if(on('coder'))L.push(tap('codeSave'));
+    if(on('term'))L.push(...times(termOut.deep,()=>termOut.go()));
+    if(on('viewer'))L.push(tap('vwClose'));
+    if(on('story'))L.push(...times(sayOut?sayOut.deep:1,()=>sayOut?sayOut.go():false));
+    return L;
+  }
+  function sync(){
+    if(KIT||moving)return;clearTimeout(timer);const want=layers().length;
+    try{while(have<want)history.pushState({ptBack:have+1},''),have++;}catch(e){return;}
+    // One popup often makes way for the next, so wait a moment before taking entries away.
+    if(have>want)timer=setTimeout(()=>{const n=layers().length-have;if(n<0){moving=true;history.go(n);}else sync();},60);
+  }
+  if(!KIT){
+    addEventListener('popstate',e=>{
+      have=(e.state&&e.state.ptBack)|0;if(moving){moving=false;return sync();}
+      for(let L=layers();L.length>have;){const n=L.length;if(L[n-1]()===false)break;L=layers();if(L.length>=n)break;}
+      sync();});
+    const seen=new MutationObserver(sync);for(const id of WATCH)seen.observe($(id),{attributes:true,attributeFilter:['hidden']});
+    seen.observe(document.body,{attributes:true,attributeFilter:['class']});
+    sync(); // after a refresh the entries are still there, but nothing is open
+  }
+  return{sync,layers};
+})();
 if(KIT){DB.ok=false;DB.get=async(n,id)=>n==='packs'&&String(id).startsWith(PTF.FILE)?{data:await KIT.ask('model',id.slice(PTF.FILE.length))}:undefined;Object.assign(modelStore,{get:key=>KIT.ask('kept',key),put:async()=>true,drop:async()=>{}});}
 const wasPlaying=KIT?null:readLive(),loadingPacks=loadPacks();resize();if(!KIT){showTitle();loadWeapons();}if(wasPlaying)resumeLive(wasPlaying);
 const GUEST=KIT&&PT_MINIGAMES.guest({
@@ -5235,7 +5295,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={BACK,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>
