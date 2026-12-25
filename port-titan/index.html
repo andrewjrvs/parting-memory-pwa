@@ -126,7 +126,7 @@ body.shipfight #bottom,body.shipfight #map{display:none}
 body.fps #fp{display:block}
 body.fps #bottom,body.fps #info,body.fps #leaveBtn,body.fps #tryBtn{display:none}
 body.fps #top{z-index:2;justify-content:flex-end;pointer-events:none}
-body.fps #map{opacity:.88}body.ring #map{visibility:hidden}
+body.fps #map{opacity:.88}body.ring #map,body.touch.ring #menuBtn,body.touch.ring #fsBtn,body.touch.ring #fpLook{visibility:hidden}
 body.roam #fpTop .hb{display:none}body.roam #fpTop #fpPost{font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:0}
 #fpUse{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:min(300px,60vw);min-height:48px;padding:6px 16px;border-radius:6px;border:1px solid var(--amber);background:var(--panel);font-weight:700;font-size:15px;line-height:1.2;pointer-events:auto;touch-action:none}
 .f2[hidden]{display:none}
@@ -162,7 +162,6 @@ body.touch #fpAim{display:block}
 #fpZone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(230,240,255,.4)}
 #fpZone.on{border-style:solid;border-color:rgba(255,106,90,.85)}
 #fpTog{display:none;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
-body.touch #fpTog{display:grid}
 #fpTog button{pointer-events:auto;touch-action:none;min-height:38px;padding:0 2px;border-radius:4px;border:1px solid rgba(160,200,255,.5);background:rgba(8,12,24,.5);font-weight:700;font-size:12.5px;white-space:nowrap}
 #fpTog [aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1c1204}
 #fpTog button:disabled{opacity:.4}
@@ -183,43 +182,55 @@ body.touch #fpTog{display:grid}
 #fpBtns [hidden]{display:none}
 #fpBtns kbd{display:block;font:500 11px var(--body);opacity:.75}
 body.touch #fpBtns kbd{display:none}
+#fsBtn{display:none}#fsBtn svg{display:block;width:18px;height:18px;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2.2}
 .lie{display:none}
 @media (orientation:landscape) and (max-height:560px){
 body:not(.touch) #fpKit{grid-template-columns:auto auto;align-items:end}body:not(.touch) #fpArms{grid-column:2;grid-row:1}body:not(.touch) #fpBtns{grid-column:1;grid-row:2}body.fps:not(.touch) #map{width:88px;height:88px}
-/* A phone on its side: everything has its own place round the edges, so the middle stays free. .lie is only shown here, and .up only in the other layouts. */
-body.touch.fps{--l:calc(12px + env(safe-area-inset-left));--r:calc(12px + env(safe-area-inset-right));--b:calc(8px + env(safe-area-inset-bottom));--t:calc(8px + env(safe-area-inset-top));--w:min(320px,41vw)}
+}
+/* On a touch screen everything has its own place round the edges, so the middle stays free. .lie is only shown there, and .up only with a mouse. */
+body.touch.fps{--l:calc(12px + env(safe-area-inset-left));--r:calc(12px + env(safe-area-inset-right));--b:calc(8px + env(safe-area-inset-bottom));--t:calc(8px + env(safe-area-inset-top));--w:min(320px,100vw - 362px - env(safe-area-inset-left) - env(safe-area-inset-right));--me:min(250px,34vw);--lift:0px}
 body.touch .lie{display:block}body.touch .up{display:none}
 body.touch #fpKit,body.touch #fpBtns{display:contents}
-/* top left: what to do, with the aiming switches folded away */
-body.touch #fpTop{left:var(--l);top:var(--t);width:var(--w);padding:5px 6px 5px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
-body.touch #fpTop>#fpPost{grid-column:1/-1;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.touch #fpTop .hb{grid-column:1/-1;margin:3px 0}
-body.touch #fpWave{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
-body.touch #fpTogB{pointer-events:auto;touch-action:none;min-height:32px;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:rgba(8,12,24,.5);font-weight:600;font-size:12.5px;white-space:nowrap}
-body.touch #fpTog{display:none;margin:0}body.touch #fpTog button{min-height:32px}body.touch .open>#fpTog{display:grid}body.touch .open>#fpWave{display:none}body.touch .open>#fpTogB{order:2}
-/* beside it: the view and the menu */
-body.touch #fpBtns #fpLook,body.touch.fps #menuBtn{position:fixed;top:var(--t);left:calc(var(--l) + var(--w) + 8px);width:58px;height:36px;min-height:36px;padding:0;font-size:13px;font-weight:700;border-radius:6px;border:1px solid rgba(160,200,255,.5);background:var(--panel)}
-body.touch.fps #menuBtn{left:calc(var(--l) + var(--w) + 72px)}
+/* top left: what to do. A tap opens it, for the deck and the aiming switches */
+body.touch #fpTop{left:var(--l);top:var(--t);width:var(--w);padding:7px 26px 7px 10px;pointer-events:auto;touch-action:none}
+body.touch #fpTop::after{content:"";position:absolute;right:10px;top:12px;width:7px;height:7px;border:solid rgba(200,220,255,.75);border-width:0 2px 2px 0;transform:rotate(45deg)}body.touch #fpTop.open::after{top:16px;transform:rotate(225deg)}
+body.touch #fpTop>#fpPost{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}body.touch #fpTop.open>#fpPost{display:block}body.touch #fpTop .hb{margin:4px 0}
+body.touch #fpWave{display:block;font-size:13px}body.touch.roam #fpTop:not(.open) #fpWave{display:none}
+body.touch #fpTog{margin-right:-16px;grid-template-columns:repeat(auto-fit,minmax(62px,1fr))}body.touch .open>#fpTog{display:grid}
+/* beside it: the view, the menu and the full screen */
+body.touch #fpBtns #fpLook,body.touch.fps #menuBtn,body.touch.fps.canfull #fsBtn{display:block;position:fixed;top:var(--t);left:calc(var(--l) + var(--w) + 8px);width:52px;height:36px;min-height:36px;padding:0;font-size:13px;font-weight:700;border-radius:6px;border:1px solid rgba(160,200,255,.5);background:var(--panel)}
+body.touch.fps #menuBtn{left:calc(var(--l) + var(--w) + 66px)}body.touch.fps.canfull #fsBtn{left:calc(var(--l) + var(--w) + 124px);width:40px}
 /* top right: the weapons in the corner, and the map beside them */
 body.touch #fpBtns #fpSwap{position:absolute;top:var(--t);right:var(--r);width:72px;height:56px;padding:0}body.touch #fpSwap svg{width:54px;height:54px;margin:0 auto;fill:#e6eeff;stroke:#e6eeff;stroke-width:0}
 body.touch.fps #map{position:fixed;top:var(--t);right:calc(var(--r) + 80px);width:80px;height:80px}
 /* bottom right: the stick, a grenade and a kick above it on either side, and the ammunition below, which reloads */
-body.touch #fpAim{position:absolute;margin:0;right:calc(var(--r) + 28px);bottom:calc(var(--b) + 36px)}
-body.touch #fpBtns #fpGren,body.touch #fpBtns #fpKickB{position:absolute;width:52px;height:52px;padding:0;border-radius:50%;bottom:calc(var(--b) + 128px)}
+body.touch #fpAim{position:absolute;margin:0;right:calc(var(--r) + 28px);bottom:calc(var(--b) + var(--lift) + 36px)}
+body.touch #fpBtns #fpGren,body.touch #fpBtns #fpKickB{position:absolute;width:52px;height:52px;padding:0;border-radius:50%;bottom:calc(var(--b) + var(--lift) + 128px)}
 body.touch #fpBtns #fpGren{right:calc(var(--r) - 6px);border:2px solid #8ff0b0;background:rgba(34,128,68,.82)}body.touch #fpBtns #fpKickB{right:calc(var(--r) + 122px);border:2px solid rgba(255,176,58,.85);background:rgba(110,62,16,.8)}
 body.touch #fpGren .lie,body.touch #fpKickB .lie{width:32px;height:32px;margin:0 auto;fill:#fff}
 body.touch #fpGrenN{position:absolute;right:-3px;bottom:-4px;min-width:20px;padding:1px 4px;border-radius:10px;background:#0c1a12;border:1px solid #8ff0b0;font-size:12px}
 body.touch #fpArms{position:absolute;right:var(--r);bottom:var(--b);height:30px;padding:0 10px;display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap;pointer-events:auto;touch-action:none}body.touch #fpAmmo{display:inline;font-size:16px;min-height:0}body.touch #fpAmmo:empty,body.touch #fpBtns #fpLoad{display:none}
 /* bottom left: the health in one line, and the potions beside it */
-body.touch #fpMe{left:var(--l);bottom:var(--b);width:min(250px,34vw);height:30px;padding:0 10px;display:flex;align-items:center;gap:9px;white-space:nowrap}body.touch #fpMe .hb{flex:1;order:1;margin:0}body.touch #fpMe span{order:2}body.touch #fpName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
-body.touch #fpBtns #fpPot{position:absolute;left:calc(var(--l) + min(250px,34vw) + 8px);bottom:var(--b);height:38px;min-height:38px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:15px}body.touch #fpPot[hidden]{display:none}body.touch #fpPot .lie{width:20px;height:20px;fill:#7dffa8}
-body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(--b) + 38px)}
+body.touch #fpMe{left:var(--l);bottom:var(--b);width:var(--me);height:30px;padding:0 10px;display:flex;align-items:center;gap:9px;white-space:nowrap}body.touch #fpMe .hb{flex:1;order:1;margin:0}body.touch #fpMe span{order:2}body.touch #fpName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
+body.touch #fpBtns #fpPot{position:absolute;left:calc(var(--l) + var(--me) + 8px);bottom:var(--b);height:38px;min-height:38px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:15px}body.touch #fpPot[hidden]{display:none}body.touch #fpPot .lie{width:20px;height:20px;fill:#7dffa8}
+body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(--b) + var(--lift) + 38px)}
+/* Held upright: the map goes in the corner with the three buttons under it, the weapons above the right stick, and the potions above the left one. */
+@media (orientation:portrait){
+body.touch.fps{--w:calc(100% - 112px - env(safe-area-inset-left) - env(safe-area-inset-right));--me:min(250px,100vw - 194px);--lift:28px}
+body.touch #fpTop.open{width:calc(var(--w) - 80px)}body.touch.roam #fpTop>#fpPost{-webkit-line-clamp:3}body.touch:not(.roam) #fpTop>#fpPost{-webkit-line-clamp:1}
+body.touch.fps #map{right:var(--r)}body.touch #fpBtns #fpSwap{top:auto;right:calc(var(--r) + 52px);bottom:calc(var(--b) + var(--lift) + 164px);width:64px}
+body.touch #fpBtns #fpLook,body.touch.fps #menuBtn,body.touch.fps.canfull #fsBtn{left:auto;top:calc(var(--t) + 88px);right:calc(var(--r) + 100px)}
+body.touch.fps #menuBtn{right:calc(var(--r) + 42px)}body.touch.fps.canfull #fsBtn{right:var(--r);width:36px}
+body.touch #fpBtns #fpPot{left:calc(var(--l) - 4px);bottom:calc(var(--b) + var(--lift) + 154px);width:52px;height:52px;padding:0;border-radius:50%;justify-content:center;gap:3px}
+body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overflow:ellipsis}
 }
+@media (orientation:portrait) and (max-height:700px){body.touch.fps{--lift:0px}}
 </style>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
   <div id="top">
     <div id="info"><b id="infoA">Port Titan</b><span id="infoB"></span><span id="infoC"></span><span id="infoD" hidden></span></div>
-    <div class="side"><canvas id="map" width="112" height="112" aria-label="Map"></canvas><button id="leaveBtn" hidden>Return to ship</button><button id="tryBtn" hidden>Back to editor</button><button id="menuBtn">Menu</button></div>
+    <div class="side"><canvas id="map" width="112" height="112" aria-label="Map"></canvas><button id="leaveBtn" hidden>Return to ship</button><button id="tryBtn" hidden>Back to editor</button><button id="menuBtn">Menu</button><button id="fsBtn" aria-label="Full screen"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5"/></svg></button></div>
   </div>
   <div id="labels"></div>
   <div id="fp">
@@ -227,7 +238,7 @@ body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(
     <div id="fpHurt"></div><div id="fpFrom"></div>
     <div id="fpZone" hidden></div><div id="fpCross"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/><path class="x" d="M5 5l5 5M21 5l-5 5M5 21l5-5M21 21l-5-5"/></svg></div>
     <button id="fpUse" hidden><kbd>E</kbd><span></span></button>
-    <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><button id="fpTogB" class="lie" aria-expanded="false"></button><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
+    <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
     <div id="fpKit">
@@ -584,7 +595,6 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
 #skStep{flex-wrap:wrap}
 #acts button{min-width:74px;padding:0 8px}
 #vwOpts select{flex-basis:100%}
-body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBtns button{min-height:40px;padding:0 2px;font-size:12.5px}
 }
 @media (max-width:340px){#create .face{font-size:12px}.sk .hd{grid-template-columns:minmax(0,1fr) 42px 34px 42px;gap:4px}.sk .hd b{font-size:15px}}
 </style>
@@ -4227,7 +4237,7 @@ async function fpRelief(){
   // on a first person floor the next one steps in on the spot
   if(f.roam){roamOwn();run.lead=i;f.own=[party[i].weapon,party[i].wi];}else{f.x=map.sx*CELL;f.z=map.sz*CELL;f.yaw=-map.sdir*Math.PI/2;}f.pitch=0;f.nearK=-1;for(const o of f.foes)if(Math.hypot(o.x-f.x,o.z-f.z)<6)o.cool=Math.max(o.cool,1.5);fpTake(i);f.keys.clear();f.paused=false;
 }
-const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns keep firing while you hold and an enemy is in the crosshair. To fire anywhere else, hold your thumb still, or hold a second finger down. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Weapons, slide towards the one you want and let go. Or tap Weapons, and then tap one.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, holding Q opens the weapon wheel, where the mouse picks one, and a quick Q or the mouse wheel goes through them. G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
+const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns keep firing while you hold and an enemy is in the crosshair. To fire anywhere else, hold your thumb still, or hold a second finger down. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Weapons, slide towards the one you want and let go. Or tap Weapons, and then tap one.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks. Tap the ammunition to reload, and the goal at the top left for Auto lock, Auto fire and Zone.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, holding Q opens the weapon wheel, where the mouse picks one, and a quick Q or the mouse wheel goes through them. G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
 async function fpPause(){
   if(!fp||fp.paused||fp.over||fp.down)return;if(fp.roam)return roamPause();const f=fp;f.paused=true;fpLetGo();f.keys.clear();fpUnlock();
   const n=await say('Paused',fpHelp(),['Back to the fight','Give up'],null,{at:0,deep:1});
@@ -4364,13 +4374,16 @@ addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener(
   sw.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(!fp||fp.paused||fp.over||fp.down)return;if(fpRing.on)return fpRing.close();try{sw.setPointerCapture(e.pointerId);}catch(_){}by={id:e.pointerId,x:e.clientX,y:e.clientY,far:false};fpRing.open(e.clientX,e.clientY);});
   sw.addEventListener('pointermove',e=>{if(!by||by.id!==e.pointerId)return;const x=e.clientX-by.x,y=e.clientY-by.y;if(Math.hypot(x,y)>fpRing.dead)by.far=true;if(by.far)fpRing.aim(e.clientX-fpRing.x,e.clientY-fpRing.y);});
   for(const ev of['pointerup','pointercancel','lostpointercapture'])sw.addEventListener(ev,e=>{if(!by||by.id!==e.pointerId)return;const far=by.far;by=null;if(!fpRing.on)return;if(e.type!=='pointerup'||far)return fpRing.close(e.type==='pointerup');if(fp.arms.length<3)fpDraw(fp.wi+1);});
-  const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;
-    $('fpTogB').textContent=$('fpTop').classList.contains('open')?'▴':([fpOpt.lock?'Auto lock':fpOpt.zone?'Zone':'',fpOpt.auto?'Auto fire':''].filter(Boolean).join(', ')||'Aiming')+' ▾';};show();
-  // on a phone on its side the switches are folded away
-  $('fpTogB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();$('fpTogB').setAttribute('aria-label','Aiming switches');$('fpTogB').setAttribute('aria-expanded',$('fpTop').classList.toggle('open'));show();});
+  const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;};show();
+  // on a touch screen the box shows only what to do, until a tap opens it
+  $('fpTop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!e.target.closest('#fpTog'))$('fpTop').classList.toggle('open');});
   for(const[id,k]of[['fpLockT','lock'],['fpAutoT','auto'],['fpZoneT','zone']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&fp.paused)return;fpOpt[k]=!fpOpt[k];store('fp'+k,fpOpt[k]?1:0);if(fp){fp.todo=[];fp.burst=0;fp.target=null;}show();});
   for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
+// Full screen, where the browser has it. An iPhone doesn't, so the button stays away there.
+{const d=document,root=d.documentElement,on=()=>d.fullscreenElement||d.webkitFullscreenElement,b=$('fsBtn');d.body.classList.toggle('canfull',!!(d.fullscreenEnabled||d.webkitFullscreenEnabled));
+  b.onclick=()=>{try{const p=on()?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(root.requestFullscreen||root.webkitRequestFullscreen).call(root,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{});}catch(e){}};
+  const show=()=>{b.setAttribute('aria-label',on()?'Leave full screen':'Full screen');b.querySelector('path').setAttribute('d',on()?'M7 2v5H2M16 7h-5V2M11 16v-5h5M2 11h5v5':'M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5');};for(const n of['fullscreenchange','webkitfullscreenchange'])d.addEventListener(n,show);}
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
