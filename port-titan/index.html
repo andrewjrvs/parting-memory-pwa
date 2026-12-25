@@ -4471,7 +4471,7 @@ function roamDo(fn){
 }
 
 /* ----- using things ----- */
-/* What can be used glows yellow: brightly for the one that the button is for, and faintly for what the goal needs, from wherever it can be seen.
+/* What can be used glows yellow: brightly for the one that the button is for, and faintly for what the goal needs, from wherever it can be seen. People never glow.
    Objects share their materials, so the glow is two more copies of each mesh in its place: light added on top, and a yellow rim that is the same shape
    pushed a little outwards on the screen and seen from behind. roamShine() keeps F.shine, which holds the copies of every object that glows. It makes them
    again when the object gets another mesh, such as a model that has just loaded. */
@@ -4490,8 +4490,8 @@ function roamNeeds(l){
   return out;
 }
 function roamShine(){
-  const F=fp,want=new Map();if(!F.hot){for(const k of F.needs||[]){const p=map.props.get(k);if(p&&p.mesh)want.set(p.mesh,1);}if(F.use&&F.use.p.mesh)want.set(F.use.p.mesh,0);}
-  const parts=o=>{const l=[],thin=[];o.traverseVisible(m=>{if(!m.isMesh||m.userData.shine)return;const a=[].concat(m.material)[0];if(!(a.alphaTest>0))(a.transparent&&!a.depthWrite?thin:l).push(m);});return l.length?l:thin;}; // a Holo is see-through all over
+  const F=fp,want=new Map();if(!F.hot){for(const k of F.needs||[]){const p=map.props.get(k);if(p&&p.mesh&&p.type!=='person')want.set(p.mesh,1);}if(F.use&&F.use.p.mesh&&F.use.p.type!=='person')want.set(F.use.p.mesh,0);}
+  const parts=o=>{const l=[],thin=[];o.traverseVisible(m=>{if(!m.isMesh||m.userData.shine)return;const a=[].concat(m.material)[0];if(!(a.alphaTest>0))(a.transparent&&!a.depthWrite?thin:l).push(m);});return l.length?l:thin;};
   for(const[o,s]of F.shine){const l=want.has(o)?parts(o):[];if(want.get(o)!==s.kind||l.length!==s.of.length||l.some((m,i)=>m!==s.of[i])){for(const c of s.copies)if(c.parent)c.parent.remove(c);F.shine.delete(o);}}
   for(const[o,kind]of want)if(!F.shine.has(o)){const of=parts(o),copies=of.flatMap(m=>SHINE[kind].map(mats=>{const skin=m.isSkinnedMesh,c=skin?new THREE.SkinnedMesh(m.geometry,mats[1]):new THREE.Mesh(m.geometry,mats[0]);
     if(skin){c.bind(m.skeleton,m.bindMatrix);c.frustumCulled=false;}c.userData.shine=true;c.renderOrder=2;m.add(c);return c;}));F.shine.set(o,{kind,of,copies});}
