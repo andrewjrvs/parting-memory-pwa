@@ -279,6 +279,8 @@ Change on 2026-12-23: nobles, for people in a story.
   except the Holo's, tools/hair.py with -clear -back -split (the Terran's also with -low .6). Two Holos went through onehue.py.
 - "cloth": {"closed": true} in the extras of a skirt's first bone tells clothRig() in index.html to join the last column to the first and to hang the
   skirt straight down from the waist however the hips lean.
+- "legs": true beside it is for a skirt over two whole legs on the leg bones (Mia's gown and judge's robe): the cloth between the bones is then kept
+  outside the legs as well, standing, lying and sitting, or a knee would come through it. Without real legs under the skirt, leave it out.
 - A gown hides the legs, so its wearer glides more than walks. The skirt collapses when she falls.
 - clear() in clothRig() turns the arms of someone in a gown out from the shoulders, in every animation, just enough to miss the skirt.
 - Seated, the hem of a gown goes through the floor.
