@@ -682,3 +682,9 @@ Change on 2026-12-25: the browser's Back button closes popups.
 - A new popup needs a line in BACK's layers() and its id in WATCH. say() takes out: {at, deep} when Back may pick one of its choices; without it the scene stays up.
 - The editor tells the game how many pages in it is (pt-editor-deep), and goes back one page when asked (pt-editor-back).
 - node tools/test_back.mjs http://localhost:8000/ checks it on a built and served copy.
+
+Change on 2026-12-25: a story that needs a newer version of the game says so.
+- The installed app keeps its own copy of stories/library.json until "Update and restart", but story files it has not kept come from the site as it is now. After a
+  release the two could differ, and an update of the story then failed with "The story needs models/..., which is not in the zip."
+- fetchStory() in stories.js now compares story.json with the version in the list before it downloads anything else, and asks the player to update the game.
+  The game also looks for its own update right away, so that the button is on the title screen.

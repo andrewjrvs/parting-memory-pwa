@@ -4958,7 +4958,9 @@ async function addStory(file,entry,over){
       adding=false;if(!$('stories').hidden||inSettings())await drawStories((over?'Updated "':'Added "')+story.title+'".'+(kept?'':' This browser would not store all of it, so its models will be gone when you leave the page.')+(notes.length?' '+notes.slice(0,6).join(' '):''));};
     if(entry||!twin)await save(over||'s'+Date.now());
     else askStory('You already have this story, as "'+(twin.title||'Untitled story')+'".'+KEPT_SAVES,[['Replace it',()=>save(twin.id)],['Keep both',()=>save('s'+Date.now())]]);
-  }catch(e){tell('That story was not added. '+(e&&e.message||'The zip could not be read.'));}
+  }catch(e){tell('That story was not added. '+(e&&e.message||'The zip could not be read.'));
+    // pwa/app.js shows the button for the newer version once the browser has found it
+    if(e&&e.stale&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});}
   adding=false;$('storyAdd').disabled=false;for(const b of libBtns())b.disabled=false;if(!$('title').hidden)signUpdates();
 }
 $('storyAdd').onclick=()=>$('storyFile').click();
