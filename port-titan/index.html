@@ -3646,8 +3646,9 @@ const fpName=w=>w==='fists'?'Fists':WEAPONS[w].name,fpBoth=w=>w==='fists'||isPai
 const FPS={cap:7,hp:2.2,hurt:.9,eye:1.7,range:2.6,rest:7,share:.4,bout:2}; // enemies at once, their health, the damage they do to the crew, eye height, units for each tile of range, seconds between waves, share of the experience; bout: the same for a duel
 // The views: side, up and back place the camera, in units from the crew member's feet. The first is through their own eyes.
 const FPVIEWS=[{name:'First person'},{name:'Over the shoulder',side:.5,up:1.72,back:1.25},{name:'Third person',side:.5,up:1.95,back:3.3}];
-// Aiming by touch. zone: radians round the crosshair in which it pulls onto an enemy. hold: seconds after which letting go is a heavy blow. spin: seconds until a machine gun starts.
-const FPTOUCH={zone:.2,hold:.28,spin:.13,turn:2.9,edge:2.2,tilt:1.5};
+// Aiming by touch. zone: radians round the crosshair in which it pulls onto an enemy. hold: seconds after which letting go is a heavy blow. spin: seconds until a machine gun starts on somebody in
+// the crosshair, and still: until it starts on nobody, which takes a thumb that stays put. drag: how far a thumb moves, out of 1, to be looking round.
+const FPTOUCH={zone:.2,hold:.28,spin:.13,still:.35,drag:.3,turn:2.9,edge:2.2,tilt:1.5};
 const fpOpt={lock:store('fplock')==='1',auto:store('fpauto')==='1',zone:store('fpzone')!=='0'};
 const isRoam=()=>!!fp&&!!fp.roam,fpLive=()=>!!fp&&(state==='fps'||fp.roam&&state==='explore');
 let fp=null,fpView=clamp(store('fpview')|0,0,FPVIEWS.length-1);
@@ -3753,7 +3754,7 @@ async function fpPick(title,text,lend,bare){
 // Somebody in a first person view, with nothing decided yet. top: how high the ceiling is.
 const fpNew=top=>({x:0,z:0,yaw:0,pitch:0,vx:0,vz:0,lookX:0,lookY:0,bob:0,kick:0,lean:0,dip:1,hurt:0,hurtAt:0,quiet:9,med:0,
   top,solids:[],post:[],ways:[],foes:[],bolts:[],trails:[],ready:{},queue:[],wave:0,waves:[],rest:0,spawnIn:0,door:0,name:'',lend:null,duel:null,bare:false,boot:0,act:0,health:0,max:0,warned:1,
-  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,holds:new Map(),todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
+  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,holds:new Map(),turner:null,turned:false,onto:-9,todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
 async function fpFight(s,fl,waves,name,i){
   toast('Getting into position','',1500);await wait(.3);
   const kinds=[...new Set(waves.flat())],looks=kinds.map(k=>foeLook(k,!!s.duel&&!!s.fists)).filter(Boolean);
@@ -4122,7 +4123,11 @@ function fpTrigger(dt){
   const f=fpAimed(),o=f&&fpOff(f),off=o?Math.hypot(o.a,o.p):9,near=o&&off<(G.reach?.5:Math.max(.04,o.s*.8+F.assist));
   if(auto&&!fpOpt.lock&&!fpOpt.zone){const b=fpOver(F.yaw,F.pitch,G.reach?.3:F.assist).best;if(b&&(!G.reach||Math.hypot(b.f.x-F.x,b.f.z-F.z)<G.reach+b.f.r))fpShoot();return;}
   if(auto){if(near&&(!G.reach||o.d<G.reach+f.r)&&o.seen())fpShoot();return;}
-  if(G.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.spin)){F.burst=0;return fpShoot();}
+  // a machine gun fires while the thumb is down, but a thumb that is only looking round fires at nobody. A second finger always fires.
+  if(G.auto&&F.holds.size){
+    if(f?near&&o.seen():fpOver(F.yaw,F.pitch,F.assist).best)F.onto=F.t;const T=FPTOUCH,on=F.t-F.onto<.15;
+    if([...F.holds].some(([id,t])=>{const d=F.t-t;return d>T.spin&&(on||id!==F.turner||!F.turned&&d>T.still);})){F.burst=0;return fpShoot();}
+  }
   if(F.cool>0)return;if(F.burst>0){F.burst--;return fpShoot();}
   // the first in line waits a moment for the aim to settle on the enemy it is meant for
   const n=F.todo[0];if(!n)return;n.wait-=dt;if(!f||near||n.wait<=0||fpGun().heavy&&fpGun().heavy.boot){F.todo.shift();if(G.auto&&n.how==='tap'){F.burst=G.auto-1;fpShoot();}else fpShoot(n.how);}
@@ -4163,7 +4168,7 @@ async function fpRelief(){
   // on a first person floor the next one steps in on the spot
   if(f.roam){roamOwn();run.lead=i;f.own=[party[i].weapon,party[i].wi];}else{f.x=map.sx*CELL;f.z=map.sz*CELL;f.yaw=-map.sdir*Math.PI/2;}f.pitch=0;f.nearK=-1;for(const o of f.foes)if(Math.hypot(o.x-f.x,o.z-f.z)<6)o.cool=Math.max(o.cool,1.5);fpTake(i);f.keys.clear();f.paused=false;
 }
-const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns fire for as long as you hold. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, Q changes weapon, G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
+const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns keep firing while you hold and an enemy is in the crosshair. To fire anywhere else, hold your thumb still, or hold a second finger down. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, Q changes weapon, G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
 async function fpPause(){
   if(!fp||fp.paused||fp.over||fp.down)return;if(fp.roam)return roamPause();const f=fp;f.paused=true;fpLetGo();f.keys.clear();fpUnlock();
   const n=await say('Paused',fpHelp(),['Back to the fight','Give up'],null,{at:0,deep:1});
@@ -4246,16 +4251,16 @@ addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener(
     if(o.kind==='turn'){aimS.style.transform=aimK.style.transform='';if(fp)fp.look=null;}
     if((o.kind==='turn'||o.kind==='tap')&&fp){const at=fp.holds.get(e.pointerId);fp.holds.delete(e.pointerId);
       // every touch on the right that ends is an attack, unless the weapon was already firing
-      if(at!=null&&e.type!=='pointercancel'&&!fpOpt.auto&&!fp.paused&&!fp.down&&!fp.over){const t=fp.t-at,G=fpGun();if(!(G.auto&&t>FPTOUCH.spin))fpOrder(G.heavy&&t>FPTOUCH.hold?'heavy':'tap');}}
+      if(at!=null&&e.type!=='pointercancel'&&!fpOpt.auto&&!fp.paused&&!fp.down&&!fp.over){const t=fp.t-at,G=fpGun();if(!G.auto||t<=FPTOUCH.spin||t<=FPTOUCH.still&&o.kind==='turn'&&!fp.turned)fpOrder(G.heavy&&t>FPTOUCH.hold?'heavy':'tap');}}
     if(o.kind==='lob'&&fp){const on=fp.lob;fp.lob=false;if(on&&e.type!=='pointercancel')fpGrenade();}};
   const move=e=>{const o=hold.get(e.pointerId);if(!o||o.kind==='tap'||o.kind==='lob')return;if(o.kind==='look')return aim(o,e);const[x,y,d]=far(e,o);
-    if(o.kind==='turn'){aimK.style.transform='translate('+x*SPAN*.6+'px,'+y*SPAN*.6+'px)';if(fp)fp.look=d<.12?null:{x,y};return;}knob.style.transform='translate('+x*SPAN*.8+'px,'+y*SPAN*.8+'px)';if(fp)fp.stick=d<.12?null:{x,y:-y};};
+    if(o.kind==='turn'){aimK.style.transform='translate('+x*SPAN*.6+'px,'+y*SPAN*.6+'px)';if(fp){fp.look=d<.12?null:{x,y};if(d>FPTOUCH.drag)fp.turned=true;}return;}knob.style.transform='translate('+x*SPAN*.8+'px,'+y*SPAN*.8+'px)';if(fp)fp.stick=d<.12?null:{x,y:-y};};
   pad.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(!fp||fp.paused)return;if(e.pointerType==='mouse'){fpTouch=false;document.body.classList.remove('touch');fp.assist=.01;if(!fpNoLock)return fpLock();}else{fpTouch=true;document.body.classList.add('touch');fp.assist=.028;}
     try{pad.setPointerCapture(e.pointerId);}catch(_){}
     $('fpKit').classList.remove('open');
     const has=k=>[...hold.values()].some(o=>o.kind===k),left=e.pointerType!=='mouse'&&e.clientX<innerWidth*.45&&!has('move'),kind=left?'move':e.pointerType==='mouse'?'look':has('turn')?'tap':'turn';hold.set(e.pointerId,{kind,x:e.clientX,y:e.clientY});
     if(kind==='turn'||kind==='tap')fp.holds.set(e.pointerId,fp.t);
-    if(kind==='turn'){const r=aimS.getBoundingClientRect();aimS.style.transform='translate('+(e.clientX-r.left-r.width/2)+'px,'+(e.clientY-r.top-r.height/2)+'px)';}
+    if(kind==='turn'){fp.turner=e.pointerId;fp.turned=false;const r=aimS.getBoundingClientRect();aimS.style.transform='translate('+(e.clientX-r.left-r.width/2)+'px,'+(e.clientY-r.top-r.height/2)+'px)';}
     if(left){base.classList.add('on');base.style.cssText='left:'+(e.clientX-60)+'px;top:'+(e.clientY-60)+'px;bottom:auto';}});
   const gren=$('fpGren');gren.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(!fpCanThrow())return;if(grenades<1)return fpGrenade();try{gren.setPointerCapture(e.pointerId);}catch(_){}hold.set(e.pointerId,{kind:'lob'});fp.lob=true;});
   for(const el of[pad,gren]){el.addEventListener('pointermove',move);for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,drop);el.addEventListener('contextmenu',e=>e.preventDefault());}

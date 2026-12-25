@@ -688,3 +688,7 @@ Change on 2026-12-25: a story that needs a newer version of the game says so.
   release the two could differ, and an update of the story then failed with "The story needs models/..., which is not in the zip."
 - fetchStory() in stories.js now compares story.json with the version in the list before it downloads anything else, and asks the player to update the game.
   The game also looks for its own update right away, so that the button is on the title screen.
+
+Change on 2026-12-25: a machine gun no longer fires while the player only looks round.
+- On a touch screen the thumb that aims also fired the rifle and the machine gun for as long as it was down. fpTrigger() now lets it fire on an enemy in the
+  crosshair, or at nobody if the thumb has stayed put (fp.turned, FPTOUCH.still and drag) or a second finger is down. Letting go after a look does not fire them either.
