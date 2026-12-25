@@ -2174,7 +2174,7 @@ function openEdges(W,H,open){
 function dropFloor(){
   const old=floorG,top=o=>{while(o.parent)o=o.parent;return o;};world.remove(old);
   for(let i=mixers.length-1;i>=0;i--)if(top(mixers[i].g)===old)mixers.splice(i,1);
-  old.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.skeleton)o.skeleton.dispose();if(o.geometry&&/^(Circle|Plane)/.test(o.geometry.type))o.geometry.dispose();});markers.forEach(m=>m.clear());old.clear();
+  old.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.skeleton)o.skeleton.dispose();if(o.geometry&&/^(Circle|Plane|Torus)/.test(o.geometry.type))o.geometry.dispose();});markers.forEach(m=>m.clear());old.clear();
   if(builtMap&&builtMap!==map){for(const p of builtMap.props.values())p.mesh=null;for(const e of builtMap.enc.values())e.mesh=null;}
 }
 /* The models of people, enemies and ships leave the memory by the same rule as furniture: when neither this place nor the one before it used them.
