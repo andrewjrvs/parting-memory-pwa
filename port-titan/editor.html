@@ -70,6 +70,7 @@ summary{cursor:pointer;min-height:28px}details[open]>summary{margin-bottom:6px}
 <main id="view"><section><p>Loading your stories…</p></section></main>
 <script src="data.js"></script>
 <script src="skills.js"></script>
+<script src="moves.js"></script>
 <script src="stories.js"></script>
 <script src="floors.js"></script>
 <script>
@@ -172,7 +173,7 @@ function vStory(){
       items(S.systems||[],y=>y.name||y.id,y=>(y.bodies||[]).length+' worlds',y=>{Y=y;go('system');},{move:true}),
       h('div',{class:'row'},btn('Add an empty system',()=>{(S.systems||(S.systems=[])).push(Y={id:uid('sys',S.systems),name:'New system',sun:'#ffd860',bodies:[]});dirty();go('system');},'alt'),
         btn('Add a copy of the Sol system',()=>{const y=JSON.parse(JSON.stringify(D.SOL));S.systems=S.systems||[];if(S.systems.some(x=>x.id===y.id)){const n=uid('sys',S.systems);y.bodies.forEach(b=>{b.id=n+'-'+b.id;});y.id=n;y.name='Sol system (copy)';}S.systems.push(Y=y);dirty();go('system');},'alt'))),
-    valueSect(),castSect(),modelSect(),pictureSect(),
+    valueSect(),castSect(),moveSect(),modelSect(),pictureSect(),
     sect('Skill trees',h('p',{class:'hint'},'Every story has all '+PTS.CORE.length+' core skills, and nothing here can change or remove them. A tree you add appears next to them while this story is played.'),
       items(S.skillTrees||[],t=>t.name||t.id,t=>(t.skills||[]).length+((t.skills||[]).length===1?' skill':' skills'),t=>{T=t;go('tree');}),
       (S.skillTrees||[]).length>=12?h('p',{class:'hint'},'A story can have up to 12 trees.'):h('div',{class:'row'},btn('Add a skill tree',()=>{const l=S.skillTrees||(S.skillTrees=[]);l.push(T={id:uid('tree',l),name:'New tree',blurb:'',skills:[newSkill('s1')]});dirty();go('tree');}))),
@@ -180,6 +181,25 @@ function vStory(){
       btn('Copy story as text',()=>{const t=JSON.stringify(S);out.value=t;out.hidden=false;const done=ok=>{cmsg.textContent=ok?'Copied.':'Select the text below and copy it.';};try{navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));}catch(e){done(false);}},'alt'),
       btn('Save story as a .zip',async()=>{cmsg.textContent='Making the zip…';try{const z=await PTF.writeZip(S,k=>modelData(k)),ok=await PTF.saveFile(((S.title||'story').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'story')+'.zip',z);cmsg.textContent=ok?'Saved. Add it in any browser with Start a new story, then Add a story.':'Not saved.';}catch(e){cmsg.textContent=e&&e.message||'The zip could not be saved.';}},'alt')),probs,cmsg,out,
       h('p',{class:'hint'},'To play it, close the editor and choose Start a new story. The text holds everything except the files of custom models and pictures. The .zip holds those too.')));
+}
+// Which of the story's animations a person does. A list of them, which has to be written in story.json, is kept as it is.
+function fAnim(o,k,label,none){
+  const list=(S.animations||[]).map(a=>[a.id,a.name||a.id]),poses=(S.poses||[]).filter(p=>!list.some(a=>a[0]===p.id)).map(p=>[p.id,'Hold: '+(p.name||p.id)]);if(!list.length&&!poses.length&&!o[k])return null;
+  const cur=Array.isArray(o[k])?'*':o[k]||'',opts=[['',none],...(cur==='*'?[['*',o[k].length+' animations in turn']]:[]),...list,...poses];if(cur&&!opts.some(x=>x[0]===cur))opts.push([cur,cur+' (missing)']);
+  const sel=h('select',{},opts.map(([v,l])=>h('option',{value:v},l)));sel.value=cur;sel.onchange=()=>{if(sel.value==='*')return;if(sel.value)o[k]=sel.value;else delete o[k];dirty();};return h('label',{class:'f'},h('span',{},label),sel);
+}
+// The story's own poses and animations, as the text moves.js describes.
+let moveMsg='';
+function moveSect(){
+  const M=window.PT_MOVES,l=S.animations||[],n=(S.poses||[]).length,msg=h('p',{class:'warn',role:'status'},moveMsg),text=h('textarea',{class:'out','aria-label':'Poses and animations as text',spellcheck:'false'});moveMsg='';
+  const box=h('details',{},h('summary',{},'Poses and animations as text'),h('p',{class:'hint'},'Copy this into another story to use them there, or change it here. The start of moves.js explains every field.'),text,
+    h('div',{class:'row'},btn('Use this text',()=>{let o;try{o=JSON.parse(text.value);}catch(e){msg.textContent='That is not valid JSON: '+e.message;return;}
+      const was=[].concat(o&&o.poses||[]).length+[].concat(o&&o.animations||[]).length;S.poses=M.readPoses(o&&o.poses);S.animations=M.readAnims(o&&o.animations);const lost=was-S.poses.length-S.animations.length;
+      moveMsg=[lost?lost+' of them could not be read, or had an id that was already taken.':'',...M.problems(S,[]).slice(0,5)].filter(Boolean).join(' ')||'Saved: '+S.poses.length+' poses and '+S.animations.length+' animations.';dirty();render();},'alt')));
+  box.ontoggle=()=>{if(box.open&&!text.value)text.value='{"poses": [\n'+(S.poses||[]).map(p=>'  '+JSON.stringify(p)).join(',\n')+'\n],\n"animations": [\n'+l.map(a=>'  '+JSON.stringify(a)).join(',\n')+'\n]}';};
+  return sect('Animations',h('p',{class:'hint'},'Moves that come with this story and work on every character with a humanoid skeleton. Pick one for a Person in a floor\'s legend, or change what people do with the step "Have people do an animation of the story". To see them all, turn on the model viewer above.'),
+    l.length||n?h('p',{},n+(n===1?' pose, ':' poses, ')+l.length+(l.length===1?' animation':' animations')):h('p',{},'None yet.'),
+    l.length?h('details',{},h('summary',{},'All animations'),l.map((a,i)=>h('div',{class:'row'},h('span',{},(a.name||a.id)+' · '+Math.round(M.seconds(a)*10)/10+' s'),sure('Delete',()=>{l.splice(i,1);dirty();render();})))):null,box,msg);
 }
 /* ---------- custom models and characters (see stories.js) ---------- */
 const memModels=new Map(),castOpts=()=>(S.characters||[]).map(c=>[c.id,c.name||c.id]),modelOpts=()=>(S.models||[]).map(m=>[m.id,m.name||m.id]);
@@ -348,7 +368,7 @@ const DIRS=[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']];
 function fWith(L){
   const l=Array.isArray(L.with)?L.with:[],put=v=>{if(v.length)L.with=v;else delete L.with;dirty();render();};
   return h('div',{class:'f'},h('span',{},'Others beside them'),l.length?null:h('p',{class:'hint'},'Nobody.'),
-    l.map((p,i)=>!p?h('div',{class:'sub'},h('div',{class:'row'},h('span',{},'An empty place'),btn('Put somebody there',()=>put(l.map((q,j)=>j===i?{race:L.race||'terran',gender:'m',figure:1}:q)),'alt sm'),sure('Delete',()=>put(l.filter((_,j)=>j!==i))))):h('div',{class:'sub'},h('div',{class:'three'},(S.characters||[]).length||p.who?fPick(p,'who','Character',[['','Nobody in particular'],...castOpts()],{re:1}):null,p.who?null:[fPick(p,'race','Drawn as',RACEOPTS),fPick(p,'gender','Gender',GENDERS),fPick(p,'figure','Look',FIGURES,{num:1})]),h('div',{class:'row'},sure('Delete',()=>put(l.filter((_,j)=>j!==i)))))),
+    l.map((p,i)=>!p?h('div',{class:'sub'},h('div',{class:'row'},h('span',{},'An empty place'),btn('Put somebody there',()=>put(l.map((q,j)=>j===i?{race:L.race||'terran',gender:'m',figure:1}:q)),'alt sm'),sure('Delete',()=>put(l.filter((_,j)=>j!==i))))):h('div',{class:'sub'},h('div',{class:'three'},(S.characters||[]).length||p.who?fPick(p,'who','Character',[['','Nobody in particular'],...castOpts()],{re:1}):null,p.who?null:[fPick(p,'race','Drawn as',RACEOPTS),fPick(p,'gender','Gender',GENDERS),fPick(p,'figure','Look',FIGURES,{num:1})]),fAnim(p,'anim','Animation of this story','None'),h('div',{class:'row'},sure('Delete',()=>put(l.filter((_,j)=>j!==i)))))),
     l.length>=3?null:h('div',{class:'row'},btn('Add somebody',()=>put([...l,{race:L.race||'terran',gender:l.length%2?'f':'m',figure:1}]),'alt sm')));
 }
 // What a letter on a floor stands for.
@@ -356,7 +376,7 @@ const legendForm=L=>[fPick(L,'kind','What it is',Object.entries(D.KINDS),{re:1})
   L.kind==='start'?fPick(L,'dir','Crew faces',DIRS,{num:1})
   :L.kind==='prop'?[h('div',{class:'two'},fPick(L,'look','Object',Object.entries(D.PROPS),{re:1}),fText(L,'name','Name')),
     L.look==='person'?[(S.characters||[]).length||L.who?fPick(L,'who','Character',[['','Nobody in particular'],...castOpts()],{re:1}):null,L.who?null:h('div',{class:'three'},fPick(L,'race','Drawn as',[['','Default (Terran scientist)'],...RACEOPTS],{re:1}),L.race?fPick(L,'gender','Gender',[['f','Female'],['m','Male']]):null,L.race?fPick(L,'figure','Look',FIGURES):null),h('p',{class:'hint'},L.who?'This is one of the characters set up on the story page, so they look the same everywhere. Leave the name empty to use theirs.':'These people use the same models as the crew: pick a gender and a look.')]:null,
-    L.look==='person'||L.look==='scenery'?[h('div',{class:'two'},fPick(L,'place',L.look==='person'?'What they are at':'What it is',[['',L.look==='person'?'Nothing, they just stand':'Pick one'],...Object.entries(D.PLACES)],{re:1}),fPick(L,'dir','Faces',DIRS,{num:1})),L.look==='person'&&D.SIGNED.includes(L.place)?fText(L,'sign','Words on the sign'):null,L.look==='person'?[fPick(L,'doing','Doing',[['','Whatever suits the place'],...Object.entries(D.DOING)]),fWith(L)]:null]:null,
+    L.look==='person'||L.look==='scenery'?[h('div',{class:'two'},fPick(L,'place',L.look==='person'?'What they are at':'What it is',[['',L.look==='person'?'Nothing, they just stand':'Pick one'],...Object.entries(D.PLACES)],{re:1}),fPick(L,'dir','Faces',DIRS,{num:1})),L.look==='person'&&D.SIGNED.includes(L.place)?fText(L,'sign','Words on the sign'):null,L.look==='person'?[fPick(L,'doing','Doing',[['','Whatever suits the place'],...Object.entries(D.DOING)]),fAnim(L,'anim','Animation of this story','None'),L.anim?fText(L,'raise','Raised above the ground, in metres',{num:1,dec:1}):null,fWith(L)]:null]:null,
     L.look==='ship'?[fPick(L,'model','Whose ship',[['','The crew\'s own ship'],...Object.entries(D.CRAFT).map(([id,c])=>[id,'The '+c.name]),...Object.entries(D.SHIPS)]),fPick(L,'dir','Points',[[0,'East, or north if painted down the map'],[2,'The other way']],{num:1})]:null,
     L.look==='crate'?[h('div',{class:'three'},fText(L.loot||(L.loot={}),'potions','Potions',{num:1}),fText(L.loot,'grenades','Grenades',{num:1}),fText(L.loot,'credits','Credits',{num:1})),fChips(L.loot,'items','Gear inside',Object.fromEntries(Object.entries(D.ITEMS).filter(([k])=>!(D.NOCRATE||[]).includes(k))))]:null]
   :L.kind==='terminal'?[h('div',{class:'two'},fText(L,'name','Name'),fText(L,'action','Label of its own action',{ph:'for example: Open the locker'})),fText(L,'rating','Lock on its own action: Hacking needed, 0 for none',{num:1}),h('p',{class:'hint'},'A wall terminal is a wall tile with a screen: paint it where a wall faces open floor. The crew walks into it to read messages and use the bank. To make it do something of its own, add an event that runs when the crew uses this terminal\'s action; the button only shows while such an event can run.')]
@@ -395,6 +415,7 @@ function stepFields(s){
     if(type==='value')return fPick(s,k,label,valueOpts());if(type==='how')return fPick(s,k,label,[['','Add the points'],['set','Set it to this many']]);
     if(type==='names')return fNames(s,k,label,'clue-one, clue-two');
     if(type==='allies')return fAllies(s,label);if(type==='foe')return fPick(s,k,label,Object.entries(D.FOES));if(type==='who')return fPick(s,k,label,(s.t==='duel'?[['','Nobody in particular']]:[]).concat(castOpts()));if(type==='picture')return (S.pictures||[]).length||s.picture?fPick(s,k,label,[['','None'],...(S.pictures||[]).map(p=>[p.id,p.id])]):null;if(type==='model')return fPick(s,k,label,[['','Their first look'],...modelOpts()]);
+    if(type==='anim')return fAnim(s,k,label,'Back to what they do by themselves')||h('p',{class:'hint'},'This story has no animations yet. Add them on the story page.');
     if(type==='sound')return fPick(s,k,label,D.SOUNDS.map(x=>[x,x]));
     if(type==='opts'){const os=Array.isArray(s[k])?s[k]:(s[k]=[]);return h('div',{class:'f'},h('span',{},label),os.map((o,i)=>h('div',{class:'row'},h('div',{style:'flex:2;min-width:130px'},fText(o,'label','Answer '+(i+1))),h('div',{style:'flex:1;min-width:100px'},fText(o,'flag','Turns on flag')),h('div',{style:'flex:1;min-width:130px'},fPick(o,'skill','Skill it needs',[['','None'],...PTS.build(S.skillTrees).list.filter(x=>x.id!=='luck').map(x=>[x.id,x.name])],{re:1})),o.skill?h('div',{style:'width:90px'},fText(o,'rating','Points',{num:1})):null,sure('Delete',()=>{os.splice(i,1);dirty();render();}))).flatMap((row,i)=>(S.values||[]).length||os[i].add||os[i].ifValue?[h('div',{class:'sub'},row,fPoints(os[i]),fLevels(os[i]))]:[row]),
       h('div',{class:'row'},btn('Add an answer',()=>{os.push({label:'',flag:''});dirty();render();},'alt sm')));}
