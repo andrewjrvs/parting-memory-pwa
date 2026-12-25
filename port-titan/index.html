@@ -532,7 +532,7 @@ body.viewer #hud{display:none}body.viewer #settings{visibility:hidden}
 #vwOpts select{flex-basis:100%}
 body.touch #fpBtns{grid-template-columns:repeat(2,58px);gap:5px}body.touch #fpBtns button{min-height:40px;padding:0 2px;font-size:12.5px}
 }
-@media (max-width:340px){.sk .hd{grid-template-columns:minmax(0,1fr) 42px 34px 42px;gap:4px}.sk .hd b{font-size:15px}}
+@media (max-width:340px){#create .face{font-size:12px}.sk .hd{grid-template-columns:minmax(0,1fr) 42px 34px 42px;gap:4px}.sk .hd b{font-size:15px}}
 </style>
 <div class="screen mid" id="port" hidden>
   <h2 id="ptName"></h2>
@@ -4025,7 +4025,7 @@ function brighten(g,race){const lift=liftOf(race);g.traverse(o=>{if(!o.isMesh)re
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'lift';
   m.onBeforeCompile=s=>{base(s);s.uniforms.crewLift={value:1/lift};s.fragmentShader='uniform float crewLift;\n'+s.fragmentShader.replace('#include <encodings_fragment>','#include <encodings_fragment>\ngl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(crewLift));');};m.needsUpdate=true;}});}
 // The shirt and pants colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
-const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.race==='martian'&&h.look===1?'bib':''});
+const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.race==='martian'&&h.look===1?'bib':''});
 {const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,32),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;stage.add(f);const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
 const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=false;stage.add(sRing);
 let poseCur=null;

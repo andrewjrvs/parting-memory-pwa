@@ -965,7 +965,7 @@
    "model": "swim-colonist-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1041,7 +1041,7 @@
    "model": "swim-engineer-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1117,7 +1117,7 @@
    "model": "swim-scientist-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1193,7 +1193,7 @@
    "model": "swim-ninja-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1269,7 +1269,7 @@
    "model": "swim-soldier-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1345,7 +1345,7 @@
    "model": "yoga-colonist-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1421,7 +1421,7 @@
    "model": "yoga-engineer-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1497,7 +1497,7 @@
    "model": "yoga-scientist-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1573,7 +1573,7 @@
    "model": "yoga-ninja-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"
@@ -1649,7 +1649,7 @@
    "model": "yoga-soldier-m.gltf.json",
    "anims": {
     "wait": [
-     "warm_up"
+     "fold_arms"
     ],
     "ready_gun": [
      "fire"

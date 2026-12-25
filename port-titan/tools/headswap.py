@@ -337,7 +337,10 @@ def swap(o):
     move = lambda p: (p - [hd[0], yd, zd]) * s + [hb[0], yb + o.up, zb + o.fwd]
     HP, HN, HU, HF = move(P[vs]), donor.N[vs], donor.U[vs], idx.reshape(-1, 3)
     names = list(body.names)
-    hairbones = [n for n in donor.names if n.startswith('Hair_') and donor.W[vs][:, donor.names.index(n)].max() > 0]
+    # all of them or none: the game's hair needs strands with the same number of joints
+    hairbones = [n for n in donor.names if n.startswith('Hair_')]
+    if not hairbones or donor.W[vs][:, [donor.names.index(n) for n in hairbones]].max() <= 0:
+        hairbones = []
     names += hairbones
     HW = np.zeros((len(vs), len(names)))
     for i, n in enumerate(donor.names):
