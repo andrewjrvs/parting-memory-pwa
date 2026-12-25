@@ -338,7 +338,11 @@ async function fetchStory(e,have,tell){
   const load=async p=>{let r;const lost='It could not be downloaded. Check your connection and try again.';try{r=await fetch(SHELF+e.folder+'/'+p,{cache:'no-cache'});}catch(x){oops(lost);}if(!r.ok)oops(lost);
     const parts=[];try{for(const rd=r.body.getReader();;){const{done:end,value}=await rd.read();if(end)break;parts.push(value);done+=value.length;tell(Math.min(done,all),all);}}catch(x){oops(lost);}return new Blob(parts);};
   const files=[['story.json',new Uint8Array(await(await load('story.json')).arrayBuffer())]];
-  for(const m of e.models){if(!got.has(m.key)){const j=JSON.parse(await(await load(m.file+'.json')).text());got.set(m.key,Uint8Array.from(atob(j.glb),c=>c.charCodeAt(0)));}files.push([m.file,got.get(m.key)]);}
+  // The app keeps its own copy of the library's list until it is updated, but a file it has not kept comes from the site, which may be newer.
+  // The story is compared with the list first, so that nothing else is downloaded and no file of it is reported as missing.
+  const stale=()=>{throw Object.assign(new Error('It needs a newer version of the game. Go to the title screen and tap "Update and restart", or close the game and open it again. Then try again.'),{stale:true});};
+  if(await versionOf(files[0][1],[...new Set(e.models.map(m=>m.key))])!==e.version)stale();
+  for(const m of e.models){if(!got.has(m.key)){const j=JSON.parse(await(await load(m.file+'.json')).text());got.set(m.key,Uint8Array.from(atob(j.glb),c=>c.charCodeAt(0)));if(await keyOf(got.get(m.key))!==m.key)stale();}files.push([m.file,got.get(m.key)]);}
   return new File([zip(files)],'story.zip');
 }
 

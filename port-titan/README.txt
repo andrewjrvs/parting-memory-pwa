@@ -676,3 +676,9 @@ Change on 2026-12-25: floors in first person, and the story Nine Decks.
 - buildWorld() runs again when a door changes. roamHang() takes the figures off the old floor and puts them on the new one.
 - If everybody falls, the game goes back to fp.check, a snapshot from the last moment when nobody was after the crew.
 - "use" on an object words its button. The new story is stories/nine-decks. So far it is one test level.
+
+Change on 2026-12-25: a story that needs a newer version of the game says so.
+- The installed app keeps its own copy of stories/library.json until "Update and restart", but story files it has not kept come from the site as it is now. After a
+  release the two could differ, and an update of the story then failed with "The story needs models/..., which is not in the zip."
+- fetchStory() in stories.js now compares story.json with the version in the list before it downloads anything else, and asks the player to update the game.
+  The game also looks for its own update right away, so that the button is on the title screen.
