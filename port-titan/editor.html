@@ -118,6 +118,9 @@ function dirty(){if(!S)return;if(path==='floor')FE.changed(F);delete S.version;d
 async function save(){if(!S)return;S.kind='story';S.when=Date.now();const ok=await DB.put(S);$('#status').textContent=ok?'Saved':'Not saved: this browser blocked storage';}
 function go(p){path=p;render();window.scrollTo(0,0);}
 // from says where Back leads when it is not the page above: 'floors' (the list of every floor) from a floor, 'floor' from an event.
+// How many times Back can be pressed. The game around this page asks for one press when the browser's own Back button is used.
+const deepFloor=f=>f==='floors'?1:3,deep=()=>({list:0,floors:0,story:1,chapter:2,system:2,tree:2,floor:deepFloor(from),event:from.startsWith('floor:')?deepFloor(from.slice(6))+1:3})[path];
+addEventListener('message',e=>{if(parent!==window&&e.source===parent&&e.data&&e.data.type==='pt-editor-back')$('#back').click();});
 $('#back').onclick=()=>{if(path==='event'&&from.startsWith('floor:')){from=from.slice(6);go('floor');}else if(path==='floor'&&from==='floors'){clearTimeout(timer);save().then(()=>{S=null;go('floors');});}else if(path==='floor'||path==='event')go('chapter');else if(path==='chapter'||path==='system'||path==='tree')go('story');else{clearTimeout(timer);save().then(()=>{S=null;go('list');});}};
 const uid=(pre,list)=>{for(let i=1;;i++)if(!list.some(x=>x.id===pre+i))return pre+i;};
 const newChapter=id=>({id,title:'New act',intro:'',start:{floor:'f1'},system:'',attacks:true,goals:[{id:'g1',text:'Look around'}],bodies:[],floors:[FE.make('f1','room')],events:[]});
@@ -135,7 +138,7 @@ const FE=window.PT_FLOORS({h,btn,sect,sure,dirty,render,legendForm:L=>legendForm
 
 /* ---------- views ---------- */
 function render(){
-  $('#back').hidden=path==='list'||path==='floors';view.classList.toggle('floor',path==='floor');
+  $('#back').hidden=path==='list'||path==='floors';if(parent!==window)parent.postMessage({type:'pt-editor-deep',deep:deep()},'*');view.classList.toggle('floor',path==='floor');
   $('#crumb').textContent=path==='list'?'Stories':path==='floors'?'Floors':path==='story'?S.title||'Story':path==='chapter'?C.title||C.id:path==='floor'?'Floor: '+(F.name||F.id):path==='system'?'System: '+(Y.name||Y.id):path==='tree'?'Skill tree: '+(T.name||T.id):'Event';
   ({list:vList,floors:vFloors,story:vStory,chapter:vChapter,floor:vFloor,event:vEvent,system:vSystem,tree:vTree})[path]();
 }

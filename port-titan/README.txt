@@ -676,3 +676,9 @@ Change on 2026-12-25: floors in first person, and the story Nine Decks.
 - buildWorld() runs again when a door changes. roamHang() takes the figures off the old floor and puts them on the new one.
 - If everybody falls, the game goes back to fp.check, a snapshot from the last moment when nobody was after the crew.
 - "use" on an object words its button. The new story is stories/nine-decks. So far it is one test level.
+
+Change on 2026-12-25: the browser's Back button closes popups.
+- Back closes whatever is open on top, by the same way as its own Close, Done or Back button. BACK in index.html keeps one entry in the browser's history for each open layer.
+- A new popup needs a line in BACK's layers() and its id in WATCH. say() takes out: {at, deep} when Back may pick one of its choices; without it the scene stays up.
+- The editor tells the game how many pages in it is (pt-editor-deep), and goes back one page when asked (pt-editor-back).
+- node tools/test_back.mjs http://localhost:8000/ checks it on a built and served copy.
