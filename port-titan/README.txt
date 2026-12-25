@@ -619,3 +619,10 @@ Change on 2026-12-25: a beach, and mini-games that a story brings with it.
 - tools/beach.py writes the story "A Day at Halcyon Beach", five coves with all 90 swimsuit figures. Its poses are in tools/beach_moves.py, and its mini-game is tools/beach/volleyball.js:
   two against two in first person. LEVEL there is how good the others are. The player wears the swimsuit of their look, runs by Agility, hits by Might and is more exact by Aim.
 - Fixed: the crowd of a floor that is built right after the page opens stayed without its models if their pack had not been read yet. Uranians and Neptunians are read last.
+
+Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
+- A phone can restart its graphics process, for example while the game is in the background. The browser restores the 3D picture, but every 2D canvas comes back empty.
+  Walls, floors, glows and skies are painted on canvases, so they turned black. canvasTex() now makes a texture from a copy of the pixels. Never make one from a canvas.
+- A canvas that is shown or drawn itself is painted again on its "contextrestored" event: the small map, and painted() in blockade.js.
+- To test it: start Chromium with --enable-accelerated-2d-canvas --enable-gpu-rasterization --ignore-gpu-blocklist, and send Browser.crashGpuProcess over the DevTools protocol.
+- PRICE had no entry for "suit", so selling one gave NaN credits. Everything in WEAPONS and ARMORS needs a price.
