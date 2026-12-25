@@ -125,6 +125,12 @@ const readBegin=raw=>{const b=obj(raw)?raw:{},nums=o=>Object.fromEntries(Object.
   return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20)};};
 // How many people a crew can have in this story, the captain included.
 const crewMax=st=>{const n=st&&st.maxCrew;return typeof n==='number'&&n>=1?Math.min(LIMITS.crew,Math.floor(n)):4;};
+// A floor's map and letters. named is the floor whose name goes in a message, since what "ships" holds for another ship has none of its own.
+function cleanFloor(f,named){
+  f.grid=list(f.grid).map(r=>txt(r,1e4));if(!f.grid.length)f.grid=['###','#.#','###'];if(f.grid.length>LIMITS.side||f.grid.some(r=>r.length>LIMITS.side))oops('The floor "'+txt(named.name||named.id,40)+'" is bigger than '+LIMITS.side+' by '+LIMITS.side+'.');
+  if(f.tall!=null)f.tall=list(f.tall).filter(obj);
+  const lg={};if(obj(f.legend))for(const k in f.legend)if(k.length===1&&obj(f.legend[k]))lg[k]=f.legend[k];f.legend=lg;for(const k in lg)setAllies(lg[k]);for(const k in lg)if(lg[k].loot!=null&&!obj(lg[k].loot))delete lg[k].loot;
+}
 // Returns a story that has everything the game relies on, or throws with what is wrong.
 function clean(raw){
   if(!obj(raw)||raw.kind!=='story'||!Array.isArray(raw.chapters))oops('That is not a Port Titan story.');
@@ -132,8 +138,7 @@ function clean(raw){
   st.chapters=withId(st.chapters).slice(0,LIMITS.acts);if(!st.chapters.length)oops('That story has no acts.');
   for(const c of st.chapters){c.title=txt(c.title,120);c.start=obj(c.start)?c.start:{};if(c.begin!=null)c.begin=readBegin(c.begin);c.goals=withId(c.goals);c.bodies=withId(c.bodies).slice(0,40);if(!obj(c.foeLooks))c.foeLooks={};for(const k in c.foeLooks)if(!has(D.FOES,k)||!obj(c.foeLooks[k]))delete c.foeLooks[k];
     c.floors=withId(c.floors).slice(0,LIMITS.floors);setAllies(c);
-    for(const f of c.floors){f.grid=list(f.grid).map(r=>txt(r,1e4));if(!f.grid.length)f.grid=['###','#.#','###'];if(f.grid.length>LIMITS.side||f.grid.some(r=>r.length>LIMITS.side))oops('The floor "'+txt(f.name||f.id,40)+'" is bigger than '+LIMITS.side+' by '+LIMITS.side+'.');
-      const lg={};if(obj(f.legend))for(const k in f.legend)if(k.length===1&&obj(f.legend[k]))lg[k]=f.legend[k];f.legend=lg;for(const k in lg)setAllies(lg[k]);for(const k in lg)if(lg[k].loot!=null&&!obj(lg[k].loot))delete lg[k].loot;}
+    for(const f of c.floors){cleanFloor(f,f);if(f.ships!=null){const o=obj(f.ships)?f.ships:{};f.ships={};for(const k in o)if(has(D.CRAFT,k)&&obj(o[k])){f.ships[k]=o[k];cleanFloor(o[k],f);}}}
     c.events=list(c.events).filter(obj);for(const e of c.events){e.do=list(e.do).filter(s=>obj(s)&&has(D.STEPS,s.t));for(const s of e.do)setAllies(s);for(const s of e.do)if(s.options!=null)s.options=list(s.options).filter(obj);}}
   if(st.systems!=null)st.systems=withId(st.systems).slice(0,20);for(const y of st.systems||[]){y.bodies=withId(y.bodies).slice(0,40);for(const b of y.bodies)if(b.moons!=null)b.moons=withId(b.moons);if(y.suns!=null)y.suns=list(y.suns).filter(obj);}
   if(st.models!=null)st.models=readModels(st.models);if(st.pictures!=null)st.pictures=readPictures(st.pictures);if(st.characters!=null)st.characters=readCast(st.characters);if(st.values!=null)st.values=readValues(st.values);

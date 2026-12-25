@@ -1725,6 +1725,7 @@ const VIEWS={
   saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
   council:{lamps:[0xffdca0,0xffc870],sky:['#02040a','#060a18','#0c1228','#1a2040'],below:'#0a1024',draw:'cave',stars:0,fog:0x2a1c18,near:14,far:80,hemi:[0xffe8cc,0x6a4a3a,1],sun:[0xfff0d8,.55],tint:[1.5,1.15,.95],home:'saturn',roof:0x9a8470},
   wren:{lamps:[0xffd9a0,0xffb870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x1a120c,near:14,far:70,hemi:[0xffe6c4,0x5a4030,1],sun:[0xffe8c8,.5],tint:[1.35,1.15,.95],home:'saturn',roof:0x8e7a64},
+  kestrel:{lamps:[0xe4f6ff,0x7fe8ff],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x0c121e,near:16,far:80,hemi:[0xeaf2ff,0x4a5470,.98],sun:[0xfff4e4,.45],tint:[1.1,1.2,1.4],home:'saturn',roof:0xc0c8d4},
   comet:{lamps:[0xbff4ff,0x8fdcff],sky:['#010208','#03081a','#0a2038','#2a6a88'],below:'#0c2434',draw:'tail',stars:.95,fog:0x0e2836,near:10,far:80,hemi:[0xc8f0ff,0x1c3644,.85],sun:[0xf0ffff,.5],tint:[.85,1.15,1.35],home:'uranus'},
   sea:{lamps:[0xffe08a,0xff5a3a],sky:['#0a0e16','#18222e','#2c3c48','#54686c'],below:'#101c24',draw:'waves',stars:0,fog:0x22303a,near:8,far:70,hemi:[0xb8ccd8,0x24303a,.95],sun:[0xd8f0ff,.4],tint:[1.05,1.15,1.2],home:'earth'},
   deep:{lamps:[0xff9a3a,0xff5a1a],dark:true,near:8,far:64,sky:['#0a0302','#180603','#3a0e04','#a83408'],below:'#d84a08',draw:'cave',stars:0,fog:0x3a1006,hemi:[0xffb070,0x8a3010,1.05],sun:[0xffa050,.45],tint:[1.7,.9,.6],roof:0x7a4a34},
@@ -1756,6 +1757,8 @@ function viewPlates(id){
       g.fillStyle='#d9a441';g.fillRect(0,0,w,14);g.fillRect(0,220,w,8);g.fillStyle='#fff2c8';g.fillRect(0,16,w,4);g.fillStyle='#c8ad7c';g.fillRect(0,228,w,28);},
     wren(g,w,h){g.fillStyle='#5a4634';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const x=i*64;g.fillStyle=['#8a7258','#82694e','#907860','#866e54'][i];g.fillRect(x+2,12,60,150);shade(g,x+2,12,60,150);rivets(g,'#c8a878',[[x+9,20],[x+55,20],[x+9,154],[x+55,154]],2.5);}for(const[x,y,c]of[[20,60,'#e8e0c8'],[88,44,'#7ab0c8'],[104,84,'#e0b0a0'],[214,58,'#c8d8a0']]){g.save();g.translate(x,y);g.rotate(.1*(N()-.5));g.fillStyle=c;g.fillRect(0,0,30,24);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(4,6,20,2);g.fillRect(4,12,14,2);g.fillStyle='#c83a2a';g.fillRect(13,-2,4,4);g.restore();}
       g.fillStyle='#b8783a';g.fillRect(0,168,w,9);g.fillStyle='#3a5a5c';g.fillRect(0,180,w,60);for(let x=0;x<w;x+=16){g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x,180,2,60);}g.fillStyle='#2a2018';g.fillRect(0,240,w,16);g.fillStyle='#c88a4a';g.fillRect(0,3,w,5);speck(g,w,h,500,.07);},
+    kestrel(g,w,h){g.fillStyle='#6c7688';g.fillRect(0,0,w,h);for(const x of[0,128]){const k=g.createLinearGradient(0,10,0,166);k.addColorStop(0,'#c4ccd6');k.addColorStop(1,'#a4aebc');g.fillStyle=k;g.fillRect(x+3,12,122,152);shade(g,x+3,12,122,152);g.fillStyle='rgba(40,52,74,.16)';g.fillRect(x+16,26,96,124);g.fillStyle='rgba(255,255,255,.16)';g.fillRect(x+20,30,88,116);rivets(g,'#dfe6ee',[[x+10,20],[x+118,20],[x+10,156],[x+118,156]],2.5);}
+      for(let i=0;i<5;i++){g.fillStyle='rgba(50,62,86,.5)';g.fillRect(34,46+i*7,40,3);}g.fillStyle='#24304a';g.fillRect(168,48,48,26);g.fillStyle='#6fe4f4';for(const[y,l]of[[54,30],[60,20],[66,26]])g.fillRect(174,y,l,2.5);g.fillStyle='#e07c34';g.fillRect(0,172,w,8);g.fillStyle='#2c3850';g.fillRect(0,184,w,56);for(let x=0;x<w;x+=32){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+2,188,28,48);}g.fillStyle='#8ff0fa';g.fillRect(0,241,w,3);g.fillStyle='#161c2a';g.fillRect(0,244,w,12);g.fillStyle='#dfe6ee';g.fillRect(0,2,w,6);speck(g,w,h,300,.03);},
     comet(g,w,h){g.fillStyle='#5a90a6';g.fillRect(0,0,w,h);for(let i=0;i<110;i++){const x=N()*w,y=N()*h,r=14+40*N(),v=N();g.fillStyle=v<.4?'rgba(20,60,84,.3)':v<.8?'rgba(220,250,255,.22)':'rgba(120,220,240,.25)';for(const d of[0,w,-w]){g.beginPath();g.moveTo(x+d-r*.3,y-r);g.lineTo(x+d+r*.5,y-r*.3);g.lineTo(x+d+r*.2,y+r);g.lineTo(x+d-r*.6,y+r*.3);g.fill();}}for(let i=0;i<14;i++){g.strokeStyle='rgba(240,255,255,.5)';g.lineWidth=1.3;let x=N()*w,y=N()*h;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=30*N()-15;y+=22*N();g.lineTo(x,y);}g.stroke();}speck(g,w,h,500,.08);},
     sea(g,w,h){g.fillStyle='#38464e';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){g.fillStyle=i%2?'#50626a':'#586a72';g.fillRect(i*32+2,0,28,176);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(i*32+5,0,4,176);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(i*32+24,0,5,176);}for(let i=0;i<22;i++){const x=N()*w,y=20+120*N();g.fillStyle='rgba(168,84,38,.4)';g.beginPath();g.ellipse(x,y,5+6*N(),4,0,0,TAU);g.fill();g.fillRect(x-2,y,3,30+50*N());}
       g.fillStyle='#e8c020';g.fillRect(0,178,w,26);for(let x=-30;x<w;x+=32){g.fillStyle='#181c20';g.beginPath();g.moveTo(x,204);g.lineTo(x+16,204);g.lineTo(x+42,178);g.lineTo(x+26,178);g.fill();}g.fillStyle='#2a343a';g.fillRect(0,206,w,50);rivets(g,'#9ab0b8',[16,48,80,112,144,176,208,240].map(x=>[x,230]),3.5);speck(g,w,h,600,.09);},
@@ -1785,6 +1788,7 @@ function viewPlates(id){
     venus(g,w,h){g.fillStyle='#d9c49c';g.fillRect(0,0,w,h);g.fillStyle='#b58d68';for(const[x,y]of[[128,128],[0,0],[256,0],[0,256],[256,256]]){g.beginPath();g.moveTo(x,y-90);g.lineTo(x+90,y);g.lineTo(x,y+90);g.lineTo(x-90,y);g.fill();}g.strokeStyle='#e8d29a';g.lineWidth=4;g.strokeRect(0,0,w,h);for(let i=0;i<16;i++){g.strokeStyle='rgba(255,250,235,.25)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}},
     council(g,w,h){g.fillStyle='#b8ac9c';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#c8bcaa':'#5a6480';g.fillRect(x*128+2,y*128+2,124,124);g.fillStyle='#d9a441';g.beginPath();g.moveTo(x*128,y*128-11);g.lineTo(x*128+11,y*128);g.lineTo(x*128,y*128+11);g.lineTo(x*128-11,y*128);g.fill();}for(let i=0;i<18;i++){g.strokeStyle='rgba(255,250,235,.16)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}speck(g,w,h,400,.05);},
     wren(g,w,h){g.fillStyle='#4a3626';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){const k=.88+.24*N();g.fillStyle=`rgb(${134*k|0},${98*k|0},${66*k|0})`;g.fillRect(i*32+1,0,30,h);for(let n=0;n<4;n++){g.fillStyle='rgba(40,22,10,.25)';g.fillRect(i*32+3+25*N(),0,1.3,h);}}speck(g,w,h,600,.08);},
+    kestrel(g,w,h){g.fillStyle='#343f58';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#4a5674':'#525f7e';g.fillRect(x*128+2,y*128+2,124,124);}speck(g,w,h,2600,.07);g.strokeStyle='rgba(224,124,52,.3)';g.lineWidth=3;g.strokeRect(9,9,w-18,h-18);},
     comet(g,w,h){g.fillStyle='#3c687c';g.fillRect(0,0,w,h);for(let i=0;i<80;i++){const x=24+N()*208,y=24+N()*208,r=5+20*N();g.fillStyle=N()<.5?'rgba(8,30,46,.3)':'rgba(150,210,230,.16)';g.beginPath();g.ellipse(x,y,r,r*.6,N()*3,0,TAU);g.fill();}for(let i=0;i<10;i++){let x=N()*w,y=N()*h;g.strokeStyle='rgba(20,80,110,.4)';g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);for(let j=0;j<4;j++){x+=50*N()-25;y+=50*N()-25;g.lineTo(x,y);}g.stroke();}speck(g,w,h,900,.1);},
     sea(g,w,h){g.fillStyle='#222c32';g.fillRect(0,0,w,h);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle='#46565e';g.save();g.translate(x*32+16,y*32+16);g.rotate((x+y)%2?.78:-.78);g.fillRect(-10,-2.5,20,5);g.restore();}for(let i=0;i<7;i++){g.fillStyle='rgba(150,200,220,.16)';g.beginPath();g.ellipse(40+N()*176,40+N()*176,20+24*N(),10+12*N(),N()*3,0,TAU);g.fill();}g.strokeStyle='#e8c020';g.lineWidth=3;g.strokeRect(0,0,w,h);speck(g,w,h,600,.1);},
     deep(g,w,h){g.fillStyle='#3a2820';g.fillRect(0,0,w,h);g.fillStyle='#ff6a14';for(let y=0;y<16;y++)for(let x=0;x<8;x++){g.fillStyle=(x*7+y*3)%5?'#1a0c08':'#e85a14';g.fillRect(x*32+(y%2)*16+4,y*16+5,22,6);}g.fillStyle='#6a5044';g.fillRect(0,0,w,7);g.fillRect(0,0,7,h);speck(g,w,h,500,.12);},
@@ -1880,7 +1884,15 @@ function genMap(d,label){
     if(picks.every(p=>Math.abs(p%N-x)+Math.abs((p/N|0)-z)>=4)){picks.push(k);m.enc.set(k,{group:rollGroup(d,false)});}}
   return m;
 }
+// A floor can look different aboard another ship: "ships": {"kestrel": {"grid": [...], "legend": {...}}} in its data. What is named there takes the place of the
+// floor's own, letter by letter in the legend. It keeps its id, so the story's events work on all of them.
+const shipFloors=new WeakMap();
+function forShip(fl){const o=fl.ships&&fl.ships[myShip];if(!o||!Array.isArray(o.grid))return fl;let f=shipFloors.get(o);if(!f){f=Object.assign({},fl,o,{id:fl.id,legend:Object.assign({},fl.legend,o.legend)});shipFloors.set(o,f);}return f;}
+// How high the ceiling is over a tile. "tall" on a floor lists the parts that are higher than the rest: {x, z, w, d, top}.
+function topAt(x,z){const f=(map&&map.data)||{};let t=clamp(+f.height||3.5,3.5,10);for(const a of Array.isArray(f.tall)?f.tall:[])if(x>=a.x&&z>=a.z&&x<a.x+a.w&&z<a.z+a.d)t=Math.max(t,clamp(+a.top||0,3.5,10));return t;}
+let placeK=-1; // the tile that placeSet() is furnishing, for things that reach up to the ceiling or across to the walls
 function makeFloor(fl){
+  fl=forShip(fl);
   const rows=fl.grid||['#'],H=rows.length,W=Math.max(1,...rows.map(r=>r.length)),g=[],K=(x,z)=>z*W+x,lg=fl.legend||{},ships={};
   const m={W,H,g,enc:new Map(),props:new Map(),marks:{},roof:new Uint8Array(W*H),open:new Uint8Array(W*H),seen:new Uint8Array(W*H),name:fl.name||fl.id,sx:1,sz:1,sdir:1,id:fl.id,data:fl};
   for(let z=0;z<H;z++){g.push([]);for(let x=0;x<W;x++){
@@ -1988,7 +2000,7 @@ function placeSet(g,place,name){
     sign(0,4.3,1.3,2.4,'#1a1008','#ffb45a');const s=glow(0xff7a2a,8,.7);s.position.y=.9;g.add(s);turners.push(()=>{s.material.opacity=.6+.2*Math.sin(time*7);});for(const x of[-1.75,1.75]){const l=glow(0xff3020,1.6,.8);l.position.set(x,8.3,1.75);g.add(l);}}
   // The front of the ship: a window over a desk of instruments. The helm has two seats and the yokes as well, and "bow" is the same without them.
   else if(place==='helm'||place==='bow'){
-    b(0x4a3626,0,.55,-1.72,4,1.1,.3);b(0x4a3626,0,3.2,-1.72,4,.6,.3);b(0xa87a4c,0,1.12,-1.62,4,.07,.16);b(0xa87a4c,0,2.88,-1.62,4,.07,.16);for(const x of[-1.93,0,1.93])b(0x6a4a34,x,2,-1.7,x?.16:.09,1.8,.2);
+    const K=viewSet==='kestrel',f1=K?0x7c889e:0x4a3626,f2=K?0xe07c34:0xa87a4c;b(f1,0,.55,-1.72,4,1.1,.3);b(f1,0,3.2,-1.72,4,.6,.3);b(f2,0,1.12,-1.62,4,.07,.16);b(f2,0,2.88,-1.62,4,.07,.16);for(const x of[-1.93,0,1.93])b(K?0x9aa6ba:0x6a4a34,x,2,-1.7,x?.16:.09,1.8,.2);
     add(g,G.box,lam(0x9fd0ff,{transparent:true,opacity:.09,depthWrite:false}),0,2,-1.72,3.9,1.75,.03);
     modelOr(g,'controldesk',simple(()=>{b(0x2a2e38,0,.42,-1.12,3.9,.84,.95);const top=b(0x3a4150,0,.93,-1.1,3.9,.08,1.05);top.rotation.x=.24;
     for(const[x,w,c]of[[-1.35,.8,0x1c5a78],[0,1.1,0x1c5a78],[1.35,.8,0x6a4312]]){const e=b(0x101218,x,1.3,-1.4,w+.1,.52,.06),f=b(c,x,1.3,-1.36,w,.42,.02,'bas');e.rotation.x=f.rotation.x=-.2;for(let i=0;i<4;i++){const l=b(c===0x1c5a78?0x7fe4ff:0xffc870,x-w*.1+(i%2)*.06,1.17+i*.085,-1.325+i*-.017,w*(.75-.13*((i*3+(x>0?1:0))%4)),.03,.01,'bas');l.rotation.x=-.2;}}
@@ -1996,6 +2008,54 @@ function placeSet(g,place,name){
     const s=glow(0x5fc8ff,2.6,.22);s.position.set(0,1.35,-1.1);g.add(s);turners.push(()=>{s.material.opacity=.2+.05*Math.sin(time*2.3+g.id);});
     if(place==='helm')for(const x of[-.95,.95]){modelOr(g,'pilotseat',simple(()=>{y(0x6a7484,0,.25,0,.1,.5);y(0x20283a,0,.04,0,.42,.08);b(0x7a4a2c,0,.58,0,.82,.18,.8);b(0x8a5834,0,1.2,-.43,.8,1.15,.16);b(0x8a5834,0,1.92,-.45,.46,.3,.14);for(const i of[-.47,.47])b(0x3a4150,i,.86,-.05,.1,.08,.6);}),.95).position.set(x,0,.62);g.children[g.children.length-1].rotation.y=Math.PI-x*.12;
       const k=y(0x5a5e66,x,1.08,-.4,.035,.36);k.rotation.x=.5;y(0x2a2624,x,.96,-.46,.09,.08);const c=y(0x2a2624,x,1.24,-.31,.03,.46);c.rotation.z=Math.PI/2;const m=y(0xa8673c,x,1.24,-.31,.075,.1);m.rotation.x=Math.PI/2;for(const i of[-.23,.23]){y(0x8a4a2c,x+i,1.3,-.31,.04,.2);y(0x2a2624,x+i,1.41,-.31,.03,.04);}}
+  }
+  // A window to sit at, with the stars in it.
+  else if(place==='glass'){
+    const wood=viewSet==='wren',c=wood?0x4a3626:0x8a96aa,t=wood?0xa87a4c:0xe07c34;b(c,0,.55,-1.72,4,1.1,.3);b(c,0,3.2,-1.72,4,.6,.3);b(t,0,1.12,-1.62,4,.05,.14);b(t,0,2.88,-1.62,4,.05,.14);for(const x of[-1.93,1.93])b(c,x,2,-1.7,.16,1.8,.24);
+    add(g,G.box,lam(0x9fd0ff,{transparent:true,opacity:.08,depthWrite:false}),0,2,-1.72,3.8,1.75,.03);b(0x2c3850,0,.24,-1.12,4,.48,.8);b(wood?0x8c4a34:0xc86a34,0,.56,-1.12,3.9,.16,.86);b(wood?0x8c4a34:0xc86a34,0,.88,-1.5,3.9,.42,.14);for(const x of[-.65,.65])b(0x5a2c18,x,.57,-1.1,.02,.17,.86);
+  }
+  // Where an engineer works: a control desk under a big screen that shows the engine.
+  else if(place==='station'){
+    const h=modelOr(g,'controldesk',simple(()=>{b(0x2a2e38,0,.42,-.87,3.6,.84,.95);const o=b(0x3a4150,0,.93,-.85,3.6,.08,1.05);o.rotation.x=.24;for(let i=0;i<12;i++)b([0xffb03a,0x5fe08a,0x4fe0ff,0xff5a3a][(i*7)%4],-1.5+i*.27,.98,-.75,.13,.06,.1,'bas');}));h.position.z=-.55;
+    b(0x2a3042,0,2.5,-1.93,3.3,1.5,.12);b(0xe07c34,0,1.72,-1.92,3.3,.05,.16);b(0x0a1e30,0,2.5,-1.86,3.12,1.34,.02,'bas');
+    b(0x2a5a74,0,2.5,-1.845,.34,1.2,.01,'bas');for(let i=0;i<4;i++){b(0x6fe4f4,0,2.72+i*.11,-1.835,.22,.07,.01,'bas');b(0xff9a4a,0,2.28-i*.11,-1.835,.22,.07,.01,'bas');}b(0xf4fbff,0,2.5,-1.83,.46,.2,.01,'bas');for(const x of[-1,1]){b(0xd8c8ff,x*.5,2.5,-1.835,.5,.05,.01,'bas');for(let i=0;i<5;i++)b(i%2?0x3aa0b8:0x6fe4f4,x*1.12,2.94-i*.21,-1.835,.75-.14*((i*3+(x>0?1:0))%4),.05,.01,'bas');}
+    const s=glow(0x5fc8ff,3,.2);s.position.set(0,2.4,-1.5);g.add(s);turners.push(()=>{s.material.opacity=.17+.05*Math.sin(time*2.1+g.id);});
+  }
+  // Flasks of antimatter. Magnets hold it in the middle of each one, away from the glass.
+  else if(place==='pods'){
+    b(0x2a3042,0,1.6,-1.8,3.7,3.2,.3);for(const x of[-1.8,0,1.8])b(0x8a96aa,x,1.6,-1.4,.1,3.2,.9);for(const yy of[.12,1.62,3.12])b(0x8a96aa,0,yy,-1.4,3.7,.12,.95);b(0xe07c34,0,1.62,-.91,3.7,.05,.03);b(0xe07c34,0,3.12,-.91,3.7,.05,.03);
+    for(const yy of[.2,1.7])for(const x of[-1.35,-.45,.45,1.35]){for(const q of[.1,1.08]){y(0xc89a4a,x,yy+q,-1.35,.32,.16);y(0x39445e,x,yy+(q<1?.2:.98),-1.35,.24,.08);}add(g,G.sc,lam(0xcfeaff,{transparent:true,opacity:.2,depthWrite:false}),x,yy+.59,-1.35,.27,.72,.27);add(g,G.ball,pm(0xffa050,'bas'),x,yy+.59,-1.35,.1,.2,.1);b(0x5fe08a,x,yy+1.08,-1.02,.09,.05,.02,'bas');}
+    const s=[.79,2.29].map(yy=>{const o=glow(0xff8a3a,3.2,.4);o.scale.set(4,1.5,1);o.position.set(0,yy,-1);g.add(o);return o;});turners.push(()=>s.forEach((o,i)=>{o.material.opacity=.32+.1*Math.sin(time*1.7+i*2+g.id);}));
+  }
+  // The heart of a big ship. Matter comes down from the ceiling and antimatter up from the floor, held off the glass by rings of magnets. They meet in the chamber in
+  // the middle, and what that makes leaves through two conduits to the engines outside. It stands from the floor to the ceiling, and the conduits reach to the walls.
+  else if(place==='warpcore'){
+    const px=placeK>=0?placeK%map.W:0,pz=placeK>=0?placeK/map.W|0:0,room=placeK>=0?topAt(px,pz):7,k=Math.min(1,room/7),top=room/k,mid=3.2,C=new THREE.Group();let key='warpcore'+room+':';C.scale.setScalar(k);g.add(C);g=C;
+    const ring=(c,yy,r,t,o)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,32),pm(c,o));m.rotation.x=Math.PI/2;m.position.y=yy;g.add(m);return m;},lathe=(c,pts)=>{const m=new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),32),pm(c));m.material.side=THREE.DoubleSide;g.add(m);return m;};
+    const lit=[],seg=(geo,x,yy,r,len,cold,hot,d)=>{const m=bas(cold),o=add(g,geo,m,x,yy,0,r,len,r);lit.push({m,cold:new THREE.Color(cold),hot:new THREE.Color(hot),d});return o;};
+    // the two ends, in the floor and in the ceiling
+    for(const[y0,s]of[[0,1],[top,-1]]){const at=p=>p.map(q=>[q[0],y0+s*q[1]]);lathe(0x4a5670,at([[1.85,0],[1.85,.1],[1.7,.18],[1.12,.18]]));lathe(0x8a96aa,at([[1.12,.18],[1.12,.34],[.98,.42],[.74,.46],[.66,.62],[.4,.62]]));ring(0xc89a4a,y0+s*.36,1.1,.045);ring(s>0?0xffa050:0x7fe8ff,y0+s*.2,1.45,.05,'bas');for(let i=0;i<8;i++){const a=i*TAU/8+.39,m=b(0xc89a4a,Math.sin(a)*1.45,y0+s*.26,Math.cos(a)*1.45,.16,.12,.24);m.rotation.y=a;}}
+    // the two columns: glass, what burns in it, the magnets round it, and four struts
+    for(const[a,z,cold,hot]of[[.6,2.08,0xa8440e,0xfff0d0],[4.6,top-.6,0x1c86a8,0xeaffff]]){const up=a>mid,n=Math.max(2,Math.round((z-a)/.36)),l=(z-a)/n;add(g,G.sc,lam(0xd8f0ff,{transparent:true,opacity:.17,depthWrite:false}),0,(a+z)/2,0,.47,z-a,.47);
+      for(let i=0;i<n;i++)seg(G.sc,0,a+l*(i+.5),.33,l*.8,cold,hot,(up?i:n-1-i)+.5);
+      for(let i=0;i<=n;i++){ring(i%2?0x5c6880:0xc89a4a,a+l*i,.5,i%2?.05:.075);}
+      for(let i=0;i<4;i++){const q=i*TAU/4+TAU/8,x=Math.sin(q)*.86,w=Math.cos(q)*.86;y(0x8a96aa,x,(a+z)/2,w,.05,z-a+.3);for(const v of[.25,.75]){const m=b(0x39445e,x*.82,a+(z-a)*v,w*.82,.1,.14,.42);m.rotation.y=q;}}
+      const spin=new THREE.Group(),yy=a+(z-a)*.5;spin.userData.own=true;spin.position.y=yy;const t=new THREE.Mesh(new THREE.TorusGeometry(.68,.045,8,32),pm(0xc89a4a));t.rotation.x=Math.PI/2;spin.add(t);for(let i=0;i<6;i++){const q=i*TAU/6,m=add(spin,G.box,pm(0xdfe6ee),Math.sin(q)*.68,0,Math.cos(q)*.68,.2,.26,.12);m.rotation.y=q;add(spin,G.box,pm(up?0x7fe8ff:0xffa050,'bas'),Math.sin(q)*.745,0,Math.cos(q)*.745,.09,.14,.02).rotation.y=q;}g.add(spin);turners.push(()=>{spin.rotation.y=time*(up?.7:-.7);spin.position.y=yy+.22*Math.sin(time*.8+(up?0:2));});}
+    // the chamber
+    const ch=modelOr(g,'warpchamber',simple(()=>{y(0xc4ccd6,0,1.17,0,.95,1.5);for(const q of[.1,.36,1.98,2.5])y(0xc89a4a,0,q,0,.85,.14);y(0x39445e,0,1.3,0,.6,2.4);for(const x of[-1.05,1.05]){const m=y(0x8a96aa,x,1.17,0,.34,.5);m.rotation.z=Math.PI/2;}const e=new THREE.Mesh(new THREE.TorusGeometry(.42,.08,8,28),pm(0xc89a4a));e.position.set(0,1.17,.95);g.add(e);const f=y(0xf4fbff,0,1.17,.92,.4,.08,'bas');f.rotation.x=Math.PI/2;}));ch.position.y=mid-1.17;
+    // the conduits, each as long as it is to the wall on its side
+    if(k===1){const ux=Math.round(Math.cos(g.parent.rotation.y)),uz=-Math.round(Math.sin(g.parent.rotation.y));
+      const far=[];for(const s of[-1,1]){let n=0;if(placeK>=0)while(n<12){const x=px+ux*s*(n+1),z=pz+uz*s*(n+1);if(x<0||z<0||x>=map.W||z>=map.H||map.g[z][x]===1)break;n++;}far.push(n);
+        const from=1.15,to=n*CELL+2,m=Math.max(1,Math.round((to-from-.2)/.8)),l=(to-from-.2)/m,lie=(c,x,r,w,o)=>{const q=add(g,G.sc,pm(c,o),s*x,mid,0,r,w,r);q.rotation.z=Math.PI/2;return q;};
+        for(let i=0;i<m;i++){const x=from+l*(i+.5);seg(G.sc,s*x,mid,.2,l,0x6a56b0,0xffffff,-(i+1)).rotation.z=Math.PI/2;for(const q of[0,1,2,3]){const w=q*TAU/4+TAU/8,e=b(0x5c6880,s*x,mid+Math.cos(w)*.25,Math.sin(w)*.25,l,.12,.12);e.rotation.x=w;}lie(i%3?0x8a96aa:0xc89a4a,x+l/2,i%3?.32:.38,.14);if(n&&i%5===2){b(0x5c6880,s*(x+l/2),(mid+top)/2+.15,0,.09,top-mid-.3,.09);b(0x5c6880,s*(x+l/2),top-.06,0,.5,.12,.5);}}
+        lie(0x8a96aa,to-.1,.85,.2);lie(0xc89a4a,to-.22,.62,.12);lie(0x39445e,to-.3,.46,.2);}key+=far;}
+    bake(g,key);
+    // One beat: a pulse runs in from both ends, they meet, and the flash runs out along the conduits.
+    const add2=(c,x,yy,z,w,h)=>{const o=glow(c,1,.5);o.scale.set(w,h,1);o.position.set(x,yy,z);g.add(o);return o;},lo=add2(0xff8a3a,0,1.5,0,2.6,3.4),hi=add2(0x5fe0ff,0,(4.6+top)/2,0,2.8,top-3.6),fl=add2(0xf0f4ff,0,mid,1.05,2.2,2.2),d=disc(0xff9a4a,3.4,.3);d.position.y=.04;g.add(d);
+    const eye=new THREE.Vector3(),beat=(d,sharp)=>Math.pow(.5+.5*Math.cos(TAU*(time/1.7+d*.085)),sharp);turners.push(()=>{
+      // the two glows stay on the side of the glass that the player sees
+      C.worldToLocal(eye.copy(wCam.position));const w=.62/(Math.hypot(eye.x,eye.z)||1);for(const o of[lo,hi]){o.position.x=eye.x*w;o.position.z=eye.z*w;}
+      for(const o of lit)o.m.color.copy(o.cold).lerp(o.hot,.12+.88*beat(o.d,3));const f=beat(-.6,4);fl.material.opacity=.22+.6*f;lo.material.opacity=.34+.26*beat(2,2);hi.material.opacity=.34+.26*beat(3,2);d.material.opacity=.2+.14*beat(4,2);});
   }
   // What drives a small ship: a long engine lying on its side, with a light that runs along its coils.
   else if(place==='drive'){
@@ -2091,7 +2151,7 @@ function danceRig(root){
   return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','rocks','barrier','helm','bow','drive'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','rocks','barrier','helm','bow','drive','glass','station','pods'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
   // whatever modelOr put there stays apart, since its simple shapes go when the model has loaded
@@ -2102,7 +2162,7 @@ function bake(g,key){
 }
 function placeMesh(c,p){
   const set=new THREE.Group(),dir=facing(p.dir==null?2:p.dir);set.rotation.y=dir;c.add(set);placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
-  if(BAKE.includes(p.place))bake(set,p.place);if(p.type!=='person')return;
+  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person')return;
   const spots=SPOTS[p.place]||SPOTS.talk,redo=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
@@ -2182,6 +2242,13 @@ function openEdges(W,H,open){
   const put=(x,y,z,w,h,p,turn)=>{d.position.set(x,y,z);d.scale.set(turn?p:w,h,turn?w:p);d.updateMatrix();rail.setMatrixAt(n++,d.matrix);};
   for(const[x,z,turn]of edges){for(const[y,h,p]of bars)put(x,y,z,CELL,h,p,turn);for(const o of[-1.95,-.65,.65,1.95])put(x+(turn?0:o),.55,z+(turn?o:0),.08,1.1,.08,turn);}floorG.add(rail);
 }
+// The upper deck of a tall part of a floor: a narrow walkway with a railing, on the sides that "walk" lists (0 to 3, as for the start tile). Nobody goes up there.
+function walkways(a){
+  const y=3.5;for(const s of Array.isArray(a.walk)?a.walk:[]){const ew=!!DX[s],len=(ew?a.d:a.w)*CELL,g=new THREE.Group(),b=(m,x,yy,z,w,h,d)=>add(g,G.box,m,x,yy,z,w,h,d);
+    g.position.set((ew?(DX[s]>0?a.x+a.w-.5:a.x-.5):a.x+(a.w-1)/2)*CELL,0,(ew?a.z+(a.d-1)/2:(DZ[s]>0?a.z+a.d-.5:a.z-.5))*CELL);g.rotation.y=Math.atan2(-DX[s],-DZ[s]);
+    b(pm(0x5c6880),0,y+.07,.7,len,.14,1.4);b(pm(0xe07c34),0,y+.07,1.41,len,.1,.03);b(pm(0x9ff2ff,'bas'),0,y-.02,1.3,len,.03,.08);b(steelM,0,y+1.1,1.36,len,.08,.1);b(steelM,0,y+.62,1.36,len,.04,.05);
+    const n=Math.round(len/2);for(let i=0;i<=n;i++)b(steelM,-len/2+.05+i*(len-.1)/n,y+.62,1.36,.07,1,.07);floorG.add(g);bake(g,'walkway'+len);}
+}
 // Takes the old floor down. Its people stop moving, and the map it was built from lets go of its figures: a visited floor stays in run.floors.
 function dropFloor(){
   const old=floorG,top=o=>{while(o.parent)o=o.parent;return o;};world.remove(old);
@@ -2212,13 +2279,17 @@ function buildWorld(){
   const fl=new THREE.Mesh(new THREE.PlaneGeometry((W+out)*CELL,(H+out)*CELL),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
   if(airy)openEdges(W,H,open);
   const TOP=clamp(+((map.data||{}).height)||3.5,3.5,10);
-  let n=0;for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(wall(x,z))n++;
-  const im=new THREE.InstancedMesh(G.box,wallM,n),d=new THREE.Object3D();n=0;
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(wall(x,z)){const edge=x===0||z===0||x===W-1||z===H-1,h=edge?Math.max(5,TOP+.3):TOP;d.position.set(x*CELL,h/2,z*CELL);d.scale.set(CELL,h,CELL);d.updateMatrix();im.setMatrixAt(n++,d.matrix);}
-  floorG.add(im);
+  // beside a part with a higher ceiling, the wall has a second storey on top
+  const tall=Array.isArray((map.data||{}).tall)&&!!map.data.tall.length,blocks=[];
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(wall(x,z)){let up=TOP;if(tall)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)up=Math.max(up,topAt(x+i,z+j));
+    const edge=x===0||z===0||x===W-1||z===H-1,h=up>TOP?TOP:edge?Math.max(5,TOP+.3):TOP;blocks.push([x*CELL,h/2,z*CELL,CELL,h,CELL]);if(up>TOP)blocks.push([x*CELL,(TOP+up+.3)/2,z*CELL,CELL,up+.3-TOP,CELL]);}
+  if(tall)for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=topAt(x,z);if(t<=TOP||wall(x,z))continue;for(let i=0;i<4;i++){const u=x+DX[i],v=z+DZ[i];if(u<0||v<0||u>=W||v>=H||wall(u,v))continue;const o=topAt(u,v);if(o<t)blocks.push([(x+DX[i]*.54)*CELL,(o+t+.3)/2,(z+DZ[i]*.54)*CELL,DX[i]?.32:CELL,t+.3-o,DX[i]?CELL:.32]);}}
+  const im=new THREE.InstancedMesh(G.box,wallM,blocks.length),d=new THREE.Object3D();
+  blocks.forEach((b,i)=>{d.position.set(b[0],b[1],b[2]);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
+  floorG.add(im);if(tall)for(const a of map.data.tall)walkways(a);
   if(map.roof){const ks=[];map.roof.forEach((v,k)=>{if(v)ks.push(k);});if(ks.length){
     const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;roofM.map=wallM.map;
-    ks.forEach((k,i)=>{d.position.set(k%W*CELL,TOP+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,TOP-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
+    ks.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
   let tc=0;for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%4)continue;for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])){
     const col=(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;add(floorG,G.box,bas(col),tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);floorG.add(s);
     const dd=disc(col,3.4,.16);dd.position.set(x*CELL+DX[i]*.6,.03,z*CELL+DZ[i]*.6);floorG.add(dd);lamps.push({s,p:R()*9});tc++;break;}}
@@ -2236,7 +2307,7 @@ function buildWorld(){
         add(f,G.box,darkM,0,1.75,0,1.9,1.4,.1);add(f,G.box,sm,0,1.82,.06,1.6,1,.02);add(f,G.box,steelM,0,1.0,.14,1.5,.08,.34);add(f,G.box,bas(0x0a1020),0,2.05,.075,1.2,.06,.01);add(f,G.box,bas(0x0a1020),0,1.85,.075,.9,.06,.01);add(f,G.box,bas(0x0a1020),0,1.65,.075,1.1,.06,.01);
         const s=glow(0x4fe0ff,3,.45);s.position.set(0,1.8,.5);f.add(s);g.add(f);}
       p.mesh=g;g.position.set(x*CELL,0,z*CELL);floorG.add(g);continue;}
-    p.mesh=propMesh(p);p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
+    placeK=k;p.mesh=propMesh(p);placeK=-1;p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
   freeProps();freeModels();
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
@@ -3168,11 +3239,11 @@ function enterSite(b){
   site=b;siteLv=1;depth=Math.max(2,Math.min(6,1+Math.ceil(plevel/2)));state='explore';document.body.classList.remove('space');$('landBtn').hidden=true;$('leaveBtn').textContent='Return to ship';$('leaveBtn').hidden=false;$('labels').textContent='';
   enterLevel(genMap(depth,siteName()));toast(map.name,'Search it, then return to the ship',3000);
 }
-/* Inside the Wren. From open space the crew can walk round their own ship, a floor of the game's own (WREN in data.js) and no part of the story:
+/* Inside the crew's ship. From open space they can walk round her, a floor of the game's own (WREN or KESTREL in data.js: deck in CRAFT says which) and no part of the story:
    its letters never set off a story's events. run.loc stays on open space, so a save or a refresh made in here goes back to the controls. */
-const aboard=()=>!!map&&map.data===PT_DATA.WREN&&state!=='space';
+const deck=()=>PT_DATA[craft().deck]||PT_DATA.WREN,aboard=()=>!!map&&(map.data===PT_DATA.WREN||map.data===deck())&&state!=='space';
 function goAboard(){
-  state='explore';site=null;document.body.classList.remove('space');$('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='To the controls';$('leaveBtn').hidden=false;const m=makeFloor(PT_DATA.WREN);m.seen.fill(1);enterLevel(m);
+  state='explore';site=null;document.body.classList.remove('space');$('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='To the controls';$('leaveBtn').hidden=false;const m=makeFloor(deck());m.seen.fill(1);enterLevel(m);
 }
 const takeControls=async()=>{await fade(true);enterSpace();await fade(false);};
 $('shipBtn').onclick=()=>{if(state!=='space'||busy||!$('port').hidden||!$('shop').hidden||!$('story').hidden)return;initAudio();sfx.pick();withBusy(async()=>{await fade(true);goAboard();await fade(false);});};
@@ -3181,6 +3252,10 @@ const hullText=()=>{const k=ship.hull/ship.max;return'Hull '+ship.hull+' / '+shi
 async function useAboard(p){
   if(p.place==='helm'){if(await say('The controls',[hullText()+'.'],['Fly the ship','Look around some more'])===0)await takeControls();}
   else if(p.place==='drive'){sfx.bump();toast(p.name,hullText(),2800);}
+  else if(p.place==='warpcore'){sfx.pick();await say('The warp core',['Matter comes down from above, the blue light. Antimatter comes up from below, the amber light. Rings of magnets keep both of them off the glass, and they meet in the chamber in the middle, about once every two seconds.','What comes out of that goes along the two conduits to the engines on her wings. '+hullText()+'.'],['Leave it running']);}
+  else if(p.place==='station'){sfx.pick();toast(p.name,'Matter and antimatter in balance. '+hullText(),2800);}
+  else if(p.place==='pods'){sfx.bump();toast(p.name,'Every light is green. Best not to lean on them',2800);}
+  else if(p.place==='glass'){sfx.bump();toast(p.name,'Nothing out there for a very long way',2800);}
   else if(p.place==='bunks'){sfx.bump();toast(p.name,'Room for the whole crew, and for a few guests',2800);}
   else return false;return true;
 }

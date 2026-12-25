@@ -25996,7 +25996,151 @@
        "name": "First aid cabinet"
       }
      },
-     "height": 3.5
+     "height": 3.5,
+     "ships": {
+      "kestrel": {
+       "name": "Inside the Kestrel",
+       "view": "kestrel",
+       "tall": [
+        {
+         "x": 2,
+         "z": 3,
+         "w": 5,
+         "d": 5,
+         "top": 7,
+         "walk": [
+          1,
+          3
+         ]
+        }
+       ],
+       "grid": [
+        "#################~~~~~##############",
+        "########b,b#b,b##vvvvv##gng#########",
+        "########,,,#,,,##,,,,,##,,,#####~~~~",
+        "##ij,ji##,###,###T,f,T##,,k##r,w~~~~",
+        "##,,,,,##,###,###,,,,,###,###,,w~~~~",
+        "##q,e,,,,,,,,,,,,,,S,,,,,,,,,,,H~~~~",
+        "##,,,,,##,###,###,,,,,###,###,,w~~~~",
+        "##PK,KP##,###,###,p,T,##,,,##,,w~~~~",
+        "########,,,#,,,##,,,,,##,,,#####~~~~",
+        "########B,B#c,c##x,s,f##B+B#########",
+        "####################################"
+       ],
+       "legend": {
+        "H": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "helm",
+         "dir": 3,
+         "name": "The controls"
+        },
+        "w": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "bow",
+         "dir": 3,
+         "name": "The bow window"
+        },
+        "K": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "station",
+         "dir": 0,
+         "name": "Antimatter control"
+        },
+        "q": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "station",
+         "dir": 1,
+         "name": "Engine control"
+        },
+        "P": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "pods",
+         "dir": 0,
+         "name": "Antimatter flasks"
+        },
+        "B": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "bunks",
+         "dir": 0,
+         "name": "Bunks"
+        },
+        "v": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "glass",
+         "dir": 2,
+         "name": "A window seat"
+        },
+        "f": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "plant",
+         "dir": 0,
+         "name": "Something green"
+        },
+        "j": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "station",
+         "dir": 2,
+         "name": "Matter control"
+        },
+        "i": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "pods",
+         "dir": 2,
+         "name": "Antimatter flasks"
+        },
+        "g": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "shelves",
+         "dir": 2,
+         "name": "Charts and books"
+        },
+        "e": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "warpcore",
+         "dir": 1,
+         "name": "The engine"
+        },
+        "n": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "globe",
+         "dir": 2,
+         "name": "The chart table"
+        },
+        "s": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "stove",
+         "dir": 0,
+         "name": "The kettle"
+        },
+        "+": {
+         "kind": "prop",
+         "look": "med",
+         "name": "Sickbay"
+        },
+        "T": {
+         "kind": "prop",
+         "look": "scenery",
+         "place": "cafe",
+         "dir": 0,
+         "name": "The table"
+        }
+       }
+      }
+     }
     },
     {
      "id": "ice5",
@@ -27100,7 +27244,14 @@
       {
        "t": "say",
        "title": "The engine",
-       "text": "She runs on one part hydrogen and two parts bad language. There's a spoon jammed in the housing. If you take it out, she stops."
+       "text": "She runs on one part hydrogen and two parts bad language. There's a spoon jammed in the housing. If you take it out, she stops.",
+       "ifNot": "hasKestrel"
+      },
+      {
+       "t": "say",
+       "title": "The engine",
+       "text": "Blue comes down, amber comes up, and in the middle there's a light that you can't look at for long. The handbook says that nothing can go wrong with it. It says so four times.\n\n{Somebody has|You've} brought the spoon across from the old ship, and jammed it in the housing. It isn't holding anything. She just sounded lonely without it.",
+       "ifFlag": "hasKestrel"
       }
      ],
      "floor": "wren5"
