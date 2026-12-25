@@ -2309,7 +2309,7 @@ function propFacing(k){
   const i=[2,1,3,0].find(i=>open(i)&&at((i+2)%4)===1)??[2,1,3,0].find(open)??2;return facing(i);
 }
 // What a door is drawn as comes from the floor's legend: "look": "cell" is a barred prison door, and without it a door is a plain steel one.
-const doorLook=p=>(((map&&map.data||{}).legend||{})[p.letter]||{}).look||'',doorShut=p=>p.locked&&!(p.flag&&run&&run.flags[p.flag]),CELL_LAMP={x:1.24,y:1.62,z:[.152,-.152]};
+const doorLook=p=>(((map&&map.data||{}).legend||{})[p.letter]||{}).look||'',doorShut=p=>p.locked&&!(p.flag&&run&&run.flags[p.flag]),CELL_LAMP={x:.875,y:1.69,z:[.14,-.14]};
 function propMesh(p){
   const c=new THREE.Group();
   if(p.type==='crate')modelOr(c,'crate',c=>{add(c,G.box,steelM,0,.5,0,1.5,1,1.2);add(c,G.box,bas(0x4fe0ff),0,.5,.61,1.1,.1,.02);add(c,G.box,darkM,0,1.02,0,1.56,.06,1.26);});
