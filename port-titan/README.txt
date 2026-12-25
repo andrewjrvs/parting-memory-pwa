@@ -622,6 +622,14 @@ Change on 2026-12-25: a beach, and mini-games that a story brings with it.
 - Fixed: people who lie down in a story animation floated when they had long hair, a bun or a ring around the head, because those counted as what the body rests on. solid() in
   rigOf() (moves.js) now lets the head count as far as a skull reaches, and an arm as far as an arm is thick.
 
+Change on 2026-12-25: the overhead map circles where to go next.
+- waypoints.js is new. A story says its goal only in words, so find() works the place out from the act's events: which one moves the story past this goal, and what has to
+  happen before it can run (a flag, a value, an unlocked door, another floor, a flight). It circles the first thing on that way. Stories need nothing extra, and old saves work.
+- The circle shows even where the crew has not been yet. If the place is on another floor, it is round the way there; in open space, round the worlds to land on.
+  Several circles mean that any of them will do. A floor's "tasks" come before the goal: the place is then where the flag in "ifNot" gets turned on.
+- An event with "goal", "chapter" or "end" is what counts as moving on. A goal that no event leads away from gets no circle.
+- spots() in index.html says what is on the floor now, and circle() draws. The test for a new story: play it by going only where the circles are.
+
 Change on 2026-12-25: floors no longer turn black, and a space suit has a price.
 - A phone can restart its graphics process, for example while the game is in the background. The browser restores the 3D picture, but every 2D canvas comes back empty.
   Walls, floors, glows and skies are painted on canvases, so they turned black. canvasTex() now makes a texture from a copy of the pixels. Never make one from a canvas.
