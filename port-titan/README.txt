@@ -645,3 +645,15 @@ Change on 2026-12-25: a medkit.
 - Holo programs can return {do: 'heal', target: ally}, and the default program does when an ally close by is under half health. Holos made before keep their old program.
 - swapReach() keeps a turn open after a move when the other weapon has somebody to use it on. This goes for every weapon.
 - The case is built in weaponMesh(), without a model file. Its clips, ready_medkit and use_medkit, are in FIGHT.
+
+Change on 2026-12-25: floors in first person, and the story Nine Decks.
+- "fps": true on a floor makes it a level that is walked and fought through in first person, with the enemies already there. It is the part of index.html from ROAM to roamPause().
+- state stays "explore" there, so triggers, steps, saves and the circles on the map work as on any floor. fp.roam tells it apart from "defend" and "duel", which use state "fps".
+  roamTick() starts and ends it. fp.paused is worked out: time stops while the story talks, a menu is open or models load. Test crews on autopilot (autoPlay) still walk in steps.
+- The groups in map.enc are the enemies. roamFoes() makes the figures match them, and roamDown() takes the fallen out, so a save keeps who is left.
+- roamFoeStep() is what they do besides fighting: stand, walk a round ("path" on the letter), notice, hear shots, and hide once when badly hurt. Tune with ROAM.
+- A "fight" step sends its group in on the tiles lettered "at" instead of opening the grid. Allies do not join in first person yet.
+- "weapons": "found" on a story starts the crew with fists. run.guns is what they have found, run.drops what lies on the floors, and run.lead who leads.
+- buildWorld() runs again when a door changes. roamHang() takes the figures off the old floor and puts them on the new one.
+- If everybody falls, the game goes back to fp.check, a snapshot from the last moment when nobody was after the crew.
+- "use" on an object words its button. The new story is stories/nine-decks. So far it is one test level.

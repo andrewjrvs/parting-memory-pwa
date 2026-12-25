@@ -1,0 +1,567 @@
+{
+ "kind": "story",
+ "id": "nine-decks",
+ "title": "Nine Decks",
+ "blurb": "A liner is taken on her first night out, and the crew is at the bottom of her, in the laundry, with no weapons. Played in first person from start to finish. This is a first test level.",
+ "start": "act1",
+ "weapons": "found",
+ "characters": [
+  {
+   "id": "pim",
+   "name": "Pim",
+   "race": "jovian",
+   "gender": "f",
+   "figure": 5
+  },
+  {
+   "id": "lumen",
+   "name": "Mr. Lumen",
+   "race": "holo",
+   "gender": "m",
+   "figure": 1
+  },
+  {
+   "id": "wick",
+   "name": "Wick",
+   "race": "terran",
+   "gender": "m",
+   "figure": 1
+  }
+ ],
+ "chapters": [
+  {
+   "id": "act1",
+   "title": "Act One: Below the Waterline",
+   "intro": "The Evening Star, one night out from Neptune. Nine decks, two hundred guests, and an orchestra.\n\nYou won your {tickets|ticket}. You don't remember entering. Deck One is the laundry, which isn't on the tour, but neither is your suitcase, and somebody thought that they'd seen it down here.",
+   "start": {
+    "floor": "deck1"
+   },
+   "goals": [
+    {
+     "id": "out",
+     "text": "Get out of the laundry. Hit the guard before he turns round"
+    },
+    {
+     "id": "boiler",
+     "text": "Go through the boiler room, to the crew cabins"
+    },
+    {
+     "id": "key",
+     "text": "Find the key to Cabin 3. It was in Cabin 4"
+    },
+    {
+     "id": "staff",
+     "text": "Let the staff out of Cabin 3"
+    },
+    {
+     "id": "lift",
+     "text": "Use the telephone at the service lift, at the west end of the passage"
+    },
+    {
+     "id": "ride",
+     "text": "Take the service lift"
+    }
+   ],
+   "foeLooks": {
+    "trooper": {
+     "race": "terran",
+     "gender": "m",
+     "figure": 2
+    },
+    "marksman": {
+     "race": "saturnian",
+     "gender": "f",
+     "figure": 2
+    },
+    "enforcer": {
+     "race": "martian",
+     "gender": "m",
+     "figure": 2
+    }
+   },
+   "floors": [
+    {
+     "id": "deck1",
+     "name": "Deck One",
+     "view": "wren",
+     "fps": true,
+     "locked": true,
+     "traffic": false,
+     "height": 3.5,
+     "grid": [
+      "##############################",
+      "#w,w,,k#######e,,e,,,e########",
+      "#,,P,,,#######,,,,,,,o########",
+      "#,S,,,,d,,g,,,,,a,,,,,########",
+      "#,,,,,,#######,,e,,e,,########",
+      "#k,,,w,#######c,,,,,,,########",
+      "##############,,b,,,,+########",
+      "##################q###########",
+      "##########,,,,,,,,m,,,,,,,####",
+      "###,v,,,,j,,h,,,,,,,,,,,,,####",
+      "###T,,,,,###r#####s#####t#####",
+      "###L,,,,,#,,,,,##,,,,##,,,,###",
+      "###,,,,,k#c,,,B##,W,Y##,,,n###",
+      "###,,,,,,#B,,,B##B,,B##B,K,###",
+      "###,,u,,k#####################",
+      "##############################"
+     ],
+     "legend": {
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "shelves",
+       "dir": 2,
+       "name": "Clean towels, folded in threes"
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "crates",
+       "dir": 2,
+       "name": "Laundry baskets"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "person",
+       "who": "pim",
+       "dir": 2
+      },
+      "d": {
+       "kind": "door",
+       "name": "The laundry door"
+      },
+      "g": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "A man with his back to you",
+       "dir": 1
+      },
+      "a": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody walking up and down",
+       "path": "b",
+       "dir": 2
+      },
+      "b": {
+       "kind": "mark"
+      },
+      "o": {
+       "kind": "foes",
+       "group": [
+        "marksman"
+       ],
+       "title": "A woman with a rifle",
+       "dir": 3
+      },
+      "e": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fuel",
+       "dir": 2,
+       "name": "A boiler, ticking"
+      },
+      "c": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "The locker",
+       "loot": {
+        "potions": 1,
+        "grenades": 1
+       }
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "q": {
+       "kind": "door",
+       "name": "The door to the crew cabins"
+      },
+      "m": {
+       "kind": "mark"
+      },
+      "h": {
+       "kind": "foes",
+       "group": [
+        "trooper",
+        "enforcer"
+       ],
+       "title": "Two of them, arguing",
+       "dir": 1
+      },
+      "j": {
+       "kind": "door",
+       "name": "The door to the service lift",
+       "locked": true,
+       "flag": "staff"
+      },
+      "r": {
+       "kind": "door",
+       "name": "Cabin 2"
+      },
+      "s": {
+       "kind": "door",
+       "name": "Cabin 3",
+       "locked": true,
+       "flag": "key"
+      },
+      "t": {
+       "kind": "door",
+       "name": "Cabin 4"
+      },
+      "n": {
+       "kind": "foes",
+       "group": [
+        "trooper"
+       ],
+       "title": "Somebody sitting down on the job",
+       "dir": 3
+      },
+      "B": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bunks",
+       "dir": 0,
+       "name": "Bunks"
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "desk",
+       "dir": 0,
+       "name": "A locker, not one of ours",
+       "use": "Search the locker"
+      },
+      "W": {
+       "kind": "prop",
+       "look": "person",
+       "who": "lumen",
+       "dir": 0
+      },
+      "Y": {
+       "kind": "prop",
+       "look": "person",
+       "who": "wick",
+       "dir": 3
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "station",
+       "dir": 1,
+       "name": "The ship's telephone",
+       "use": "Use the telephone"
+      },
+      "L": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "elevator",
+       "dir": 1,
+       "name": "The service lift",
+       "sign": "LIFT",
+       "use": "Take the service lift"
+      },
+      "u": {
+       "kind": "mark"
+      },
+      "v": {
+       "kind": "mark"
+      }
+     }
+    }
+   ],
+   "events": [
+    {
+     "when": "start",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The laundry",
+       "text": "The lamps go out. They think about it. Then they come back on, and they're red.\n\nSomewhere over your heads, a long way up, two hundred people stop talking at once. You hadn't known that you could hear them until they stopped."
+      },
+      {
+       "t": "say",
+       "title": "Pim",
+       "text": "\"That's not a drill,\" says the woman who runs the laundry. She hasn't put down her iron. \"I know the drills. I do the tablecloths for the drills.\"\n\nThere are boots in the corridor. She looks at the door, and then she looks at you. \"You're not staff,\" she says. \"So they won't be counting you.\""
+      },
+      {
+       "t": "goal",
+       "id": "out"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "ifNot": "metguard",
+     "do": [
+      {
+       "t": "say",
+       "title": "Pim",
+       "text": "\"There's one of them outside. He's got his back to the door, the fool, he's watching the wrong end,\" says Pim. \"I'd hit him before he turns round. That's only my opinion. I'm in laundry.\"\n\n\"If you get by him, there's a telephone at the service lift. I'll be on the other end of it.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "do": [
+      {
+       "t": "say",
+       "title": "Pim",
+       "text": "\"Still here,\" says Pim. \"I've barred the hatch, and I've got the iron. Boilers, then cabins, then the lift. And let my people out.\""
+      }
+     ]
+    },
+    {
+     "when": "win",
+     "key": "g",
+     "once": true,
+     "do": [
+      {
+       "t": "flag",
+       "name": "metguard"
+      },
+      {
+       "t": "toast",
+       "title": "He was carrying something",
+       "text": "Walk over it to pick it up"
+      },
+      {
+       "t": "goal",
+       "id": "boiler"
+      }
+     ]
+    },
+    {
+     "when": "step",
+     "key": "m",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The crew passage",
+       "text": "Somebody is banging on a door. It's not a frightened sort of banging. It's three knocks, and a pause, and three knocks, as if there might be a bell somewhere that ought to have been answered."
+      },
+      {
+       "t": "goal",
+       "id": "key"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "s",
+     "ifNot": "key",
+     "do": [
+      {
+       "t": "say",
+       "title": "Cabin 3",
+       "text": "\"Good evening,\" says a voice on the other side. \"I regret that we appear to have been locked in. There are eleven of us. The person with the key was in Cabin 4, and was not at all polite.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "ifNot": "key",
+     "do": [
+      {
+       "t": "say",
+       "title": "A stranger's locker",
+       "text": "The key is on a string, under a coat. Under the key there's a drawing.\n\nIt's a ship, in three colors of crayon, with a lot of windows. There's a face in every one. Somebody has helped with the spelling. MORNING STAR, it says. FROM ME TO YOU.\n\nThe paper has been folded and unfolded so many times that it's nearly cloth."
+      },
+      {
+       "t": "say",
+       "title": "A stranger's locker",
+       "text": "This ship is called the Evening Star.\n\nYou put it back where it was, and take the key."
+      },
+      {
+       "t": "flag",
+       "name": "key"
+      },
+      {
+       "t": "goal",
+       "id": "staff"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "ifNot": "staff",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mr. Lumen",
+       "text": "A Holo in a steward's jacket gives you a small, exact bow. Behind him, ten people are trying to look as though they hadn't been crying.\n\n\"Lumen. Head steward,\" he says. \"You have been hitting people. I'm obliged to you. I'm also obliged to mention that it's forbidden on this deck.\""
+      },
+      {
+       "t": "choice",
+       "title": "Mr. Lumen",
+       "text": "\"They have the bridge,\" says Mr. Lumen. \"They have the dining room. They asked for the passenger list, and they read it as though they knew it already.\"",
+       "options": [
+        {
+         "label": "\"Does the name Morning Star mean anything to you?\"",
+         "flag": "askedstar"
+        },
+        {
+         "label": "\"Get everybody to the laundry. Pim has an iron.\"",
+         "flag": "sentaway"
+        }
+       ]
+      },
+      {
+       "t": "say",
+       "ifFlag": "askedstar",
+       "title": "Mr. Lumen",
+       "text": "He doesn't flicker. Holos don't, whatever people say. But for a moment he's very, very still.\n\n\"No,\" says Mr. Lumen. It's the first thing he has said that didn't have a polite end on it."
+      },
+      {
+       "t": "say",
+       "title": "Mr. Lumen",
+       "text": "\"The service lift goes to Deck Three,\" he says. \"I'll unlock it from here. It's old, and it's slow, and I'm afraid that everybody will hear it.\""
+      },
+      {
+       "t": "flag",
+       "name": "staff"
+      },
+      {
+       "t": "heal"
+      },
+      {
+       "t": "goal",
+       "id": "lift"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "say",
+       "title": "Mr. Lumen",
+       "text": "\"West end of the passage,\" says Mr. Lumen. \"Do mind the step. There isn't one, but people always feel that there ought to be.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "Y",
+     "do": [
+      {
+       "t": "say",
+       "title": "Wick",
+       "text": "A boy of about fifteen is holding a tray in front of him like a shield. \"One of them said sorry,\" he says. \"When she locked us in. She said it twice.\""
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "ifFlag": "staff",
+     "ifNot": "held",
+     "do": [
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "\"Laundry,\" says Pim. \"Good, it's you. Pull the big handle. Now, that's going to make a noise like a piano going downstairs, and every one of them on two decks is going to come and ask about it.\"\n\n\"So don't be there,\" she says. \"No. Wait. Be there. That's the whole difficulty.\"",
+       "button": "Pull the handle"
+      },
+      {
+       "t": "sound",
+       "name": "alarm"
+      },
+      {
+       "t": "fight",
+       "title": "The lift is on Deck Seven",
+       "group": [
+        "trooper",
+        "trooper"
+       ],
+       "at": "v"
+      },
+      {
+       "t": "toast",
+       "title": "The lift is on Deck Five",
+       "text": "More of them are coming up the back stairs"
+      },
+      {
+       "t": "fight",
+       "title": "Behind you, too",
+       "group": [
+        "trooper",
+        "enforcer"
+       ],
+       "at": "u"
+      },
+      {
+       "t": "fight",
+       "title": "The lift is on Deck Two",
+       "group": [
+        "marksman",
+        "trooper",
+        "trooper"
+       ],
+       "at": "v"
+      },
+      {
+       "t": "flag",
+       "name": "held"
+      },
+      {
+       "t": "sound",
+       "name": "win"
+      },
+      {
+       "t": "say",
+       "title": "The telephone",
+       "text": "The lift arrives with a sigh, and a smell of soup.\n\n\"Are you still there?\" says the telephone. \"Say something. Say anything. It needn't be clever.\""
+      },
+      {
+       "t": "goal",
+       "id": "ride"
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "ifNot": "held",
+     "do": [
+      {
+       "t": "say",
+       "title": "The service lift",
+       "text": "The lift is somewhere else, as lifts are. There's a telephone next to it."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "ifFlag": "held",
+     "do": [
+      {
+       "t": "end",
+       "title": "To be continued",
+       "text": "The gate shuts, and the red light slides down past your feet. Six decks to go, or seven, depending on who's counting.\n\nThis is the end of the test level of Nine Decks."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

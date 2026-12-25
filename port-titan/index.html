@@ -127,6 +127,11 @@ body.fps #fp{display:block}
 body.fps #bottom,body.fps #info,body.fps #leaveBtn,body.fps #tryBtn{display:none}
 body.fps #top{z-index:2;justify-content:flex-end;pointer-events:none}
 body.fps #map{opacity:.88}
+body.roam #fpTop .hb{display:none}body.roam #fpTop #fpPost{font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:0}
+#fpUse{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:min(300px,60vw);min-height:48px;padding:6px 16px;border-radius:6px;border:1px solid var(--amber);background:var(--panel);font-weight:700;font-size:15px;line-height:1.2;pointer-events:auto;touch-action:none}
+.f2[hidden]{display:none}
+#fpUse[hidden]{display:none}#fpUse kbd{font:500 12px var(--body);opacity:.8;margin-right:8px;padding:1px 6px;border:1px solid var(--line);border-radius:3px}body.touch #fpUse kbd{display:none}
+@media (max-width:480px){#fpUse{top:52%;margin-top:26px}}
 body.fps #toast{top:21%;font-size:clamp(18px,5vw,28px)}
 #fpPad{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #fpHurt{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 90px 24px rgba(255,40,30,.75)}
@@ -187,6 +192,7 @@ body.touch #fpBtns kbd{display:none}
     <div id="fpPad"></div>
     <div id="fpHurt"></div><div id="fpFrom"></div>
     <div id="fpZone" hidden></div><div id="fpCross"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/><path class="x" d="M5 5l5 5M21 5l-5 5M5 21l5-5M21 21l-5-5"/></svg></div>
+    <button id="fpUse" hidden><kbd>E</kbd><span></span></button>
     <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
@@ -1972,7 +1978,7 @@ function makeFloor(fl){
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
         if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
-        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise});}
+        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
@@ -2372,7 +2378,7 @@ function walkways(a){
 }
 // Takes the old floor down. Its people stop moving, and the map it was built from lets go of its figures: a visited floor stays in run.floors.
 function dropFloor(){
-  const old=floorG,top=o=>{while(o.parent)o=o.parent;return o;};world.remove(old);
+  const old=floorG,top=o=>{while(o.parent)o=o.parent;return o;};if(isRoam())roamHang(false);world.remove(old);
   for(let i=mixers.length-1;i>=0;i--)if(top(mixers[i].g)===old)mixers.splice(i,1);
   old.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.skeleton)o.skeleton.dispose();if(o.geometry&&/^(Circle|Plane|Torus)/.test(o.geometry.type))o.geometry.dispose();});markers.forEach(m=>m.clear());old.clear();
   if(builtMap&&builtMap!==map){for(const p of builtMap.props.values())p.mesh=null;for(const e of builtMap.enc.values())e.mesh=null;}
@@ -2429,7 +2435,7 @@ function buildWorld(){
         const s=glow(0x4fe0ff,3,.45);s.position.set(0,1.8,.5);f.add(s);g.add(f);}
       p.mesh=g;g.position.set(x*CELL,0,z*CELL);floorG.add(g);continue;}
     placeK=k;p.mesh=propMesh(p);placeK=-1;p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
-  freeProps();freeModels();
+  if(isRoam()&&fp.map===map)roamHang(true);freeProps();freeModels();
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
 function doorFrames(){
@@ -2437,16 +2443,17 @@ function doorFrames(){
   for(const c in map.marks)if(lg[c]&&lg[c].kind==='door')for(const k of map.marks[c]){const f=new THREE.Group();add(f,G.box,steelM,-1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,0,3.3,0,4,.25,.5);const top=+(map.data.height)||0;if(top>3.6)add(f,G.box,wallM,0,(top+3.4)/2,0,4,top-3.4,.5);
     f.position.set((k%map.W)*CELL,0,(k/map.W|0)*CELL);if(!doorAcrossX(k))f.rotation.y=Math.PI/2;floorG.add(f);}
 }
-async function openDoor(k){const p=map.props.get(k);if(!p)return;tone('sawtooth',70,160,.3,.14);noise(.25,.15,900);const m=p.mesh;map.props.delete(k);if(m){await tween(.3,t=>{m.position.y=3.3*ease(t);});floorG.remove(m);}reveal();}
+async function openDoor(k){const p=map.props.get(k);if(!p)return;tone('sawtooth',70,160,.3,.14);noise(.25,.15,900);const m=p.mesh;map.props.delete(k);if(isRoam())fp.stale=true;if(m){await tween(.3,t=>{m.position.y=3.3*ease(t);});floorG.remove(m);}reveal();}
 function refreshDoors(){if(state==='explore'&&map&&map.data&&floorG&&[...map.props.values()].some(p=>p.type==='door'))buildWorld();}
 function placeEnc(k,e){
+  if(roamFloor())return roamSpawn(e);
   if(e.mesh){floorG.remove(e.mesh);const i=markers.indexOf(e.mesh);if(i>=0)markers.splice(i,1);}
   const lead=e.group.find(v=>FOES[v]&&FOES[v].captain)||e.group.find(v=>!isDrone(v))||e.group[0]||'drone',b=buildFoe(lead,!!e.fists);
   b.g.position.set((k%map.W)*CELL,0,(k/map.W|0)*CELL);floorG.add(b.g);e.mesh=b.g;markers.push(b.g);
   const who=foeLook(lead,!!e.fists),ld=who&&needChar(who);if(ld)ld.then(ok=>{if(ok&&e.mesh===b.g&&b.g.parent===floorG)placeEnc(k,e);});
 }
-function removeEnc(k){const e=map.enc.get(k);if(!e)return;floorG.remove(e.mesh);const i=markers.indexOf(e.mesh);if(i>=0)markers.splice(i,1);map.enc.delete(k);}
-function removeProp(k){const p=map.props.get(k);if(!p)return;floorG.remove(p.mesh);const i=markers.indexOf(p.mesh);if(i>=0)markers.splice(i,1);map.props.delete(k);}
+function removeEnc(k){const e=map.enc.get(k);if(!e)return;floorG.remove(e.mesh);const i=markers.indexOf(e.mesh);if(i>=0)markers.splice(i,1);map.enc.delete(k);if(isRoam()&&fp.loaded)roamFoes();}
+function removeProp(k){const p=map.props.get(k);if(!p)return;floorG.remove(p.mesh);const i=markers.indexOf(p.mesh);if(i>=0)markers.splice(i,1);map.props.delete(k);if(isRoam())fp.stale=true;}
 // A searchlight (a marked tile whose place is "light") can go on and off: "beat": [4, 0, 1] means that of every four steps the crew takes,
 // it is on after the first two. Without a beat it is always on. Its "step" event only runs while it is on.
 const isLit=L=>!Array.isArray(L.beat)||!(L.beat[0]>0)||L.beat.slice(1).includes(((run&&run.beat)|0)%L.beat[0]);
@@ -2579,7 +2586,8 @@ function openSheet(i){
   const fill=(sel,cur,table,empty)=>{sel.textContent='';if(empty){const o=document.createElement('option');o.value='';o.textContent='Empty';sel.append(o);}
     const ids=[...new Set([cur,...stash.filter(id=>table[id])].filter(Boolean))];for(const id of ids){const o=document.createElement('option');o.value=id;o.textContent=table[id].name+' ('+table[id].note+(table===ARMORS&&id!==cur&&!canWear(h,id)?wearNote(id):'')+')';if(table===ARMORS&&id!==cur&&!canWear(h,id))o.disabled=true;sel.append(o);}sel.value=cur||'';};
   fill($('shW'),h.weapons[0],WEAPONS);fill($('shW2'),h.weapons[1],WEAPONS,true);fill($('shA'),h.gear,ARMORS);
-  $('shD').textContent='Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+(isKit(h.weapon)?', heals ':', damage ')+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+(WEAPONS[h.weapon].hits>1?', '+(WEAPONS[h.weapon].hits>2?'three times':'twice')+',':'')+(isKit(h.weapon)?' health for someone on the next tile':' at range '+h.rng)+'. Swap between the two weapons during battle. Up close, a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
+  for(const id of['shW','shW2'])$(id).parentElement.hidden=foundOnly();
+  $('shD').textContent=foundOnly()?'Moves '+h.mov+' · armor '+h.armor+'. Weapons found so far, for whoever leads: '+(foundOnly().map(w=>WEAPONS[w].name.toLowerCase()).join(', ')||'none')+'. '+T.trait:'Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+(isKit(h.weapon)?', heals ':', damage ')+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+(WEAPONS[h.weapon].hits>1?', '+(WEAPONS[h.weapon].hits>2?'three times':'twice')+',':'')+(isKit(h.weapon)?' health for someone on the next tile':' at range '+h.rng)+'. Swap between the two weapons during battle. Up close, a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
   $('shSk').textContent=h.pts>0?'Skills ('+h.pts+' points to spend)':'Skills';
   $('shPot').disabled=potions<1||h.hp>=h.max;$('shPot').textContent='Use potion ('+potions+')';$('shCode').hidden=h.race!=='holo';$('sheet').hidden=false;
 }
@@ -2739,7 +2747,7 @@ async function turnBy(s){
 function turnBtn(s){if(!busy&&state==='explore'){initAudio();turnBy(s);}}
 function giveLoot(l,title){
   l=l||{};const bits=[];if(l.credits){credits+=l.credits;bits.push(l.credits+' credits');}if(l.potions){potions+=l.potions;bits.push(l.potions===1?'a potion':l.potions+' potions');}if(l.grenades){grenades+=l.grenades;bits.push(l.grenades===1?'a grenade':l.grenades+' grenades');}
-  for(const id of l.items||[]){stash.push(id);bits.push(itemName(id).toLowerCase());}
+  for(const id of l.items||[]){if(foundOnly()&&GUNS[id])roamGun(id);else stash.push(id);bits.push(itemName(id).toLowerCase());}
   sfx.pick();toast(title,bits.length?'You get '+bits.join(', ')+((l.items||[]).length?'. Tap a crew card to equip':''):'It is empty',3400);drawParty();
 }
 const hack=(p,k)=>checkSkill('lock',p.rating,'lock:'+(run?run.chapter:'')+':'+(map.id||'')+':'+(k==null?p.letter:k));
@@ -2785,7 +2793,7 @@ function standBy(c){
 }
 async function gotoFloor(fid,at){
   if(!floorMap(fid))return toast('Story error','There is no floor called '+fid);
-  await fade(true);placeFloor(fid);if(at)standBy(at);await fade(false);const fl=map.data;if(fl.desc)toast(fl.name,fl.desc,3600);autosave();await trigger('enter',fid);
+  await fade(true);placeFloor(fid);if(at)standBy(at);await roamReady();await fade(false);const fl=map.data;if(fl.desc)toast(fl.name,fl.desc,3600);autosave();await trigger('enter',fid);
 }
 // One of the crew can wait somewhere while the rest go on: the last one of an origin. A crew of one never splits up. They come back with
 // the step 'rejoin', and in any case when the crew flies off or a new act begins, with the levels the others gained meanwhile.
@@ -2807,6 +2815,8 @@ async function trigger(when,key){
 async function runSteps(steps){
   for(const s of steps){
     if(state==='over'||state==='won'||state==='title')return;if(!cond(s))continue;
+    // these take over the whole screen, so a first person floor waits until they are done
+    roamOff=['defend','duel','minigame','blockade','shipfight'].includes(s.t);if(roamOff&&isRoam())fpClose();
     if(s.t==='say')await say(s.title||'',paras(s.text),[s.button||'Continue'],s.picture);
     else if(s.t==='choice'){const every=(s.options||[]).filter(o=>o&&o.label),fit=every.filter(cond),os=fit.length?fit:every.slice(0,1);if(os.length){const cs=os.map(x=>{const n=clamp(x.rating|0,0,PTS.MAX),id=SK.by.has(x.skill)?x.skill:'persuasion';if(!n)return x.label;
         const c=checkSkill(id==='persuasion'?'talk':id,n,'say:'+run.chapter+':'+(s.title||'')+':'+x.label,true),nm=SK.by.get(id).name+' '+n;
@@ -2815,7 +2825,7 @@ async function runSteps(steps){
       if(cs.every(c=>c.off))cs[0]=os[0].label;
       const o=os[await say(s.title||'',paras(s.text),cs,s.picture)];if(o.flag){run.flags[o.flag]=true;refreshDoors();}
       if(o.add&&typeof o.add==='object')for(const k of Object.keys(o.add))changeValue(k,o.add[k]);}}
-    else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}
+    else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&isRoam()){if(!await roamFight(g,s))return;}else if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}
     else if(s.t==='shipfight'){const i=ENEMIES.findIndex(e=>e.ship===s.ship);if(!await shipFight(i<0?0:i,{title:s.title,mend:s.mend}))return;}
     else if(s.t==='ship'){if(PT_DATA.CRAFT[s.id]){setCraft(s.id);drawParty();if(!s.quiet){sfx.win();toast('The '+craft().name+' is yours','Hull '+ship.max+(craft().guns>1?', and guns that hit '+craft().guns+' times as hard':''),4200);}}else toast('Story error','There is no ship called '+s.id);}
     else if(s.t==='blockade')await runBlockade(s);
@@ -2874,7 +2884,7 @@ async function startChapter(id){
   for(const b of ch.bodies||[])if(b&&b.id&&!BODIES.find(x=>x.id===b.id)){run.bodies.push({sys:run.system,def:b});makeBody(b,true,run.th[run.system]);}
   const st=ch.start||{},fid=st.floor||(!st.space&&ch.floors&&ch.floors[0]&&ch.floors[0].id);
   if(!(fid&&placeFloor(fid)))enterSpace(typeof st.space==='string'?st.space:null);
-  await fade(false);
+  await roamReady();await fade(false);
   keepLive(true);await openChapter(ch);
 }
 async function openChapter(ch){
@@ -3625,6 +3635,7 @@ const FPVIEWS=[{name:'First person'},{name:'Over the shoulder',side:.5,up:1.72,b
 // Aiming by touch. zone: radians round the crosshair in which it pulls onto an enemy. hold: seconds after which letting go is a heavy blow. spin: seconds until a machine gun starts.
 const FPTOUCH={zone:.2,hold:.28,spin:.13,turn:2.9,edge:2.2,tilt:1.5};
 const fpOpt={lock:store('fplock')==='1',auto:store('fpauto')==='1',zone:store('fpzone')!=='0'};
+const isRoam=()=>!!fp&&!!fp.roam,fpLive=()=>!!fp&&(state==='fps'||fp.roam&&state==='explore');
 let fp=null,fpView=clamp(store('fpview')|0,0,FPVIEWS.length-1);
 const fpScene=new THREE.Scene(),fpCam=new THREE.PerspectiveCamera(50,1,.01,20),fpArm=new THREE.Group();fpScene.add(new THREE.HemisphereLight(0xffe8d0,0x4a4048,1.05),fpArm);{const l=new THREE.DirectionalLight(0xfff0dc,.75);l.position.set(-2,4,3);fpScene.add(l);}
 const fpFlash=glow(0xffc070,.5,0);fpScene.add(fpFlash);
@@ -3716,7 +3727,7 @@ async function fpDuel(s){
   return won;
 }
 const fpLent=lend=>[].concat(lend||[]).filter(w=>GUNS[w]),fpOwned=h=>(h.weapons||[]).filter(w=>GUNS[w]);
-const fpArms=(h,lend)=>{const l=[...new Set(fpLent(lend).concat(fpOwned(h)))];if(!l.some(w=>!GUNS[w].reach))l.push('pistol');return l.concat('fists');};
+const fpArms=(h,lend)=>{const g=foundOnly();if(g)return[...new Set(fpLent(lend).concat(g))].concat('fists');const l=[...new Set(fpLent(lend).concat(fpOwned(h)))];if(!l.some(w=>!GUNS[w].reach))l.push('pistol');return l.concat('fists');};
 async function fpPick(title,text,lend,bare){
   if(!party.some(h=>h.hp>0))party[0].hp=1;const lent=fpLent(lend);if(lent.length>1)text=text.concat('To take along: '+lent.map(w=>WEAPONS[w].name.toLowerCase()).join(', ')+'.');
   const l=party.map(h=>{derive(h);return{label:h.name,off:h.hp<=0,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(bare?', might '+h.st.mig:', '+fpArms(h,lent.length>1?null:lend).slice(0,-1).map(w=>fpName(w).toLowerCase()).join(', '))};});
@@ -3725,6 +3736,10 @@ async function fpPick(title,text,lend,bare){
 }
 
 /* ----- one try ----- */
+// Somebody in a first person view, with nothing decided yet. top: how high the ceiling is.
+const fpNew=top=>({x:0,z:0,yaw:0,pitch:0,vx:0,vz:0,lookX:0,lookY:0,bob:0,kick:0,lean:0,dip:1,hurt:0,hurtAt:0,quiet:9,med:0,
+  top,solids:[],post:[],ways:[],foes:[],bolts:[],trails:[],ready:{},queue:[],wave:0,waves:[],rest:0,spawnIn:0,door:0,name:'',lend:null,duel:null,bare:false,boot:0,act:0,health:0,max:0,warned:1,
+  paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,holds:new Map(),todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null});
 async function fpFight(s,fl,waves,name,i){
   toast('Getting into position','',1500);await wait(.3);
   const kinds=[...new Set(waves.flat())],looks=kinds.map(k=>foeLook(k,!!s.duel&&!!s.fists)).filter(Boolean);
@@ -3734,9 +3749,7 @@ async function fpFight(s,fl,waves,name,i){
   map=s.duel?floorMap(fl.id):makeFloor(fl);buildWorld();state='fps';$('sheet').hidden=true;$('leaveBtn').hidden=true;$('landBtn').hidden=true;$('labels').textContent='';$('hint').textContent='';
   document.body.classList.remove('space','combat','shipfight');document.body.classList.add('game','fps');
   const top=clamp(+fl.height||3.5,3.5,10);
-  fp={x:map.sx*CELL,z:map.sz*CELL,yaw:-map.sdir*Math.PI/2,pitch:0,vx:0,vz:0,lookX:0,lookY:0,bob:0,kick:0,lean:0,dip:1,hurt:0,hurtAt:0,quiet:9,med:40,
-    top,solids:[],foes:[],bolts:[],trails:[],ready:{},queue:[],wave:0,waves,rest:5,spawnIn:0,door:0,name,lend:s.lend,duel:s.duel?s:null,bare:!!s.duel&&!!s.fists,boot:0,act:0,health:0,max:0,warned:1,
-    paused:false,over:false,down:0,fire:false,keys:new Set(),stick:null,look:null,holds:new Map(),todo:[],burst:0,hand:1,way:1,target:null,lob:false,lobbed:0,assist:fpTouch?.028:.01,t:0,frame:0,aimed:null,arms:[],ammo:{},wi:0,cool:0,load:0,hud:{},field:null,near:null,nearK:-1,end:null};
+  fp=Object.assign(fpNew(top),{x:map.sx*CELL,z:map.sz*CELL,yaw:-map.sdir*Math.PI/2,med:40,waves,rest:5,name,lend:s.lend,duel:s.duel?s:null,bare:!!s.duel&&!!s.fists});
   if(s.duel){const k=map.marks[s.at][0];fp.mid=[k%map.W*CELL,(k/map.W|0)*CELL];fp.x=fp.mid[0]-4.6;fp.z=fp.mid[1];fp.yaw=-Math.PI/2;fp.rest=2.6;fp.med=0;s=Object.assign({},s,{from:s.at,guard:s.at});}
   fp.solids=fpSolids(top);fp.ways=map.marks[s.from];fp.post=s.duel?[]:fp.solids.filter(o=>o.p&&o.p.letter===s.guard);
   if(!s.duel&&!fp.post.length){const k=map.marks[s.guard][0];fp.post=[{x:k%map.W*CELL,z:(k/map.W|0)*CELL,hx:.6,hz:.6,h:1.5}];}
@@ -3907,8 +3920,8 @@ function fpEye(){
 }
 
 /* ----- enemies ----- */
-function fpFoe(kind){
-  const fists=!!fp.bare,F=FOES[kind],b=buildFoe(kind,fists),look=foeLook(kind,fists)||{},hp=Math.round(F.hp*FPS.hp),drone=isDrone(kind),c=PACKS.foes&&PACKS.foes.chars[F.char]||{};brighten(b.g,F.model==='mech'?'mech':look.race);
+function fpFoe(kind,fists=!!fp.bare){
+  const F=FOES[kind],b=buildFoe(kind,fists),look=foeLook(kind,fists)||{},hp=Math.round(F.hp*FPS.hp),drone=isDrone(kind),c=PACKS.foes&&PACKS.foes.chars[F.char]||{};brighten(b.g,F.model==='mech'?'mech':look.race);
   const bare=isBare(kind,fists),far=F.rng>1&&!bare;
   return{kind,name:F.name,g:b.g,mats:b.mats,pose:b.pose||(()=>{}),pace:b.pace||(()=>{}),stun:0,hp,max:hp,armor:F.armor,bare,kx:0,kz:0,away:0,dmg:bare&&!F.bare&&F.model==='soldier'?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,crit:F.crit,pierce:F.pierce||0,rng:far?F.rng:1,x:0,z:0,ox:(R()-.5)*1.7,oz:(R()-.5)*1.7,yaw:0,
     r:F.model==='mech'?.8:F.model==='beast'?.65:drone?.55:.45,lo:drone?1.15:0,hi:drone?2.05:F.h*F.scale,speed:1.3+F.mov*.65,far,range:F.rng*FPS.range,stop:.5+R()*.4,hunter:drone||F.model==='beast',
@@ -3921,10 +3934,10 @@ function fpSpawn(kind){
 const fpPost=(x,z)=>fp.post.reduce((m,s)=>{const d=Math.hypot(Math.max(0,Math.abs(x-s.x)-s.hx),Math.max(0,Math.abs(z-s.z)-s.hz));return d<m.d?{d,s}:m;},{d:1e9,s:null});
 function fpLit(f,on){for(const m of f.mats){if(m.emissive){if(on)m.emissive.setScalar(.6);else m.emissive.setHex(m.userData.e||0);}else m.color.setHex(on?0xff7070:0xffffff);}}
 function fpHurtFoe(f,d,crit){
-  if(f.dead)return;d=Math.max(1,Math.round(d));f.hp-=d;f.mad=5;f.flash=.09;fpLit(f,true);fpFloat(f,d,crit);fp.mark=.12;fp.markBig=crit||f.hp<=0;
+  if(f.dead)return;if(fp.roam&&!f.alert){d*=2;crit=true;roamAlert(f);}d=Math.max(1,Math.round(d));f.hp-=d;f.mad=5;f.flash=.09;fpLit(f,true);fpFloat(f,d,crit);fp.mark=.12;fp.markBig=crit||f.hp<=0;
   if(f.hp<=0){f.dead=true;f.t=0;f.pose('down');sfx.die();burst(f.x,(f.lo+f.hi)/2,f.z,f.drone?0x4fe0ff:0xffb03a,18,4,.6);if(f.drone||f.big)sfx.boom();}
   // a hard hit throws off a blow that is on its way
-  else{tone('square',300,160,.05,.07);if(d>=f.max*.25&&!f.big){f.wind=0;f.cool=Math.max(f.cool,.45);f.stun=.4;f.pose('hit');}}
+  else{tone('square',300,160,.05,.07);if(fp.roam)roamCover(f);if(d>=f.max*.25&&!f.big){f.wind=0;f.cool=Math.max(f.cool,.45);f.stun=.4;f.pose('hit');}}
 }
 function fpFloat(f,d,crit){v3.set(f.x,f.hi+.15,f.z).project(wCam);if(v3.z>1)return;const e=document.createElement('div');e.className='float'+(crit?' crit':'');e.textContent=d;e.style.left=(v3.x*.5+.5)*innerWidth+'px';e.style.top=(-v3.y*.5+.5)*innerHeight+'px';$('labels').append(e);setTimeout(()=>e.remove(),900);}
 function fpHurtMe(f,x,z,shot,more=1){
@@ -3946,11 +3959,12 @@ function fpFoeStep(f,dt){
   if(f.dead){if(f.drone){f.g.position.y=Math.max(-1.1,f.g.position.y-dt*3.2);f.g.rotation.z+=dt*2;}else if(f.t>1.3)f.g.position.y-=dt*1.2;if(f.t>2.4)floorG.remove(f.g);return;}
   const dx=fp.x-f.x,dz=fp.z-f.z,dp=Math.hypot(dx,dz),eye=Math.min(1.6,f.hi*.8),post=fpPost(f.x,f.z);f.mad-=dt;f.cool-=dt;f.look-=dt;
   if(f.look<=0){f.look=.2+R()*.15;f.sees=!fp.down&&fpSees(f.x,eye,f.z,fp.x,1.4,fp.z);f.seesPost=!!post.s&&fpSees(f.x,eye,f.z,post.s.x,Math.min(1.4,post.s.h*.7),post.s.z,post.s);f.hunt=!!fp.duel||!fp.down&&(f.mad>0&&dp<18||f.hunter&&dp<16||f.sees&&dp<7);}
+  if(fp.roam&&roamFoeStep(f,dt,dp))return;
   const tx=f.hunt?fp.x:post.s.x,tz=f.hunt?fp.z:post.s.z,D=f.hunt?dp:post.d,clear=f.hunt?f.sees:f.far?f.seesPost:true,reach=f.far?f.range*(f.held?1:f.stop):f.r+1.35;
   const turn=(a,k)=>{let d=a-f.yaw;d-=TAU*Math.round(d/TAU);f.yaw+=d*Math.min(1,dt*k);};
   let go=false;
   if(f.wind>0){f.wind-=dt;turn(Math.atan2(tx-f.x,tz-f.z),10);if(fp.duel&&!f.far&&D>f.r+.8&&D<5){f.x+=Math.sin(f.yaw)*f.speed*.75*dt;f.z+=Math.cos(f.yaw)*f.speed*.75*dt;}if(!f.struck&&f.wind<=f.lead){f.struck=true;f.pose(f.act);}
-    if(f.wind<=0){f.cool=f.rate*(.8+R()*.5);if(fp.duel){f.away=.35+R()*.7;f.side=R()<.5?-1:1;}
+    if(f.wind<=0){f.cool=f.rate*(.8+R()*.5);if(fp.duel||fp.roam&&f.far&&!f.drone&&R()<.6){f.away=.35+R()*.7;f.side=R()<.5?-1:1;}
       if(f.far){const y=f.drone?(f.lo+f.hi)/2:1.35,s=Math.sin(f.yaw),c=Math.cos(f.yaw),x0=f.x+s*(f.r+.25),z0=f.z+c*(f.r+.25),ty=f.hunt?1.35:Math.min(1.3,post.s.h*.6),off=.035*Math.hypot(tx-x0,tz-z0);fpBolt(f,x0,y,z0,tx+(R()-.5)*off*2-x0,ty+(R()-.5)*off-y,tz+(R()-.5)*off*2-z0,17,0xff4a3a,.08);tone('sawtooth',900,220,.12,.08);}
       else{sfx.swing();if(D<reach+.55){if(f.hunt)fpHurtMe(f,f.x,f.z,false,f.boot?1.35:1);else fpHurtPost(rollDmg(f,{armor:0},0).d);}}}}
   // in a duel they circle and give ground between blows
@@ -3958,8 +3972,14 @@ function fpFoeStep(f,dt){
   else if(clear&&D<reach){f.held=true;f.pose(f.ready);turn(Math.atan2(tx-f.x,tz-f.z),8);if(f.cool<=0&&!fp.down){if(fp.duel&&f.bare){f.boot=R()<.3;f.act=f.boot?'attack_kick':'attack_punch';f.lead=FIGHT[f.act].hit;f.windup=f.lead+.16;}f.wind=f.windup;f.struck=false;}}
   else{go=!((f.stun-=dt)>0);f.held=false;}
   if(go){
-    let gx=tx,gz=tz;if(!(f.hunt&&f.sees&&dp<9)&&!(!f.hunt&&post.d<1.5)){const n=fpNext(f.hunt?fp.near:fp.field,f);if(n){gx=n[0]*CELL+f.ox;gz=n[1]*CELL+f.oz;}}
-    const a=Math.atan2(gx-f.x,gz-f.z);turn(a,7);f.x+=Math.sin(a)*f.speed*dt;f.z+=Math.cos(a)*f.speed*dt;fpLegs(f,f.speed);}
+    let gx=tx,gz=tz;if(!(f.hunt&&f.sees&&dp<9)&&!(!f.hunt&&post.d<1.5)){const n=fpNext(f.hunt?fp.near:fp.field,f);if(n){gx=n[0]*CELL+f.ox;gz=n[1]*CELL+f.oz;}
+      // behind a closed door there is no way to go, so they wait for whoever comes through it
+      else if(fp.roam&&!f.sees&&fp.near[kk(...fpTile(f))]<0){f.pose(f.ready);go=false;}}
+    if(go){const a=Math.atan2(gx-f.x,gz-f.z);turn(a,7);f.x+=Math.sin(a)*f.speed*dt;f.z+=Math.cos(a)*f.speed*dt;fpLegs(f,f.speed);}}
+  fpSettle(f,dp,dx,dz);
+}
+// Keeps a figure clear of the others, of the crew member and of everything solid, and draws it there.
+function fpSettle(f,dp,dx,dz){
   for(const o of fp.foes)if(o!==f&&!o.dead){const x=f.x-o.x,z=f.z-o.z,d=Math.hypot(x,z),m=f.r+o.r+.15;if(d<m&&d>.001){f.x+=x/d*(m-d)*.5;f.z+=z/d*(m-d)*.5;}}
   if(dp<f.r+.6&&dp>.001){f.x-=dx/dp*(f.r+.6-dp);f.z-=dz/dp*(f.r+.6-dp);}
   fpPush(f,f.r*.9);f.g.position.set(f.x,f.drone?.05+Math.sin(f.t*3)*.1:0,f.z);f.g.rotation.y=f.yaw;
@@ -3997,6 +4017,7 @@ function fpShoot(how){
   if(G.mag&&fp.ammo[w]<=0)return fpReload();
   fp.cool=Math.max(fp.cool,-.03)+(how==='tap'&&G.tap||V.every);fp.kick=1;fp.both=!!V.both;if(fpBoth(w))fp.hand=-fp.hand;const roll=(f,k)=>{const r=rollDmg(h,f,lr(h));return[r.d*V.pow*k,r.crit];};
   if(G.reach){sfx.swing();fp.swing=1;fp.way=-fp.way;if(w==='fists')fpAct('attack_punch',.5);for(const f of fp.foes){if(f.dead)continue;const x=f.x-fp.x,z=f.z-fp.z,d=Math.hypot(x,z);if(d<G.reach+f.r&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d>.55&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z)){const[d2,c]=roll(f,1);fpHurtFoe(f,d2,c);}}return;}
+  if(fp.roam)roamNoise();
   fp.flash=.05;fp.light=Math.max(fp.light||0,2.2);const steady=clamp(1-(h.st.aim-10)*.05,.5,1.4);
   if(G.auto){tone('sawtooth',w==='rifle'?1150:820,300,.07,.09);noise(.04,.07,2600);}else if(G.blast){tone('sine',190,60,.22,.3);noise(.12,.2,900);}else if(G.pellets)sfx.blam();else sfx.shot();
   if(G.blast){fp.ammo[w]--;const o=fpOver(fp.yaw,fp.pitch,0),[x,y,z]=fpHand(),far=Math.min(o.wall,40),color=h.wcolor||0xff9a3a,tx=o.x+o.dx*far-x,ty=o.y+o.dy*far-y,tz=o.z+o.dz*far-z;
@@ -4112,7 +4133,9 @@ function fpStep(dt){
   for(const t of F.trails){t.t-=dt;t.m.material.opacity=Math.max(0,t.t/.07)*.8;if(t.t<=0)floorG.remove(t.m);}F.trails=F.trails.filter(t=>t.t>0);
   updParticles(dt);
   if(F.over)return;
+  if(F.roam&&!F.down)return roamStep(dt);
   if(F.down){F.down-=dt;if(F.down<=0){F.down=.01;if(!F.duel&&party.some(o=>o.hp>0))fpRelief();else fpFinish(false);}}
+  if(F.roam)return;
   // waves
   const alive=F.foes.reduce((n,f)=>n+(f.dead?0:1),0);
   if(F.duel){if(F.rest>0){F.rest-=dt;if(F.rest<=0){sfx.fight();toast('Fight!','',900);}}else if(!alive&&!(F.foes[0]&&F.foes[0].t<1.1))fpFinish(true);return;}
@@ -4123,11 +4146,13 @@ function fpStep(dt){
 // Somebody else in the crew takes over from the one who fell, back where the fight began.
 async function fpRelief(){
   fp.paused=true;fpUnlock();const f=fp,i=await fpPick(f.h.name+' is down',['The rest of the crew hears it over the radio. There is no time to argue.'],f.lend);if(fp!==f)return;
-  f.x=map.sx*CELL;f.z=map.sz*CELL;f.yaw=-map.sdir*Math.PI/2;f.pitch=0;f.nearK=-1;for(const o of f.foes)if(Math.hypot(o.x-f.x,o.z-f.z)<6)o.cool=Math.max(o.cool,1.5);fpTake(i);f.keys.clear();f.paused=false;
+  // on a first person floor the next one steps in on the spot
+  if(f.roam){roamOwn();run.lead=i;f.own=[party[i].weapon,party[i].wi];}else{f.x=map.sx*CELL;f.z=map.sz*CELL;f.yaw=-map.sdir*Math.PI/2;}f.pitch=0;f.nearK=-1;for(const o of f.foes)if(Math.hypot(o.x-f.x,o.z-f.z)<6)o.cool=Math.max(o.cool,1.5);fpTake(i);f.keys.clear();f.paused=false;
 }
+const fpHelp=()=>fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns fire for as long as you hold. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, Q changes weapon, G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'];
 async function fpPause(){
-  if(!fp||fp.paused||fp.over||fp.down)return;const f=fp;f.paused=true;fpLetGo();f.keys.clear();fpUnlock();
-  const n=await say('Paused',fpTouch?['Drag on the left to move and on the right to aim. Every time you let go on the right you attack, so tap quickly to keep firing. Rifles and machine guns fire for as long as you hold. Blades and twin pistols hit harder if you aim for a moment before you let go.','Hold Grenade to see where it will land, and let go to throw. Zone pulls your aim onto an enemy near the crosshair. Auto lock follows one enemy, and a push of the stick picks the next. Auto fire attacks by itself. Kick pushes back whoever is close, with any weapon in hand. With your fists up, a tap punches and a longer hold kicks.']:['WASD moves, the mouse aims and fires, and the arrow keys turn. The right button is a harder blow with blades and fires both twin pistols. With your fists up it kicks. R reloads, Q changes weapon, G throws a grenade, F kicks, H drinks a potion and V changes the view. Space fires too.'],['Back to the fight','Give up']);
+  if(!fp||fp.paused||fp.over||fp.down)return;if(fp.roam)return roamPause();const f=fp;f.paused=true;fpLetGo();f.keys.clear();fpUnlock();
+  const n=await say('Paused',fpHelp(),['Back to the fight','Give up']);
   if(fp!==f)return;f.paused=false;if(n===1)fpFinish(false);
 }
 
@@ -4144,7 +4169,7 @@ function fpFrame(dt){
   const F=fp;if(!F)return;if(!F.paused)fpStep(dt);if(fp!==F||!floorG)return;
   const h=F.h,u=fpArm.userData;F.kick*=Math.exp(-dt*13);F.dip*=Math.exp(-dt*9);F.hurt=Math.max(0,F.hurt-dt*1.6);F.shake=Math.max(0,(F.shake||0)-dt*1.8);F.light=Math.max(0,(F.light||0)-dt*28);F.flash=(F.flash||0)-dt;F.swing=Math.max(0,(F.swing||0)-dt*(F.h.weapon==='fists'?4.6:F.h.weapon==='knives'?6:3.6));F.leg=Math.max(0,(F.leg||0)-dt*2.1);F.mark=(F.mark||0)-dt;
   fpAim(dt);fpArcStep();fpBodyStep(F.paused?0:dt);if(F.down&&!fpView)wCam.position.y=Math.max(.5,FPS.eye-(1.6-F.down)*1.6);wCam.rotation.z=-F.lean*.012+(R()-.5)*F.shake*.05+(F.down&&!fpView?.5*Math.min(1,1.6-F.down):0);wCam.rotation.x+=(R()-.5)*F.shake*.05;
-  pos.yaw=F.yaw;torchL.position.copy(wCam.position);torchL.intensity=1+F.light;for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));for(const f of turners)f(dt);
+  if(!F.roam)pos.yaw=F.yaw;else for(const m of markers)if(!m.userData.still)m.rotation.y=Math.atan2(F.x-m.position.x,F.z-m.position.z);torchL.position.copy(wCam.position);torchL.intensity=1+F.light;for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));for(const f of turners)f(dt);
   const G=fpGun(),[x,y,z]=u.at,low=F.load>0?Math.sin(Math.PI*clamp(F.load/G.load,0,1)):0,tall=wCam.aspect<1,w=tall?.5:1,bx=Math.cos(F.bob)*.008,by=-Math.abs(Math.sin(F.bob))*.012,pair=fpBoth(h.weapon),fist=h.weapon==='fists',kick=pair?0:F.kick,after=G.every-F.cool,rack=G.rack&&!low&&after>.4&&after<.8?Math.sin((after-.4)/.4*Math.PI):0;
   fpArm.position.set(x*w+bx,y+(tall?.045:0)+by-F.dip*.35-low*.16,z-(tall?.2:0)+kick*(G.blast||G.rack?.09:.045)+rack*.05);fpArm.rotation.set(kick*(G.blast||G.rack?.2:.09)-low*.55-F.dip*.6+rack*.13,-F.lean*.03+low*.25,F.lean*-.04-rack*.16);
   if(F.swing>0&&!pair){const k=Math.sin((1-F.swing)*Math.PI),e=F.way;fpArm.rotation.set(-k*1.1,k*.9*e,k*.7*e);fpArm.position.x-=k*.3*(e>0?1:.4);}
@@ -4157,7 +4182,7 @@ function fpFrame(dt){
 function fpHud(all){
   const F=fp,h=F.h,H=F.hud,D=F.duel&&F.foes[0],G=fpGun(),set=(id,v,f)=>{if(all||H[id]!==v){H[id]=v;f($(id),v);}},txt=(id,v)=>set(id,v,(e,t)=>{e.textContent=t;}),bar=(id,v)=>set(id,Math.round(v*200)/200,(e,t)=>{e.style.transform='scaleX('+t+')';});
   const left=F.queue.length+F.foes.reduce((n,f)=>n+(f.dead?0:1),0);
-  txt('fpPost',F.name);bar('fpPostBar',F.duel?D?clamp(D.hp/D.max,0,1):0:F.health/F.max);txt('fpWave',F.duel?F.duel.title||'One against one':F.rest>0?(F.wave?'Wave '+(F.wave+1):'First wave')+' in '+Math.ceil(F.rest):'Wave '+F.wave+' of '+F.waves.length+' · '+left+' left');
+  txt('fpPost',F.roam?F.goal:F.name);bar('fpPostBar',F.duel?D?clamp(D.hp/D.max,0,1):0:F.roam?0:F.health/F.max);txt('fpWave',F.roam?named(map.name)+(F.after?' · '+F.after+' after you':''):F.duel?F.duel.title||'One against one':F.rest>0?(F.wave?'Wave '+(F.wave+1):'First wave')+' in '+Math.ceil(F.rest):'Wave '+F.wave+' of '+F.waves.length+' · '+left+' left');
   txt('fpName',h.name);txt('fpHp',Math.ceil(h.hp)+' / '+h.max);bar('fpHpBar',clamp(h.hp/h.max,0,1));txt('fpGun',fpName(h.weapon));txt('fpAmmo',G.mag?F.load>0?'Reloading':F.ammo[h.weapon]+' / '+G.mag:'');
   set('fpZone',fpTouch&&!fpOpt.lock&&fpOpt.zone&&!F.down&&!F.over?(F.caught?'on ':'- ')+Math.round(Math.tan(FPTOUCH.zone)/Math.tan(wCam.fov*Math.PI/360)*innerHeight):null,(e,v)=>{e.hidden=v==null;if(v!=null){const[c,n]=v.split(' ');e.className=c==='on'?c:'';e.style.width=e.style.height=n+'px';}});
   const ready=!!G.heavy&&!fpOpt.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.hold);set('fpAim',(F.holds.size?'on ':'')+(ready?'strong ':'')+(F.load>0||F.cool>.35?'busy ':'')+(fpOpt.lock?'lock':''),(e,v)=>{e.className=v;});
@@ -4166,17 +4191,22 @@ function fpHud(all){
   const aim=!F.paused&&!G.blast&&fpOver(F.yaw,F.pitch,F.assist).best,over=!!aim&&(!G.reach||Math.hypot(aim.f.x-F.x,aim.f.z-F.z)<G.reach+aim.f.r);set('fpCross',(over?'on':'')+(F.mark>0?F.markBig?' big':' hit':''),(e,v)=>{e.className=v;});
   set('fpHurt',Math.round(Math.max(F.hurt*.6,!F.down&&h.hp<h.max*.3?.35:0)*20)/20,(e,v)=>{e.style.opacity=v;});
   set('fpFrom',F.hurt>.05?Math.round((F.yaw-F.hurtAt+Math.PI)*20)/20:null,(e,v)=>{e.style.opacity=v==null?0:1;if(v!=null)e.style.transform='rotate('+v+'rad)';});
+  set('fpUse',F.roam&&!F.paused&&F.use?F.use.text:'',(e,v)=>{e.hidden=!v;e.lastElementChild.textContent=v;});
   if(all||F.frame++%5===0)fpMap();
 }
 function fpMap(){
-  const c=$('map').getContext('2d'),W=map.W,H=map.H,u=112/Math.max(W,H),ox=(112-W*u)/2,oz=(112-H*u)/2,at=(x,z)=>[ox+(x/CELL+.5)*u,oz+(z/CELL+.5)*u],dot=(x,z,r,col)=>{const[a,b]=at(x,z);c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,TAU);c.fill();};c.clearRect(0,0,112,112);
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(map.g[z][x]!==1){c.fillStyle='#2a3350';c.fillRect(ox+x*u,oz+z*u,u+.5,u+.5);}
-  for(const s of fp.solids)if(s.p){const[a,b]=at(s.x,s.z);c.fillStyle=fp.post.includes(s)?'#5fe08a':s.p.type==='med'?'#bfffd0':'#5a6884';c.fillRect(a-s.hx/CELL*u,b-s.hz/CELL*u,s.hx*2/CELL*u,s.hz*2/CELL*u);}
-  for(const f of fp.foes)if(!f.dead)dot(f.x,f.z,f.big?4:2.7,'#ff4a4a');
+  const c=$('map').getContext('2d'),W=map.W,H=map.H,big=Math.max(W,H),wide=fp.roam?Math.min(big,ROAM.map):big,u=112/wide,
+    // a large first person floor scrolls under whoever leads
+    off=(n,v)=>n<=wide?(112-n*u)/2:-clamp((v/CELL+.5)*u-56,0,n*u-112),ox=off(W,fp.x),oz=off(H,fp.z),at=(x,z)=>[ox+(x/CELL+.5)*u,oz+(z/CELL+.5)*u],dot=(x,z,r,col)=>{const[a,b]=at(x,z);c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,TAU);c.fill();};c.clearRect(0,0,112,112);
+  const known=(x,z)=>!fp.roam||map.seen[kk(clamp(Math.round(x/CELL),0,W-1),clamp(Math.round(z/CELL),0,H-1))];
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(map.g[z][x]!==1&&known(x*CELL,z*CELL)){c.fillStyle='#2a3350';c.fillRect(ox+x*u,oz+z*u,u+.5,u+.5);}
+  for(const s of fp.solids)if(s.p&&known(s.x,s.z)){const[a,b]=at(s.x,s.z);c.fillStyle=fp.post.includes(s)?'#5fe08a':s.p.type==='med'?'#bfffd0':fp.roam&&s.p.type==='person'?'#ffffff':fp.roam&&s.p.type==='door'?'#c8d0e0':fp.roam&&s.p.type==='crate'?'#ffb03a':'#5a6884';c.fillRect(a-s.hx/CELL*u,b-s.hz/CELL*u,s.hx*2/CELL*u,s.hz*2/CELL*u);}
+  if(fp.roam)for(const l of fp.spots){const xs=l.map(k=>k%W),zs=l.map(k=>k/W|0),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);circle(c,ox+(x0+x1+1)/2*u,oz+(z0+z1+1)/2*u,clamp(Math.max(x1-x0,z1-z0)/2*u+3,6,14));}
+  for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))dot(f.x,f.z,f.big?4:2.7,'#ff4a4a');
   const[a,b]=at(fp.x,fp.z);c.save();c.translate(a,b);c.rotate(-fp.yaw);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,4.5);c.lineTo(-4,4.5);c.fill();c.restore();
 }
-function fpClear(){if(!fp)return;fpUnlock();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
-function fpClose(){fpClear();document.body.classList.remove('fps');}
+function fpClear(){if(!fp)return;fpUnlock();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
+function fpClose(){const on=isRoam();fpClear();document.body.classList.remove('fps','roam');if(on&&map&&state==='explore'){reveal();drawParty();}}
 let fpTouch=matchMedia('(pointer:coarse)').matches,fpNoLock=false,fpHeld=0;
 const fpLocked=()=>document.pointerLockElement===canvas;
 function fpUnlock(){if(fpLocked())document.exitPointerLock();}
@@ -4185,13 +4215,13 @@ function fpLock(){
   if(fpLocked()||fpNoLock)return;const no=()=>{if(!fpNoLock){fpNoLock=true;toast('Drag to aim, Space fires','This window cannot hold the mouse',3200);}};
   if(!canvas.requestPointerLock)return no();try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(e=>{if(e&&e.name!=='SecurityError')no();});}catch(e){no();}
 }
-document.addEventListener('pointerlockerror',()=>{if(state==='fps'){fpNoLock=true;toast('Drag to aim, Space fires','This window cannot hold the mouse',3200);}});
-document.addEventListener('pointerlockchange',()=>{fpHeld=performance.now();if(state==='fps'&&!fpLocked())fpPause();});
+document.addEventListener('pointerlockerror',()=>{if(fpLive()&&!fp.again){fpNoLock=true;toast('Drag to aim, Space fires','This window cannot hold the mouse',3200);}});
+document.addEventListener('pointerlockchange',()=>{fpHeld=performance.now();if(fpLive()&&!fpLocked())fpPause();});
 // the first movement after the mouse is caught can be the jump to where it is held, so it does not count
 document.addEventListener('mousemove',e=>{if(fp&&!fp.paused&&fpLocked()&&performance.now()-fpHeld>60){fp.lookX-=clamp(e.movementX,-300,300)*.0022;fp.lookY-=clamp(e.movementY,-300,300)*.0022;}});
 document.addEventListener('mousedown',e=>{if(!fp||fp.paused||!fpLocked())return;if(e.button===0)fp.fire=true;else if(e.button===2&&fpGun().heavy&&!fp.down&&!fp.over)fpOrder('heavy');});document.addEventListener('mouseup',()=>{if(fp&&!fpTouch)fp.fire=false;});
 document.addEventListener('wheel',e=>{if(fp&&!fp.paused&&fpLocked()&&fp.arms.length>1&&performance.now()-(fp.rolled||0)>250){fp.rolled=performance.now();fpDraw(fp.wi+(e.deltaY>0?1:-1));}},{passive:true});
-addEventListener('blur',()=>{if(state==='fps')fpPause();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='fps')fpPause();});
+addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&fpLive())fpPause();});
 {const pad=$('fpPad'),base=$('fpStick'),knob=base.firstElementChild,hold=new Map(),SPAN=52;
   const aim=(o,e)=>{const dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;if(!fp||fp.paused)return;
     // slower while the crosshair is on somebody, so that a thumb can stay on them
@@ -4219,15 +4249,197 @@ addEventListener('blur',()=>{if(state==='fps')fpPause();});document.addEventList
   const pickGun=()=>{if(fp.arms.length<3)return fpDraw(fp.wi+1);const l=$('fpList');l.textContent='';fp.arms.forEach((w,i)=>{const b=document.createElement('button');b.textContent=fpName(w);b.setAttribute('aria-pressed',i===fp.wi);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fpDraw(i);});l.append(b);});$('fpKit').classList.add('open');};
   const show=()=>{for(const[id,on]of[['fpLockT',fpOpt.lock],['fpAutoT',fpOpt.auto],['fpZoneT',fpOpt.zone&&!fpOpt.lock]])$(id).setAttribute('aria-pressed',on);$('fpZoneT').disabled=fpOpt.lock;};show();
   for(const[id,k]of[['fpLockT','lock'],['fpAutoT','auto'],['fpZoneT','zone']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&fp.paused)return;fpOpt[k]=!fpOpt[k];store('fp'+k,fpOpt[k]?1:0);if(fp){fp.todo=[];fp.burst=0;fp.target=null;}show();});
-  for(const[id,fn]of[['fpSwap',pickGun],['fpLoad',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
+  for(const[id,fn]of[['fpSwap',pickGun],['fpLoad',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
-  else if(c==='KeyR')fpReload();else if(c==='KeyQ'||c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+(c==='KeyQ'?-1:1));}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
+  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'||c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+(c==='KeyQ'?-1:1));}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
   e.preventDefault();
 }
 addEventListener('keyup',e=>{if(fp)fp.keys.delete(e.code);});
+
+/* ---------- first person floors ----------
+   A floor with "fps": true is explored in first person from start to finish: free movement in place of steps, with the enemies already standing there.
+   state stays "explore", so every trigger and step of the story works as it does anywhere else, and fp.roam tells the two kinds of first person apart.
+   roamTick() starts it on such a floor and ends it when the crew leaves. The clock stops while anybody talks or a menu is open (fp.paused).
+   Letters: "foes" stand on their tile, look the way of "dir", and walk between it and the marked tiles in "path": "ab". "use" on an object words its button. They notice whoever they see or hear.
+   Their "meet" event runs when the first of a group notices, and "win" when the last is down. A "fight" step sends its group in on the tiles lettered "at", or from nearby.
+   "weapons": "found" on the story means that the crew has only what it finds: whatever enemies drop, and weapons in crates and "give" steps. run.guns lists them. */
+const ROAM={reach:4.1,see:24,wide:1.15,near:3.6,hear:6,notice:.35,share:.5,hide:.6,grab:1.5,wake:.35,map:16}; // reach: how far away things can be used. see, wide, near: what enemies see, in units and radians to each side, and how close is too close. hear: steps that a shot carries. map: tiles across the small map
+let roamOff=false;
+const roamFloor=()=>state==='explore'&&!!map&&!!map.data&&!!map.data.fps&&!site&&!autoPlay;
+const foundOnly=()=>STORY&&run&&STORY.weapons==='found'?(run.guns||(run.guns=[])).filter(w=>GUNS[w]):null;
+const roamMenu=()=>['menu','story','term','sheet','shop','skills','coder'].some(id=>!$(id).hidden);
+function roamTick(){
+  if(!busy)roamOff=false;const want=roamFloor()&&!roamOff;
+  if(isRoam()&&(!want||fp.map!==map))fpClose();if(want&&!fp)roamStart();
+}
+// Waits, behind a dark screen, until the enemies' and the crew's models are there.
+const roamReady=async()=>{for(let i=0;i<220&&roamFloor()&&!roamOff&&!(isRoam()&&fp.map===map&&fp.loaded);i++)await wait(.1);};
+function roamStart(){
+  const F=fp=Object.assign(fpNew(clamp(+map.data.height||3.5,3.5,10)),{roam:true,map,x:pos.px,z:pos.pz,yaw:pos.yaw,med:40,at:[pos.x,pos.z],tile:-1,trod:kk(pos.x,pos.z),loaded:false,stale:true,use:null,look2:0,goal:'',after:0,spots:[],events:[],drops:[],hot:null,check:null,keep:true,own:null});
+  let still=false;Object.defineProperty(F,'paused',{get:()=>still||!F.loaded||busy&&!F.hot||roamMenu(),set:v=>{still=v;}});
+  F.end=()=>roamLost(F);document.body.classList.add('fps','roam');$('sheet').hidden=true;fpSparks.visible=true;
+  let i=run.lead|0;if(!party[i]||party[i].hp<=0)i=party.findIndex(h=>h.hp>0);if(i<0){i=0;party[0].hp=1;}
+  const looks=[...map.enc.values()].flatMap(e=>e.group.map(k=>foeLook(k,!!e.fists))).filter(Boolean).concat(party[i]);
+  Promise.race([Promise.all([loadWeapons(),...looks.map(w=>needChar(w,true)).filter(Boolean)]),wait(20)]).then(()=>{
+    if(fp!==F)return;roamFoes();F.arc=fpArc();for(const d of run.drops||[])if(d.at===map.id)roamShow(d);roamTake(i);roamSolids();fpAim();
+    try{renderer.compile(world,wCam);renderer.compile(fpScene,fpCam);}catch(e){}F.loaded=true;roamTile();fpHud(true);});
+}
+// Whoever leads. Their own weapon goes back in their hand when they stop.
+function roamTake(i){const h=party[i];run.lead=i;fp.own=[h.weapon,h.wi];fpTake(i);}
+function roamOwn(){const F=fp;if(!F.own||!F.h)return;[F.h.weapon,F.h.wi]=F.own;F.h.bare=false;for(const h of party)h.hp=h.hp>0?Math.max(1,Math.round(h.hp)):0;derive(F.h);}
+function roamSolids(){fp.stale=false;fp.solids=fpSolids(fp.top);fp.nearK=-1;fp.tile=-1;}
+// The floor is built again when doors change. What belongs to the view is taken off it first, and put back on the new one.
+function roamHang(on){const F=fp,all=[...F.foes.map(f=>f.g),...F.bolts.map(b=>b.m),...F.trails.map(t=>t.m),...F.drops.map(d=>d.g),...F.body?[F.body.g,F.body.flash]:[],...F.arc?[F.arc.g]:[]];for(const g of all)if(on)floorG.add(g);else floorG.remove(g);if(on)F.stale=true;}
+
+/* ----- the enemies on the floor ----- */
+function roamSpawn(e){const F=fp;if(!isRoam()||F.map!==map||!F.loaded)return;const l=e.group.map(k=>needChar(foeLook(k,!!e.fists),true)).filter(Boolean);if(!l.length)return roamFoes();Promise.race([Promise.all(l),wait(15)]).then(()=>{if(fp===F)roamFoes();});}
+// Makes the figures match the groups in map.enc: new groups get theirs, and those of a group that is gone leave.
+function roamFoes(){
+  const F=fp,on=new Set(map.enc.values());
+  F.foes=F.foes.filter(f=>{if(f.dead||!f.enc||on.has(f.enc))return true;floorG.remove(f.g);return false;});
+  for(const[k,e]of map.enc){if(F.foes.some(f=>f.enc===e))continue;const L=(map.data.legend||{})[e.letter]||{},x0=k%map.W*CELL,z0=(k/map.W|0)*CELL,way=[...String(L.path||'')].filter(c=>map.marks[c]).map(c=>map.marks[c][0]);
+    e.group.forEach((kind,i)=>{const a=i*2.4,f=fpFoe(kind,!!e.fists),r=i?1.3+.15*i:0;Object.assign(f,{enc:e,k,alert:false,x:x0+Math.sin(a)*r,z:z0+Math.cos(a)*r,face:L.dir==null?null:facing(L.dir),way:way.length?[k,...way]:null,leg:0,rest:R()*2,seen:0});
+      fpPush(f,f.r);f.yaw=f.face==null?Math.atan2(F.x-f.x,F.z-f.z)+Math.PI*.8:f.face;f.g.position.set(f.x,0,f.z);f.g.rotation.y=f.yaw;f.hx=f.x;f.hz=f.z;floorG.add(f.g);F.foes.push(f);});}
+}
+function roamAlert(f){
+  if(f.alert||f.dead)return;const all=fp.foes.filter(o=>!o.alert&&!o.dead&&(o===f||f.enc&&o.enc===f.enc||Math.hypot(o.x-f.x,o.z-f.z)<9&&fpSees(f.x,1.4,f.z,o.x,1.4,o.z)));
+  for(const o of all){o.alert=true;o.cool=Math.max(o.cool,ROAM.wake+R()*.4);o.look=0;roamMark(o);}sfx.fight();
+  for(const e of new Set(all.map(o=>o.enc)))if(e&&e.letter&&!e.met){e.met=true;if(findEvent('meet',e.letter))fp.events.push(()=>trigger('meet',e.letter));}
+}
+function roamMark(f){v3.set(f.x,f.hi+.35,f.z).project(wCam);if(v3.z>1)return;const e=document.createElement('div');e.className='float crit';e.textContent='!';e.style.left=(v3.x*.5+.5)*innerWidth+'px';e.style.top=(-v3.y*.5+.5)*innerHeight+'px';$('labels').append(e);setTimeout(()=>e.remove(),900);}
+// A shot is heard as far as sound can walk, so a closed door keeps it in.
+function roamNoise(){if(!fp.near)return;for(const f of fp.foes)if(!f.alert&&!f.dead){const d=fp.near[kk(...fpTile(f))];if(d>=0&&d<=ROAM.hear)f.heard=.25+d*.08;}}
+// Somebody with a gun who is badly hurt gets out of sight for a moment, once.
+function roamCover(f){
+  if(!f.far||f.drone||f.big||f.hid||f.hp>f.max*ROAM.hide)return;f.hid=true;const d=fpField([kk(...fpTile(f))]),W=map.W;let best=-1;
+  for(let k=0;k<d.length;k++)if(d[k]>0&&d[k]<5&&(best<0||d[k]<d[best])&&!fpSees(k%W*CELL,1.3,(k/W|0)*CELL,fp.x,1.4,fp.z))best=k;
+  if(best>=0)f.cover={x:best%W*CELL,z:(best/W|0)*CELL,field:fpField([best]),t:4.5,wait:1.1};
+}
+// What an enemy does here before and besides fighting. True if that was all for this moment.
+function roamFoeStep(f,dt,dp){
+  const turn=(a,k)=>{f.yaw+=fpWrap(a-f.yaw)*Math.min(1,dt*k);},dx=fp.x-f.x,dz=fp.z-f.z,done=()=>{fpSettle(f,dp,dx,dz);return true;};
+  const go=(x,z,v)=>{turn(Math.atan2(x-f.x,z-f.z),7);f.x+=Math.sin(f.yaw)*v*dt;f.z+=Math.cos(f.yaw)*v*dt;fpLegs(f,v);};
+  if(f.sees)f.sighted=true;
+  if(f.alert){
+    f.hunt=true;if(!f.cover||f.stun>0||f.wind>0)return false;const c=f.cover;c.t-=dt;
+    if(c.t<=0||c.wait<=0){f.cover=null;return false;}
+    if(Math.hypot(c.x-f.x,c.z-f.z)<.8){c.wait-=dt;f.pose(f.ready);turn(Math.atan2(dx,dz),8);return done();}
+    const n=fpNext(c.field,f);go(n?n[0]*CELL:c.x,n?n[1]*CELL:c.z,f.speed*1.15);return done();}
+  if(f.heard>0&&(f.heard-=dt)<=0){roamAlert(f);f.hunt=true;return false;}
+  const ahead=Math.abs(fpWrap(Math.atan2(dx,dz)-f.yaw));
+  if(f.sees&&(dp<ROAM.near&&ahead<2||dp<ROAM.see&&ahead<ROAM.wide)){f.seen+=dt*(dp<9?2:1);if(f.seen>ROAM.notice){roamAlert(f);f.hunt=true;return false;}}else f.seen=Math.max(0,f.seen-dt);
+  if(f.stun>0){f.stun-=dt;return done();}
+  if(f.way){
+    // on patrol: to the next tile on the round, and then a look about
+    const k=f.way[f.leg%f.way.length],x=k%map.W*CELL,z=(k/map.W|0)*CELL;if(f.leg!==f.goingTo){f.goingTo=f.leg;f.round=fpField([k]);}
+    if(Math.hypot(x-f.x,z-f.z)<1.2){f.rest-=dt;f.pose('wait');if(f.rest<=0){f.rest=1.5+R()*2;f.leg++;}}
+    else{const n=fpNext(f.round,f);go(n?n[0]*CELL:x,n?n[1]*CELL:z,Math.min(2,f.speed*.5));}
+    return done();}
+  f.pose('wait');if(f.face!=null)turn(f.face+Math.sin(f.t*.45)*.5,2);return done();
+}
+
+/* ----- moving about ----- */
+function roamTile(){
+  const F=fp,[x,z]=fpTile(F),k=kk(x,z),was=F.tile;F.tile=k;F.goal=objective();
+  if(isOpen(x,z)&&!map.props.has(k)){const moved=pos.x!==x||pos.z!==z;Object.assign(pos,{x,z,px:x*CELL,pz:z*CELL});F.at=[x,z];if(moved)run.beat=((run.beat|0)+1)%5040;}
+  roamFacing();reveal();F.spots=spots();fpMap();
+  // a marked tile counts when somebody walks onto it, not when the floor is built again around them
+  if(k!==F.trod){F.trod=k;for(const c in map.marks){const L=(map.data.legend||{})[c];if(L&&L.kind==='mark'&&map.marks[c].includes(k)&&(L.place!=='light'||litNow(k))){if(findEvent('step',c))F.events.push(()=>trigger('step',c));break;}}}
+}
+function roamFacing(){pos.dir=((Math.round(-fp.yaw/(Math.PI/2))%4)+4)%4;pos.yaw=-pos.dir*Math.PI/2;}
+// One moment on the floor, after everybody has moved.
+function roamStep(dt){
+  const F=fp;
+  // a story step has put the crew somewhere else
+  if(pos.x!==F.at[0]||pos.z!==F.at[1]){F.x=pos.px;F.z=pos.pz;F.yaw=pos.yaw;F.vx=F.vz=0;F.at=[pos.x,pos.z];F.trod=kk(pos.x,pos.z);F.tile=-1;}
+  if(F.stale)roamSolids();const[x,z]=fpTile(F);if(kk(x,z)!==F.tile)roamTile();else roamFacing();
+  for(const f of F.foes)if(f.dead&&!f.counted){f.counted=true;roamDown(f);}
+  const was=F.after;F.after=F.foes.reduce((n,f)=>n+(f.alert&&!f.dead?1:0),0);
+  if(was&&!F.after){F.keep=true;for(const h of party)if(h.hp<=0){h.hp=Math.max(1,Math.round(h.max*.3));toast(h.name+' is back on their feet','',1500);}}
+  for(const d of F.drops.slice()){d.g.rotation.y+=dt*1.4;if(Math.hypot(d.x-F.x,d.z-F.z)<ROAM.grab)roamGrab(d);}
+  if(F.hot){if(F.hot.foes.length&&F.hot.foes.every(f=>f.dead&&f.t>.9)){const h=F.hot;F.hot=null;sfx.win();h.res(true);}F.use=null;return;}
+  if((F.look2-=dt)<=0){F.look2=.1;F.use=roamNear();}
+  if(F.events.length&&!busy){roamDo(F.events.shift());return;}
+  // the last quiet moment, which the crew goes back to if everybody falls
+  if(F.keep&&!F.after&&!busy){F.keep=false;roamFacing();F.check=JSON.stringify(Object.assign(snapshot('check',''),{story:null}));keepLive();autosave();}
+}
+// Runs a part of the story. The mouse is let go for it and caught again afterwards.
+function roamDo(fn){
+  const held=fpLocked();fpLetGo();fp.keys.clear();
+  withBusy(async()=>{fpUnlock();await fn();}).then(()=>{if(!isRoam()||fp.over)return;fp.keep=true;fp.stale=true;fp.tile=-1;fp.quiet=Math.max(fp.quiet,1);
+    if(held&&!fpTouch&&!fpLocked()&&!fp.paused&&canvas.requestPointerLock){const F=fp;F.again=true;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}setTimeout(()=>{F.again=false;},400);}});
+}
+
+/* ----- using things ----- */
+const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
+function roamNear(){
+  const F=fp,s=-Math.sin(F.yaw),c=-Math.cos(F.yaw);let best=null;
+  for(const[k,p]of map.props){const dx=k%map.W*CELL-F.x,dz=(k/map.W|0)*CELL-F.z,d=Math.hypot(dx,dz)||.01;if(d>ROAM.reach)continue;const on=(dx*s+dz*c)/d;if(on<.72)continue;
+    if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter)))continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
+  if(!best)return null;const p=best.p,n=named(p.name||'')||{door:'the door',crate:'the crate',med:'the first aid cabinet',wallterm:'the terminal',lift:'the lift',person:'them'}[p.type]||'it';
+  return Object.assign(best,{text:p.use?named(p.use):roamVerb(p)+' '+n.replace(/^(The|An?) /,m=>m.toLowerCase())});
+}
+function roamUse(){
+  const F=fp,u=F.use;if(!isRoam()||F.paused||F.down||F.over||F.hot||!u||map.props.get(u.k)!==u.p)return;F.use=null;const p=u.p;
+  // nobody has to stop for a plain door
+  if(p.type==='door'&&!(p.letter&&findEvent('bump',p.letter))&&(!p.locked||p.flag&&run.flags[p.flag])){openDoor(u.k);return;}
+  if(F.after&&(p.type==='person'||p.type==='wallterm')){toast('Not now','Somebody is after you',1200);return;}
+  roamDo(()=>interact(p,u.k));
+}
+// A weapon for the crew, in a story where it has only what it finds.
+function roamGun(w){
+  const l=run.guns||(run.guns=[]);if(l.includes(w))return;l.push(w);if(!isRoam()||!fp.h)return;const F=fp,first=F.arms.length===1;F.arms=fpArms(F.h,F.lend);for(const a of F.arms)if(F.ammo[a]==null)F.ammo[a]=GUNS[a].mag||0;
+  fpDraw(first||F.h.weapon==='fists'?F.arms.indexOf(w):Math.max(0,F.arms.indexOf(F.h.weapon)));
+}
+// Things that lie on the floor until somebody walks over them. run.drops remembers them: {at: floor, x, z, it: a weapon, "potion" or "grenade"}.
+function roamShow(d){
+  const g=new THREE.Group(),s=glow(d.it==='potion'?0x5fe08a:0xffb03a,1.5,.5);if(GUNS[d.it]){const m=fpShape(d.it,LOOKS[0].acc,1),o=new THREE.Group();o.add(m);o.rotation.z=Math.PI/2;o.scale.setScalar(1.5);g.add(o);}else add(g,d.it==='potion'?G.cyl:G.ball,lam(d.it==='potion'?0x5fe08a:0x6a7a4a),0,0,0,.12,d.it==='potion'?.3:.16,.12);
+  g.add(s);g.position.set(d.x,.55,d.z);floorG.add(g);fp.drops.push({g,d,x:d.x,z:d.z});
+}
+function roamGrab(o){
+  const d=o.d;fp.drops.splice(fp.drops.indexOf(o),1);floorG.remove(o.g);run.drops=(run.drops||[]).filter(x=>x!==d);sfx.pick();
+  if(d.it==='potion'){potions++;toast('A potion','',1000);}else if(d.it==='grenade'){grenades++;toast('A grenade','',1000);}else{roamGun(d.it);toast(WEAPONS[d.it].name,'You can use it from now on',1800);}
+}
+function roamDown(f){
+  const e=f.enc,F=FOES[f.kind],kind=(foeLook(f.kind,f.bare)||{}).weapon||'pistol',have=foundOnly(),armed=F.model==='soldier'&&!f.bare;
+  const it=armed&&have&&!have.includes(kind)&&!(run.drops||[]).some(d=>d.it===kind)&&GUNS[kind]?kind:R()<.2?'potion':R()<.12?'grenade':'';
+  if(it){const o={x:f.x,z:f.z};fpPush(o,.5);const d={at:map.id,x:Math.round(o.x*100)/100,z:Math.round(o.z*100)/100,it};(run.drops||(run.drops=[])).push(d);roamShow(d);}
+  fp.won2=(fp.won2||0)+Math.round(F.xp*ROAM.share);
+  if(e){const i=e.group.indexOf(f.kind);if(i>=0)e.group.splice(i,1);if(e.group.length)return;map.enc.delete(f.k);if(e.letter&&findEvent('win',e.letter))fp.events.push(()=>trigger('win',e.letter));fp.tile=-1;}
+  else if(fp.foes.some(o=>!o.enc&&!o.dead))return;
+  wins++;const gain=fp.won2;fp.won2=0;if(gain&&addXp(gain)){sfx.heal();toast('Level '+plevel,'{Everyone gets|You get} '+PTS.RULES.per+' skill points. They are under Crew and skills in the menu',3400);}
+}
+// The step "fight": this group comes in, and the story goes on when it is down. The tiles lettered s.at are where they come from.
+async function roamFight(group,s){
+  const F=fp;await Promise.race([Promise.all(group.map(k=>needChar(foeLook(k,!!s.fists),true)).filter(Boolean)),wait(15)]);if(fp!==F||F.over)return false;
+  roamSolids();const d=fpField([kk(...fpTile(F))]),W=map.W;let ks=(map.marks[s.at]||[]).slice();
+  if(!ks.length){ks=[...d.keys()].filter(k=>d[k]>2&&d[k]<7).sort((a,b)=>Math.abs(d[a]-4)-Math.abs(d[b]-4)+(R()-.5));if(!ks.length)ks=[...d.keys()].filter(k=>d[k]>0);}if(!ks.length)ks=[kk(...fpTile(F))];
+  const foes=group.map((kind,i)=>{const f=fpFoe(kind,!!s.fists),k=ks[i%ks.length];Object.assign(f,{alert:true,x:k%W*CELL+f.ox*.6,z:(k/W|0)*CELL+f.oz*.6,cool:.8+R(),seen:0});fpPush(f,f.r);f.yaw=Math.atan2(F.x-f.x,F.z-f.z);f.g.position.set(f.x,0,f.z);floorG.add(f.g);F.foes.push(f);return f;});
+  sfx.fight();toast(s.title||'Here they come','',1500);F.tile=-1;
+  return new Promise(res=>{F.hot={foes,res};});
+}
+
+/* ----- stopping ----- */
+async function roamLost(F){
+  F.paused=true;const h=F.hot;F.hot=null;if(h)h.res(false);
+  if(await say('Nobody is left standing',['It goes dark. But this is a story, and stories can go back a page.'],['Go back to the last quiet moment','Leave the game'])===1)return showTitle();
+  await fade(true);const g=F.check&&JSON.parse(F.check);fpClose();if(!g)return showTitle();g.story=STORY;busy=false;applySave(g);for(const m of party)m.hp=Math.max(m.hp,Math.round(m.max*.6));$('fade').classList.add('on');await roamReady();await fade(false);
+}
+async function roamPause(){
+  const F=fp;F.paused=true;fpLetGo();F.keys.clear();fpUnlock();
+  for(;;){
+    const os=[['back','Back to the game'],...party.filter(h=>h.hp>0).length>1?[['lead','Somebody else leads']]:[],['crew','Crew and skills'],['help','How to play'],['menu','Save or quit']],n=os[await say('Paused',[named(map.name)+'. '+F.goal],os.map(o=>o[1]))][0];if(fp!==F)return;
+    if(n==='help'){await say('How to play',fpHelp().concat(fpTouch?'A button appears under the crosshair when there is something to open, take or talk to.':'E opens doors and crates, and talks to people. Q and the mouse wheel change weapon.').concat('An enemy who has not noticed you takes double damage. They hear shots, but not through a closed door.'),['Back']);if(fp!==F)return;continue;}
+    if(n==='lead'){const l=party.map(h=>({label:h.name,off:h.hp<=0||h===F.h,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(h===F.h?', leading now':'')})),i=await say('Who leads?',['The others stay close behind.'],l.concat('Back'));if(fp!==F)return;if(i<party.length){roamOwn();roamTake(i);}else continue;}
+    if(n==='crew'){const i=party.length>1?await say('Crew and skills',['Whose?'],party.map(h=>({label:h.name,note:h.pts>0?h.pts+' skill points to spend':''})).concat('Back')):0;if(fp!==F)return;if(i>=party.length)continue;
+      roamOwn();openSheet(i);while(fp===F&&roamMenu())await wait(.15);if(fp!==F)return;roamTake(party.indexOf(F.h));}
+    if(n==='menu')openMenu();
+    break;}
+  F.paused=false;
+}
 
 // The people at the place "beachvolley" and the ball they keep in the air
 const BEACHBALL=PT_BEACHBALL({THREE,R,add,G,lam,bas,pm,canvasTex,playStory:(b,id,from,then)=>b.move?b.move(id,{once:true,then,at:from}):0,loopStory:(b,id)=>b.move?b.move(id,{}):0,
@@ -4590,7 +4802,9 @@ const DB={p:null,ok:true,mem:{stories:[],teams:[],saves:[],packs:[]},
   async keep(n,v){if(!this.ok)return false;try{const db=await this.open();return await new Promise(res=>{const t=db.transaction(n,'readwrite');t.oncomplete=()=>res(true);t.onerror=t.onabort=()=>res(false);t.objectStore(n).put(v);});}catch(e){return false;}},
   async put(n,v){await this.tx(n,'readwrite',o=>o.put(v));if(!this.ok){const a=this.mem[n],i=a.findIndex(x=>x.id===v.id);if(i>=0)a[i]=v;else a.push(v);}return this.ok;},
   async del(n,id){await this.tx(n,'readwrite',o=>o.delete(id));if(!this.ok)this.mem[n]=this.mem[n].filter(x=>x.id!==id);}};
-const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,cap:h.cap,shirt:h.shirt,pants:h.pants,st:h.st,weapon:h.weapon,weapons:h.weapons,wi:h.wi,gear:h.gear,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
+// Someone who explores in first person may have their fists up. Their own weapon is the one to keep.
+const inHand=h=>isRoam()&&fp.h===h?fp.own[0]:h.weapon;
+const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,cap:h.cap,shirt:h.shirt,pants:h.pants,st:h.st,weapon:inHand(h),weapons:h.weapons,wi:h.wi,gear:h.gear,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
 function hydrate(m,fresh){
   const race=RACES[m.race]?m.race:'terran',st={};for(const k of STATS)st[k]=clamp((m.st&&m.st[k])|0||10,3,20);
   const h={name:String(m.name||'Crew').slice(0,12),race,gender:m.gender==='m'?'m':'f',look:CREW_LOOKS.some(l=>l[0]===(m.look|0))?m.look|0:clamp(m.look|0,0,3),st,weapons:[(m.weapons||[])[0],(m.weapons||[])[1]||null],wi:m.wi?1:0,gear:ARMORS[m.gear]?m.gear:'suit',hero:true,cd:0};
@@ -4792,7 +5006,7 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
@@ -4857,7 +5071,7 @@ addEventListener('message',e=>{if(e.source===$('edframe').contentWindow&&e.data&
 $('tryBtn').onclick=()=>{if(!busy&&(state==='explore'||state==='space'))showTitle();};
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
 function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
-$('menuBtn').onclick=()=>{if(state==='fps')fpPause();else openMenu();};$('mBack').onclick=()=>{$('menu').hidden=true;};
+$('menuBtn').onclick=()=>{if(fpLive())fpPause();else openMenu();};$('mBack').onclick=()=>{$('menu').hidden=true;};
 $('mSave').onclick=()=>{const f=$('saveAs');f.hidden=!f.hidden;$('menuMsg').textContent=f.hidden?'':'Give the save a name, or leave it empty.';if(!f.hidden)$('saveAsName').focus();};
 $('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save.';};
 $('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew.';};
@@ -4882,7 +5096,7 @@ $('potBtn').onclick=async()=>{if(!cur||acting||!cur.hero||cur.auto||potions<1||c
 $('endBtn').onclick=()=>{if(cur&&!acting&&cur.hero&&!cur.auto)finish();};
 addEventListener('keydown',e=>{
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
-  if(state==='fps')return fpKey(e);if(state==='minigame')return GUEST&&GUEST.key(e);
+  if(fpLive())return fpKey(e);if(state==='minigame')return GUEST&&GUEST.key(e);
   if(state==='explore'){const c=e.code;if(c==='KeyW'||c==='ArrowUp')step(1,0);else if(c==='KeyS'||c==='ArrowDown')step(-1,0);else if(c==='KeyA'||c==='ArrowLeft')turnBtn(-1);else if(c==='KeyD'||c==='ArrowRight')turnBtn(1);else if(c==='KeyQ')step(0,-1);else if(c==='KeyE')step(0,1);else return;e.preventDefault();}
   else if(state==='viewer'){const c=e.code;if(c==='ArrowLeft')viewStep(-1);else if(c==='ArrowRight')viewStep(1);else if(c==='Escape')$('vwClose').click();else return;e.preventDefault();}
   else if(state==='space'){const c=e.code;if(c==='KeyW'||c==='ArrowUp')spaceMove(0,-1);else if(c==='KeyS'||c==='ArrowDown')spaceMove(0,1);else if(c==='KeyA'||c==='ArrowLeft')spaceMove(-1,0);else if(c==='KeyD'||c==='ArrowRight')spaceMove(1,0);else return;e.preventDefault();}
@@ -4945,7 +5159,7 @@ function resize(){
   wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();fpCam.aspect=w/h;fpCam.updateProjectionMatrix();
 }
 // The small map is only drawn after a step, so it is drawn again when its canvas comes back empty.
-$('map').addEventListener('contextrestored',()=>{if(state==='space')drawSpace();else if(state==='fps')fpMap();else if(map)reveal();});
+$('map').addEventListener('contextrestored',()=>{if(state==='space')drawSpace();else if(fpLive())fpMap();else if(map)reveal();});
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
 // This page as the inside of that box: the same floor without its menus, for the one mini-game.
 const KIT=window.PT_KIT||null;
@@ -4969,12 +5183,13 @@ const GUEST=KIT&&PT_MINIGAMES.guest({
 let last=performance.now(),time=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
-  frameNo++;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused||state==='minigame'&&(!GUEST||GUEST.paused)?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
+  frameNo++;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused&&!fp.roam||state==='minigame'&&(!GUEST||GUEST.paused)?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
+  roamTick();
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
   else if(state==='create')CREATE.frame(dt);
   else if(state==='viewer')viewFrame(dt);
-  else if(state==='fps')fpFrame(dt);
+  else if(state==='fps'||isRoam()&&fp.loaded)fpFrame(dt);
   else if(state==='minigame'){if(GUEST)GUEST.frame(dt);} // the frame draws it
   else if(state==='combat'){
     pinchStep();glideZoom(dt);camYaw+=(yawTo-camYaw)*(1-Math.exp(-dt*12));if(Math.abs(yawTo-camYaw)<.0005)camYaw=yawTo;pitch+=(pitchTo-pitch)*(1-Math.exp(-dt*12));if(Math.abs(pitchTo-pitch)<.0005)pitch=pitchTo;placeCam();if(cur!==poseCur){const o=poseCur;poseCur=cur;idle(o);idle(cur);}

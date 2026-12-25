@@ -319,6 +319,15 @@
    "version": "5bdba65b46ee3cd92af47a6c64e6c9637dcd6a5b",
    "bytes": 37491,
    "models": []
+  },
+  {
+   "id": "nine-decks",
+   "title": "Nine Decks",
+   "blurb": "A liner is taken on her first night out, and the crew is at the bottom of her, in the laundry, with no weapons. Played in first person from start to finish. This is a first test level.",
+   "folder": "nine-decks",
+   "version": "90a1a65c0390318a808fa64ce7e1c65a39fbd281",
+   "bytes": 14176,
+   "models": []
   }
  ]
 }
