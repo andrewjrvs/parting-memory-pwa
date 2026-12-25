@@ -737,6 +737,11 @@ Change on 2026-12-25: one first-person layout for touch, upright and on its side
   defending a place and in duels, the health bar and the wave stay visible, because they change all the time.
 - #fsBtn fills the screen and leaves it again. It shows in first person on touch screens whose browser has full screen (body.canfull), so not on an iPhone.
 
-Fix on 2026-12-25: the wrist bent about 75 degrees behind every gun in first person.
-- fpSleeves() in index.html now brings the arm in from FPBACK, almost straight, and turns the hand round the grip into line with it. The gun itself points
-  where it did. Blades have their own hold (fpBlade()). Fists, the left hand under a long gun and the views from behind are as they were.
+Change on 2026-12-25: how guns and blades are held and swung in first person, and an arc saber sends bolts back.
+- The wrist was bent about 75 degrees behind every gun. fpSleeves() in index.html now brings the arm in from FPBACK, almost straight. Pistols are turned up
+  and inward with the hand on them (FPTURN), toward the crosshair, and a third of what is left goes to the hand on the grip. More than that takes the
+  fingers off it.
+- A saber or longsword cuts across the view, by turns from the right and from the left, instead of tipping over and back. FPCUT holds the poses and
+  fpCutAt() goes through them, for the views from behind too. fpStreak() draws the streak behind the blade. Knives keep fpBlade().
+- In first person floors, defenses and duels, a bolt that comes near from ahead during the first three quarters of a swing of the arc saber flies back to who
+  fired it (fpParry(), FPPARRY): one and a half times the damage it would have done. A longsword does not do this.
