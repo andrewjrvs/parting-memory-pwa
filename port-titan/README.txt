@@ -520,3 +520,10 @@ Change on 2026-12-25: a gala chair, a banquet table and a grand piano.
 - People sit where they always did, so a new chair needs its seat .66 above the ground and the front of its back about .2 behind the middle, and a new table a
   cloth 1.03 high and 2.04 across. PROP_AT holds the offset of a model that does not stand in the middle, so that the piano's keys reach the player.
 - The chair came out of Tripo turned, so its yaw is -143.5. glbprop.py can now make a table taller without stretching what stands on it (from:to).
+
+Change on 2026-12-25: models that are no longer needed leave the memory.
+- When neither this place nor the one before it used the model of a person, an enemy, a ship or an upload, buildWorld() lets it go: freeModels(), by the same rule as
+  freeProps() for furniture. The crew, their ship, allies, the enemies waiting on this floor and anything still in a scene stay.
+- A model comes back from the browser's own store in about a tenth of a second, without a download. One that the browser could not store (modelStore.has) is never let go.
+- placeNo counts the places. A model loaded or drawn some new way must go through needChar(), buildModel() or wantShip(), which note when it was last used.
+- dropFloor() also stops the animations of the people on the old floor, which used to run on unseen, and clears their figures out of the visited map.

@@ -732,7 +732,7 @@ function loadWeapons(){
         if(dir==='props'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.3;m.needsUpdate=true;}});into[name]=g.scene;}catch(e){}};
     getProp=k=>propJobs[k]||(propJobs[k]=one('props',k+'.gltf.json',PROP_MODEL,k).then(()=>{if(!PROP_MODEL[k])delete propJobs[k];}));
     await Promise.all([...Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)),...PROP_TYPES.map(getProp)]);
-    getShip=async k=>{if(SHIP_MODEL[k])return;await one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k);for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
+    getShip=async k=>{shipUsed[k]=placeNo;if(SHIP_MODEL[k])return;await one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k);for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
     for(const k in SHIP_FILES)await getShip(k);
     })());
 }
@@ -813,7 +813,7 @@ function buildSkin(h){
   ra.rotation.x=-.9;if(!h.unarmed&&!h.bare){weaponMesh(ra,h.weapon||'pistol',bas(0x4fe0ff));if(isPair(h.weapon)){la.rotation.x=-.9;weaponMesh(la,h.weapon,bas(0x4fe0ff));}}
   return{g,mats:[base,over],arms:[ra]};
 }
-let gltfReady=null;const mixers=[];let frameNo=0;
+let gltfReady=null;const mixers=[];let frameNo=0,placeNo=0;
 function needGLTF(){
   const one=(ok,url)=>new Promise((res,rej)=>{if(ok())return res();const el=document.createElement('script');el.src=url;el.onload=()=>res();el.onerror=()=>rej(new Error('The 3D model loader could not be fetched. Check your connection and try again.'));document.head.append(el);});
   return gltfReady||(gltfReady=one(()=>!!THREE.GLTFLoader,'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js').then(()=>one(()=>!!THREE.SkeletonUtils,'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js')).catch(e=>{gltfReady=null;throw e;}));
@@ -876,13 +876,14 @@ async function tidyGLB(j,bin){
 }
 // Bundled models are fetched the first time a character is used, then kept in the browser:
 // the origin private file system where it is allowed, otherwise the Cache API.
-const modelStore={dir:null,kind:'none',
+// has: the files known to be there, so that a model is only let go when it can come back without a download.
+const modelStore={dir:null,kind:'none',has:new Set(),
   async open(){if(this.dir!==null)return this.dir;try{const root=await navigator.storage.getDirectory();this.dir=await root.getDirectoryHandle('models',{create:true});this.kind='opfs';}catch(e){this.dir=false;}return this.dir;},
-  async get(key){const d=await this.open();if(d)try{const f=await(await d.getFileHandle(key)).getFile();if(f.size)return await f.text();}catch(e){}
-    try{const r=await(await caches.open('port-titan-models')).match('/model-cache/'+key);if(r)return await r.text();}catch(e){}return null;},
-  async put(key,text){const d=await this.open();if(d)try{const w=await(await d.getFileHandle(key,{create:true})).createWritable();await w.write(text);await w.close();this.kind='opfs';return true;}catch(e){try{await d.removeEntry(key);}catch(e2){}}
-    try{await(await caches.open('port-titan-models')).put('/model-cache/'+key,new Response(text,{headers:{'content-type':'application/json'}}));this.kind='cache';return true;}catch(e){}this.kind='none';return false;},
-  async drop(key){const d=await this.open();if(d)try{await d.removeEntry(key);}catch(e){}try{await(await caches.open('port-titan-models')).delete('/model-cache/'+key);}catch(e){}}};
+  async get(key){const d=await this.open();if(d)try{const f=await(await d.getFileHandle(key)).getFile();if(f.size){const t=await f.text();this.has.add(key);return t;}}catch(e){}
+    try{const r=await(await caches.open('port-titan-models')).match('/model-cache/'+key);if(r){const t=await r.text();this.has.add(key);return t;}}catch(e){}return null;},
+  async put(key,text){const d=await this.open();if(d)try{const w=await(await d.getFileHandle(key,{create:true})).createWritable();await w.write(text);await w.close();this.kind='opfs';this.has.add(key);return true;}catch(e){try{await d.removeEntry(key);}catch(e2){}}
+    try{await(await caches.open('port-titan-models')).put('/model-cache/'+key,new Response(text,{headers:{'content-type':'application/json'}}));this.kind='cache';this.has.add(key);return true;}catch(e){}this.kind='none';return false;},
+  async drop(key){this.has.delete(key);const d=await this.open();if(d)try{await d.removeEntry(key);}catch(e){}try{await(await caches.open('port-titan-models')).delete('/model-cache/'+key);}catch(e){}}};
 // The bundled characters share one set of animations, packs/anims/shared.json, made by tools/animshare.py.
 // A model carries only what fits those motions to its own skeleton: for each clip and bone, a turn on either side
 // of the shared rotation, or a rotation of its own; plus its bone offsets and hip movement.
@@ -988,7 +989,7 @@ function faceFront(gltf){
 }
 const charLoads={};
 function needChar(h,retry){
-  ensurePack(h);const P=rigged(h)&&PACKS[h.pack],c=P&&P.chars[h.char];if(!c||!c.lazy||c.gltf)return null;if(c.failed&&!retry)return null;const key=P.id+'/'+c.id;
+  ensurePack(h);const P=rigged(h)&&PACKS[h.pack],c=P&&P.chars[h.char];if(c)c.used=placeNo;if(!c||!c.lazy||c.gltf)return null;if(c.failed&&!retry)return null;const key=P.id+'/'+c.id;
   if(c.own)return(charLoads[key]||(charLoads[key]=(c.tale?loadTale(c):OWN.load(c)).finally(()=>{delete charLoads[key];}))).then(ok=>ok||needChar(h,retry)||true);
   return charLoads[key]||(charLoads[key]=(async()=>{try{c.failed='';await needGLTF();let text=await modelStore.get(c.key),g=null;c.from=text?'stored':'download';
     if(text)try{g=await parseModel(text,c.file);}catch(e){g=null;}
@@ -1448,7 +1449,7 @@ function strideOf(c,clip){
 // When the hand lets go of a grenade: the share of the throwing clip that has played by then.
 const THROW={at:.475};
 function buildModel(h){
-  const c=PACKS[h.pack].chars[h.char],g=new THREE.Group(),src=c.gltf.scene,m=c.skinned&&THREE.SkeletonUtils?THREE.SkeletonUtils.clone(src):src.clone(true),mats=[],seen=new Map();
+  const c=PACKS[h.pack].chars[h.char];c.used=placeNo;const g=new THREE.Group(),src=c.gltf.scene,m=c.skinned&&THREE.SkeletonUtils?THREE.SkeletonUtils.clone(src):src.clone(true),mats=[],seen=new Map();
   m.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.name.slice(0,4)==='opt_')o.visible=c.show.includes(o.name.slice(4))||c.show.includes(o.name);
     if(o.isMesh&&o.material&&o.material.clone){let k=seen.get(o.material);if(!k){k=o.material.clone();const t=c.tint[o.material.name];if(t&&k.color)try{k.color.set(t);}catch(e){}if((k.metalnessMap||c.own)&&k.metalness>.3)k.metalness=.3;seen.set(o.material,k);mats.push(k);}o.material=k;if(h.race==='holo'&&o.isSkinnedMesh)seeThrough(o);}});
   const fitG=new THREE.Group();if(c.fit){fitG.scale.setScalar(c.fit.s);fitG.position.set(c.fit.x,c.fit.y,c.fit.z);}fitG.add(m);g.add(fitG);
@@ -1676,10 +1677,10 @@ let myShip='wren';const craft=()=>PT_DATA.CRAFT[myShip]||PT_DATA.CRAFT.wren;
 const crewSize=()=>party.length+((run&&run.away)||[]).length,COUNTS=['','one','two','three','four','five','six'];
 const forCrew=t=>t.includes('{')?t.replace(/\{count\}/g,COUNTS[crewSize()]||'several').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,several,alone)=>crewSize()===1?alone:several):t;
 const named=t=>{if(typeof t!=='string')return t;t=forCrew(t);return myShip==='wren'?t:t.replace(/\bWren\b/g,craft().name);};
-const SHIP_FILES={wren:'wren.gltf.json',corvette:'corvette.gltf.json'},SHIP_MODEL={},shipHolders=[];
+const SHIP_FILES={wren:'wren.gltf.json',corvette:'corvette.gltf.json'},SHIP_MODEL={},shipUsed={},shipHolders=[];
 function buildShip(hc,tc,kind){const g=new THREE.Group();g.userData.ship={hc,tc,kind:kind||myShip,own:!kind};shipHolders.push(g);fillShip(g);return g;}
 function fillShip(g){
-  const o=g.userData.ship,hc=o.hc,tc=o.tc;g.clear();
+  const o=g.userData.ship,hc=o.hc,tc=o.tc;g.clear();shipUsed[o.kind]=placeNo;
   if(SHIP_MODEL[o.kind]){g.add(SHIP_MODEL[o.kind].clone(true));return g;}
   const hull=lam(hc||0xb8c4d8),trim=lam(tc||0x3a6fd0);
   add(g,G.box,hull,0,1.5,0,6.6,1.5,2.5);const n=add(g,G.cone,hull,4.3,1.5,0,1.05,2,1.25);n.rotation.z=-Math.PI/2;
@@ -2100,7 +2101,7 @@ function placeMesh(c,p){
   if(redo.length)c.userData.recast=()=>redo.forEach(f=>f());
 }
 // Furniture models leave the memory once neither this floor nor the one before has them. They come back from the browser's own store, without a download.
-let propsHere=new Set(),propsBefore=new Set(),floorOf=null;
+let propsHere=new Set(),propsBefore=new Set(),floorOf=null,builtMap=null;
 function freeProps(){
   for(const k in PROP_MODEL){if(PROP_TYPES.includes(k)||propsHere.has(k)||propsBefore.has(k))continue;
     PROP_MODEL[k].traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();const m=o.material;for(const t in m)if(m[t]&&m[t].isTexture)m[t].dispose();m.dispose();});delete PROP_MODEL[k];delete propJobs[k];}
@@ -2133,7 +2134,7 @@ function propMesh(p){
   return c;
 }
 let floorShips=[];
-const wantShip=k=>loadWeapons().then(()=>getShip&&getShip(k)).catch(()=>{});
+const wantShip=k=>{shipUsed[k]=placeNo;return loadWeapons().then(()=>getShip&&getShip(k)).catch(()=>{});};
 /* Other ships around a port: two moored just outside the walls by the crew's own ship, and a few on their way in or out overhead.
    "traffic": false on a floor turns them off. They are drawn without fog, so that they show against the sky. */
 function shipTraffic(){
@@ -2153,9 +2154,27 @@ function openEdges(W,H,open){
   const put=(x,y,z,w,h,p,turn)=>{d.position.set(x,y,z);d.scale.set(turn?p:w,h,turn?w:p);d.updateMatrix();rail.setMatrixAt(n++,d.matrix);};
   for(const[x,z,turn]of edges){for(const[y,h,p]of bars)put(x,y,z,CELL,h,p,turn);for(const o of[-1.95,-.65,.65,1.95])put(x+(turn?0:o),.55,z+(turn?o:0),.08,1.1,.08,turn);}floorG.add(rail);
 }
+// Takes the old floor down. Its people stop moving, and the map it was built from lets go of its figures: a visited floor stays in run.floors.
+function dropFloor(){
+  const old=floorG,top=o=>{while(o.parent)o=o.parent;return o;};world.remove(old);
+  for(let i=mixers.length-1;i>=0;i--)if(top(mixers[i].g)===old)mixers.splice(i,1);
+  old.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.skeleton)o.skeleton.dispose();if(o.geometry&&/^(Circle|Plane)/.test(o.geometry.type))o.geometry.dispose();});markers.forEach(m=>m.clear());old.clear();
+  if(builtMap&&builtMap!==map){for(const p of builtMap.props.values())p.mesh=null;for(const e of builtMap.enc.values())e.mesh=null;}
+}
+/* The models of people, enemies and ships leave the memory by the same rule as furniture: when neither this place nor the one before it used them.
+   placeNo counts the places, and used (shipUsed for ships) is the count when a model was last asked for or drawn. The crew, their ship and allies, whoever waits
+   on this floor and anything still in a scene stay. A model that this browser could not store stays too, because it would have to download again. */
+function freeModels(){
+  const keep=new Set(),pin=h=>{if(!h)return;h=Object.assign({},h);ensurePack(h);keep.add(packPick(h));},live=new Set(),parts=(root,fn)=>root.traverse(o=>{if(o.geometry)fn(o.geometry);for(const m of[].concat(o.material||[]))if(m.map&&m.map!==glowTex)fn(m.map);});
+  for(const h of party.concat(((run&&run.away)||[]).map(a=>a.who)))pin(h);if(run)alliesFor().forEach(pin);for(const e of map.enc.values())for(const kind of e.group)pin(foeLook(kind,!!e.fists));
+  for(const s of[world,arena,space,duel,fpScene,stage,VW.scene])if(s)parts(s,x=>live.add(x));
+  const idle=(root,used)=>{if(used>=placeNo-1)return false;let on=false;parts(root,x=>{on=on||live.has(x);});return!on;};
+  for(const id in PACKS)for(const k in PACKS[id].chars){const c=PACKS[id].chars[k];if(c.lazy&&c.gltf&&!keep.has(c)&&(c.own||modelStore.has.has(c.key))&&idle(c.gltf.scene,c.used|0))viewFree(c);}
+  for(const k in SHIP_MODEL)if(k!==myShip&&!SHIP_FILES[k]&&modelStore.has.has('ships-'+WEAPON_REV+'-'+k+'.gltf.json')&&idle(SHIP_MODEL[k],shipUsed[k]|0)){freeParts(SHIP_MODEL[k]);delete SHIP_MODEL[k];}
+}
 function buildWorld(){
-  if(floorG){world.remove(floorG);floorG.traverse(o=>{if(o.isInstancedMesh)o.dispose();});markers.forEach(m=>m.clear());}
-  if(floorOf!==map){floorOf=map;propsBefore=propsHere;propsHere=new Set();}
+  if(floorG)dropFloor();
+  {const here=map.data||map;if(floorOf!==here){floorOf=here;placeNo++;propsBefore=propsHere;propsHere=new Set();}}builtMap=map;
   for(const g of floorShips){const i=shipHolders.indexOf(g);if(i>=0)shipHolders.splice(i,1);}floorShips=[];
   setView(viewNow());
   floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];shipTraffic();
@@ -2190,7 +2209,7 @@ function buildWorld(){
         const s=glow(0x4fe0ff,3,.45);s.position.set(0,1.8,.5);f.add(s);g.add(f);}
       p.mesh=g;g.position.set(x*CELL,0,z*CELL);floorG.add(g);continue;}
     p.mesh=propMesh(p);p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
-  freeProps();
+  freeProps();freeModels();
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
 function doorFrames(){
@@ -4125,8 +4144,9 @@ function viewClear(){
   for(const m of b.mats||[])m.dispose();b.g.traverse(o=>{if(o.skeleton&&o.skeleton.dispose)o.skeleton.dispose();});
 }
 // Lets go of a loaded file. The browser keeps its copy, so it does not download again.
+const freeParts=root=>root.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[])){for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();}});
 function viewFree(c){
-  if(!c.gltf)return;c.gltf.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of[].concat(o.material||[])){for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose();m.dispose();}});c.gltf=null;
+  if(!c.gltf)return;freeParts(c.gltf.scene);c.gltf=null;c.clips={};c.held=new Set();c.rest=null;
 }
 // The weapon a move needs in the hand, when the one that is there does not fit it.
 const viewNeeds=(k,w)=>PAIRS[k]?(w===(PAIRS[k]==='gun'?'pistols':'knives')?null:PAIRS[k]==='gun'?'pistols':'knives'):k==='attack_slash'?(w==='sword'?null:'sword'):LONG.clips[k]?(!isPair(w)&&WEAPONS[w]&&WEAPONS[w].moves&&!isBlade(w)&&(k==='ready_rifle'||WEAPONS[w].moves[1]===k)?null:k==='attack_burst'?'machinegun':k==='attack_pump'?'shotgun':'rifle'):/swing/.test(k)?(isBlade(w)&&!isPair(w)?null:'saber'):/gun|shoot/.test(k)&&(!w||isBlade(w)||isPair(w)||WEAPONS[w].moves)?'pistol':null;
