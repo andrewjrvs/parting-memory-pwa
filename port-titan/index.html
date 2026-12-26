@@ -226,6 +226,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 }
 @media (orientation:portrait) and (max-height:700px){body.touch.fps{--lift:0px}}
 </style>
+<div id="arc" hidden></div>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
   <div id="top">
@@ -633,6 +634,7 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
 <script src="moves.js"></script>
 <script src="stories.js"></script>
 <script src="blockade.js"></script>
+<script src="arcade.js"></script>
 <script src="minigames.js"></script>
 <script src="beachball.js"></script>
 <script src="waypoints.js"></script>
@@ -2059,6 +2061,7 @@ function makeFloor(fl){
    "look": "scenery" with a place is the furniture alone. Everything stands inside one tile, 4 units wide, and +z is the front.
    A spot is [x, z, the way they face in degrees, what they do]. The first is for the person the crew talks to. */
 const SPOTS={mat:[[0,0,0,'stand']],talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'],[0,-.95,0,'stand'],[.1,1.05,180,'stand']],stall:[[0,-.75,0,'work'],[-1.15,1.45,165,'stand'],[1.2,1.5,195,'stand'],[-1.55,-.7,20,'stand']],shop:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],
+  fastfood:[[-.2,-.35,0,'work'],[.75,1.75,180,'stand'],[-.75,1.85,165,'stand'],[1.4,-.75,-30,'work']],foodtable:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[0,1.05,180,'sit']],
   cafe:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[1.5,-1.35,-50,'stand']],window:[[0,-.7,0,'work']],spar:[[0,.85,180,'spar'],[0,-.85,0,'spar']],desk:[[0,-.85,0,'work'],[1.2,1.3,200,'stand'],[-1.5,-.6,40,'stand']],bench:[[-.65,-.25,0,'sit'],[.55,-.25,0,'sit'],[1.6,.5,-60,'stand']],
   cones:[[-.35,-.1,20,'work'],[.95,-.55,-60,'stand'],[-1.2,-1.1,60,'carry']],queue:[[-1.3,0,90,'stand'],[-.2,.08,90,'stand'],[.85,-.05,90,'stand'],[1.5,-1.4,-120,'stand']],crates:[[.45,.75,15,'carry'],[-1.1,.9,60,'stand']],press:[[0,-.75,0,'work'],[1.25,-.55,-30,'stand']],plant:[[.9,.8,0,'stand']],flags:[[.6,.4,0,'stand']],exhibit:[[1.35,.9,-140,'stand'],[-1.3,.95,140,'stand']],
   racks:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],stands:[[-1.15,-.05,0,'sit',.05],[.2,-.85,0,'sit',.6],[1.2,-.05,0,'sit',.05],[-.75,-1.5,0,'sit',1.15]],rail:[[-.8,-.75,180,'stand'],[.7,-.8,165,'stand'],[1.6,-.2,-120,'stand']],
@@ -2093,6 +2096,13 @@ function arcadeSpots(place,art){
   if(place==='arcadetable')return[[0,1.32,180,'sit'],[0,-1.32,0,'sit'],[1.25,.3,-100,'stand'],[-1.25,-.3,80,'stand']];
   const X=arcadeX(place,arcadeArts(place,art).length),z=place==='arcaderacer'?.05:-.12,at=place==='arcadeduo'?X.flatMap(x=>[x-.36,x+.36]):X;return[...at.map(x=>[x,z,180,'work']),[at[0]+.55,1.15,190,'stand'],[at[0]-.6,1.3,165,'stand'],[at[0]+1.3,1.35,200,'stand']];
 }
+// the lit boards over a fast food counter
+let menuTex=null;
+const menuBoards=()=>menuTex||(menuTex=canvasTex(1024,224,(g,W,H)=>{
+  g.fillStyle='#14161e';g.fillRect(0,0,W,H);const disc=(x,y,r,c,a=0,b=Math.PI*2)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,a,b);g.fill();},box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const food=[(x,y)=>{disc(x,y,40,'#d98a35',Math.PI);box(x-42,y+2,84,9,'#5fae4a');box(x-40,y+11,80,14,'#6a3a22');box(x-42,y+25,84,7,'#ffc83a');box(x-38,y+32,76,14,'#d98a35');},(x,y)=>{for(let i=0;i<7;i++)box(x-32+i*9,y-36+(i*5%4)*5,7,50,'#ffcf4a');g.fillStyle='#e0382c';g.beginPath();g.moveTo(x-38,y-6);g.lineTo(x+38,y-6);g.lineTo(x+28,y+46);g.lineTo(x-28,y+46);g.fill();},
+    (x,y)=>{for(let i=0;i<4;i++)disc(x-24+i*16,y-4,13,'#ffe0a0');disc(x,y,42,'#f4f0e6',0,Math.PI);box(x-20,y+38,40,8,'#d8d0c0');},(x,y)=>{box(x+4,y-52,5,26,'#ffffff');box(x-30,y-28,60,8,'#f4f0e6');g.fillStyle='#e0382c';g.beginPath();g.moveTo(x-26,y-20);g.lineTo(x+26,y-20);g.lineTo(x+19,y+46);g.lineTo(x-19,y+46);g.fill();}];
+  ['BURGER','FRIES','NOODLES','DRINK'].forEach((t,i)=>{const x=i*256;box(x+8,8,240,H-16,i%2?'#fff4dc':'#ffd34a');food[i](x+70,104);g.fillStyle='#8a1c14';g.textAlign='left';g.textBaseline='middle';g.font='700 30px "Chakra Petch",sans-serif';g.fillText(t,x+22,H-34);g.font='700 74px "Chakra Petch",sans-serif';g.fillText(['8','3','7','2'][i],x+168,96);});}));
 function placeSet(g,place,name,art){
   const b=(c,x,y,z,w,h,d,k)=>add(g,G.box,pm(c,k),x,y,z,w,h,d),y=(c,x,yy,z,r,h,k)=>add(g,G.cyl,pm(c,k),x,yy,z,r,h,r);
   const sign=(x,yy,z,w,bg,fg)=>{if(!name)return;const s=signMesh(name,w,bg,fg);s.position.set(x,yy,z);g.add(s);};
@@ -2112,6 +2122,21 @@ function placeSet(g,place,name,art){
     b(0x394760,.35,.5,.35,2.5,1,.7);b(0xc8d0e0,.35,1.04,.35,2.65,.08,.85);sign(0,3.2,-1.38,3.2,'#0c1830','#7fe4ff');b(0xffc04a,-.5,1.2,.4,.3,.24,.3);b(0x5fc08a,.0,1.17,.42,.22,.18,.22);for(let i=0;i<3;i++){y(0x8a94a8,1.2+i*.14,1.35,.3+i*.05,.012,.55);b([0xc8452e,0x4fa0ff,0xffc04a][i],1.31+i*.14,1.55,.3+i*.05,.22,.14,.01);}
     const s=glow(0x7fd4ff,3.4,.4);s.position.set(0,2.5,-.9);g.add(s);}
   else if(place==='cafe'){modelOr(g,'cafetable',simple(()=>{y(0x8a94a8,0,.48,0,.07,.95);y(0x20283a,0,.04,0,.42,.07);y(0xd8dde8,0,.98,0,.78,.07);for(const[x,z]of[[-.38,.12],[.36,-.1],[.02,-.4]]){y(0xf4f4f4,x,1.08,z,.075,.14);}}));chair(-1.05,0,90);chair(1.05,0,-90);chair(0,-1.05,0);}
+  else if(place==='fastfood'){ // side by side these make one long counter too
+    b(0x39414f,0,1.75,-1.88,4,3.5,.18);b(0xaeb6c2,0,.5,-1.5,4,1,.6);b(0xc4ccd6,0,1.03,-1.5,4,.06,.64);b(0x20242e,-1.2,1.5,-1.55,1.1,.88,.45);for(let i=0;i<4;i++){b([0xe0382c,0xffb03a,0x5fc08a,0x4fa0ff][i],-1.59+i*.26,1.7,-1.31,.2,.26,.03,'bas');y(0x8a94a8,-1.59+i*.26,1.42,-1.28,.02,.12);}
+    b(0x8a94a8,.9,1.45,-1.55,1.7,.78,.5);b(0x20242e,.9,1.42,-1.28,1.5,.46,.04);b(0xffa040,.9,1.62,-1.27,1.4,.05,.03,'bas');for(let i=0;i<4;i++)b(i%2?0xf0ece0:0xe0382c,.36+i*.36,1.31,-1.24,.24,.18,.12);
+    b(0xc8352e,0,.5,.7,4,1,.7);b(0xf4f0e6,0,.72,1.06,4,.12,.02);b(0xc4ccd6,0,1.04,.7,4,.08,.9);for(const z of[1.24,1.36,1.48])b(0xaeb6c2,0,.86,z,4,.03,.04);for(const x of[-1.8,0,1.8])b(0x8a94a8,x,.82,1.28,.05,.05,.46);
+    for(let i=0;i<6;i++)b(i%2?0xa8442e:0xb85238,-1.35,1.1+i*.035,.72,.8,.025,.56);b(0x20242e,.55,1.33,.66,.52,.42,.08);b(0x7fe4ff,.55,1.34,.615,.44,.32,.02,'bas');b(0x20242e,.55,1.1,.72,.3,.06,.3);b(0xffe9b0,.55,1.34,.705,.42,.3,.02,'bas');for(let i=0;i<3;i++)y(0xf4f0e6,1.35+i*.2,1.22,.62,.08,.28);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(3.94,.86),bas(0xffffff,{map:menuBoards()}));m.position.set(0,2.6,.09);g.add(m);b(0x14161e,0,2.6,0,4,.92,.16);b(0xd8281f,0,3.27,0,4,.42,.2);sign(0,3.27,.11,2.2,'#d8281f','#ffffff');for(const x of[-1.7,1.7])b(0x39414f,x,3.49,0,.06,.05,.06);
+    const s=glow(0xffe6b0,4.2,.32);s.position.set(0,2.2,.6);g.add(s);}
+  else if(place==='foodtable'){
+    y(0x8a94a8,0,.48,0,.06,.95);b(0x39414f,0,.04,0,.8,.06,.8);b(0xc8352e,0,.96,0,1.44,.05,1.24);b(0xf0ece2,0,1.0,0,1.4,.04,1.2);
+    const cup=(x,z,c)=>{y(c,x,1.17,z,.075,.24);y(0xffffff,x,1.3,z,.082,.03);b(0xf4f4f4,x+.02,1.4,z,.018,.2,.018);},tray=(x,z,c)=>b(c,x,1.035,z,.56,.03,.42);
+    tray(-.36,.05,0xa8442e);b(0xf4d9a0,-.46,1.11,.08,.22,.13,.22);b(0xe0382c,-.24,1.12,.14,.12,.16,.08);b(0xffcf4a,-.24,1.22,.14,.1,.08,.05);cup(-.22,-.08,0xe0382c);tray(.36,-.12,0x39414f);y(0xf4f0e6,.42,1.1,-.12,.14,.11);cup(.22,-.02,0x4fa0ff);b(0xffffff,.02,1.03,.38,.2,.01,.16);b(0x20242e,0,1.1,-.42,.12,.16,.08);
+    const top=placeK>=0&&map?topAt(placeK%map.W,placeK/map.W|0):3.5;y(0x20242e,0,(top+2.5)/2,0,.015,top-2.5);y(0xc8352e,0,2.42,0,.34,.22);y(0xfff2d0,0,2.3,0,.3,.03,'bas');const s=glow(0xffe2b0,3.6,.3);s.position.set(0,1.75,0);g.add(s);
+    chair(-1.05,0,90);chair(1.05,0,-90);chair(0,-1.05,0);chair(0,1.05,180);}
+  else if(place==='bins'){for(const[x,c,t]of[[-.62,0x39414f,'WASTE'],[.62,0x2c6a58,'TRAYS']]){b(c,x,.7,-1.35,1.1,1.4,.85);b(0x0c0e14,x,1.08,-.915,.72,.24,.02);const s=signMesh(t,.8,'#f4f0e6','#20242e');s.position.set(x,.72,-.91);g.add(s);}b(0xaeb6c2,0,1.43,-1.35,2.4,.06,.92);for(let i=0;i<9;i++)b(i%2?0xa8442e:0xb85238,.62,1.48+i*.035,-1.35,.8,.025,.56);y(0xe0382c,-.5,1.58,-1.3,.075,.24);y(0xffffff,-.5,1.71,-1.3,.082,.03);}
+  else if(place==='divider'){b(0x39414f,0,.45,0,4,.9,.16);b(0xc8352e,0,.74,0,4.0,.1,.18);b(0xaeb6c2,0,.93,0,4,.06,.24);add(g,G.box,lam(0xbfe0ff,{transparent:true,opacity:.18,depthWrite:false}),0,1.22,0,3.9,.52,.04);for(const x of[-1.95,1.95])b(0xaeb6c2,x,1.2,0,.06,.56,.08);}
   else if(place==='window'){ // side by side these make one long counter
     b(0x6a4a30,0,.55,.55,4,1.1,.7);b(0x8a6440,0,.55,.91,3.7,.8,.03);b(0xd8cfb8,0,1.13,.55,4,.08,.95);b(0x6a4a30,0,2.95,.55,4,.62,.5);b(0xc8a050,0,2.62,.55,4,.05,.54);for(const x of[-1.95,1.95])b(0x7a5638,x,1.9,.55,.1,1.5,.42);
     for(const[x,w]of[[-1.3,1.2],[1.3,1.2]])add(g,G.box,lam(0xbfe0ff,{transparent:true,opacity:.16,depthWrite:false}),x,1.9,.55,w,1.46,.04);b(0xc8a050,-.7,1.9,.55,.04,1.46,.06);b(0xc8a050,.7,1.9,.55,.04,1.46,.06);
@@ -2340,7 +2365,7 @@ function danceRig(root){
   return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
   // whatever modelOr put there stays apart, since its simple shapes go when the model has loaded
@@ -2354,7 +2379,7 @@ function placeMesh(c,p){
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
   else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
-  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
+  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
@@ -2875,6 +2900,7 @@ async function interact(p,k){
       const c=hack(p,k);if(!c.ok){sfx.bump();toast(p.name||'A locked door',lockText(p,c),3000);return;}
       sfx.pick();toast(p.name||'A locked door',c.who.name+(c.lucky?' gets lucky and':'')+' hacks the lock',2600);p.locked=false;await openDoor(k);}
     else await openDoor(k);return;}
+  const games=arcadeGames(p);if(games.length&&state==='explore'&&map.props.get(k)===p){await runArcade(p,games,handled);return;}
   if(handled)return;
   if(p.type==='wallterm'){await openTerminal(p);return;}
   if(p.type==='scenery'||p.type==='parked'){sfx.bump();if(p.name)toast(p.name,'');return;}
@@ -3683,6 +3709,16 @@ async function runBlockade(s){
   state=was;ship.hull=clamp(end.hull,1,ship.max);if(end.won&&s.flag)run.flags[s.flag]=true;
   const xp=end.won?120:50,cr=end.won?200:60;credits+=cr;if(end.won)wins++;const up=addXp(xp);drawParty();await fade(false);
   toast(end.won?'The blockade is broken':'You slipped past','+'+cr+' credits in salvage'+(up?'. Level '+plevel+': everyone gets '+PTS.RULES.per+' skill points':''),3000);await wait(.8);
+}
+
+/* ---------- the arcade machines ----------
+   Every machine that nobody stands at can be played, in any story. The games are in arcade.js, one for each side design. Nothing is at stake. */
+const arcadeGames=p=>p.type==='scenery'&&PT_DATA.ARCADES[p.place]?[...new Set(arcadeArts(p.place,p.art))].filter(PT_ARCADE.has):[];
+async function runArcade(p,games,handled){
+  if(autoPlay)return;if(!handled)sfx.bump();
+  const i=await say(p.name||'Arcade machines',[],[...games.map(a=>'Play '+PT_DATA.ARCADE[a].name),'Walk on']);if(i>=games.length)return;
+  const was=state;busy=true;initAudio();await fade(true);state='arcade';const over=PT_ARCADE.play({game:games[i],ctx:ac,sound:soundOn,onSound(v){soundOn=v;store('snd',v?'1':'0');$('sndBtn').textContent=v?'Sound on':'Sound off';}});
+  await fade(false);await over;state=was;
 }
 
 /* ---------- a story's own mini-games ----------
@@ -4534,6 +4570,7 @@ const roamFloor=()=>state==='explore'&&!!map&&!!map.data&&!!map.data.fps&&!site&
 const foundOnly=()=>STORY&&run&&STORY.weapons==='found'?(run.guns||(run.guns=[])).filter(w=>GUNS[w]):null;
 const roamMenu=()=>['menu','story','term','sheet','shop','skills','coder'].some(id=>!$(id).hidden);
 function roamTick(){
+  if(state==='arcade')return; // the floor waits where it is
   if(!busy)roamOff=false;if(state==='explore'&&floorG&&map&&!site&&darkOn!==isDark())buildWorld();const want=roamFloor()&&!roamOff;
   if(isRoam()&&(!want||fp.map!==map))fpClose();if(want&&!fp)roamStart();
 }
@@ -4692,11 +4729,11 @@ function roamShine(){
   for(const[o,kind]of want)if(!F.shine.has(o)){const of=parts(o),copies=of.flatMap(m=>SHINE[kind].map(mats=>{const skin=m.isSkinnedMesh,c=skin?new THREE.SkinnedMesh(m.geometry,mats[1]):new THREE.Mesh(m.geometry,mats[0]);
     if(skin){c.bind(m.skeleton,m.bindMatrix);c.frustumCulled=false;}c.userData.shine=true;c.renderOrder=2;m.add(c);return c;}));F.shine.set(o,{kind,of,copies});}
 }
-const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
+const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':arcadeGames(p).length?'Play':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
 function roamNear(){
   const F=fp,s=-Math.sin(F.yaw),c=-Math.cos(F.yaw);let best=null;
   for(const[k,p]of map.props){const dx=k%map.W*CELL-F.x,dz=(k/map.W|0)*CELL-F.z,d=Math.hypot(dx,dz)||.01;if(d>ROAM.reach)continue;const on=(dx*s+dz*c)/d;if(on<.72)continue;
-    if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter)))continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
+    if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter))&&!arcadeGames(p).length)continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
   if(!best)return null;const p=best.p,n=named(p.name||'')||{door:'the door',crate:'the crate',med:'the first aid cabinet',wallterm:'the terminal',lift:'the lift',person:'them'}[p.type]||'it';
   return Object.assign(best,{text:p.use?named(p.use):roamVerb(p)+' '+n.replace(/^(The|An?) /,m=>m.toLowerCase())});
 }
@@ -5510,7 +5547,7 @@ const KIT=window.PT_KIT||null;
    a layer, never on the way back, because browsers skip entries that a page adds without the player doing anything.
    A new popup needs a line in layers() and its id in WATCH. */
 const BACK=(()=>{
-  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini'];
+  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini','arc'];
   const on=id=>!$(id).hidden,tap=id=>()=>$(id).click(),times=(n,fn)=>Array(Math.max(0,n)).fill(fn);
   let have=(history.state&&history.state.ptBack)|0,moving=false,timer=0;
   // What is open, from the bottom up: how to close each. One that answers false stays.
@@ -5525,6 +5562,7 @@ const BACK=(()=>{
     // the game itself: with nothing open, Back opens the menu, or pauses in first person. In a fight there is no menu, so it only stays
     if(!trying&&(resuming||document.body.classList.contains('game')))L.push(()=>{if(resuming)return false;$('menuBtn').click();});
     if(on('mini')&&!miniOut)L.push(()=>{$('miniLeave').click();return miniOut;});
+    if(on('arc'))L.push(PT_ARCADE.leave);
     if(on('port')||on('shop')&&!shopAlone)L.push(()=>$('ptBtns').lastElementChild.click());   // lift off
     if(on('shop'))L.push(tap('shBack'));
     if(on('menu'))L.push(tap('mBack'));
@@ -5579,7 +5617,7 @@ function frame(now){
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
   else if(state==='create')CREATE.frame(dt);
   else if(state==='viewer')viewFrame(dt);
-  else if(state==='fps'||isRoam()&&fp.loaded)fpFrame(dt);
+  else if(state==='fps'||isRoam()&&fp.loaded&&state!=='arcade')fpFrame(dt);
   else if(state==='minigame'){if(GUEST)GUEST.frame(dt);} // the frame draws it
   else if(state==='combat'){
     pinchStep();glideZoom(dt);camYaw+=(yawTo-camYaw)*(1-Math.exp(-dt*12));if(Math.abs(yawTo-camYaw)<.0005)camYaw=yawTo;pitch+=(pitchTo-pitch)*(1-Math.exp(-dt*12));if(Math.abs(pitchTo-pitch)<.0005)pitch=pitchTo;placeCam();if(cur!==poseCur){const o=poseCur;poseCur=cur;idle(o);idle(cur);}
@@ -5592,7 +5630,7 @@ function frame(now){
     const m=ship.mesh.position,w=innerWidth,h=innerHeight;spCam.position.set(m.x,16,m.z+9);spCam.lookAt(m.x,0,m.z-.5);spCam.updateMatrixWorld();
     for(const b of BODIES){b.mesh.rotation.y+=dt*.3;v3.copy(b.mesh.position).project(spCam);const on=Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05&&v3.z<1;b.lab.style.display=on?'':'none';if(on){b.lab.style.left=(v3.x*.5+.5)*w+'px';b.lab.style.top=(-v3.y*.5+.5)*h+'px';}}
     for(const u of SUNS)u.glow.scale.setScalar(8*u.size+Math.sin(time*2+u.x)*.5);renderer.render(space,spCam);
-  }else if(state==='blockade'){ // blockade.js draws it
+  }else if(state==='blockade'||state==='arcade'){ // blockade.js or arcade.js draws it
   }else if(state==='shipfight'){
     dYou.position.y=Math.sin(time*1.3)*.15;if(dFoe)dFoe.position.y=Math.sin(time*1.1+2)*.15;renderer.render(duel,dCam);
   }else if(map&&floorG){

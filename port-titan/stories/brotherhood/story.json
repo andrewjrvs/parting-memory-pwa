@@ -690,14 +690,14 @@
       "#w.........####,,,,,,,,,,,,,###........#",
       "#####,#########,c,,,,,,,,,,,#######O####",
       "#####,#########,,,,,,,,,,,,,##,,,,,,,,##",
-      "#,,l,,,,,,,#######,###########,,,,,,,,##",
-      "#,,,,,,,,,,#######,###########C,,,,T,,##",
-      "#,,,,,,,,,,###......q...######,,,,,,,,##",
-      "W,,,,,,,,,,###..........######,,,N,,,,##",
-      "#,,,,,,,,,,###..........######,,,,,,+,##",
-      "#,,,,,,,p,,###..........######,,,,,,,,##",
-      "#,m,,,,,,,,###.f......g.#######D########",
-      "#,,,,,,,,,,###.........w################",
+      "#,,l,,,,,,J#######,###########,,,,,,,,##",
+      "#,,,,,U,J,,#######,###########C,,,,T,,##",
+      "#,,,,,,,,,h###......q...######,,,,,,,,##",
+      "W,z,V,E,G,,###..........######,,,N,,,,##",
+      "#,,,,,,,,,B###..........######,,,,,,+,##",
+      "#,,,P,I,p,Q###..........######,,,,,,,,##",
+      "#,m,,,,,,,F###.f......g.#######D########",
+      "#,z,J,K,L,,###.........w################",
       "########################################"
      ],
      "legend": {
@@ -824,7 +824,7 @@
        "kind": "prop",
        "look": "person",
        "who": "pilot",
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 3
       },
       "l": {
@@ -942,6 +942,191 @@
        "art": [
         "comet-run"
        ]
+      },
+      "E": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "m",
+       "figure": 5,
+       "place": "foodtable",
+       "dir": 2,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 1
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 6
+        }
+       ],
+       "name": "A family from Earth"
+      },
+      "G": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "m",
+       "figure": 6,
+       "place": "foodtable",
+       "dir": 0,
+       "with": [
+        {
+         "race": "mercurian",
+         "gender": "m",
+         "figure": 5
+        }
+       ],
+       "name": "Two freight pilots"
+      },
+      "I": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "f",
+       "figure": 2,
+       "place": "foodtable",
+       "dir": 1,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "A couple on their honeymoon"
+      },
+      "K": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "foodtable",
+       "dir": 0,
+       "name": "A table by itself"
+      },
+      "L": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "m",
+       "figure": 5,
+       "place": "foodtable",
+       "dir": 2,
+       "with": [
+        {
+         "race": "jovian",
+         "gender": "f",
+         "figure": 5
+        }
+       ],
+       "name": "A man with a very large cup"
+      },
+      "B": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "f",
+       "figure": 5,
+       "place": "fastfood",
+       "dir": 3,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 2
+        }
+       ],
+       "name": "The woman at the counter",
+       "sign": "THE LAYOVER"
+      },
+      "Q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fastfood",
+       "dir": 3,
+       "name": "HOT FOOD ALL DAY"
+      },
+      "F": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bins",
+       "dir": 3,
+       "name": "Trays and waste"
+      },
+      "z": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "divider",
+       "dir": 1,
+       "name": "A divider"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "f",
+       "figure": 1,
+       "place": "foodtable",
+       "dir": 1,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "Twins with one ticket"
+      },
+      "U": {
+       "kind": "prop",
+       "look": "person",
+       "race": "mercurian",
+       "gender": "m",
+       "figure": 5,
+       "place": "foodtable",
+       "dir": 0,
+       "name": "A salesman and his lunch"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "person",
+       "race": "martian",
+       "gender": "m",
+       "figure": 2,
+       "place": "foodtable",
+       "dir": 2,
+       "with": [
+        {
+         "race": "jovian",
+         "gender": "m",
+         "figure": 6
+        },
+        {
+         "race": "neptunian",
+         "gender": "m",
+         "figure": 5
+        }
+       ],
+       "name": "Off-duty baggage handlers"
+      },
+      "J": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "foodtable",
+       "dir": 0,
+       "name": "A free table"
+      },
+      "h": {
+       "kind": "prop",
+       "look": "person",
+       "race": "holo",
+       "gender": "m",
+       "figure": 2,
+       "place": "",
+       "dir": 0,
+       "name": "A Holo cleaner"
       }
      }
     },
@@ -1889,6 +2074,176 @@
        "t": "say",
        "title": "A retired pilot",
        "text": "\"The Wren. I have you down four times. You always park a bit crooked. I like that. It means nobody is making you do it.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "A Holo cleaner",
+       "text": "\"Trays go in the green one,\" says the Holo, watching the tables. \"Everybody asks how I carry them. I don't. I stand here and look disappointed, and people carry their own.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "do": [
+      {
+       "t": "say",
+       "title": "A Holo cleaner",
+       "text": "\"Table four has been on table four since yesterday.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "B",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The woman at the counter",
+       "text": "\"Welcome to The Layover would you like fries with that,\" says the Jovian, all as one word. She waits.\n\nYou have not ordered anything yet.\n\n\"That is a yes,\" she says, and pushes a button."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "B",
+     "do": [
+      {
+       "t": "say",
+       "title": "The woman at the counter",
+       "text": "\"We're out of burgers. We're out of noodles. The fries are good.\" She looks up at the lit boards behind her. \"The boards came from the head office. They've never been here.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "Q",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Next till, please",
+       "text": "The sign has said that for as long as anybody remembers"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "E",
+     "do": [
+      {
+       "t": "say",
+       "title": "A family from Earth",
+       "text": "\"We saved up for this,\" says the father. He has a guidebook open to a picture of the room you are standing in. \"Two days on Saturn, and we've seen the departure board.\"\n\n\"I like the board,\" says his son."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "G",
+     "do": [
+      {
+       "t": "say",
+       "title": "Two freight pilots",
+       "text": "\"I'm telling you, it never answered,\" says the Jovian. \"I hailed it twice. A ship that size, and no name.\"\n\nThe Mercurian shakes his cup. It is all ice. \"Then you didn't see it. That is what you write down. You write down that you didn't see it, and you eat your fries.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "I",
+     "do": [
+      {
+       "t": "say",
+       "title": "A couple on their honeymoon",
+       "text": "They are sharing one tray and one straw, a Venusian in white gloves and a Martian with a broken nose.\n\n\"Her mother isn't speaking to us,\" he says.\n\n\"It's been wonderful,\" says she."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "K",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Somebody's tray",
+       "text": "A note on a napkin says BACK IN FIVE MINUTES. The fries are cold"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "L",
+     "do": [
+      {
+       "t": "say",
+       "title": "A man with a very large cup",
+       "text": "\"Free refills,\" says the Neptunian, and does not look well. The Jovian across from him is counting.\n\n\"He missed his ship on the sixth,\" she says."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "F",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Trays and waste",
+       "text": "THANK YOU, says the flap, every time"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "do": [
+      {
+       "t": "say",
+       "title": "Twins with one ticket",
+       "text": "\"One of us is going home,\" says the one on the left. \"We're deciding over lunch.\"\n\nThey have been playing rock, paper, scissors. It is forty-one all."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "say",
+       "title": "A salesman and his lunch",
+       "text": "\"Sealant,\" says the Mercurian, and gives you a card. \"Everybody needs sealant. You don't think about it, and then one day you think about it very fast.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "say",
+       "title": "Off-duty baggage handlers",
+       "text": "\"Forty bags for the ceremony, and thirty-nine tags,\" says the Martian. \"We don't open them. We just remember them.\"\n\nThe Jovian nods slowly, like somebody who is remembering one now."
       }
      ],
      "floor": "docks"
@@ -3483,7 +3838,7 @@
       {
        "t": "toast",
        "title": "Titan Fists",
-       "text": "OUT OF ORDER, says the sign. The left fist still works"
+       "text": "The sign says OUT OF ORDER. The fists say otherwise"
       }
      ],
      "floor": "arcade"
@@ -14447,7 +14802,7 @@
       {
        "t": "toast",
        "title": "Titan Fists",
-       "text": "OUT OF ORDER, says the sign. The left fist still works"
+       "text": "The sign says OUT OF ORDER. The fists say otherwise"
       }
      ],
      "floor": "arcade"

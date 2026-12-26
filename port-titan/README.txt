@@ -771,3 +771,13 @@ Change on 2026-12-26: arcade machines, and The Token Ring on Saturn.
 - New view: arcade (neon walls, patterned carpet).
 - Brotherhood: The Token Ring is behind a door in the docks in Act One, and a place to land on Saturn in Act Two. With every clue found, landing on Saturn
   now asks whether to go up to the Chairman or to the arcade first.
+
+Change on 2026-12-26: the arcade machines can be played.
+- arcade.js holds six small games with one level each, one for every side design. A machine that nobody stands at offers the games of the machines on its
+  tile, in any story and on first person floors too (arcadeGames() and runArcade() in index.html). A "bump" event on the letter comes first. A person whose
+  "place" is a machine only talks.
+- Nothing is at stake: no credits and no flags. The best score of each game stays in the browser (portTitanArcade).
+- The start of arcade.js says what a game is made of. A new design needs a game under its own id in GAMES, or its machine stays scenery.
+- What moves in the games is drawn in art.js (SPRITES) and saved by make.mjs as packs/arcade/play-*.webp.
+- Brotherhood, Act One: the south-east corner of the lounge in the docks is now The Layover, an airport kind of restaurant.
+  It is made of new places that any story can use: fastfood (a counter with lit menu boards), foodtable, bins and divider.
