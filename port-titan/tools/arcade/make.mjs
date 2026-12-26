@@ -51,6 +51,7 @@ for (const [kind, file] of Object.entries({ classic: 'arcade', duo: 'arcadeduo',
 const pics = await page.evaluate(() => {
   const out = {}, small = (c, w) => { const s = document.createElement('canvas'); s.width = w; s.height = Math.round(c.height * w / c.width); const g = s.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, s.width, s.height); return s.toDataURL('image/webp', .86); };
   for (const d of ART.designs) { out[d.id + '-upright'] = small(ART.side(d, 'upright'), 512); out[d.id + '-table'] = small(ART.side(d, 'table'), 512); out[d.id + '-sign'] = small(ART.marquee(d), 512); out[d.id + '-screen'] = small(ART.screen(d), 512); }
+  for (const [n, c] of ART.sprites()) out['play-' + n] = c.toDataURL('image/webp', .9);
   return out;
 });
 fs.mkdirSync(path.join(packs, 'arcade'), { recursive: true });

@@ -226,6 +226,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 }
 @media (orientation:portrait) and (max-height:700px){body.touch.fps{--lift:0px}}
 </style>
+<div id="arc" hidden></div>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
   <div id="top">
@@ -633,6 +634,7 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
 <script src="moves.js"></script>
 <script src="stories.js"></script>
 <script src="blockade.js"></script>
+<script src="arcade.js"></script>
 <script src="minigames.js"></script>
 <script src="beachball.js"></script>
 <script src="waypoints.js"></script>
@@ -2875,6 +2877,7 @@ async function interact(p,k){
       const c=hack(p,k);if(!c.ok){sfx.bump();toast(p.name||'A locked door',lockText(p,c),3000);return;}
       sfx.pick();toast(p.name||'A locked door',c.who.name+(c.lucky?' gets lucky and':'')+' hacks the lock',2600);p.locked=false;await openDoor(k);}
     else await openDoor(k);return;}
+  const games=arcadeGames(p);if(games.length&&state==='explore'&&map.props.get(k)===p){await runArcade(p,games,handled);return;}
   if(handled)return;
   if(p.type==='wallterm'){await openTerminal(p);return;}
   if(p.type==='scenery'||p.type==='parked'){sfx.bump();if(p.name)toast(p.name,'');return;}
@@ -3683,6 +3686,16 @@ async function runBlockade(s){
   state=was;ship.hull=clamp(end.hull,1,ship.max);if(end.won&&s.flag)run.flags[s.flag]=true;
   const xp=end.won?120:50,cr=end.won?200:60;credits+=cr;if(end.won)wins++;const up=addXp(xp);drawParty();await fade(false);
   toast(end.won?'The blockade is broken':'You slipped past','+'+cr+' credits in salvage'+(up?'. Level '+plevel+': everyone gets '+PTS.RULES.per+' skill points':''),3000);await wait(.8);
+}
+
+/* ---------- the arcade machines ----------
+   Every machine that nobody stands at can be played, in any story. The games are in arcade.js, one for each side design. Nothing is at stake. */
+const arcadeGames=p=>p.type==='scenery'&&PT_DATA.ARCADES[p.place]?[...new Set(arcadeArts(p.place,p.art))].filter(PT_ARCADE.has):[];
+async function runArcade(p,games,handled){
+  if(autoPlay)return;if(!handled)sfx.bump();
+  const i=await say(p.name||'Arcade machines',[],[...games.map(a=>'Play '+PT_DATA.ARCADE[a].name),'Walk on']);if(i>=games.length)return;
+  const was=state;busy=true;initAudio();await fade(true);state='arcade';const over=PT_ARCADE.play({game:games[i],ctx:ac,sound:soundOn,onSound(v){soundOn=v;store('snd',v?'1':'0');$('sndBtn').textContent=v?'Sound on':'Sound off';}});
+  await fade(false);await over;state=was;
 }
 
 /* ---------- a story's own mini-games ----------
@@ -4534,6 +4547,7 @@ const roamFloor=()=>state==='explore'&&!!map&&!!map.data&&!!map.data.fps&&!site&
 const foundOnly=()=>STORY&&run&&STORY.weapons==='found'?(run.guns||(run.guns=[])).filter(w=>GUNS[w]):null;
 const roamMenu=()=>['menu','story','term','sheet','shop','skills','coder'].some(id=>!$(id).hidden);
 function roamTick(){
+  if(state==='arcade')return; // the floor waits where it is
   if(!busy)roamOff=false;if(state==='explore'&&floorG&&map&&!site&&darkOn!==isDark())buildWorld();const want=roamFloor()&&!roamOff;
   if(isRoam()&&(!want||fp.map!==map))fpClose();if(want&&!fp)roamStart();
 }
@@ -4692,11 +4706,11 @@ function roamShine(){
   for(const[o,kind]of want)if(!F.shine.has(o)){const of=parts(o),copies=of.flatMap(m=>SHINE[kind].map(mats=>{const skin=m.isSkinnedMesh,c=skin?new THREE.SkinnedMesh(m.geometry,mats[1]):new THREE.Mesh(m.geometry,mats[0]);
     if(skin){c.bind(m.skeleton,m.bindMatrix);c.frustumCulled=false;}c.userData.shine=true;c.renderOrder=2;m.add(c);return c;}));F.shine.set(o,{kind,of,copies});}
 }
-const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
+const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':arcadeGames(p).length?'Play':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
 function roamNear(){
   const F=fp,s=-Math.sin(F.yaw),c=-Math.cos(F.yaw);let best=null;
   for(const[k,p]of map.props){const dx=k%map.W*CELL-F.x,dz=(k/map.W|0)*CELL-F.z,d=Math.hypot(dx,dz)||.01;if(d>ROAM.reach)continue;const on=(dx*s+dz*c)/d;if(on<.72)continue;
-    if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter)))continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
+    if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter))&&!arcadeGames(p).length)continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
   if(!best)return null;const p=best.p,n=named(p.name||'')||{door:'the door',crate:'the crate',med:'the first aid cabinet',wallterm:'the terminal',lift:'the lift',person:'them'}[p.type]||'it';
   return Object.assign(best,{text:p.use?named(p.use):roamVerb(p)+' '+n.replace(/^(The|An?) /,m=>m.toLowerCase())});
 }
@@ -5510,7 +5524,7 @@ const KIT=window.PT_KIT||null;
    a layer, never on the way back, because browsers skip entries that a page adds without the player doing anything.
    A new popup needs a line in layers() and its id in WATCH. */
 const BACK=(()=>{
-  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini'];
+  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini','arc'];
   const on=id=>!$(id).hidden,tap=id=>()=>$(id).click(),times=(n,fn)=>Array(Math.max(0,n)).fill(fn);
   let have=(history.state&&history.state.ptBack)|0,moving=false,timer=0;
   // What is open, from the bottom up: how to close each. One that answers false stays.
@@ -5525,6 +5539,7 @@ const BACK=(()=>{
     // the game itself: with nothing open, Back opens the menu, or pauses in first person. In a fight there is no menu, so it only stays
     if(!trying&&(resuming||document.body.classList.contains('game')))L.push(()=>{if(resuming)return false;$('menuBtn').click();});
     if(on('mini')&&!miniOut)L.push(()=>{$('miniLeave').click();return miniOut;});
+    if(on('arc'))L.push(PT_ARCADE.leave);
     if(on('port')||on('shop')&&!shopAlone)L.push(()=>$('ptBtns').lastElementChild.click());   // lift off
     if(on('shop'))L.push(tap('shBack'));
     if(on('menu'))L.push(tap('mBack'));
@@ -5579,7 +5594,7 @@ function frame(now){
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
   else if(state==='create')CREATE.frame(dt);
   else if(state==='viewer')viewFrame(dt);
-  else if(state==='fps'||isRoam()&&fp.loaded)fpFrame(dt);
+  else if(state==='fps'||isRoam()&&fp.loaded&&state!=='arcade')fpFrame(dt);
   else if(state==='minigame'){if(GUEST)GUEST.frame(dt);} // the frame draws it
   else if(state==='combat'){
     pinchStep();glideZoom(dt);camYaw+=(yawTo-camYaw)*(1-Math.exp(-dt*12));if(Math.abs(yawTo-camYaw)<.0005)camYaw=yawTo;pitch+=(pitchTo-pitch)*(1-Math.exp(-dt*12));if(Math.abs(pitchTo-pitch)<.0005)pitch=pitchTo;placeCam();if(cur!==poseCur){const o=poseCur;poseCur=cur;idle(o);idle(cur);}
@@ -5592,7 +5607,7 @@ function frame(now){
     const m=ship.mesh.position,w=innerWidth,h=innerHeight;spCam.position.set(m.x,16,m.z+9);spCam.lookAt(m.x,0,m.z-.5);spCam.updateMatrixWorld();
     for(const b of BODIES){b.mesh.rotation.y+=dt*.3;v3.copy(b.mesh.position).project(spCam);const on=Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05&&v3.z<1;b.lab.style.display=on?'':'none';if(on){b.lab.style.left=(v3.x*.5+.5)*w+'px';b.lab.style.top=(-v3.y*.5+.5)*h+'px';}}
     for(const u of SUNS)u.glow.scale.setScalar(8*u.size+Math.sin(time*2+u.x)*.5);renderer.render(space,spCam);
-  }else if(state==='blockade'){ // blockade.js draws it
+  }else if(state==='blockade'||state==='arcade'){ // blockade.js or arcade.js draws it
   }else if(state==='shipfight'){
     dYou.position.y=Math.sin(time*1.3)*.15;if(dFoe)dFoe.position.y=Math.sin(time*1.1+2)*.15;renderer.render(duel,dCam);
   }else if(map&&floorG){
