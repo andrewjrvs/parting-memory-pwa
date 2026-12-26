@@ -817,7 +817,7 @@ const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'r
 // Models of objects. Each file is packs/props/<kind>.gltf.json, standing on the ground at the middle of its tile with the front along +Z. An object keeps its
 // simple shape until its model has loaded, or for good if there is none. Those in PROP_TYPES are types of object and load with the game; the furniture that
 // placeSet() asks for with modelOr() is fetched the first time a floor has it.
-const PROP_TYPES=['crate','med','terminal'],PROP_AT={piano:[0,0,-.52],controldesk:[0,0,-.87],stall:[0,0,.15],minecart:[0,.1,0]},PROP_MODEL={},propJobs={};let getProp=null;const wantProp=k=>loadWeapons().then(()=>getProp&&getProp(k)).catch(()=>{});
+const PROP_TYPES=['crate','med','terminal'],PROP_AT={arcade:[0,0,-1.2],arcadeduo:[0,0,-1.15],arcaderacer:[0,0,-1.2],piano:[0,0,-.52],controldesk:[0,0,-.87],stall:[0,0,.15],minecart:[0,.1,0]},PROP_MODEL={},propJobs={};let getProp=null;const wantProp=k=>loadWeapons().then(()=>getProp&&getProp(k)).catch(()=>{});
 function loadWeapons(){
   return weaponsReady||(weaponsReady=(async()=>{try{await needGLTF();}catch(e){return;}
     const one=async(dir,file,into,name)=>{try{const key=dir+'-'+WEAPON_REV+'-'+file;let text=await modelStore.get(key),g=null;
@@ -1835,6 +1835,7 @@ const VIEWS={
   saturn:{stars:.9,fog:0x0a1024,hemi:[0x9ab0e0,0x1a1c2a,.75],sun:[0xffe8c0,.45]},
   council:{lamps:[0xffdca0,0xffc870],sky:['#02040a','#060a18','#0c1228','#1a2040'],below:'#0a1024',draw:'cave',stars:0,fog:0x2a1c18,near:14,far:80,hemi:[0xffe8cc,0x6a4a3a,1],sun:[0xfff0d8,.55],tint:[1.5,1.15,.95],home:'saturn',roof:0x9a8470},
   wren:{lamps:[0xffd9a0,0xffb870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x1a120c,near:14,far:70,hemi:[0xffe6c4,0x5a4030,1],sun:[0xffe8c8,.5],tint:[1.35,1.15,.95],home:'saturn',roof:0x8e7a64},
+  arcade:{lamps:[0xff4ac8,0x38e0ff],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x140a28,near:12,far:64,hemi:[0xe4d8ff,0x74559e,1.05],sun:[0xffd8f0,.5],tint:[1,.8,1.5],home:'saturn',roof:0x4a4068},
   // "art" borrows the wall and the ground of other views
   salon:{lamps:[0xffdca0,0xffc870],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.9,fog:0x2a1c18,near:16,far:90,hemi:[0xffe8cc,0x6a4a3a,1.02],sun:[0xfff0d8,.5],tint:[1.6,1.1,.85],home:'saturn',roof:0xb09878,art:['council','council']},
   winter:{lamps:[0xffe2a0,0xcfe8ff],sky:['#010104','#03040a','#060814','#0a0e1c'],below:'#05070e',draw:'cave',stars:.95,fog:0x0c1814,near:12,far:74,hemi:[0xcfe4e8,0x3a5030,.88],sun:[0xe8f4ff,.45],tint:[1.1,1.4,.9],home:'saturn',roof:0x8aa090,art:['venus','garden']},
@@ -1866,6 +1867,8 @@ function viewPlates(id){
   const rivets=(g,c,pts,r)=>{for(const[x,y]of pts){g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(x+1,y+1.5,r,0,TAU);g.fill();g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}};
   const shade=(g,x,y,w,h)=>{g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x,y,w,3);g.fillRect(x,y,3,h);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x,y+h-3,w,3);g.fillRect(x+w-3,y,3,h);};
   const W={
+    arcade(g,w,h){const k=g.createLinearGradient(0,0,0,h);k.addColorStop(0,'#1a1040');k.addColorStop(1,'#34195e');g.fillStyle=k;g.fillRect(0,0,w,h);for(const x of[0,64,128,192]){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x+3,0,58,196);}
+      ['#ff2e7e','#ff8a2a','#ffd23a','#38e0ff'].forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,150+i*9,w,6);});g.fillStyle='#0e0a20';g.fillRect(0,196,w,60);g.fillStyle='#4a3a7a';g.fillRect(0,196,w,4);speck(g,w,h,300,.05);},
     mercury(g,w,h){g.fillStyle='#4a3226';g.fillRect(0,0,w,h);for(let i=0;i<4;i++){const x=i*64;g.fillStyle=['#6e4630','#7c5036','#64402e','#744a34'][i];g.fillRect(x+2,4,60,170);shade(g,x+2,4,60,170);rivets(g,'#a87850',[[x+10,14],[x+54,14],[x+10,164],[x+54,164],[x+10,88],[x+54,88]],3);}
       g.fillStyle='#ff9a3a';g.fillRect(0,176,w,7);g.fillStyle='#221814';g.fillRect(0,186,w,70);for(let x=-60;x<w;x+=36){g.fillStyle='#d8952a';g.beginPath();g.moveTo(x,256);g.lineTo(x+18,256);g.lineTo(x+48,226);g.lineTo(x+30,226);g.fill();}for(let i=0;i<26;i++){g.fillStyle='rgba(30,12,4,.22)';g.fillRect(N()*w,10+80*N(),2+4*N(),40+70*N());}},
     venus(g,w,h){g.fillStyle='#e6d3ae';g.fillRect(0,0,w,h);speck(g,w,h,500,.05);for(const x of[0,128]){g.fillStyle='#b98f52';g.beginPath();g.moveTo(x+16,220);g.lineTo(x+16,92);g.arc(x+64,92,48,Math.PI,0);g.lineTo(x+112,220);g.fill();const k=g.createLinearGradient(0,44,0,220);k.addColorStop(0,'#7a3550');k.addColorStop(1,'#4a2038');g.fillStyle=k;g.beginPath();g.moveTo(x+24,220);g.lineTo(x+24,92);g.arc(x+64,92,40,Math.PI,0);g.lineTo(x+104,220);g.fill();
@@ -1903,6 +1906,11 @@ function viewPlates(id){
     neptune(g,w,h){g.fillStyle='#24505a';g.fillRect(0,0,w,h);for(let i=0;i<5;i++){g.fillStyle=i%2?'#2c5e68':'#285662';g.fillRect(0,i*52,w,49);shade(g,0,i*52,w,49);}for(const x of[64,192]){g.fillStyle='#8aa0a4';g.beginPath();g.arc(x,106,46,0,TAU);g.fill();rivets(g,'#d0e0e2',[0,1,2,3,4,5,6,7].map(i=>[x+40*Math.cos(i*TAU/8),106+40*Math.sin(i*TAU/8)]),3.5);const k=g.createRadialGradient(x-8,94,4,x,106,34);k.addColorStop(0,'#5ee0e0');k.addColorStop(.6,'#0f6a7c');k.addColorStop(1,'#042833');g.fillStyle=k;g.beginPath();g.arc(x,106,34,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(x-13,92,9,5,-.6,0,TAU);g.fill();}
       g.fillStyle='#e0702a';g.fillRect(0,182,w,9);for(let i=0;i<18;i++){g.fillStyle='rgba(6,30,34,.3)';g.fillRect(N()*w,190+20*N(),3+5*N(),70);}speck(g,w,h,400,.07);}},
   F={
+    // the carpet
+    arcade(g,w,h){g.fillStyle='#1c1238';g.fillRect(0,0,w,h);speck(g,w,h,2600,.09);const C=['#ff3a8c','#38d8ff','#ffc832','#7de85a'],on=(x,y,a,fn)=>{g.save();g.translate(x,y);g.rotate(a);fn();g.restore();};g.lineCap=g.lineJoin='round';
+      for(let i=0;i<4;i++)on(40+i*58,[52,196,70,206][i],i*1.9,()=>{g.strokeStyle=C[i];g.lineWidth=5;g.beginPath();g.moveTo(-26,0);for(let j=1;j<5;j++)g.lineTo(-26+j*13,j%2?-11:11);g.stroke();});
+      for(const[x,y,i]of[[104,124,0],[216,132,2]])on(x,y,-.4,()=>{g.fillStyle=C[i];g.beginPath();g.arc(0,0,13,0,TAU);g.fill();g.strokeStyle=C[i+1];g.lineWidth=4;g.beginPath();g.ellipse(0,0,25,7,0,0,TAU);g.stroke();});
+      for(let i=0;i<9;i++)on(20+(i*83)%220,18+(i*137)%222,i*2.3,()=>{g.strokeStyle=C[(i+1)%4];g.lineWidth=3;g.beginPath();if(i%3)g.arc(0,0,7,0,i%3===1?TAU:Math.PI);else{g.moveTo(-8,6);g.lineTo(8,6);g.lineTo(0,-8);g.closePath();}g.stroke();});},
     mercury(g,w,h){g.fillStyle='#4c3a30';g.fillRect(0,0,w,h);g.fillStyle='#241a16';for(let y=0;y<16;y++)for(let x=0;x<8;x++)g.fillRect(x*32+(y%2)*16+4,y*16+5,22,6);g.fillStyle='#7a5a44';g.fillRect(0,0,w,7);g.fillRect(0,0,7,h);speck(g,w,h,500,.1);},
     venus(g,w,h){g.fillStyle='#d9c49c';g.fillRect(0,0,w,h);g.fillStyle='#b58d68';for(const[x,y]of[[128,128],[0,0],[256,0],[0,256],[256,256]]){g.beginPath();g.moveTo(x,y-90);g.lineTo(x+90,y);g.lineTo(x,y+90);g.lineTo(x-90,y);g.fill();}g.strokeStyle='#e8d29a';g.lineWidth=4;g.strokeRect(0,0,w,h);for(let i=0;i<16;i++){g.strokeStyle='rgba(255,250,235,.25)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}},
     council(g,w,h){g.fillStyle='#b8ac9c';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){g.fillStyle=(x+y)%2?'#c8bcaa':'#5a6480';g.fillRect(x*128+2,y*128+2,124,124);g.fillStyle='#d9a441';g.beginPath();g.moveTo(x*128,y*128-11);g.lineTo(x*128+11,y*128);g.lineTo(x*128,y*128+11);g.lineTo(x*128-11,y*128);g.fill();}for(let i=0;i<18;i++){g.strokeStyle='rgba(255,250,235,.16)';g.lineWidth=1.5;g.beginPath();g.moveTo(N()*w,N()*h);g.quadraticCurveTo(N()*w,N()*h,N()*w,N()*h);g.stroke();}speck(g,w,h,400,.05);},
@@ -2035,7 +2043,7 @@ function makeFloor(fl){
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
         if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
-        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
+        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
@@ -2064,7 +2072,28 @@ const facing=d=>Math.atan2(DX[(d|0)&3],DZ[(d|0)&3]);
 const PM={};const pm=(c,o)=>{const k=c+(o||'');return PM[k]||(PM[k]=o==='bas'?bas(c):lam(c));};
 // a small sign with the name of the place
 function signMesh(text,w,bg,fg){const t=canvasTex(512,96,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;let s=60;do{g.font='700 '+s+'px "Chakra Petch",sans-serif';s-=4;}while(s>18&&g.measureText(text).width>W-40);g.textAlign='center';g.textBaseline='middle';g.fillText(text,W/2,H/2+4);});return new THREE.Mesh(new THREE.PlaneGeometry(w,w*96/512),bas(0xffffff,{map:t}));}
-function placeSet(g,place,name){
+/* The arcade machines. Their models come without pictures: the parts are called side, sign, screen, edge and cabinet, and dressArcade() gives each its look from
+   the design in "art". Every machine with the same design shares its pictures, which leave the memory with the last arcade (freeProps). */
+const ARCADE_LOOK={},arcadeLook=id=>{
+  if(ARCADE_LOOK[id])return ARCADE_LOOK[id];const pic=f=>{const im=new Image(),t=new THREE.Texture(im);t.flipY=false;t.anisotropy=4;im.onload=()=>{t.needsUpdate=true;};im.src='packs/arcade/'+id+'-'+f+'.webp';return t;};
+  const made={},late=(k,make)=>Object.defineProperty(made,k,{enumerable:true,configurable:true,get(){const m=make();Object.defineProperty(made,k,{value:m,enumerable:true});return m;}});
+  // a part is made when a machine asks for it, so a room without tables never fetches the pictures for tables
+  for(const f of['upright','table'])late(f,()=>{const map=pic(f);return lam(0xffffff,{map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.38});});
+  for(const f of['sign','screen'])late(f,()=>bas(0xffffff,{map:pic(f)}));late('edge',()=>{const c=new THREE.Color(PT_DATA.ARCADE[id].edge);return lam(c.getHex(),{emissive:c.getHex(),emissiveIntensity:.3});});
+  return ARCADE_LOOK[id]=made;
+},arcadeBody=lam(0xffffff,{vertexColors:true,emissive:0x0c0c12});
+function dressArcade(h,id,kind){const look=arcadeLook(id);h.traverse(o=>{if(!o.isMesh)return;const n=o.name;o.material=n==='side'?look[kind==='arcadetable'?'table':'upright']:look[n]||arcadeBody;});}
+function freeArcade(){for(const id in ARCADE_LOOK){const l=ARCADE_LOOK[id];for(const k in l){const d=Object.getOwnPropertyDescriptor(l,k);if(!d.value)continue;if(d.value.map)d.value.map.dispose();d.value.dispose();}delete ARCADE_LOOK[id];}}
+// The designs of the machines on one tile, and where each machine stands. Without "art" there is one machine.
+const ARCADE_GAP={arcade:1.24,arcadeduo:1.8,arcaderacer:1.28,arcadetable:0},ARCADE_USUAL={arcade:'comet-run',arcadeduo:'titan-fists',arcaderacer:'saturn-rally',arcadetable:'crystal-vault'};
+const arcadeArts=(place,art)=>{const l=[].concat(art||[]).filter(a=>Object.prototype.hasOwnProperty.call(PT_DATA.ARCADE,a)).slice(0,PT_DATA.ARCADES[place]);return l.length?l:[ARCADE_USUAL[place]];};
+const arcadeX=(place,n)=>Array.from({length:n},(_,i)=>(i-(n-1)/2)*ARCADE_GAP[place]);
+// Where people are: one at each machine, and the others behind them, looking on.
+function arcadeSpots(place,art){
+  if(place==='arcadetable')return[[0,1.32,180,'sit'],[0,-1.32,0,'sit'],[1.25,.3,-100,'stand'],[-1.25,-.3,80,'stand']];
+  const X=arcadeX(place,arcadeArts(place,art).length),z=place==='arcaderacer'?.05:-.12,at=place==='arcadeduo'?X.flatMap(x=>[x-.36,x+.36]):X;return[...at.map(x=>[x,z,180,'work']),[at[0]+.55,1.15,190,'stand'],[at[0]-.6,1.3,165,'stand'],[at[0]+1.3,1.35,200,'stand']];
+}
+function placeSet(g,place,name,art){
   const b=(c,x,y,z,w,h,d,k)=>add(g,G.box,pm(c,k),x,y,z,w,h,d),y=(c,x,yy,z,r,h,k)=>add(g,G.cyl,pm(c,k),x,yy,z,r,h,r);
   const sign=(x,yy,z,w,bg,fg)=>{if(!name)return;const s=signMesh(name,w,bg,fg);s.position.set(x,yy,z);g.add(s);};
   const chair=(x,z,a)=>{const h=modelOr(g,'cafechair',c=>{add(c,G.box,pm(0x394760),0,.62,0,.62,.08,.6);add(c,G.box,pm(0x394760),0,1.05,-.28,.62,.75,.07);for(const[i,j]of[[-.25,-.24],[.25,-.24],[-.25,.24],[.25,.24]])add(c,G.box,pm(0x8a94a8),i,.3,j,.06,.6,.06);});h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;};
@@ -2073,7 +2102,10 @@ function placeSet(g,place,name){
   const galaChair=(x,z,a)=>{const h=modelOr(g,'galachair',c=>{add(c,G.box,pm(0xa01f3e),0,.62,0,.56,.08,.54);add(c,G.box,pm(0xd9a441),0,1.05,-.27,.56,.74,.06);add(c,G.box,pm(0xa01f3e),0,1.06,-.235,.42,.54,.03);for(const[i,j]of[[-.23,-.22],[.23,-.22],[-.23,.22],[.23,.22]])add(c,G.box,pm(0xd9a441),i,.3,j,.05,.6,.05);});h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;};
   const cone=(x,z)=>{add(g,G.box,pm(0x20242e),x,.04,z,.5,.08,.5);add(g,G.cone,pm(0xff6a1a),x,.45,z,.2,.78,.2);y(0xf4f4f4,x,.48,z,.135,.13);};
   const crate=(x,yy,z,s,a,c)=>{const h=modelOr(g,'crate',h=>{add(h,G.box,pm(c),0,s/2,0,s,s,s);add(h,G.box,pm(0x20283a),0,s/2,0,s*1.02,s*.1,s*1.02);},s*.8,s*.91,s*.9);h.position.set(x,yy,z);h.rotation.y=a;};
-  if(place==='stall'){modelOr(g,'stall',simple(()=>{b(0x6a4a34,0,.46,.45,3.1,.92,.75);b(0xc9a06a,0,.96,.45,3.3,.09,.95);for(const x of[-1.55,1.55])for(const z of[-1.3,.85])b(0x8a94a8,x,1.6,z,.08,3.2,.08);
+  if(PT_DATA.ARCADES[place]){
+    const l=arcadeArts(place,art),X=arcadeX(place,l.length),tb=place==='arcadetable';l.forEach((id,i)=>{const h=modelOr(g,place,simple(()=>{if(tb)b(0x17181d,0,.48,0,.9,.96,1.2);else b(0x17181d,0,1.1,-1.2,place==='arcadeduo'?1.12:.86,2.2,1);}));h.position.x=X[i];h.userData.art=id;if(PROP_MODEL[place])dressArcade(h,id,place);});
+    if(tb){chair(0,1.35,180);chair(0,-1.35,0);}const s=glow(new THREE.Color(PT_DATA.ARCADE[l[0]].edge).getHex(),tb?2:3.2,.3);s.position.set(0,tb?1.3:1.75,tb?0:-.5);g.add(s);}
+  else if(place==='stall'){modelOr(g,'stall',simple(()=>{b(0x6a4a34,0,.46,.45,3.1,.92,.75);b(0xc9a06a,0,.96,.45,3.3,.09,.95);for(const x of[-1.55,1.55])for(const z of[-1.3,.85])b(0x8a94a8,x,1.6,z,.08,3.2,.08);
     for(let i=0;i<8;i++){const o=b(i%2?0xf0e6d0:0xc8452e,-1.4+i*.4,3.1,-.1,.4,.06,2.7);o.rotation.x=.16;b(i%2?0xf0e6d0:0xc8452e,-1.4+i*.4,2.74,1.23,.4,.3,.05);}}));
     sign(0,.55,.95,1.9,'#1a1420','#ffd070');y(0xb8c0cc,-1.0,1.25,.42,.3,.5);y(0xb8c0cc,-.35,1.19,.42,.26,.38);for(let i=0;i<4;i++)y(0xe8e0d0,.35+i*.32,1.07,.55,.12,.14);const s=glow(0xffb45a,3.4,.55);s.position.set(0,2.5,.2);g.add(s);b(0xffd9a0,0,2.72,.1,1.2,.06,.12,'bas');}
   else if(place==='shop'){b(0x2b3650,0,1.75,-1.55,3.6,3.5,.3);const col=[0xc8452e,0x4fa0ff,0xffc04a,0x5fc08a,0xb07aff,0xf0e6d0];for(let r=0;r<3;r++){b(0x8a94a8,0,.75+r*.72,-1.25,3.4,.06,.42);for(let i=0;i<8;i++)b(col[(i*5+r*2)%6],-1.45+i*.41,.75+r*.72+.05+(.14+((i*7+r)%3)*.05),-1.25,.24,.28+((i*7+r)%3)*.1,.24);}
@@ -2321,9 +2353,9 @@ function placeMesh(c,p){
   const set=new THREE.Group(),d=p.dir==null?2:p.dir&3,dir=facing(d);set.rotation.y=dir;c.add(set);
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
-  else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name);
+  else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
   if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
-  const spots=SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
+  const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
     const two=p.with.length>1,off=(c.id*2.4)%TAU;const path=i=>t=>{const j=i>>1,k=waltz(t),n=c.id*3+j*5,o=k*(.26+.02*(c.id%4))+off+j*Math.PI,a=-k*(.7+.05*(n%5))+.28*Math.sin(k*.35+n)+off+(i%2)*Math.PI,r=two?1.5:.35;return[Math.cos(o)*r+Math.sin(a)*.36,Math.sin(o)*r+Math.cos(a)*.36,a+Math.PI];},ways=[0,1,2,3].map(path);
@@ -2349,6 +2381,7 @@ let propsHere=new Set(),propsBefore=new Set(),floorOf=null,builtMap=null;
 function freeProps(){
   for(const k in PROP_MODEL){if(PROP_TYPES.includes(k)||propsHere.has(k)||propsBefore.has(k))continue;
     PROP_MODEL[k].traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();const m=o.material;for(const t in m)if(m[t]&&m[t].isTexture)m[t].dispose();m.dispose();});delete PROP_MODEL[k];delete propJobs[k];}
+  if(!Object.keys(PT_DATA.ARCADES).some(k=>propsHere.has(k)||propsBefore.has(k)))freeArcade();
 }
 // What shines on a model is drawn by the game: the candle flames of the banquet table, and what is on the screens of the control desk.
 const PROP_LIT={
@@ -2359,7 +2392,7 @@ const PROP_LIT={
 };
 // Shows an object's model, or draw() until it has loaded. The scale is optional.
 function modelOr(parent,kind,draw,sx=1,sy=sx,sz=sx){
-  propsHere.add(kind);const h=new THREE.Group();h.userData.own=true;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(h.userData.tint!=null)tint(h,h.userData.tint);if(kind==='drillframe'){const o=m.clone(true);m.rotation.y=Math.PI/4;o.rotation.y=-Math.PI/4;h.add(o);}if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}};
+  propsHere.add(kind);const h=new THREE.Group();h.userData.own=true;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(h.userData.tint!=null)tint(h,h.userData.tint);if(h.userData.art)dressArcade(h,h.userData.art,kind);if(kind==='drillframe'){const o=m.clone(true);m.rotation.y=Math.PI/4;o.rotation.y=-Math.PI/4;h.add(o);}if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}};
   if(PROP_MODEL[kind]){put();return h;}draw(h);wantProp(kind).then(()=>{if(PROP_MODEL[kind])put();});return h;
 }
 // Colours a model that modelOr shows, now or once it has loaded: what is white in its picture takes the colour and shines in it.
