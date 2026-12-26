@@ -691,13 +691,13 @@
       "#####,#########,c,,,,,,,,,,,#######O####",
       "#####,#########,,,,,,,,,,,,,##,,,,,,,,##",
       "#,,l,,,,,,,#######,###########,,,,,,,,##",
-      "#,,,,,,,,,,#######,###########C,,,,T,,##",
-      "#,,,,h,,,,,###......q...######,,,,,,,,##",
-      "W,,,w,EuG,,###..........######,,,N,,,,##",
-      "#,,,RRRRRRB###..........######,,,,,,+,##",
-      "#,,,,,I,p,,###..........######,,,,,,,,##",
-      "#,m,,,,u,,F###.f......g.#######D########",
-      "#,,,w,K,L,,###.........w################",
+      "#,,,,,,,,h,#######,###########C,,,,T,,##",
+      "#,,,,,,,,,,###......q...######,,,,,,,,##",
+      "W,,,z,E,G,,###..........######,,,N,,,,##",
+      "#,,,,,,,,,B###..........######,,,,,,+,##",
+      "#,,,,,I,p,Q###..........######,,,,,,,,##",
+      "#,m,,,,,,,F###.f......g.#######D########",
+      "#,,,z,K,L,,###.........w################",
       "########################################"
      ],
      "legend": {
@@ -824,7 +824,7 @@
        "kind": "prop",
        "look": "person",
        "who": "pilot",
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 3
       },
       "l": {
@@ -949,7 +949,7 @@
        "race": "terran",
        "gender": "m",
        "figure": 3,
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 2,
        "with": [
         {
@@ -971,7 +971,7 @@
        "race": "jovian",
        "gender": "m",
        "figure": 2,
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 0,
        "with": [
         {
@@ -988,7 +988,7 @@
        "race": "venusian",
        "gender": "f",
        "figure": 2,
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 1,
        "with": [
         {
@@ -1002,7 +1002,7 @@
       "K": {
        "kind": "prop",
        "look": "scenery",
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 0,
        "name": "A table by itself"
       },
@@ -1012,7 +1012,7 @@
        "race": "neptunian",
        "gender": "m",
        "figure": 1,
-       "place": "cafe",
+       "place": "foodtable",
        "dir": 2,
        "with": [
         {
@@ -1021,7 +1021,7 @@
          "figure": 1
         }
        ],
-       "name": "A man with nine bowls"
+       "name": "A man with a very large cup"
       },
       "B": {
        "kind": "prop",
@@ -1029,17 +1029,38 @@
        "race": "jovian",
        "gender": "f",
        "figure": 1,
-       "place": "stall",
+       "place": "fastfood",
        "dir": 3,
-       "name": "The cook",
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "The woman at the counter",
        "sign": "THE LAYOVER"
+      },
+      "Q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "fastfood",
+       "dir": 3,
+       "name": "HOT FOOD ALL DAY"
       },
       "F": {
        "kind": "prop",
        "look": "scenery",
-       "place": "stove",
+       "place": "bins",
        "dir": 3,
-       "name": "The big pot"
+       "name": "Trays and waste"
+      },
+      "z": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "divider",
+       "dir": 1,
+       "name": "A divider"
       },
       "h": {
        "kind": "prop",
@@ -1049,18 +1070,7 @@
        "figure": 2,
        "place": "",
        "dir": 0,
-       "name": "A Holo waiter"
-      },
-      "R": {
-       "kind": "mark",
-       "note": "The restaurant carpet",
-       "place": "carpet",
-       "dir": 1
-      },
-      "u": {
-       "kind": "mark",
-       "note": "A lamp over the restaurant",
-       "place": "chandelier"
+       "name": "A Holo cleaner"
       }
      }
     },
@@ -2019,8 +2029,8 @@
      "do": [
       {
        "t": "say",
-       "title": "A Holo waiter",
-       "text": "\"Welcome to The Layover. You are on time for lunch, or very late for breakfast.\" The waiter holds out a menu, and your fingers go through it. \"Everybody does that. The soup is real.\""
+       "title": "A Holo cleaner",
+       "text": "\"Trays go in the green one,\" says the Holo, watching the tables. \"Everybody asks how I carry them. I don't. I stand here and look disappointed, and people carry their own.\""
       }
      ],
      "floor": "docks"
@@ -2031,8 +2041,8 @@
      "do": [
       {
        "t": "say",
-       "title": "A Holo waiter",
-       "text": "\"I've carried nothing for six years,\" he says, \"and I have never dropped a plate.\""
+       "title": "A Holo cleaner",
+       "text": "\"Table four has been on table four since yesterday.\""
       }
      ],
      "floor": "docks"
@@ -2044,8 +2054,8 @@
      "do": [
       {
        "t": "say",
-       "title": "The cook",
-       "text": "\"Soup,\" says the Jovian behind the counter. She does not say it as a question. \"It's one pot. I started it when the station opened. You add to it, you take from it, you never let it stop.\"\n\nShe looks at the four hundred flags through the door. \"They asked me to cater the ceremony. I said I would need a bigger pot. They said there would be speeches. I said I would need a smaller one.\""
+       "title": "The woman at the counter",
+       "text": "\"Welcome to The Layover would you like fries with that,\" says the Jovian, all as one word. She waits.\n\nYou have not ordered anything yet.\n\n\"That is a yes,\" she says, and pushes a button."
       }
      ],
      "floor": "docks"
@@ -2056,8 +2066,20 @@
      "do": [
       {
        "t": "say",
-       "title": "The cook",
-       "text": "\"No, I don't know what is in it. Nobody who knew is still here.\""
+       "title": "The woman at the counter",
+       "text": "\"We're out of burgers. We're out of noodles. The fries are good.\" She looks up at the lit boards behind her. \"The boards came from the head office. They've never been here.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "Q",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Next till, please",
+       "text": "The sign has said that for as long as anybody remembers"
       }
      ],
      "floor": "docks"
@@ -2081,7 +2103,7 @@
       {
        "t": "say",
        "title": "Two freight pilots",
-       "text": "\"I'm telling you, it never answered,\" says the Jovian. \"I hailed it twice. A ship that size, and no name.\"\n\nThe Mercurian stirs his cup. \"Then you didn't see it. That is what you write down. You write down that you didn't see it, and you eat your soup.\""
+       "text": "\"I'm telling you, it never answered,\" says the Jovian. \"I hailed it twice. A ship that size, and no name.\"\n\nThe Mercurian shakes his cup. It is all ice. \"Then you didn't see it. That is what you write down. You write down that you didn't see it, and you eat your fries.\""
       }
      ],
      "floor": "docks"
@@ -2093,7 +2115,7 @@
       {
        "t": "say",
        "title": "A couple on their honeymoon",
-       "text": "They are sharing one bowl with two spoons, a Venusian in white gloves and a Martian with a broken nose.\n\n\"Her mother isn't speaking to us,\" he says.\n\n\"It's been wonderful,\" says she."
+       "text": "They are sharing one tray and one straw, a Venusian in white gloves and a Martian with a broken nose.\n\n\"Her mother isn't speaking to us,\" he says.\n\n\"It's been wonderful,\" says she."
       }
      ],
      "floor": "docks"
@@ -2104,8 +2126,8 @@
      "do": [
       {
        "t": "toast",
-       "title": "Reserved",
-       "text": "The card has been here so long that the ink has gone. The tea is fresh"
+       "title": "Somebody's tray",
+       "text": "A note on a napkin says BACK IN FIVE MINUTES. The fries are cold"
       }
      ],
      "floor": "docks"
@@ -2116,8 +2138,8 @@
      "do": [
       {
        "t": "say",
-       "title": "A man with nine bowls",
-       "text": "\"The ninth is free if you finish eight,\" says the Neptunian, and does not look well. The Jovian across from him is counting.\n\n\"He is on his fourth ninth,\" she says."
+       "title": "A man with a very large cup",
+       "text": "\"Free refills,\" says the Neptunian, and does not look well. The Jovian across from him is counting.\n\n\"He missed his ship on the sixth,\" she says."
       }
      ],
      "floor": "docks"
@@ -2128,8 +2150,8 @@
      "do": [
       {
        "t": "toast",
-       "title": "The big pot",
-       "text": "It bubbles once, slowly, like something thinking"
+       "title": "Trays and waste",
+       "text": "THANK YOU, says the flap, every time"
       }
      ],
      "floor": "docks"

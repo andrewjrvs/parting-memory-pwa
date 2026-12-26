@@ -779,4 +779,5 @@ Change on 2026-12-26: the arcade machines can be played.
 - Nothing is at stake: no credits and no flags. The best score of each game stays in the browser (portTitanArcade).
 - The start of arcade.js says what a game is made of. A new design needs a game under its own id in GAMES, or its machine stays scenery.
 - What moves in the games is drawn in art.js (SPRITES) and saved by make.mjs as packs/arcade/play-*.webp.
-- Brotherhood, Act One: the south-east corner of the lounge in the docks is now a restaurant, The Layover, with a counter, six tables and people to talk to.
+- Brotherhood, Act One: the south-east corner of the lounge in the docks is now The Layover, an airport kind of restaurant.
+  It is made of new places that any story can use: fastfood (a counter with lit menu boards), foodtable, bins and divider.
