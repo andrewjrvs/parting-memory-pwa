@@ -795,6 +795,8 @@ Change on 2026-12-26: hair and shoe colors.
 - The Look step has one color picker with four tabs: hair, shirt, pants and shoes. PARTS in index.html holds the tabs and the colors each one offers.
 - outfit.js marks every corner of a model with four numbers: shirt, pants, shoes and hair. Shoes are what the foot bones move, and a boot goes up the shin as far as its color does.
   Hair is above and behind a hairline on the head, and has the color of the hair on the crown. Beards keep their color.
-- LOOKS in outfit.js says what the colors of a crew look cannot tell: its hairline, that it wears a helmet or a cap or is bald, or how high its boots go. A crew look
+- The shirt ends in a level line at the belt (or at the hem, for a jacket without one), and a collar in the color of the chest belongs to it.
+- Where hair and face differ in color, each point of the picture is told by the nearer of the two. Where they do not, the hairline in LOOKS is drawn as a smooth line.
+- LOOKS in outfit.js says what the colors of a crew look cannot tell: its hairline, that it wears a helmet or a cap or is bald, where its belt is, where its sleeves end, or how high its boots go. A crew look
   whose model changes needs its line there checked. An uploaded model is worked out without it. The comment above the table explains every setting.
 - 19 of the 90 looks show no hair, and their hair tab says so. The color is kept, and shows again with a look that has hair.
