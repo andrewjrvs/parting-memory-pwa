@@ -759,3 +759,15 @@ Change on 2026-12-25: the rest of Nine Decks, and what it needed.
 - "tough" on a floor makes its enemies stronger. "adrift" puts a dead ship outside (shipAdrift()).
 - "begin" on an act can give items, potions and grenades. New views: salon, winter and wreck.
 - People with a "place" are as solid as their furniture in first person. Enemies no longer push against furniture when the player stands close behind it.
+
+Change on 2026-12-26: arcade machines, and The Token Ring on Saturn.
+- Four machines that any story can use as furniture, or give a person as their "place": arcade, arcadeduo, arcaderacer and arcadetable (the sit-down table).
+  ARCADES in data.js says how many fit on one tile.
+- "art" on the letter is the side design, or a list with one for each machine on the tile: comet-run, saturn-rally, moon-moles, titan-fists, crystal-vault,
+  drone-swarm. The story editor has a list for each machine. dressArcade() in index.html puts the pictures on the model.
+- The models are packs/props/arcade*.gltf.json, without pictures in them. The pictures are packs/arcade/<design>-<upright, table, sign or screen>.webp.
+- Both are made by "node tools/arcade/make.mjs FOLDER", where FOLDER is an unpacked three@0.128.0 package: cabinets.js holds the shapes and art.js the
+  designs. For a new design, add it to art.js, run it, and add its name and edge colour to ARCADE in data.js.
+- New view: arcade (neon walls, patterned carpet).
+- Brotherhood: The Token Ring is behind a door in the docks in Act One, and a place to land on Saturn in Act Two. With every clue found, landing on Saturn
+  now asks whether to go up to the Chairman or to the arcade first.

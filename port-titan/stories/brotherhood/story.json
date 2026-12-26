@@ -680,8 +680,8 @@
      "grid": [
       "~~~~~~~~~~~#############################",
       "~..........####,r,,,v,,,,r,,############",
-      "~..HH...d..####,,,,,,,,,,,,,############",
-      "~..........####,,,,,,,,,,,,,###...M....#",
+      "~..HH...d..####a,,,,,,,,,,,,############",
+      "~..........###A,,,,,,,,,,,,,###...M....#",
       "~..........####,,,#,,#,,#,,,###........#",
       "~...S......,,,,,,,,,,,,,,,,,###...j....#",
       "~..........####,,,,,,,,,,,,,,x...k.....#",
@@ -927,6 +927,311 @@
        "kind": "door",
        "name": "To the Council concourse",
        "locked": true
+      },
+      "A": {
+       "kind": "door",
+       "name": "The Token Ring, an arcade",
+       "stay": true
+      },
+      "a": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 1,
+       "name": "Comet Run",
+       "art": [
+        "comet-run"
+       ]
+      }
+     }
+    },
+    {
+     "id": "arcade",
+     "name": "The Token Ring",
+     "desc": "",
+     "on": "saturn",
+     "view": "arcade",
+     "locked": true,
+     "traffic": false,
+     "grid": [
+      "#######################",
+      "###mnk,,C,,+##qRRr,####",
+      "###,,,,,,,,,##,,,,,####",
+      "###,,,,,,,,,,,,,,,h####",
+      "W,S,,U,,T,,,,,,,,,h####",
+      "###,,,,,,,,,##,,,,,####",
+      "###,,V,,T,,,##,dDd,####",
+      "###,,,,,,,,,###########",
+      "###e,fgf,m,x###########",
+      "#######################"
+     ],
+     "legend": {
+      "h": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 3,
+       "name": "Three more, all lit",
+       "art": [
+        "titan-fists",
+        "comet-run",
+        "moon-moles"
+       ]
+      },
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "W": {
+       "kind": "door",
+       "name": "Out to the docking ring",
+       "stay": true
+      },
+      "m": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 2,
+       "name": "A row of old favourites",
+       "art": [
+        "comet-run",
+        "moon-moles",
+        "crystal-vault"
+       ]
+      },
+      "n": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "m",
+       "figure": 2,
+       "place": "arcade",
+       "dir": 2,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "A man on a winning streak",
+       "art": [
+        "drone-swarm",
+        "comet-run"
+       ]
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 2,
+       "name": "Two machines and a queue rope",
+       "art": [
+        "crystal-vault",
+        "drone-swarm"
+       ]
+      },
+      "C": {
+       "kind": "prop",
+       "look": "person",
+       "race": "saturnian",
+       "gender": "f",
+       "figure": 1,
+       "place": "shop",
+       "dir": 2,
+       "with": [
+        {
+         "race": "neptunian",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "The woman at the prize counter",
+       "sign": "PRIZES"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcaderacer",
+       "dir": 2,
+       "name": "Saturn Rally",
+       "art": [
+        "saturn-rally",
+        "saturn-rally"
+       ]
+      },
+      "R": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "f",
+       "figure": 2,
+       "place": "arcaderacer",
+       "dir": 2,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "The Saturn Rally regulars",
+       "art": [
+        "saturn-rally",
+        "comet-run",
+        "saturn-rally"
+       ]
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcaderacer",
+       "dir": 2,
+       "name": "Saturn Rally",
+       "art": [
+        "drone-swarm",
+        "saturn-rally"
+       ]
+      },
+      "U": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadetable",
+       "dir": 0,
+       "name": "A table with a game in it",
+       "art": [
+        "crystal-vault"
+       ]
+      },
+      "V": {
+       "kind": "prop",
+       "look": "person",
+       "race": "mercurian",
+       "gender": "m",
+       "figure": 1,
+       "place": "arcadetable",
+       "dir": 0,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "Two old men at a table",
+       "art": [
+        "moon-moles"
+       ]
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadetable",
+       "dir": 1,
+       "name": "A table with a game in it",
+       "art": [
+        "comet-run"
+       ]
+      },
+      "d": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadeduo",
+       "dir": 0,
+       "name": "Titan Fists",
+       "art": [
+        "titan-fists",
+        "drone-swarm"
+       ]
+      },
+      "D": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "m",
+       "figure": 1,
+       "place": "arcadeduo",
+       "dir": 0,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 2
+        },
+        {
+         "race": "saturnian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "Titan Fists",
+       "art": [
+        "titan-fists",
+        "titan-fists"
+       ]
+      },
+      "e": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 0,
+       "name": "Moon Moles",
+       "art": [
+        "moon-moles",
+        "moon-moles",
+        "drone-swarm"
+       ]
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadeduo",
+       "dir": 0,
+       "name": "Machines for two",
+       "art": [
+        "drone-swarm",
+        "crystal-vault"
+       ]
+      },
+      "g": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "f",
+       "figure": 2,
+       "place": "arcade",
+       "dir": 0,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "A woman playing Moon Moles",
+       "art": [
+        "moon-moles",
+        "crystal-vault",
+        "comet-run"
+       ]
+      },
+      "x": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Lost and found",
+       "loot": {
+        "credits": 12
+       }
       }
      }
     },
@@ -2949,6 +3254,263 @@
       }
      ],
      "floor": "after"
+    },
+    {
+     "when": "bump",
+     "key": "A",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "arcade"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "a",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Comet Run",
+       "text": "INSERT COIN, it says. An arrow points at the door beside it"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "goto",
+       "floor": "docks",
+       "at": "A"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "enter",
+     "key": "arcade",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The Token Ring",
+       "text": "It's dark, and warm, and forty machines are all shouting at once. Nobody in here has a flag.\n\nA sign over the counter says NO POLITICS, NO REFUNDS, NO LEANING."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The prize counter",
+       "text": "\"First time?\" The Saturnian behind the counter counts out tokens without looking at her hands. \"Ten thousand tickets for the big bear. Nobody has ever won the big bear. I dust him on Fridays.\"\n\nShe slides you a flask. \"This is for coming in at all, today of all days.\""
+      },
+      {
+       "t": "give",
+       "title": "A prize for turning up",
+       "potions": 1
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "do": [
+      {
+       "t": "say",
+       "title": "The prize counter",
+       "text": "\"They asked us to turn the sound down for the oath,\" she says. \"I told them the sound doesn't go down. It hasn't gone down since I was a girl.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "do": [
+      {
+       "t": "say",
+       "title": "A man on a winning streak",
+       "text": "\"Don't talk to me,\" he says, without looking round. \"I've been on this one coin since breakfast. My sister is getting married at two.\"\n\n\"It's ten past,\" says the woman beside him."
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "do": [
+      {
+       "t": "say",
+       "title": "The Saturn Rally regulars",
+       "text": "\"There's a trick to the last corner,\" says the Jovian, hauling the wheel over with both arms. \"You don't turn.\"\n\nThe screen says CRASH. She nods, as if that proves it."
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "do": [
+      {
+       "t": "say",
+       "title": "Titan Fists",
+       "text": "\"Best of three,\" says the Jovian.\n\n\"It was best of three at lunch,\" says the Terran. \"It's best of ninety now.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "say",
+       "title": "Two old men at a table",
+       "text": "\"We had a war once, his side and mine,\" says the Mercurian, not looking up from the moles. \"A real one. I was very good at it.\"\n\n\"He was terrible,\" says the Martian. \"It's your go.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "do": [
+      {
+       "t": "say",
+       "title": "A woman playing Moon Moles",
+       "text": "\"I grew up under eleven miles of ice,\" she says, and hits a mole. \"I didn't see the ground until I was thirty.\" She hits another one. \"I don't think much of it.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "say",
+       "title": "A table with a game in it",
+       "text": "The glass is warm, and there are four rings on it from four cups. Somebody has scratched a note into the edge. YOU ARE NOT AS GOOD AS YOU REMEMBER."
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "m",
+     "do": [
+      {
+       "t": "toast",
+       "title": "High scores",
+       "text": "The first nine names are all AAA. The tenth is SORRY"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Three more, all lit",
+       "text": "INSERT COIN. INSERT COIN. INSERT COIN"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Crystal Vault",
+       "text": "Nobody has ever opened the vault. There is a small plaque about it"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Saturn Rally",
+       "text": "The seat is still warm, and there is no seat"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "r",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Drone Swarm, with a steering wheel",
+       "text": "It was cheaper than fixing either of them"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Comet Run",
+       "text": "The comet always wins. People seem to find that restful"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "d",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Titan Fists",
+       "text": "OUT OF ORDER, says the sign. The left fist still works"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Moon Moles",
+       "text": "Hit the moles. Do not hit the moles that are paying rent"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "f",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Machines for two",
+       "text": "One of the sticks is missing. Whoever took it left a spoon"
+      }
+     ],
+     "floor": "arcade"
     }
    ]
   },
@@ -3463,6 +4025,295 @@
      },
      "view": "saturn",
      "locked": true
+    },
+    {
+     "id": "arcade",
+     "name": "The Token Ring",
+     "desc": "",
+     "on": "saturn",
+     "view": "arcade",
+     "traffic": false,
+     "grid": [
+      "#######################",
+      "###mnk,,C,,+##qRRr,####",
+      "###,,,,,,,,,##,,,,,####",
+      "###,,,,,,,,,,,,,,,h####",
+      "W,S,,U,,T,,,,,,,,,h####",
+      "###,,,,,,,,,##,,,,,####",
+      "###,,V,,T,,,##,dDd,####",
+      "###,,,,,,,,,###########",
+      "###e,fgf,m,x###########",
+      "#######################"
+     ],
+     "legend": {
+      "h": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 3,
+       "name": "Three more, all lit",
+       "art": [
+        "titan-fists",
+        "comet-run",
+        "moon-moles"
+       ]
+      },
+      "S": {
+       "kind": "start",
+       "dir": 1
+      },
+      "W": {
+       "kind": "door",
+       "name": "Out to the docking ring",
+       "stay": true
+      },
+      "m": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 2,
+       "name": "A row of old favourites",
+       "art": [
+        "comet-run",
+        "moon-moles",
+        "crystal-vault"
+       ]
+      },
+      "n": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "m",
+       "figure": 2,
+       "place": "arcade",
+       "dir": 2,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "A man on a winning streak",
+       "art": [
+        "drone-swarm",
+        "comet-run"
+       ]
+      },
+      "k": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 2,
+       "name": "Two machines and a queue rope",
+       "art": [
+        "crystal-vault",
+        "drone-swarm"
+       ]
+      },
+      "C": {
+       "kind": "prop",
+       "look": "person",
+       "race": "saturnian",
+       "gender": "f",
+       "figure": 1,
+       "place": "shop",
+       "dir": 2,
+       "with": [
+        {
+         "race": "neptunian",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "The woman at the prize counter",
+       "sign": "PRIZES"
+      },
+      "+": {
+       "kind": "prop",
+       "look": "med",
+       "name": "First aid cabinet"
+      },
+      "q": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcaderacer",
+       "dir": 2,
+       "name": "Saturn Rally",
+       "art": [
+        "saturn-rally",
+        "saturn-rally"
+       ]
+      },
+      "R": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "f",
+       "figure": 2,
+       "place": "arcaderacer",
+       "dir": 2,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 1
+        },
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "The Saturn Rally regulars",
+       "art": [
+        "saturn-rally",
+        "comet-run",
+        "saturn-rally"
+       ]
+      },
+      "r": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcaderacer",
+       "dir": 2,
+       "name": "Saturn Rally",
+       "art": [
+        "drone-swarm",
+        "saturn-rally"
+       ]
+      },
+      "U": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadetable",
+       "dir": 0,
+       "name": "A table with a game in it",
+       "art": [
+        "crystal-vault"
+       ]
+      },
+      "V": {
+       "kind": "prop",
+       "look": "person",
+       "race": "mercurian",
+       "gender": "m",
+       "figure": 1,
+       "place": "arcadetable",
+       "dir": 0,
+       "with": [
+        {
+         "race": "martian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "Two old men at a table",
+       "art": [
+        "moon-moles"
+       ]
+      },
+      "T": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadetable",
+       "dir": 1,
+       "name": "A table with a game in it",
+       "art": [
+        "comet-run"
+       ]
+      },
+      "d": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadeduo",
+       "dir": 0,
+       "name": "Titan Fists",
+       "art": [
+        "titan-fists",
+        "drone-swarm"
+       ]
+      },
+      "D": {
+       "kind": "prop",
+       "look": "person",
+       "race": "jovian",
+       "gender": "m",
+       "figure": 1,
+       "place": "arcadeduo",
+       "dir": 0,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 2
+        },
+        {
+         "race": "saturnian",
+         "gender": "m",
+         "figure": 2
+        }
+       ],
+       "name": "Titan Fists",
+       "art": [
+        "titan-fists",
+        "titan-fists"
+       ]
+      },
+      "e": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcade",
+       "dir": 0,
+       "name": "Moon Moles",
+       "art": [
+        "moon-moles",
+        "moon-moles",
+        "drone-swarm"
+       ]
+      },
+      "f": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "arcadeduo",
+       "dir": 0,
+       "name": "Machines for two",
+       "art": [
+        "drone-swarm",
+        "crystal-vault"
+       ]
+      },
+      "g": {
+       "kind": "prop",
+       "look": "person",
+       "race": "neptunian",
+       "gender": "f",
+       "figure": 2,
+       "place": "arcade",
+       "dir": 0,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 1
+        }
+       ],
+       "name": "A woman playing Moon Moles",
+       "art": [
+        "moon-moles",
+        "crystal-vault",
+        "comet-run"
+       ]
+      },
+      "x": {
+       "kind": "prop",
+       "look": "crate",
+       "name": "Lost and found",
+       "loot": {
+        "credits": 12
+       }
+      }
+     }
     },
     {
      "id": "sunward",
@@ -7376,8 +8227,43 @@
      },
      "do": [
       {
+       "t": "flag",
+       "name": "landOffice",
+       "value": false
+      },
+      {
+       "t": "flag",
+       "name": "landArcade",
+       "value": false
+      },
+      {
+       "t": "choice",
+       "title": "Port Titan",
+       "text": "You have everything the Chairman asked for. His office is four decks up. The arcade is right here on the docking ring, and it's open.",
+       "options": [
+        {
+         "label": "Go up to the Chairman",
+         "flag": "landOffice"
+        },
+        {
+         "label": "Stop at the Token Ring first",
+         "flag": "landArcade"
+        },
+        {
+         "label": "Stay with the ship",
+         "flag": ""
+        }
+       ]
+      },
+      {
        "t": "goto",
-       "floor": "chambers"
+       "floor": "chambers",
+       "ifFlag": "landOffice"
+      },
+      {
+       "t": "goto",
+       "floor": "arcade",
+       "ifFlag": "landArcade"
       }
      ]
     },
@@ -13356,6 +14242,239 @@
       }
      ],
      "floor": "loki3"
+    },
+    {
+     "when": "bump",
+     "key": "W",
+     "do": [
+      {
+       "t": "space",
+       "at": "saturn"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "enter",
+     "key": "arcade",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The Token Ring",
+       "text": "The arcade on the docking ring never closed. Not for the oath, and not for the shooting. There is a new sign over the counter, under NO POLITICS. It says WE MEAN IT."
+      }
+     ]
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "once": true,
+     "do": [
+      {
+       "t": "say",
+       "title": "The prize counter",
+       "text": "\"The day it happened, everybody ran in here,\" says the Saturnian behind the counter. \"Two hundred people, in the dark, between the machines. And nobody played. That's how I knew it was bad.\"\n\nShe puts two flasks on the counter. \"Nobody has been in to win these. You look like you'll need them more than the bear does.\""
+      },
+      {
+       "t": "give",
+       "title": "From behind the counter",
+       "potions": 2
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "C",
+     "do": [
+      {
+       "t": "say",
+       "title": "The prize counter",
+       "text": "\"The bear's still here,\" she says. \"Whatever else you hear out there, you can tell them that.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "n",
+     "do": [
+      {
+       "t": "say",
+       "title": "A man on a winning streak",
+       "text": "\"Same coin,\" he says.\n\n\"The wedding was lovely,\" says the woman beside him. \"Thank you for asking. He didn't.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "R",
+     "do": [
+      {
+       "t": "say",
+       "title": "The Saturn Rally regulars",
+       "text": "\"I tried turning,\" says the Jovian. The screen says SECOND PLACE. She looks at it for a long time. \"I don't know who I am any more.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "D",
+     "do": [
+      {
+       "t": "say",
+       "title": "Titan Fists",
+       "text": "\"Best of four hundred,\" says the Terran. The Jovian is too tired to correct her."
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "say",
+       "title": "Two old men at a table",
+       "text": "\"They're saying one lot of us did it,\" says the Mercurian. \"On the news.\"\n\n\"Which lot?\" says the Martian.\n\n\"Depends on the channel.\" He moves his mole. \"I told them I was here with you. They wrote that down as suspicious.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "g",
+     "do": [
+      {
+       "t": "say",
+       "title": "A woman playing Moon Moles",
+       "text": "\"There was a man in here asking if we'd seen anybody without a badge,\" she says, and hits a mole. \"I said, love, look around. Nobody in here has got a badge. That's why we come.\""
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "say",
+       "title": "A table with a game in it",
+       "text": "The glass is warm, and there are four rings on it from four cups. Somebody has scratched a note into the edge. YOU ARE NOT AS GOOD AS YOU REMEMBER."
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "m",
+     "do": [
+      {
+       "t": "toast",
+       "title": "High scores",
+       "text": "The first nine names are all AAA. The tenth is SORRY"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "h",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Three more, all lit",
+       "text": "INSERT COIN. INSERT COIN. INSERT COIN"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "k",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Crystal Vault",
+       "text": "Nobody has ever opened the vault. There is a small plaque about it"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "q",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Saturn Rally",
+       "text": "The seat is still warm, and there is no seat"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "r",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Drone Swarm, with a steering wheel",
+       "text": "It was cheaper than fixing either of them"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "T",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Comet Run",
+       "text": "The comet always wins. People seem to find that restful"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "d",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Titan Fists",
+       "text": "OUT OF ORDER, says the sign. The left fist still works"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "e",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Moon Moles",
+       "text": "Hit the moles. Do not hit the moles that are paying rent"
+      }
+     ],
+     "floor": "arcade"
+    },
+    {
+     "when": "bump",
+     "key": "f",
+     "do": [
+      {
+       "t": "toast",
+       "title": "Machines for two",
+       "text": "One of the sticks is missing. Whoever took it left a spoon"
+      }
+     ],
+     "floor": "arcade"
     }
    ]
   },
