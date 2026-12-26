@@ -2365,7 +2365,7 @@ function danceRig(root){
   return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
   // whatever modelOr put there stays apart, since its simple shapes go when the model has loaded
@@ -2379,7 +2379,7 @@ function placeMesh(c,p){
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
   else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
-  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
+  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.

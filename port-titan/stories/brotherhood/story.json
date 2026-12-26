@@ -690,14 +690,14 @@
       "#w.........####,,,,,,,,,,,,,###........#",
       "#####,#########,c,,,,,,,,,,,#######O####",
       "#####,#########,,,,,,,,,,,,,##,,,,,,,,##",
-      "#,,l,,,,,,,#######,###########,,,,,,,,##",
-      "#,,,,,,,,h,#######,###########C,,,,T,,##",
-      "#,,,,,,,,,,###......q...######,,,,,,,,##",
-      "W,,,z,E,G,,###..........######,,,N,,,,##",
+      "#,,l,,,,,,J#######,###########,,,,,,,,##",
+      "#,,,,,U,J,,#######,###########C,,,,T,,##",
+      "#,,,,,,,,,h###......q...######,,,,,,,,##",
+      "W,z,V,E,G,,###..........######,,,N,,,,##",
       "#,,,,,,,,,B###..........######,,,,,,+,##",
-      "#,,,,,I,p,Q###..........######,,,,,,,,##",
+      "#,,,P,I,p,Q###..........######,,,,,,,,##",
       "#,m,,,,,,,F###.f......g.#######D########",
-      "#,,,z,K,L,,###.........w################",
+      "#,z,J,K,L,,###.........w################",
       "########################################"
      ],
      "legend": {
@@ -948,19 +948,19 @@
        "look": "person",
        "race": "terran",
        "gender": "m",
-       "figure": 3,
+       "figure": 5,
        "place": "foodtable",
        "dir": 2,
        "with": [
         {
          "race": "terran",
          "gender": "f",
-         "figure": 2
+         "figure": 1
         },
         {
          "race": "terran",
          "gender": "m",
-         "figure": 1
+         "figure": 6
         }
        ],
        "name": "A family from Earth"
@@ -970,14 +970,14 @@
        "look": "person",
        "race": "jovian",
        "gender": "m",
-       "figure": 2,
+       "figure": 6,
        "place": "foodtable",
        "dir": 0,
        "with": [
         {
          "race": "mercurian",
          "gender": "m",
-         "figure": 1
+         "figure": 5
         }
        ],
        "name": "Two freight pilots"
@@ -1011,14 +1011,14 @@
        "look": "person",
        "race": "neptunian",
        "gender": "m",
-       "figure": 1,
+       "figure": 5,
        "place": "foodtable",
        "dir": 2,
        "with": [
         {
          "race": "jovian",
          "gender": "f",
-         "figure": 1
+         "figure": 5
         }
        ],
        "name": "A man with a very large cup"
@@ -1028,14 +1028,14 @@
        "look": "person",
        "race": "jovian",
        "gender": "f",
-       "figure": 1,
+       "figure": 5,
        "place": "fastfood",
        "dir": 3,
        "with": [
         {
-         "race": "terran",
-         "gender": "m",
-         "figure": 1
+         "race": "venusian",
+         "gender": "f",
+         "figure": 2
         }
        ],
        "name": "The woman at the counter",
@@ -1061,6 +1061,62 @@
        "place": "divider",
        "dir": 1,
        "name": "A divider"
+      },
+      "P": {
+       "kind": "prop",
+       "look": "person",
+       "race": "terran",
+       "gender": "f",
+       "figure": 1,
+       "place": "foodtable",
+       "dir": 1,
+       "with": [
+        {
+         "race": "terran",
+         "gender": "f",
+         "figure": 1
+        }
+       ],
+       "name": "Twins with one ticket"
+      },
+      "U": {
+       "kind": "prop",
+       "look": "person",
+       "race": "mercurian",
+       "gender": "m",
+       "figure": 5,
+       "place": "foodtable",
+       "dir": 0,
+       "name": "A salesman and his lunch"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "person",
+       "race": "martian",
+       "gender": "m",
+       "figure": 2,
+       "place": "foodtable",
+       "dir": 2,
+       "with": [
+        {
+         "race": "jovian",
+         "gender": "m",
+         "figure": 6
+        },
+        {
+         "race": "neptunian",
+         "gender": "m",
+         "figure": 5
+        }
+       ],
+       "name": "Off-duty baggage handlers"
+      },
+      "J": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "foodtable",
+       "dir": 0,
+       "name": "A free table"
       },
       "h": {
        "kind": "prop",
@@ -2152,6 +2208,42 @@
        "t": "toast",
        "title": "Trays and waste",
        "text": "THANK YOU, says the flap, every time"
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "P",
+     "do": [
+      {
+       "t": "say",
+       "title": "Twins with one ticket",
+       "text": "\"One of us is going home,\" says the one on the left. \"We're deciding over lunch.\"\n\nThey have been playing rock, paper, scissors. It is forty-one all."
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "U",
+     "do": [
+      {
+       "t": "say",
+       "title": "A salesman and his lunch",
+       "text": "\"Sealant,\" says the Mercurian, and gives you a card. \"Everybody needs sealant. You don't think about it, and then one day you think about it very fast.\""
+      }
+     ],
+     "floor": "docks"
+    },
+    {
+     "when": "bump",
+     "key": "V",
+     "do": [
+      {
+       "t": "say",
+       "title": "Off-duty baggage handlers",
+       "text": "\"Forty bags for the ceremony, and thirty-nine tags,\" says the Martian. \"We don't open them. We just remember them.\"\n\nThe Jovian nods slowly, like somebody who is remembering one now."
       }
      ],
      "floor": "docks"
