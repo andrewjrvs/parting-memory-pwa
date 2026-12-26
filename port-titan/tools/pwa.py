@@ -50,7 +50,8 @@ page = swap(page, 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.mi
 page = swap(page, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js', 'lib/GLTFLoader.js')
 page = swap(page, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js', 'lib/SkeletonUtils.js')
 # The service worker keeps the models, so the game's own store would hold a second copy of each.
-page = swap(page, 'const charLoads={};', "if('serviceWorker'in navigator)Object.assign(modelStore,{get:async()=>null,put:async()=>false});\nconst charLoads={};")
+# has still notes them, since only a model that is in the browser may leave the memory (freeModels). On a full disk the service worker may not have kept it.
+page = swap(page, 'const charLoads={};', "if('serviceWorker'in navigator)Object.assign(modelStore,{get:async()=>null,async put(key){const e=navigator.serviceWorker.controller&&navigator.storage&&await navigator.storage.estimate().catch(()=>null);if(e&&e.quota-e.usage>5e7)this.has.add(key);return false;}});\nconst charLoads={};")
 # On a slow device the moving title backdrop can hold up the browser's check for a new version, so app.js pauses it.
 page = swap(page, "if(state==='title'){crewL", "if(state==='title'&&window.ptQuiet);else if(state==='title'){crewL")
 page = swap(page, '</body>', '<script src="app.js"></script>\n</body>')

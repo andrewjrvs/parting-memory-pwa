@@ -781,3 +781,12 @@ Change on 2026-12-26: the arcade machines can be played.
 - What moves in the games is drawn in art.js (SPRITES) and saved by make.mjs as packs/arcade/play-*.webp.
 - Brotherhood, Act One: the south-east corner of the lounge in the docks is now The Layover, an airport kind of restaurant.
   It is made of new places that any story can use: fastfood (a counter with lit menu boards), foodtable, bins and divider.
+
+Change on 2026-12-26: the people in a part of a floor leave the memory when the crew walks away from it.
+- farParts() in index.html looks after each step how far everyone is, in steps round the walls. Beyond PART.gone their figures and any model nobody else uses are
+  freed, and what stands there is not drawn. Within PART.back they are loaded again, the nearest first. It works on every floor of every story, with nothing
+  to set. First person floors (fps) and the story editor's 3D view keep everyone.
+- The furniture itself stays, since it is small, and so does everything the player can bump into, the map and the events.
+- Whatever draws a person on a floor must go through leaves(), which notes how to draw them again.
+- On an ordinary website (tools/pwa.py) no character model was ever freed, because the game's own store is off there and modelStore.has stayed empty. Now it
+  lists what the service worker keeps, so models also leave between floors, as described under 2026-12-25.
