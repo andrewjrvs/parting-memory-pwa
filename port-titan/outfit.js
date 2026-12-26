@@ -26,15 +26,15 @@ const NOTHING={},NO={hair:'none'},HELMET={hair:'none',collar:false},RING='#cdb9a
   'venusian-m14':at([[.4,.6],[.2,.55],[.1,.35],[0,.15],[-.15,-.1]],{sleeve:[.7,1.15]}),
   'terran-f0':at([[.4,.6],[.15,.55],[.08,.1],[.05,-.3]],{wide:.25,boot:.95,long:true,waist:.05,span:.45}),'terran-f1':by([[.6,.62],[.4,.3],[.3,-.1],[.1,-.2]],{tone:'#14110f',wide:.25}),'terran-f2':at([[.65,.62],[.4,.5],[.22,0],[0,-.4]],{wide:.4,long:true,front:true,legs:true,mixed:true}),'terran-f3':by([[.6,9],[.06,9],[.05,-.5]],{tone:'#181412',long:true}),
   'terran-f14':at([[.35,.62],[.25,.55],[.17,.4],[.13,.2],[0,.15],[-.05,-.1]],{boot:.6,mask:.2,nape:-.1}),'terran-m0':at([[.5,.66],[.35,.6],[.28,.55],[.2,.35],[.08,.3],[-.1,.1],[-.35,-.05]],{waist:-.29,sure:true,nape:-.12}),'terran-m1':by([[.5,.72],[.35,.65],[.22,.45],[.1,.2],[-.05,0]],{long:false}),
-  'terran-m2':at([[.5,.62],[.36,.56],[.22,.42],[.14,.15],[.02,-.1],[-.05,-.4]],{wide:.3,long:false}),'terran-m3':HELMET,'terran-m14':by([[.4,.4],[.2,.35],[.1,.15],[-.05,0],[-.2,-.15]],{boot:.6,mask:.2,nape:-.12}),
+  'terran-m2':at([[.5,.62],[.36,.56],[.22,.42],[.14,.15],[.02,-.1],[-.05,-.4]],{wide:.3,long:false,hem:.45}),'terran-m3':HELMET,'terran-m14':by([[.4,.4],[.2,.35],[.1,.15],[-.05,0],[-.2,-.15]],{boot:.6,mask:.2,nape:-.12}),
   'martian-f14':by([[.35,.35],[.2,.25],[.1,0],[-.1,-.1]],{low:-.1,toes:true}),'martian-m2':by([[.5,.6],[.3,.5],[.15,-.1],[0,-.3]]),'martian-m1':by([[.45,.4],[.3,.15],[.1,-.1],[0,-.3]]),'martian-f0':by([[.4,.5],[.32,.45],[.26,-.3]],{wide:.3}),'martian-f1':by([[.4,.45],[.27,.38],[.16,-.3]],{wide:.3,boot:.32}),'martian-f2':by([[.5,.7],[.3,.5],[.2,.1],[0,-.2]],{vivid:true}),'martian-f3':{hair:'none',covered:true,waist:.16,collar:false},'martian-m3':{hair:'none',covered:true,waist:.2,collar:false},'martian-m14':at([[.3,.55],[.2,.4],[.1,.2],[-.1,0]],{waist:-.03}),
-  'jovian-m2':at([[.6,.85],[.42,.78],[.3,.68],[.2,.5],[.15,.3],[0,.1],[-.2,-.05]],{sleeve:[1,3],hem:.5,plain:true,nape:-.05,ears:.6,tips:.7}),'jovian-f0':at([[.4,.76],[.3,.55],[.2,.4],[.05,.1],[-.2,-.1]],{boot:.6,sleeve:[.5,1.1]}),'jovian-f1':by([[.8,1.15],[.5,.95],[.36,.5],[.2,0],[.1,-.2]],{vivid:true,sleeve:[1.25,3],plain:true}),'jovian-f2':at([[.7,1],[.5,.97],[.38,.8],[.32,.5],[.2,.3],[.1,-.1]],{boot:.45,sleeve:[1,3],plain:true,ears:.6,tips:.7,lobe:.08}),'jovian-f3':{hair:'none',sleeve:[.7,3],waist:.2,collar:false},
+  'jovian-m2':at([[.6,.85],[.42,.78],[.3,.68],[.2,.5],[.15,.3],[0,.1],[-.2,-.05]],{sleeve:[1,3],hem:.62,plain:true,nape:-.05,ears:.6,tips:.7}),'jovian-f0':at([[.4,.76],[.3,.55],[.2,.4],[.05,.1],[-.2,-.1]],{boot:.6,sleeve:[.5,1.1]}),'jovian-f1':by([[.8,1.15],[.5,.95],[.36,.5],[.2,0],[.1,-.2]],{vivid:true,sleeve:[1.25,3],plain:true}),'jovian-f2':at([[.7,1],[.5,.97],[.38,.8],[.32,.5],[.2,.3],[.1,-.1]],{boot:.45,sleeve:[1,3],plain:true,ears:.6,tips:.7,lobe:.08}),'jovian-f3':{hair:'none',sleeve:[.7,3],waist:.2,collar:false},
   'jovian-f14':at([[.45,.62],[.36,.55],[.3,.4],[.25,0],[.2,-.1]],{boot:.6,ears:.42,tips:.35,lobe:0}),'jovian-m0':at([[.9,1.75],[.3,1.62],[-.1,1.05],[-.2,.3]],{boot:.6,waist:.18}),'jovian-m1':{hair:'none',sleeve:[1.3,3],waist:.18},'jovian-m3':{hair:'none',sleeve:[.55,1.45],collar:false},
   'saturnian-m2':at([[.4,.72],[.1,.62],[.05,.45],[-.02,.3],[-.15,.1],[-.25,-.1]],{not:RING,chest:true,arms:true,ears:.36,collar:-.8}),'saturnian-f2':by([[.4,.55],[.2,.5],[.05,-.3]],{wide:.3,vivid:true,not:RING,collar:-.3}),'saturnian-f1':by([[.4,.5],[.3,.3],[.2,-.4]],{wide:.25,vivid:true}),'saturnian-f0':by([[.7,.95],[.5,.85],[.4,.3],[.3,-.3]],{wide:.3,vivid:true,legs:true,waist:.2}),'saturnian-f3':at([[9,9],[-.15,9],[-.16,-1]],{vivid:true,boot:.7,collar:false}),'saturnian-f14':by([[.4,.5],[.2,.45],[.1,.25],[-.05,.05],[-.2,-.1]],{not:RING,mask:.25,nape:-.15}),'saturnian-m0':at([[.6,.55],[.4,.5],[.3,.2],[.1,0],[0,-.3]],{wide:.35,not:RING,waist:.16}),'saturnian-m1':at([[.4,.4],[.25,.3],[.1,.1],[0,-.1]],{vivid:true}),
   'saturnian-m3':{hair:'none',boot:.7,collar:false},'saturnian-m14':by([[.6,.95],[.4,.85],[.25,.7],[.15,.5],[-.05,.15]],{not:RING,waist:.05,mask:.5}),
-  'uranian-f0':by([[.45,.6],[.3,.5],[.15,.25],[0,0]],{low:-.1,boot:.8,chest:true}),'uranian-f1':by([[.5,.7],[.3,.6],[.15,.3],[-.05,0]],{sleeve:[1.1,3]}),'uranian-f2':at([[.4,.72],[.28,.66],[.2,.5],[.13,.25],[.05,.1],[-.1,0]],{low:-.2,nape:-.2,ears:.42,tips:.3}),'uranian-f3':{hair:'none',boot:.8,chest:true,collar:false,sleeve:[.85,1.3]},'uranian-f14':by([[.35,.6],[.2,.5],[.1,.3],[-.05,0]],{boot:.65}),
+  'uranian-f0':by([[.45,.6],[.3,.5],[.15,.25],[0,0]],{low:-.1,boot:.8,chest:true}),'uranian-f1':by([[.5,.7],[.3,.6],[.15,.3],[-.05,0]],{sleeve:[1.1,3]}),'uranian-f2':at([[.4,.72],[.28,.66],[.2,.5],[.13,.25],[.05,.1],[-.1,0]],{low:-.2,nape:-.2,ears:.42,tips:.3,hem:.7}),'uranian-f3':{hair:'none',boot:.8,chest:true,collar:false,sleeve:[.85,1.3]},'uranian-f14':by([[.35,.6],[.2,.5],[.1,.3],[-.05,0]],{boot:.65}),
   'uranian-m0':by([[.4,.6],[.2,.5],[.1,.35],[-.1,0]],{low:-.12,ears:.34,boot:.6,chest:true,arms:true,nape:-.1}),'uranian-m1':{hair:'none',sleeve:[1.1,3]},'uranian-m2':by([[.4,.55],[.3,.5],[.22,.4],[.12,.2],[0,.12],[-.1,0]],{low:-.12,ears:.36,sleeve:[1.3,3],long:false,nape:-.15}),'uranian-m3':{hair:'none',boot:.7,waist:.28,sleeve:[1.1,3],collar:false},'uranian-m14':at([[.4,.6],[.2,.58],[0,.45],[-.2,.1]],{boot:.65}),
-  'neptunian-f1':{vivid:true,sleeve:[.95,3],waist:.08,boot:.4},'neptunian-m14':by([[.4,.5],[.2,.4],[.1,.1],[-.1,-.05]],{waist:-.13}),'neptunian-f14':by([[.35,.5],[.2,.4],[.1,.15],[-.1,-.05]],{chest:true}),'neptunian-f0':{boot:.8},'neptunian-f3':HELMET,'neptunian-m0':{hair:'none',boot:.8,waist:.22,chest:true,arms:true},'neptunian-m1':NO,'neptunian-m2':{hair:'none',waist:.2,sleeve:[1,3]},'neptunian-m3':{hair:'none',covered:true,boot:.7,collar:false},
+  'neptunian-f1':{vivid:true,sleeve:[.95,3],waist:.08,boot:.4},'neptunian-m14':by([[.4,.5],[.2,.4],[.1,.1],[-.1,-.05]],{waist:-.13}),'neptunian-f14':by([[.35,.5],[.2,.4],[.1,.15],[-.1,-.05]],{chest:true}),'neptunian-f0':{boot:.8},'neptunian-f3':HELMET,'neptunian-m0':{hair:'none',boot:.8,waist:.22,chest:true,arms:true},'neptunian-m1':NO,'neptunian-m2':{hair:'none',waist:.2,sleeve:[1.2,3]},'neptunian-m3':{hair:'none',covered:true,boot:.7,collar:false},
   'holo-f0':at([[.5,.57],[.3,.52],[.22,.3],[.15,-.4]],{wide:.3}),'holo-f1':at([[.6,.7],[.4,.6],[.25,.1],[.15,-.3]],{wide:.42}),'holo-f2':at([[.45,.68],[.3,.6],[.15,.2],[.05,-.4]],{wide:.3,back:-.18}),'holo-f3':at([[.9,1.1],[.5,1],[.4,.5],[.2,-.2]],{wide:.6}),
   'holo-f14':at([[.4,.65],[.2,.6],[.05,.35],[-.1,.1]]),'holo-m0':at([[.5,.4],[.3,.38],[.2,.25],[0,0]]),'holo-m1':at([[.3,.75],[.2,.6],[.05,.45],[-.1,.1]]),'holo-m2':at([[.5,.6],[.3,.5],[.15,.2],[0,-.1]]),'holo-m3':NO,'holo-m14':at([[.4,.6],[.2,.6],[0,.4],[-.2,0]])};
 const pixels=new WeakMap(),done=new WeakMap();
@@ -73,6 +73,11 @@ function study(o,map,solid,wear,known){
     const most=l=>common(l.filter(t=>far(t,skin)>.05&&far(t,hair)>.05))[0],a=most(T[2]),b=most(knee);
     if((wear==='coat'||wear==='bib')&&a&&b&&far(a.t,b.t,1)>.11){top=a.t;low=b.t;}
   }
+  // Amid the overalls all belongs to them, whatever its color: pockets, buttons and labels.
+  if(wear==='bib'&&top!==NONE&&net){
+    const own=net.at.map(l=>l.some(i=>part[i]===1&&far(tones[i],top,1)-far(tones[i],low,1)>.03));
+    net.at.forEach((l,a)=>{const near=net.links[a].flatMap(b=>net.links[b]);if(near.filter(b=>own[b]).length>near.length*.8)for(const i of l)if(part[i]===1&&zone[i*4]+zone[i*4+1]>0){zone[i*4]=0;zone[i*4+1]=1;}});
+  }
   const L=[[],[]];for(const[k,t,l]of all){if(far(t,skin)<.05||far(t,hair)<.05)continue;let leg=k>2;if(top!==NONE){const d=far(t,top,1)-far(t,low,1);if(wear==='coat'&&k===3&&d<-.03)leg=false;if(wear==='bib'&&k===1&&d>.03)leg=true;}L[+leg].push(l);}
   const feet=px?shoes(o,part,tones,light,zone,skin,solid,known):null,mane=px&&known.hair!=='none'?scalp(o,part,tones,light,zone,skin,long,known,solid,net):null;
   if(px&&!solid&&known!==NOTHING&&known.collar!==false)collar(o,part,tones,zone,skin,known.collar);
@@ -98,10 +103,11 @@ function sleeves(o,part,zone,[from,to]){
       const u=q.copy(p).sub(B).dot(bc)/bc.lengthSq(),t=u>0?1+u:Math.min(1,q.copy(p).sub(A).dot(ab)/ab.lengthSq()),on=Math.min(1,Math.max(0,.5+(from-t)*3)+Math.max(0,.5+(t-to)*3));zone[i*4]*=on;}
   }
 }
-// Below this far down the thigh (1 is the knee) all is pants, whatever its color.
+// Below this far down the thigh (1 is the knee) all is pants, whatever its color and even if the bones of a coat move it.
+// These get a 2 for pants, which the coat's color test leaves alone.
 function hem(o,part,zone,from){
   const P=o.geometry.attributes.position,find=joint(o),A=find('leftupleg'),B=find('leftleg'),p=new THREE.Vector3();if(!A||!B)return;const d=B.clone().sub(A),l=d.lengthSq();
-  for(let i=0;i<part.length;i++)if((part[i]===3||part[i]===4)&&zone[i*4+2]<0&&p.fromBufferAttribute(P,i).sub(A).dot(d)/l>from)zone[i*4+2]=-2;
+  for(let i=0;i<part.length;i++)if(part[i]>1&&part[i]<5&&zone[i*4+2]<.4&&p.fromBufferAttribute(P,i).sub(A).dot(d)/l>from){zone[i*4]=0;zone[i*4+1]=2;}
 }
 // A collar moves with the neck, so the bones leave it out of the shirt. It is what has the color of the chest or shoulders, low on the neck and behind the chin.
 function collar(o,part,tones,zone,skin,high=.3){
@@ -123,7 +129,7 @@ function shoes(o,part,tones,light,zone,skin,solid,L){
   const N=20,yes=new Float32Array(N),all=new Float32Array(N);let top=0,miss=0;
   if(!solid&&boot==null)for(let i=0;i<n;i++){const k=Math.floor(up[i]*N);if(part[i]!==4||k<0||k>=N)continue;const near=l=>Math.min(1,...l.map(b=>far(tones[i],b.t,1))),a=near(kinds);all[k]++;if(a<.06&&a<near(thigh)-.01)yes[k]++;}
   for(let k=0;k<N&&miss<2;k++)if(all[k]&&yes[k]>all[k]*.5){top=(k+1)/N;miss=0;}else if(all[k])miss++;
-  if(boot)top=boot;if(top>.12)for(let i=0;i<n;i++)if(part[i]===4||part[i]===7)zone[i*4+2]=Math.max(zone[i*4+2]<0?-1:0,Math.min(1,.5+(top-up[i])*4));
+  if(boot)top=boot;if(top>.12)for(let i=0;i<n;i++)if(part[i]===4||part[i]===7)zone[i*4+2]=Math.max(Math.min(0,zone[i*4+2]),Math.min(1,.5+(top-up[i])*4));
   return{mean:Math.max(.004,mid(lit)),skin:most?NONE:skin,top};
 }
 // Marks the hair in the fourth number of each corner, by where it is on the head and by its color, and all that hangs from it (long). L is the look's entry in LOOKS.
@@ -164,7 +170,7 @@ function scalp(o,part,tones,light,zone,skin,long,L,solid,S){
   const f=common(face)[0],middle=[0,1,2].map(k=>mid(own.map(t=>t[k])));
   if(S&&!solid&&!byPlace&&!L.tone&&!L.plain&&f&&far(f.t,middle)>.1){
     let rim=S.at.map(l=>l.some(i=>on[i]));for(let k=0;k<3;k++)rim=rim.map((v,a)=>v||S.links[a].some(b=>rim[b]));
-    S.at.forEach((l,a)=>{if(rim[a]&&!never(spot(l[0])))for(const i of l)if(part[i]===5||part[i]===8||on[i])zone[i*4+3]=1;});
+    S.at.forEach((l,a)=>{if(rim[a]&&!never(spot(l[0])))for(const i of l)if(part[i]===5||part[i]===8||on[i]||L.long!==false&&far(tones[i],middle,1)<.07)zone[i*4+3]=1;});
     return{mean:Math.max(.004,mid(lit)),skin:f.t,lock:middle};
   }
   return{mean:Math.max(.004,mid(lit)),skin:L.hair||L.tone?NONE:skin,lock:NONE};
@@ -225,7 +231,7 @@ function dress(root,{lift,solid,wear,look}={}){
 vec3 ofC=vec3(diffuseColor.rg/ofT,log2(ofL+.002)*.055);
 float ofBare=max(1.-smoothstep(.04,.065,distance(ofC.xy,ofSkin.xy)),1.-smoothstep(.04,.065,distance(ofC.xy,ofHair.xy)));ofBare*=smoothstep(.0015,.005,ofL)*(1.-smoothstep(.1,.4,-vOutfit.z));
 float ofA=vOutfit.x+vOutfit.y,ofOn=smoothstep(.45,.6,ofA)*(1.-ofBare),ofP=smoothstep(.485,.515,vOutfit.y/max(ofA,.001));
-if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,-vOutfit.z))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));}
+if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,vOutfit.y))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));}
 float ofS=smoothstep(.45,.55,vOutfit.z),ofM=smoothstep(.4,.6,vOutfit.w);if(ofLock.x>-1.)ofM*=smoothstep(-.012,.012,distance(ofC,ofBrow)-distance(ofC,ofLock));else ofM*=smoothstep(.015,.03,distance(ofC,ofBrow));ofOn*=(1.-ofS)*(1.-ofM);ofS*=smoothstep(.04,.065,distance(ofC.xy,ofToes.xy));
 diffuseColor.rgb=mix(diffuseColor.rgb,ofDye(ofShirt,ofL,ofMean.x),ofOn*(1.-ofP)*ofUse.x);
 diffuseColor.rgb=mix(diffuseColor.rgb,ofDye(ofPants,ofL,ofMean.y),ofOn*ofP*ofUse.y);
