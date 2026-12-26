@@ -2388,13 +2388,13 @@ function placeMesh(c,p){
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
   if(p.place==='beachvolley')turners.push(BEACHBALL.rally(set,crowd));
-  turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
+  turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=c.userData.out||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
     const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true});
-    const put=()=>{g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
+    const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
-    const w=as(),late=!w.foe&&MODEL_PACK[w.race]&&!PACKS[MODEL_PACK[w.race]],ld=late?loadingPacks.then(()=>needChar(as())||true):needChar(w);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;if(castOf(who.who))redo.push(put);
+    const w=as(),late=!w.foe&&MODEL_PACK[w.race]&&!PACKS[MODEL_PACK[w.race]],ld=late?loadingPacks.then(()=>needChar(as())||true):needNear(c,as);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;leaves(c,g,as,put);if(castOf(who.who))redo.push(put);
     // someone on their feet looks up when the crew comes close
     if(p.place!=='beachvolley'&&p.place!=='towel'&&(doing==='stand'||doing==='work'&&!i)){const turn=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI,v=new THREE.Vector3();turners.push(dt=>{if(i||!c.parent||!g.visible||animOf(p,who))return;g.getWorldPosition(v);const dx=wCam.position.x-v.x,dz=wCam.position.z-v.z;
       let off=dx*dx+dz*dz<36?turn(Math.atan2(dx,dz)-dir-c.rotation.y-rest):0;if(doing==='work')off=clamp(off,-.6,.6);g.rotation.y+=turn(rest+off-g.rotation.y)*Math.min(1,dt*4);});}});
@@ -2449,9 +2449,9 @@ function propMesh(p){
     // A person can be drawn as one of the bundled character models: race, gender and figure (look 1 to 4) in the floor legend.
     // Or as one of the story's characters: who. That is looked up each time, since a story can change a character's look.
     const whoNow=()=>castOf(p.who)?Object.assign(castOf(p.who),{unarmed:true}):MODEL_PACK[p.race]?{race:p.race,gender:p.gender==='m'?'m':'f',look:clamp((p.figure|0)-1,0,LAST_LOOK),unarmed:true}:{race:'terran',gender:'f',look:2,unarmed:true};
-    let who=whoNow();const put=()=>{c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');
+    let who=whoNow();const put=()=>{if(c.userData.out)return;c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');
       c.userData.still=doAnim(b,p,p,c.id);b.g.position.y=c.userData.still?clamp(+p.raise||0,0,4):0;if(c.userData.still)c.rotation.y=facing(p.dir==null?2:p.dir);};put();c.userData.reanim=put;
-    const ld=needChar(who);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});c.userData.face=true;
+    needNear(c,whoNow).then(ok=>{if(ok&&c.parent)put();});leaves(c,c,whoNow,put);c.userData.face=true;
     c.userData.recast=()=>{who=whoNow();put();};}
   return c;
 }
@@ -2508,23 +2508,58 @@ function walkways(a){
     b(pm(0x5c6880),0,y+.07,.7,len,.14,1.4);b(pm(0xe07c34),0,y+.07,1.41,len,.1,.03);b(pm(0x9ff2ff,'bas'),0,y-.02,1.3,len,.03,.08);b(steelM,0,y+1.1,1.36,len,.08,.1);b(steelM,0,y+.62,1.36,len,.04,.05);
     const n=Math.round(len/2);for(let i=0;i<=n;i++)b(steelM,-len/2+.05+i*(len-.1)/n,y+.62,1.36,.07,1,.07);floorG.add(g);bake(g,'walkway'+len);}
 }
+// Empties a group for good: what moves in it stops, and what was made for it alone leaves the graphics memory.
+function sweep(root){
+  const inside=o=>{while(o&&o!==root)o=o.parent;return!!o;};for(let i=mixers.length-1;i>=0;i--)if(inside(mixers[i].g))mixers.splice(i,1);
+  root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.skeleton)o.skeleton.dispose();if(o.geometry&&/^(Circle|Plane|Torus)/.test(o.geometry.type))o.geometry.dispose();});root.clear();
+}
 // Takes the old floor down. Its people stop moving, and the map it was built from lets go of its figures: a visited floor stays in run.floors.
 function dropFloor(){
-  const old=floorG,top=o=>{while(o.parent)o=o.parent;return o;};if(isRoam())roamHang(false);world.remove(old);
-  for(let i=mixers.length-1;i>=0;i--)if(top(mixers[i].g)===old)mixers.splice(i,1);
-  old.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.skeleton)o.skeleton.dispose();if(o.geometry&&/^(Circle|Plane|Torus)/.test(o.geometry.type))o.geometry.dispose();});markers.forEach(m=>m.clear());old.clear();
+  const old=floorG;if(isRoam())roamHang(false);world.remove(old);sweep(old);markers.forEach(m=>m.clear());
   if(builtMap&&builtMap!==map){for(const p of builtMap.props.values())p.mesh=null;for(const e of builtMap.enc.values())e.mesh=null;}
 }
 /* The models of people, enemies and ships leave the memory by the same rule as furniture: when neither this place nor the one before it used them.
    placeNo counts the places, and used (shipUsed for ships) is the count when a model was last asked for or drawn. The crew, their ship and allies, whoever waits
-   on this floor and anything still in a scene stay. A model that this browser could not store stays too, because it would have to download again. */
-function freeModels(){
+   on this floor and anything still in a scene stay. A model that this browser could not store stays too, because it would have to download again.
+   With among, a set of characters, only those are looked at, and it does not matter that this floor used them: farParts() has just sent these people away. */
+function freeModels(among){
   const keep=new Set(),pin=h=>{if(!h)return;h=Object.assign({},h);ensurePack(h);keep.add(packPick(h));},live=new Set(),parts=(root,fn)=>root.traverse(o=>{if(o.geometry)fn(o.geometry);for(const m of[].concat(o.material||[]))if(m.map&&m.map!==glowTex)fn(m.map);});
   for(const h of party.concat(((run&&run.away)||[]).map(a=>a.who)))pin(h);if(run)alliesFor().forEach(pin);for(const e of map.enc.values())for(const kind of e.group)pin(foeLook(kind,!!e.fists));
   for(const s of[world,arena,space,duel,fpScene,stage,VW.scene])if(s)parts(s,x=>live.add(x));
-  const idle=(root,used)=>{if(used>=placeNo-1)return false;let on=false;parts(root,x=>{on=on||live.has(x);});return!on;};
-  for(const id in PACKS)for(const k in PACKS[id].chars){const c=PACKS[id].chars[k];if(c.lazy&&c.gltf&&!keep.has(c)&&(c.own||modelStore.has.has(c.key))&&idle(c.gltf.scene,c.used|0))viewFree(c);}
-  for(const k in SHIP_MODEL)if(k!==myShip&&!SHIP_FILES[k]&&modelStore.has.has('ships-'+WEAPON_REV+'-'+k+'.gltf.json')&&idle(SHIP_MODEL[k],shipUsed[k]|0)){freeParts(SHIP_MODEL[k]);delete SHIP_MODEL[k];}
+  const idle=(root,used)=>{if(!among&&used>=placeNo-1)return false;let on=false;parts(root,x=>{on=on||live.has(x);});return!on;};
+  for(const id in PACKS)for(const k in PACKS[id].chars){const c=PACKS[id].chars[k];if(c.lazy&&c.gltf&&(!among||among.has(c))&&!keep.has(c)&&(c.own||modelStore.has.has(c.key))&&idle(c.gltf.scene,c.used|0))viewFree(c);}
+  if(!among)for(const k in SHIP_MODEL)if(k!==myShip&&!SHIP_FILES[k]&&modelStore.has.has('ships-'+WEAPON_REV+'-'+k+'.gltf.json')&&idle(SHIP_MODEL[k],shipUsed[k]|0)){freeParts(SHIP_MODEL[k]);delete SHIP_MODEL[k];}
+}
+/* Parts of a floor that the crew has walked away from. The people there leave the memory, with their models, and what stands there is not drawn.
+   They come back when the crew does, before anyone can see them: what counts is the way round the walls, in steps (diagonal ones too), and a person is
+   only drawn within 11.5 tiles. Two distances, so that a few steps back and forth do nothing. First person floors keep everyone, because the figures there
+   are also what the player bumps into. leaves() notes who stands in a group and how to draw them, and userData.out is set while they are gone. */
+const PART={back:17,gone:19};let partAt='',partOf=null,partBack=Promise.resolve();
+const leaves=(c,g,who,put)=>(c.userData.leaves||(c.userData.leaves=[])).push({g,who,put});
+// The model for someone on a new floor. Whoever turns out to stand far away can wait, unless this browser has yet to store their model.
+const needNear=async(c,who)=>{await null;const w=who(),m=charOf(w);if(c.userData.out&&m&&modelStore.has.has(m.key))return null;const ok=await needChar(w);if(ok&&c.userData.out)freeModels(new Set([charOf(w)]));return ok;};
+const charOf=w=>{w=Object.assign({},w);ensurePack(w);return packPick(w);};
+function stepsFrom(x,z){
+  const W=map.W,H=map.H,far=new Uint16Array(W*H).fill(65535),list=[z*W+x],shore=!!VIEWS[viewSet].shore;far[list[0]]=0;
+  for(let i=0;i<list.length;i++){const k=list[i],x=k%W,z=k/W|0;if(i&&map.g[z][x]===1&&!shore&&!(map.open&&map.open[k]))continue;
+    for(let b=Math.max(0,z-1);b<=Math.min(H-1,z+1);b++)for(let a=Math.max(0,x-1);a<=Math.min(W-1,x+1);a++){const n=b*W+a;if(far[n]===65535){far[n]=far[k]+1;list.push(n);}}}
+  return far;
+}
+function farParts(){
+  if(!map||!floorG||builtMap!==map||KIT||map.data&&map.data.fps)return;const at=pos.x+','+pos.z;if(partOf===floorG&&partAt===at)return;partOf=floorG;partAt=at;
+  const far=stepsFrom(pos.x,pos.z),dim=Math.max(PART.gone,Math.ceil(world.fog.far/CELL)+3),free=new Set(),back=[];
+  for(const[k,p]of map.props){const c=p.mesh,U=c&&c.userData;if(!c||p.type!=='scenery'&&!U.leaves)continue;const d=far[k];c.visible=d<=dim;if(!U.leaves)continue;
+    if(d>PART.gone&&!U.away){U.away=true;if(!U.out){U.out=true;for(const f of U.leaves){sweep(f.g);for(const n of['pose','b','anim','rig'])delete f.g.userData[n];free.add(charOf(f.who()));}}}
+    else if(d<=PART.back&&U.away){U.away=false;back.push([d,c]);}}
+  if(free.size)freeModels(free);
+  // the nearest first, and one place at a time, so that the game keeps running smoothly
+  for(const[,c]of back.sort((a,b)=>a[0]-b[0]))partBack=partBack.then(()=>comeBack(c)).catch(e=>console.warn(e));
+}
+async function comeBack(c){
+  const U=c.userData,here=()=>U.out&&!U.away&&c.parent;if(!here())return;await Promise.all(U.leaves.map(f=>needChar(f.who())));
+  if(!here()){if(U.out)freeModels(new Set(U.leaves.map(f=>charOf(f.who()))));return;}
+  U.out=false;for(const f of U.leaves){f.put();const ld=needChar(f.who());if(ld)ld.then(ok=>{if(ok&&c.parent)f.put();});}
+  await new Promise(r=>setTimeout(r,20));
 }
 function buildWorld(){
   if(floorG)dropFloor();
@@ -2605,7 +2640,7 @@ function reveal(){
     const dot=col=>{c.fillStyle=col;c.fillRect(ox+x*u+1.5,oz+z*u+1.5,u-3,u-3);};
     const p=map.props.get(k);if(p)dot(COL[p.type]);if(map.enc.has(k))dot('#ff4a4a');else if(litNow(k))dot('#f0e0a0');}
   for(const l of spots()){const xs=l.map(k=>k%W),zs=l.map(k=>k/W|0),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);circle(c,ox+(x0+x1+1)/2*u,oz+(z0+z1+1)/2*u,clamp(Math.max(x1-x0,z1-z0)/2*u+3,6,14));}
-  c.save();c.translate(ox+(pos.x+.5)*u,oz+(pos.z+.5)*u);c.rotate(pos.dir*Math.PI/2);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-u*.6);c.lineTo(u*.5,u*.5);c.lineTo(-u*.5,u*.5);c.fill();c.restore();
+  c.save();c.translate(ox+(pos.x+.5)*u,oz+(pos.z+.5)*u);c.rotate(pos.dir*Math.PI/2);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-u*.6);c.lineTo(u*.5,u*.5);c.lineTo(-u*.5,u*.5);c.fill();c.restore();farParts();
 }
 
 /* ---------- where to go next: circles on the overhead map (waypoints.js works out which spots) ---------- */
