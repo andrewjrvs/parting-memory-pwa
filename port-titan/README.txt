@@ -790,3 +790,8 @@ Change on 2026-12-26: the people in a part of a floor leave the memory when the 
 - Whatever draws a person on a floor must go through leaves(), which notes how to draw them again.
 - On an ordinary website (tools/pwa.py) no character model was ever freed, because the game's own store is off there and modelStore.has stayed empty. Now it
   lists what the service worker keeps, so models also leave between floors, as described under 2026-12-25.
+
+Change on 2026-12-26: the crew can walk past flags.
+- Flags stand along the back edge of their tile, so with a wall behind them the rest of the tile is free. PAST in data.js lists the places this goes for.
+  makeFloor() notes the side they stand on as "back", and inWay() says whether an object is in the way. In a fight only the row of squares under the poles is taken.
+- Flags without a wall behind them, or with a "bump" event, still block their tile. So turn them with their back to a wall.
