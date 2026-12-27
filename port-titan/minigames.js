@@ -8,7 +8,7 @@
 // The frame holds a second copy of the game that has no menus, with the same floor and the same view, so that a mini-game can use all that the game can draw.
 // It is told about one crew member (the one who plays) and how far this story has got. The button to leave belongs to this page and always stays on top.
 //
-// A script calls PT_MINIGAME(kit => ({load, start, frame, key, close, paused})). README.txt describes the kit.
+// A script calls PT_MINIGAME(kit => ({load, start, frame, key, close, paused})). HISTORY.txt describes the kit (look for "mini-games").
 window.PT_MINIGAMES=(()=>{
 'use strict';
 // What a mini-game may ask for. No part of a path may begin with a dot.
@@ -25,11 +25,11 @@ function settings(s){
 // and are the only ones the policy lets in.
 async function page(){
   const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('');return r.text();},safe=t=>t.replace(/<\/(script)/gi,'<\\/$1').replace(/<!--/g,'<\\!--');
-  let html=await get('index.html').catch(()=>'');if(!html.includes('PT_MINIGAMES.guest'))html=await get(location.href.split('#')[0]);if(!html.includes('PT_MINIGAMES.guest'))throw new Error('');
+  let html=await get('index.html').catch(()=>'');if(!html.includes('src="minigames.js"'))html=await get(location.href.split('#')[0]);if(!html.includes('src="minigames.js"'))throw new Error('');
   const tags=[...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m=>m[1]).filter(u=>u!=='app.js'),far=u=>/^https:/.test(u),near=new Map();
-  // the loaders that index.html fetches when it needs them
-  const later=[...html.matchAll(/'([^'\s]+\/(?:GLTFLoader|SkeletonUtils)\.js)'/g)].map(m=>m[1]);
-  await Promise.all([...tags,...later].filter(u=>!far(u)).map(async u=>near.set(u,safe(await get(u)))));
+  const read=l=>Promise.all(l.filter(u=>!far(u)).map(async u=>near.set(u,safe(await get(u)))));await read(tags);
+  // the loaders that the game fetches when it needs them
+  const later=[...[...near.values()].join('\n').matchAll(/['"]([^'"\s]+\/(?:GLTFLoader|SkeletonUtils)\.js)['"]/g)].map(m=>m[1]);await read(later);
   const put=u=>far(u)?'<script src="'+u+'"></'+'script>':'<script>'+near.get(u)+'\n</'+'script>';
   html=html.replace(/<link [^>]*>\n?/g,'').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,'').replace(/<script src="app\.js"><\/script>/,'')
     .replace(/<script src="([^"]+)"><\/script>/g,(m,u)=>put(u)+(/three\.min\.js$/.test(u)?later.map(put).join(''):''));

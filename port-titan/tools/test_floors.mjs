@@ -1,0 +1,107 @@
+// Walks through the whole game and reports what breaks: it opens every floor of every story and looks round from each start, then starts one fight of each
+// kind, the ship fight, the arcade games, the viewer, a save and the menus.
+//   node tools/test_floors.mjs [FOLDER] [--out FILE] [--same FILE] [--only WORD]        (needs playwright)
+// FOLDER is the game's own folder (the default) or one that tools/pwa.py built. Nothing in it is changed.
+// --out keeps what was counted on every floor. --same compares with a file kept before a change to the code: a floor must still hold the same things. It may be built
+// from fewer shapes than before, but not from many more.
+// --only runs the parts with WORD in their name, such as gala, nine-decks or fights.
+import { createRequire } from 'module';
+import { createServer } from 'http';
+import { readFile, writeFile } from 'fs/promises';
+import { join, normalize, extname, dirname } from 'path';
+import { fileURLToPath } from 'url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const args = process.argv.slice(2), opt = n => { const i = args.indexOf('--' + n); return i < 0 ? '' : args.splice(i, 2)[1]; };
+const out = opt('out'), same = opt('same'), only = opt('only'), root = args[0] || join(dirname(fileURLToPath(import.meta.url)), '..');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = createServer(async (q, a) => {
+  let p = normalize(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html';
+  try { const b = await readFile(join(root, p)); a.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); a.end(b); } catch { a.writeHead(404); a.end(); }
+}).listen(0);
+await new Promise(r => server.once('listening', r)); const home = 'http://localhost:' + server.address().port + '/';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const problems = [], counts = {};
+
+async function open(name) {
+  const cx = await browser.newContext({ viewport: { width: 412, height: 800 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await cx.newPage();
+  page.on('pageerror', e => { if (!/serviceWorker/.test(e.message)) problems.push(name + ': ' + String(e.stack || e).slice(0, 400)); });
+  page.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) problems.push(name + ': ' + m.text().slice(0, 400)); });
+  // the page from the game's own folder loads three.js and the fonts from other sites
+  await page.route(/cdnjs|jsdelivr/, async r => { const f = new URL(r.request().url()).pathname.split('/').pop(); r.fulfill({ contentType: 'text/javascript', body: await readFile(join(root, 'pwa/lib', f)) }); });
+  await page.route(/fonts\.g/, r => r.fulfill({ contentType: 'text/css', body: '' }));
+  await page.goto(home); await page.waitForFunction(() => window.__game && __game.state === 'title');
+  await page.evaluate(async () => {
+    const G = __game, gl = G.renderer.getContext(); await G.loadPacks();
+    // nothing is drawn, so that this runs quickly without a graphics chip. Everything up to the drawing itself still happens
+    for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (gl[n]) gl[n] = () => {};
+    const sleep = ms => new Promise(r => setTimeout(r, ms)), T = window.T = { sleep, until: async (f, ms, what) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) throw new Error('waited too long for ' + what); await sleep(30); } } };
+    T.settled = async () => { let calm = 0; await T.until(() => { calm = Object.keys(G.charLoads).length || G.busy ? 0 : calm + 1; return calm > 5; }, 60000, 'the models'); };
+    T.crew = [['A', 'terran', 'f', 1, 'rifle', 'saber'], ['B', 'martian', 'm', 3, 'pistols', 'knives'], ['C', 'jovian', 'f', 2, 'launcher', 'sword'], ['D', 'holo', 'm', 0, 'shotgun', 'medkit']].map(([name, race, gender, look, a, b]) => ({ name, race, gender, look, weapons: [a, b], st: { mig: 14, aim: 14, agi: 12, vig: 14, wit: 12 } }));
+    // the story without its events, so that every floor can be opened in turn
+    T.begin = async (id, act, events) => { const st = await (await fetch('stories/' + id + '/story.json')).json(); if (act) st.start = act; for (const c of st.chapters) { c.events = events || []; c.attacks = false; } G.auto = true; G.choice = 0; await G.startStory(st, T.crew.slice(0, st.maxCrew || 4), null, ''); return st; };
+  });
+  return { page, cx };
+}
+
+async function floorsOf(id, act, floors) {
+  const name = id + ' ' + act, { page, cx } = await open(name);
+  try {
+    await page.evaluate(([id, act]) => T.begin(id, act), [id, act]);
+    for (const f of floors) {
+      const r = await page.evaluate(async f => {
+        const G = __game; G.auto = true; if (G.map && G.map.data && G.map.data.id !== f || !G.map || G.state !== 'explore') await G.gotoFloor(f);
+        G.auto = !G.map.data.fps; if (G.map.data.fps) await G.gotoFloor(f); await T.settled(); await T.sleep(150);
+        const n = {}, count = k => { n[k] = (n[k] || 0) + 1; }; for (const p of G.map.props.values()) count(p.place || p.type); n.enemies = G.map.enc.size;
+        n.shapes = 0; const calls = []; let lights = 0; G.world.traverse(o => { if (o.isLight) lights++; else if (o.isMesh && !o.isSkinnedMesh) n.shapes++; }); n.lights = lights;
+        if (!G.fp) for (let i = 0; i < 4; i++) { await G.step(0, 0).catch(() => {}); G.pos.yaw = -i * Math.PI / 2; await T.sleep(60); calls.push(G.renderer.info.render.calls); }
+        else await T.sleep(300);
+        return { n, calls, bad: G.state !== 'explore' ? 'the floor did not open: ' + G.state : G.map.data.fps && !G.fp ? 'first person did not start' : '' };
+      }, f).catch(e => ({ bad: String(e.message).slice(0, 300) }));
+      counts[id + ':' + act + ':' + f] = r.n; if (r.bad) problems.push(name + ' ' + f + ': ' + r.bad); console.log((r.bad ? 'BAD ' : 'ok  ') + id + ' ' + act + ' ' + f + '  draw calls ' + (r.calls || []).join(' '));
+    }
+  } catch (e) { problems.push(name + ': ' + String(e.message).slice(0, 300)); }
+  await cx.close();
+}
+
+// Each check runs in a game of its own floor. It throws if something is wrong.
+const CHECKS = {
+  ...Object.fromEntries([0, 1, 2].map(part => ['fights with every enemy, part ' + (part + 1), new Function('return (async () => { const part = ' + part + ';' + `
+    const G = __game, k = Object.keys(PT_DATA.FOES).filter((_, i) => i % 3 === part); await T.begin('brotherhood'); G.auto = true;
+    for (let i = 0; i < k.length; i += 5) {
+      G.party.forEach(h => { h.hp = h.max = h.mx = 9e5; });
+      // everyone gets a turn or two, and then one hit is enough
+      const weak = setTimeout(() => { for (const u of G.units) if (!u.hero) u.hp = Math.min(u.hp, 1); }, 5000);
+      await G.battle(k.slice(i, i + 5), 'Test ' + i); clearTimeout(weak); if (G.state !== 'explore') throw new Error('a fight with ' + k.slice(i, i + 5) + ' ended in ' + G.state);
+    }` + '})()')])),
+  'fist fight, grenades and a level': async () => { const G = __game; await T.begin('brotherhood'); G.party.forEach(h => { h.hp = h.max = 900; }); await G.battle(['brawler', 'trooper'], 'Fists', undefined, true); G.grenades = 5; const l = G.inv.plevel; G.addXp(400); if (G.inv.plevel <= l) throw new Error('no new level'); await G.battle(['drone', 'drone', 'trooper'], 'Again'); },
+  'fight by hand': async () => { const G = __game; await T.begin('brotherhood'); G.auto = false; G.party.forEach(h => { h.hp = h.max = 900; }); let over = false; G.battle(['drone', 'mole'], 'By hand').then(() => { over = true; }); setTimeout(() => { for (const u of G.units) if (!u.hero) u.hp = Math.min(u.hp, 1); }, 9000);
+    await T.until(() => { if (over) return true; if (G.state === 'combat' && G.cur && G.cur.hero) { const t = [...G.targets][0]; if (t != null && !G.acted) G.tapCell(t % 32, t / 32 | 0); else document.getElementById('endBtn').click(); G.auto = true; } return false; }, 60000, 'the fight'); },
+  'ship fight': async () => { const G = __game; await T.begin('brotherhood'); G.enterSpace(); G.auto = true; for (const k of ['gunboat', 'raider-martian']) { const i = Object.keys(G.ENEMIES).find(x => G.ENEMIES[x].ship === k); if (i == null) throw new Error('no ' + k); G.ship.hull = G.ship.max = 900; await G.shipFight(Array.isArray(G.ENEMIES) ? +i : i); if (!['space', 'explore'].includes(G.state)) throw new Error('ended in ' + G.state); } },
+  'blockade, arcade and poker': async () => { const G = __game, click = async (sel, re) => { await T.until(() => [...document.querySelectorAll(sel)].some(b => re.test(b.textContent) && b.offsetParent), 9000, 'the button ' + re); await T.sleep(400); [...document.querySelectorAll(sel)].find(b => re.test(b.textContent) && b.offsetParent).click(); };
+    const hidden = async what => { let n = 0; for (const x of G.mixers) { if (x.t) continue; const u = x.mixer.update; x.t = 1; x.mixer.update = function (t) { n++; return u.call(this, t); }; } await T.sleep(400); if (n) throw new Error(n + ' updates of people behind ' + what); };
+    await T.begin('brotherhood', 'act2'); G.auto = true; await G.gotoFloor('arcade'); await T.settled(); G.auto = false;
+    const at = [...G.map.props].find(([, p]) => p.type === 'scenery' && /^arcade/.test(p.place || '')); let done = false; G.interact(at[1], at[0]).then(() => { done = true; }); await click('#story button', /^Play/); await T.until(() => G.state === 'arcade', 9000, 'the arcade'); await T.sleep(500); await hidden('the arcade'); PT_ARCADE.leave(); await T.until(() => done, 9000, 'the way out of the arcade'); G.busy = false;
+    G.auto = true; await G.gotoFloor('promenade'); await T.settled(); G.auto = false; G.credits = 500; done = false; G.runPoker({ at: 'L', title: 'Poker', names: ['X'], stakes: ['50'] }).then(() => { done = true; }); await click('#story button', /^Sit down/); await T.until(() => G.state === 'arcade', 9000, 'poker'); await T.sleep(1500); await T.until(() => { PT_POKER.back(); const b = [...document.querySelectorAll('#pk-btns button')].find(x => /^Fold/.test(x.textContent)); if (b) b.click(); return done; }, 15000, 'the way out of poker');
+    G.busy = false; done = false; G.runBlockade({ title: 'Flagship' }).then(() => { done = true; }); await T.until(() => G.state === 'blockade', 15000, 'the blockade'); await T.sleep(400); PT_BLOCKADE.test.step(.03); PT_BLOCKADE.close(); },
+  'first person defense and duel': async () => { const G = __game, st = await T.begin('brotherhood'); const ev = await (await fetch('stories/brotherhood/story.json')).json(); let d = null, u = null, act = null; for (const c of ev.chapters) for (const e of c.events) for (const s of e.do || []) { if (s.t === 'defend' && !d) { d = s; act = c.id; } if (s.t === 'duel' && !u) u = [s, c.id, e.floor]; }
+    for (const [s, a, run] of [[d, act, x => G.defend(x)], [u[0], u[1], x => G.fpDuel(x)]]) { await T.begin('brotherhood', a); const f = s.floor || u[2]; if (f) await G.gotoFloor(f); await T.settled(); G.auto = false; let over = false; run(Object.assign({}, s, { waves: [['trooper', 'drone']] })).then(() => { over = true; });
+      await T.until(() => { const b = document.querySelector('#story:not([hidden]) button'); if (b) b.click(); return G.state === 'fps' && G.fp; }, 30000, s.t); await T.sleep(6500); if (!G.fp.foes.length) throw new Error('nobody came in ' + s.t); G.fp.h.hp = 900; G.showTitle(); } },
+  'editor data, crew screen, viewer and saves': async () => { const G = __game; G.showCreate(); await T.sleep(1500); G.showTitle(); await T.begin('brotherhood'); G.auto = true; const s = JSON.parse(JSON.stringify(G.snapshot('g1', 'Test'))); G.openViewer(); await T.until(() => G.VW.list.length > 100 && G.VW.b, 20000, 'the viewer'); G.VW.done(); G.showTitle(); G.applySave(s); if (G.state !== 'explore' || G.party.length !== 4) throw new Error('the save did not load'); G.openSkills && G.openSkills(0); await T.sleep(300);
+    for (const id of ['tSet', 'tLoad', 'tNew']) { G.showTitle(); document.getElementById(id).click(); await T.sleep(300); } const l = PTF_ok(); if (l) throw new Error(l); function PTF_ok() { return document.querySelectorAll('#stories .card').length ? '' : 'no story in the list'; } },
+};
+async function check(name) {
+  const { page, cx } = await open(name); let bad = '';
+  try { await page.evaluate(CHECKS[name]); } catch (e) { bad = String(e.message).slice(0, 400); problems.push(name + ': ' + bad); }
+  console.log((bad ? 'BAD ' : 'ok  ') + name); await cx.close();
+}
+
+const jobs = [];
+for (const s of JSON.parse(await readFile(join(root, 'stories/library.json'), 'utf8')).stories) for (const c of JSON.parse(await readFile(join(root, 'stories', s.id, 'story.json'), 'utf8')).chapters) {
+  const l = (c.floors || []).map(f => f.id).filter(f => !only || (s.id + ' ' + c.id + ' ' + f).includes(only)); for (let i = 0; i < l.length; i += 7) jobs.push(() => floorsOf(s.id, c.id, l.slice(i, i + 7))); }
+for (const n of Object.keys(CHECKS)) if (!only || n.includes(only)) jobs.push(() => check(n));
+await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
+await browser.close(); server.close();
+if (out) await writeFile(out, JSON.stringify(counts, null, 1));
+if (same) { const was = JSON.parse(await readFile(same, 'utf8')); for (const f in counts) if (was[f]) for (const k of new Set([...Object.keys(was[f]), ...Object.keys(counts[f] || {})])) if (k === 'shapes' ? counts[f] && counts[f][k] > was[f][k] + 20 : (was[f][k] || 0) !== ((counts[f] || {})[k] || 0)) problems.push(f + ': ' + k + ' was ' + (was[f][k] || 0) + ' and is ' + ((counts[f] || {})[k] || 0)); }
+console.log(problems.length ? '\n' + problems.length + ' problems:\n' + [...new Set(problems)].join('\n') : '\nEverything opened without an error.');
+process.exit(problems.length ? 1 : 0);

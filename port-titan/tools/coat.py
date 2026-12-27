@@ -1,5 +1,5 @@
 # Frees the skirt of a long coat from the arms and legs of a rigged .glb and hangs it on its own bones, Coat_<column>_<row>,
-# which clothRig() in index.html swings like cloth.
+# which clothRig() in game/models.js swings like cloth.
 #   python3 coat.py in.glb out.glb       (run unarm.py in.glb out.glb .055 .085 on the model first, then this, then glbpack.py)
 # Add -fit jacket for a pale open jacket that ends at the hips, over darker or coloured clothes and with the arms held clear of it,
 # or -fit skirt for a skirt open at the front that reaches from the belt to the shins, with the arms held clear of it.

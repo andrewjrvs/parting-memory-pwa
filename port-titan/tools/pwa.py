@@ -6,7 +6,7 @@ It copies the game, swaps the scripts and fonts it loads from other sites for th
 manifest, icons and service worker from pwa/, and lists every file with its hash in sw.js. Run it again after any
 change to the game: players get an "Update and restart" button on the title screen, and download only what changed.
 """
-import hashlib, json, re, shutil, sys
+import hashlib, json, re, shutil, subprocess, sys
 from pathlib import Path
 
 if len(sys.argv) != 2:
@@ -19,8 +19,18 @@ if OUT == SRC or OUT in SRC.parents:
 shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(parents=True)
 
-for name in ('data.js', 'skills.js', 'outfit.js', 'moves.js', 'stories.js', 'blockade.js', 'arcade.js', 'poker.js', 'minigames.js', 'beachball.js', 'waypoints.js', 'update.js', 'floors.js', 'editor.html'):
-    shutil.copy(SRC / name, OUT / name)
+page = (SRC / 'index.html').read_text(encoding='utf-8')
+# The files in game/ become one, and every script is made smaller. That takes esbuild, which npx fetches; without it the game is only larger.
+MINIFY = ['npx', '--yes', 'esbuild@0.25.12', '--minify', '--charset=utf8', '--log-level=warning', '--target=es2022']
+parts = re.findall(r'<script src="(game/[^"]+)"></script>\n', page)
+if not parts or ''.join(f'<script src="{p}"></script>\n' for p in parts) not in page:
+    sys.exit('The scripts of game/ in index.html are not together. Update tools/pwa.py.')
+game = '(()=>{\n' + '\n'.join((SRC / p).read_text(encoding='utf-8') for p in parts) + '})();\n'
+page = page.replace(''.join(f'<script src="{p}"></script>\n' for p in parts), '<script src="game.js"></script>\n')
+for name in re.findall(r'<script src="([^":]+)"></script>', page + (SRC / 'editor.html').read_text(encoding='utf-8')):
+    if name != 'game.js':
+        shutil.copy(SRC / name, OUT / name)
+shutil.copy(SRC / 'editor.html', OUT / 'editor.html')
 shutil.copytree(SRC / 'packs', OUT / 'packs')
 shutil.copytree(SRC / 'stories', OUT / 'stories')
 shutil.copytree(SRC / 'pwa', OUT, dirs_exist_ok=True)
@@ -28,11 +38,10 @@ shutil.copytree(SRC / 'pwa', OUT, dirs_exist_ok=True)
 
 def swap(text, old, new):
     if text.count(old) != 1:
-        sys.exit(f'index.html has {text.count(old)} of this, expected 1. Update tools/pwa.py:\n{old}')
+        sys.exit(f'The game has {text.count(old)} of this, expected 1. Update tools/pwa.py:\n{old}')
     return text.replace(old, new)
 
 
-page = (SRC / 'index.html').read_text(encoding='utf-8')
 page, n = re.subn(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\n<link href="https://fonts\.googleapis\.com/[^"]*" rel="stylesheet">',
                   '''<link rel="stylesheet" href="lib/fonts.css">
 <link rel="manifest" href="manifest.webmanifest">
@@ -47,17 +56,29 @@ if n != 1:
     sys.exit('The font links in index.html changed. Update tools/pwa.py.')
 page = re.sub(r'<meta name="claude:search" content="([^"]*)">', r'<meta name="description" content="\1">', page)
 page = swap(page, 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'lib/three.min.js')
-page = swap(page, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js', 'lib/GLTFLoader.js')
-page = swap(page, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js', 'lib/SkeletonUtils.js')
+game = swap(game, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js', 'lib/GLTFLoader.js')
+game = swap(game, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js', 'lib/SkeletonUtils.js')
 # The service worker keeps the models, so the game's own store would hold a second copy of each.
 # has still notes them, since only a model that is in the browser may leave the memory (freeModels). On a full disk the service worker may not have kept it.
-page = swap(page, 'const charLoads={};', "if('serviceWorker'in navigator)Object.assign(modelStore,{get:async()=>null,async put(key){const e=navigator.serviceWorker.controller&&navigator.storage&&await navigator.storage.estimate().catch(()=>null);if(e&&e.quota-e.usage>5e7)this.has.add(key);return false;}});\nconst charLoads={};")
+game = swap(game, 'const charLoads={};', "if('serviceWorker'in navigator)Object.assign(modelStore,{get:async()=>null,async put(key){const e=navigator.serviceWorker.controller&&navigator.storage&&await navigator.storage.estimate().catch(()=>null);if(e&&e.quota-e.usage>5e7)this.has.add(key);return false;}});\nconst charLoads={};")
 # On a slow device the moving title backdrop can hold up the browser's check for a new version, so app.js pauses it.
-page = swap(page, "if(state==='title'){crewL", "if(state==='title'&&window.ptQuiet);else if(state==='title'){crewL")
+game = swap(game, "if(state==='title'){crewL", "if(state==='title'&&window.ptQuiet);else if(state==='title'){crewL")
 page = swap(page, '</body>', '<script src="app.js"></script>\n</body>')
 (OUT / 'index.html').write_text(page, encoding='utf-8')
-for f in ('index.html', 'editor.html'):
-    left = re.findall(r'(?:src=|href=|url\(|\')["\']?(https?://[^"\')\s]+)', (OUT / f).read_text(encoding='utf-8'))
+(OUT / 'game.js').write_text(game, encoding='utf-8')
+scripts = sorted(p for p in OUT.glob('*.js') if p.name not in ('sw.js', 'app.js'))
+before = sum(p.stat().st_size for p in scripts)
+try:
+    subprocess.run([*MINIFY, '--allow-overwrite', f'--outdir={OUT}', *map(str, scripts)], check=True, timeout=180)
+    print(f'scripts: {before//1000} KB, {sum(p.stat().st_size for p in scripts)//1000} KB once minified')
+except (OSError, subprocess.SubprocessError) as e:
+    for p in scripts:  # one that it was writing may be cut short
+        if p.name != 'game.js':
+            shutil.copy(SRC / p.name, p)
+    (OUT / 'game.js').write_text(game, encoding='utf-8')
+    print('The scripts are not minified:', e)
+for f in ('index.html', 'editor.html', 'game.js'):
+    left = re.findall(r'(?:src=|href=|url\(|["\'])["\']?(https?://[^"\')\s]+)', (OUT / f).read_text(encoding='utf-8'))
     left = [u for u in left if 'www.w3.org' not in u]
     if left:
         sys.exit(f'{f} still loads from other sites, so it would fail offline: {left}')

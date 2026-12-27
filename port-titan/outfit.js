@@ -2,7 +2,7 @@
 // chest and arms make the shirt, hips and legs the pants, feet the shoes, and the part of the head that is not the face the hair. The shaft of a boot and
 // long hair are found by their color as well. Face, hands and bare skin keep their own colors.
 window.PT_OUTFIT=(()=>{
-const SHIRT=/^(spine\d?|(left|right)(shoulder|arm|forearm))$/,PANTS=/^(hips|(left|right)(upleg|leg))$/,HEAD=/^(head|neck)/,plain=n=>String(n).toLowerCase().replace(/^.*mixamorig\d*:?/,'').replace(/[^a-z0-9]/g,'');
+const SHIRT=/^(spine\d?|(left|right)(shoulder|arm|forearm))$/,PANTS=/^(hips|(left|right)(upleg|leg))$/,HEAD=/^(head|neck)/,{plainBone:plain,along}=window.PT_SHARED;
 const lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),lum=(r,g,b)=>.2126*r+.7152*g+.0722*b;
 // What cannot be worked out for the looks of the crew, by origin, gender and number of the look. A look that is not here is worked out from its colors alone.
 // hair: 'none' for a helmet, a cap or a bald head, 'place' for hair in the color of the skin, which only its place on the head can tell.
@@ -134,7 +134,7 @@ function shoes(o,part,tones,light,zone,skin,solid,L){
   const kinds=common(foot.filter(t=>most||!bare(t))).filter(b=>b.share>.08).slice(0,6),up=new Float32Array(n).fill(-1),p=new THREE.Vector3(),thigh=common(tones.filter((t,i)=>part[i]===3)).filter(b=>b.share>.08).slice(0,6);
   for(const side of['left','right']){
     const K=find(side+'leg'),A=find(side+'foot');if(!K||!A)continue;const d=K.clone().sub(A),l=d.lengthSq();
-    const other=find((side==='left'?'right':'left')+'foot');for(let i=0;i<n;i++)if(part[i]===4||part[i]===7){p.fromBufferAttribute(P,i);if(!other||p.distanceToSquared(A.clone().addScaledVector(d,Math.max(0,Math.min(1,p.clone().sub(A).dot(d)/l))))<=p.distanceToSquared(other.clone().addScaledVector(d,Math.max(0,Math.min(1,p.clone().sub(other).dot(d)/l)))))up[i]=p.sub(A).dot(d)/l;}
+    const other=find((side==='left'?'right':'left')+'foot');for(let i=0;i<n;i++)if(part[i]===4||part[i]===7){p.fromBufferAttribute(P,i);if(!other||p.distanceToSquared(A.clone().addScaledVector(d,along(p,A,d)))<=p.distanceToSquared(other.clone().addScaledVector(d,along(p,other,d))))up[i]=p.sub(A).dot(d)/l;}
   }
   const N=20,yes=new Float32Array(N),all=new Float32Array(N);let top=0,miss=0;
   if(!solid&&boot==null)for(let i=0;i<n;i++){const k=Math.floor(up[i]*N);if(part[i]!==4||k<0||k>=N)continue;const near=l=>Math.min(1,...l.map(b=>far(tones[i],b.t,1))),a=near(kinds);all[k]++;if(a<.06&&a<near(thigh)-.01)yes[k]++;}
@@ -209,7 +209,7 @@ function bareArms(S,own,tones,skin){
 // from the hair on the head, as long as the color stays that of the hair. If nearly all of the chest and arms is reached that way,
 // it was a hood or a helmet in the color of the suit, and nothing is held back.
 function strands(S,own,tones,skin){
-  const{at,n}=S;
+  const{n}=S;
   const body=[],head=[],arms=[];for(let i=0;i<n;i++){if(own[i]===5)head.push(tones[i]);else if(own[i]===3||own[i]===4)body.push(tones[i]);else if(own[i]===2)arms.push(tones[i]);}
   // a color that the legs wear as well, or the sleeves while there is little of it on the head, is cloth
   const cloth=b=>{const l=share(body,b.t,.05),a=share(arms,b.t,.05);return l>.2||a>.2&&(l>.1||b.share<.1);};

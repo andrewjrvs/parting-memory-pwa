@@ -15,7 +15,7 @@ async def main():
             elif 'SkeletonUtils' in u: await route.fulfill(path=G+'node_modules/three/examples/js/utils/SkeletonUtils.js',content_type='application/javascript')
             elif 'three' in u and 'cdnjs' in u: await route.fulfill(path=G+'node_modules/three/build/three.min.js',content_type='application/javascript')
             elif 'fonts' in u: await route.fulfill(body='',content_type='text/css')
-            elif u.endswith('/index.html'): await route.fulfill(body=open(G+'index.html').read().replace('window.__game={','window.__t={buildHero,mixers,ensurePack,get renderer(){return renderer},WEAPON_MODEL,needChar,THREE};window.__game={',1),content_type='text/html',headers={'content-security-policy':CSP})
+            elif u.endswith('/game/frame.js'): await route.fulfill(body=open(G+'game/frame.js').read().replace('window.__game={','window.__t={buildHero,mixers,ensurePack,get renderer(){return renderer},WEAPON_MODEL,needChar,THREE};window.__game={',1),content_type='text/javascript',headers={'content-security-policy':CSP})
             else: await route.continue_()
         await pg.route('**/*',r)
         await pg.goto('http://localhost:8767/index.html');await pg.wait_for_timeout(2500)

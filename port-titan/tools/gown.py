@@ -1,5 +1,5 @@
 # Frees the skirt of a full, closed, floor-length gown from the legs of a rigged .glb and hangs it on its own bones, Coat_<column>_<row>,
-# all the way round. clothRig() in index.html swings them like a coat; the note cloth.closed on the first bone tells it that the
+# all the way round. clothRig() in game/models.js swings them like a coat; the note cloth.closed on the first bone tells it that the
 # last column is joined to the first.
 # -legs is for a skirt with a slit, or a hem that shows the shoes: bare skin, gold shoes and everything below the given height stay on the legs,
 # and the surface is cut where the maker joined them to the cloth. -still makes those legs hang with the skirt instead of stepping through it.

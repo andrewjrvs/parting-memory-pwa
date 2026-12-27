@@ -1,7 +1,7 @@
 // Tests the rules of poker.js, and that the table neither makes nor loses credits:  node tools/test_poker.mjs [HANDS]
 import { readFileSync } from 'fs';
 import assert from 'assert/strict';
-globalThis.window = {}; (0, eval)(readFileSync(new URL('../poker.js', import.meta.url), 'utf8'));
+globalThis.window = {}; for (const f of ['shared.js', 'poker.js']) (0, eval)(readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 const { value, handName, playHand, options, pots, decide, STYLES } = window.PT_POKER.rules;
 const c = t => t.split(' ').map(x => '23456789TJQKA'.indexOf(x[0]) * 4 + 'hdcs'.indexOf(x[1])), v = t => value(c(t));
 

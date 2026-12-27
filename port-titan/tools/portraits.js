@@ -5,9 +5,9 @@
 */
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');
 const GAME=path.join(__dirname,'..'),THREE_DIR=path.join(path.dirname(require.resolve('three')),'..'),only=process.argv.slice(2);
-const page=fs.readFileSync(path.join(GAME,'index.html'),'utf8').replace('window.__game={','window.__game={buildHero,brighten,renderer,mixers,viewFree,');
+const page=fs.readFileSync(path.join(GAME,'game/frame.js'),'utf8').replace('window.__game={','window.__game={buildHero,brighten,renderer,mixers,viewFree,');
 const server=http.createServer((q,r)=>{
-  const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/index.html'){r.setHeader('content-type','text/html');return r.end(page);}
+  const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/game/frame.js'){r.setHeader('content-type','text/javascript');return r.end(page);}
   fs.readFile(path.join(GAME,path.normalize(u)),(e,b)=>{if(e){r.statusCode=404;return r.end();}r.setHeader('content-type',u.endsWith('.js')?'text/javascript':'application/json');r.end(b);});}).listen(0,'127.0.0.1');
 (async()=>{
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:200,height:200}});p.on('pageerror',e=>console.log(e.message));

@@ -7,7 +7,7 @@ import {fileURLToPath} from 'url';
 import {POSES} from './yoga-poses.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));globalThis.window=globalThis;
-for(const f of['data.js','moves.js','stories.js'])(0,eval)(fs.readFileSync(path.join(here,'..',f),'utf8'));
+for(const f of['shared.js','data.js','moves.js','stories.js'])(0,eval)(fs.readFileSync(path.join(here,'..',f),'utf8'));
 
 const by=new Map(POSES.map(p=>[p.id,p])),need=id=>{if(!by.has(id))throw new Error('No pose '+id);return by.get(id);};
 const poses=POSES.flatMap(p=>[{id:p.id,name:p.name,...p.body},...p.sides?[{id:p.id+'-r',name:p.name+', right',like:p.id,flip:true}]:[]]);

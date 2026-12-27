@@ -1,5 +1,5 @@
 # Frees long hair that hangs down the back of a rigged .glb from the spine, hips and arms, and hangs it on its own bones,
-# Hair_<column>_<row>, which clothRig() in index.html swings.
+# Hair_<column>_<row>, which clothRig() in game/models.js swings.
 #   python3 hair.py in.glb out.glb       (then glbpack.py)
 # Made for upright models about 1 unit tall that face +Z, with Mixamo bone names, and hair that differs in colour from the clothes
 # on the back. Hair above the shoulders keeps the maker's weights, less any share the arms had.
