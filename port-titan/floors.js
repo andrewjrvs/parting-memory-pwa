@@ -191,9 +191,9 @@ function problems(F){
   const out=[],W=wide(F),H=tall(F),add=(t,p)=>out.push({t,p}),starts=[],reach=new Set(),q=[];
   // What an event can take away does not block the way for good.
   const gone=new Set((ed.C.events||[]).flatMap(e=>(e.do||[]).filter(s=>s.t==='remove'&&(s.floor||e.floor||F.id)===F.id).map(s=>s.key)));
-  // Flags with a wall behind them can be walked past, unless something happens when the crew bumps into them.
-  const past=(L,c,x,z)=>{const b=((L.dir|0)+2)%4;return L.look==='scenery'&&D.PAST.includes(L.place)&&inside(F,x+DX[b],z+DZ[b])&&(at(F,x+DX[b],z+DZ[b])==='#'||(legend(F,at(F,x+DX[b],z+DZ[b]))||{}).kind==='terminal')&&!(ed.C.events||[]).some(e=>e.when==='bump'&&e.key===c&&(!e.floor||e.floor===F.id));};
-  const blocks=(x,z)=>{const c=at(F,x,z),L=legend(F,c);return!inside(F,x,z)||c==='#'||c==='~'||!!L&&!gone.has(c)&&(solid(L)||L.kind==='door'&&!!L.stay||L.kind==='prop'&&L.look!=='crate'&&!past(L,c,x,z));};
+  // Thin things with a wall behind them can be walked past.
+  const past=(L,x,z)=>{const b=((L.dir|0)+2)%4;return L.look==='scenery'&&L.place in D.PAST&&inside(F,x+DX[b],z+DZ[b])&&(at(F,x+DX[b],z+DZ[b])==='#'||(legend(F,at(F,x+DX[b],z+DZ[b]))||{}).kind==='terminal');};
+  const blocks=(x,z)=>{const c=at(F,x,z),L=legend(F,c);return!inside(F,x,z)||c==='#'||c==='~'||!!L&&!gone.has(c)&&(solid(L)||L.kind==='door'&&!!L.stay||L.kind==='prop'&&L.look!=='crate'&&!past(L,x,z));};
   const go=(x,z)=>{const k=z*W+x;if(!blocks(x,z)&&!reach.has(k)){reach.add(k);q.push([x,z]);}};
   for(const c in F.legend)if(F.legend[c].kind==='start')starts.push(...tilesOf(F,c));
   if(!starts.length)add('There is no start, so the crew will appear in the top left corner.');else if(starts.length>1)add('There is more than one start. The crew uses the last one.',starts[0]);

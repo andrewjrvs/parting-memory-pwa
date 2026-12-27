@@ -2051,9 +2051,8 @@ function makeFloor(fl){
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
     g[z].push(v);}}
-  // Flags against a wall leave most of their tile free, so the crew can walk there. back is the side they stand on. If something happens when the crew bumps into them, they stay in the way.
-  const bumps=new Set((run&&(chapterNow()||{}).events||[]).filter(e=>e.when==='bump'&&(!e.floor||e.floor===fl.id)).map(e=>e.key));
-  for(const[k,p]of m.props){if(p.type!=='scenery'||!PT_DATA.PAST.includes(p.place)||bumps.has(p.letter))continue;const b=((p.dir|0)+2)%4,x=k%W+DX[b],z=(k/W|0)+DZ[b];if((g[z]||[])[x]===1&&!m.open[K(x,z)])p.back=b;}
+  // Thin things against a wall leave most of their tile free, so the crew can walk there. back is the side they stand on: step() looks at them when the crew walks on that way.
+  for(const[k,p]of m.props){if(p.type!=='scenery'||!(p.place in PT_DATA.PAST))continue;const b=((p.dir|0)+2)%4,x=k%W+DX[b],z=(k/W|0)+DZ[b];if((g[z]||[])[x]===1&&!m.open[K(x,z)])p.back=b;}
   // A tilde has neither floor nor wall: an edge with a railing and the view. A comma is floor with a roof over it. A letter has one too if the floor beside it does, unless something tall stands there.
   const at=(x,z)=>(rows[z]||'')[x]||'#';
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.kind==='mark'&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&near.includes(',')&&!near.includes('.')?1:0;}
@@ -2898,11 +2897,14 @@ async function step(f,s){
   if(nx<0||nz<0||nx>=map.W||nz>=map.H){sfx.bump();return;}
   const k=kk(nx,nz);
   if(inWay(k)){busy=true;await faceDir(d);const p=map.props.get(k);await withBusy(()=>interact(p,k));return;}
-  if(!isOpen(nx,nz)){sfx.bump();return;}
+  if(!isOpen(nx,nz)){
+    // what hangs on the wall right in front of the crew
+    const at=kk(pos.x,pos.z),p=map.props.get(at);if(p&&p.back===d){busy=true;await faceDir(d);await withBusy(()=>interact(p,at));return;}
+    sfx.bump();return;}
   if(map.enc.has(k)){busy=true;await faceDir(d);return startCombat(k);}
   busy=true;sfx.step();const x0=pos.px,z0=pos.pz;
   await tween(.2,t=>{const e=ease(t);pos.px=x0+(nx*CELL-x0)*e;pos.pz=z0+(nz*CELL-z0)*e;});
-  pos.x=nx;pos.z=nz;busy=false;if(run)run.beat=((run.beat|0)+1)%5040;reveal();setHint('');
+  pos.x=nx;pos.z=nz;busy=false;if(run)run.beat=((run.beat|0)+1)%5040;reveal();{const p=map.props.get(k);setHint(p&&p.back!=null&&p.letter&&findEvent('bump',p.letter)?'Step towards the wall to look at: '+named(p.name||'what is on it'):'');}
   if(run&&!site&&map.marks&&map.data)for(const c in map.marks){const L=(map.data.legend||{})[c];if(L&&L.kind==='mark'&&map.marks[c].includes(k)&&(L.place!=='light'||litNow(k))){await withBusy(()=>trigger('step',c));break;}}
   await wildHere();
 }
@@ -3407,8 +3409,8 @@ function worldArena(ek,n,extra=0,skip=new Set()){
   for(let oz=Math.max(pz,ez)-(WN-1);oz<=Math.min(pz,ez);oz++)for(let ox=Math.max(px,ex)-(WN-1);ox<=Math.min(px,ex);ox++){let c=0;for(let j=0;j<WN;j++)for(let i=0;i<WN;i++)if(free(ox+i,oz+j))c++;for(let b=1;b<=2;b++){const bx=px-bdx*b,bz=pz-bdz*b;if(bx>=ox&&bx<ox+WN&&bz>=oz&&bz<oz+WN&&free(bx,bz))c+=4;else break;}{const fx=ex+bdx,fz=ez+bdz;if(fx>=ox&&fx<ox+WN&&fz>=oz&&fz<oz+WN&&free(fx,fz))c+=2;}if(c>bs){bs=c;best=[ox,oz];}}
   const[ox,oz]=best,d=pos.dir,rot=(tx,tz)=>d===0?[tx,tz]:d===1?[tz,GS-1-tx]:d===2?[GS-1-tx,GS-1-tz]:[GS-1-tz,tx];
   const open=new Set(),blocked=new Map(),tiles=(cx,cz)=>{const o=[];for(let j=0;j<SC;j++)for(let i=0;i<SC;i++){const[ax,az]=rot((cx-ox)*SC+i,(cz-oz)*SC+j);o.push(ak(ax,az));}return o;};
-  // flags that the crew can walk past only take up the row of squares they stand on
-  const filled=(cx,cz,i,j)=>{const p=map.props.get(kk(cx,cz));if(!p||skip.has(kk(cx,cz)))return false;return p.back==null||(i-(SC-1)/2)*DX[p.back]+(j-(SC-1)/2)*DZ[p.back]>1;};
+  // what the crew can walk past takes up only the rows of squares it stands on
+  const filled=(cx,cz,i,j)=>{const p=map.props.get(kk(cx,cz));if(!p||skip.has(kk(cx,cz)))return false;return p.back==null||(i-(SC-1)/2)*DX[p.back]+(j-(SC-1)/2)*DZ[p.back]>SC/2-PT_DATA.PAST[p.place];};
   for(let tz=0;tz<GS;tz++)for(let tx=0;tx<GS;tx++){const cx=ox+Math.floor(tx/SC),cz=oz+Math.floor(tz/SC),[ax,az]=rot(tx,tz),a=ak(ax,az);if(!isOpen(cx,cz))blocked.set(a,'wall');else if(filled(cx,cz,tx%SC,tz%SC))blocked.set(a,'prop');else open.add(a);}
   const P=tiles(px,pz),E=ex===px&&ez===pz?[]:tiles(ex,ez),inE=new Set(E);
   const flood=skip=>{const seen=new Set(P.filter(a=>open.has(a))),q=[...seen];for(let h=0;h<q.length;h++){const x=q[h]%GS,z=q[h]/GS|0;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],a=ak(nx,nz);if(inGrid(nx,nz)&&open.has(a)&&!seen.has(a)&&!(skip&&skip.has(a))){seen.add(a);q.push(a);}}}return q;};
@@ -4773,7 +4775,7 @@ function roamShine(){
 const roamVerb=p=>p.type==='door'?p.locked&&!(p.flag&&run.flags[p.flag])?'Try':'Open':p.type==='person'?'Talk to':p.type==='crate'?'Open':arcadeGames(p).length?'Play':p.type==='scenery'||p.type==='parked'?'Look at':'Use';
 function roamNear(){
   const F=fp,s=-Math.sin(F.yaw),c=-Math.cos(F.yaw);let best=null;
-  for(const[k,p]of map.props){const dx=k%map.W*CELL-F.x,dz=(k/map.W|0)*CELL-F.z,d=Math.hypot(dx,dz)||.01;if(d>ROAM.reach)continue;const on=(dx*s+dz*c)/d;if(on<.72)continue;
+  for(const[k,p]of map.props){const o=p.back==null?0:CELL*.42,dx=k%map.W*CELL+(o&&DX[p.back]*o)-F.x,dz=(k/map.W|0)*CELL+(o&&DZ[p.back]*o)-F.z,d=Math.hypot(dx,dz)||.01;if(d>ROAM.reach)continue;const on=(dx*s+dz*c)/d;if(on<.72)continue;
     if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter))&&!arcadeGames(p).length)continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
   if(!best)return null;const p=best.p,n=named(p.name||'')||{door:'the door',crate:'the crate',med:'the first aid cabinet',wallterm:'the terminal',lift:'the lift',person:'them'}[p.type]||'it';
   return Object.assign(best,{text:p.use?named(p.use):roamVerb(p)+' '+n.replace(/^(The|An?) /,m=>m.toLowerCase())});
