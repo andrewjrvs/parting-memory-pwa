@@ -792,10 +792,10 @@ Change on 2026-12-26: the people in a part of a floor leave the memory when the 
   lists what the service worker keeps, so models also leave between floors, as described under 2026-12-25.
 
 Change on 2026-12-26: the crew can walk past flags, banners and boards with photographs.
-- They stand along the back edge of their tile, so with a wall behind them the rest of the tile is free. PAST in data.js lists the places this goes for.
+- They stand along the back edge of their tile, so the rest of the tile is free. PAST in data.js lists the places this goes for.
   makeFloor() notes the side they stand on as "back", and inWay() says whether an object is in the way. PAST also says how many rows of squares they take up in a fight.
-- A "bump" event on one runs when the crew stands on its tile and walks on towards the wall. A hint says so when they step onto the tile.
-- Without a wall behind them they still block their tile. So turn them with their back to a wall.
+- A "bump" event on one runs when the crew stands on its tile and walks on towards it. A hint says so when they step onto the tile.
+- The same goes for book shelves. between() keeps the crew from walking through any of these from behind, so they can also stand in the middle of a room.
 
 Change on 2026-12-26: hair and shoe colors.
 - The Look step has one color picker with four tabs: hair, shirt, pants and shoes. PARTS in index.html holds the tabs and the colors each one offers.
