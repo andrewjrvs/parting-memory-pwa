@@ -227,6 +227,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 @media (orientation:portrait) and (max-height:700px){body.touch.fps{--lift:0px}}
 </style>
 <div id="arc" hidden></div>
+<div id="poker" hidden></div>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hud">
   <div id="top">
@@ -637,6 +638,7 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
 <script src="stories.js"></script>
 <script src="blockade.js"></script>
 <script src="arcade.js"></script>
+<script src="poker.js"></script>
 <script src="minigames.js"></script>
 <script src="beachball.js"></script>
 <script src="waypoints.js"></script>
@@ -3000,7 +3002,7 @@ async function runSteps(steps){
   for(const s of steps){
     if(state==='over'||state==='won'||state==='title')return;if(!cond(s))continue;
     // these take over the whole screen, so a first person floor waits until they are done
-    roamOff=['defend','duel','minigame','blockade','shipfight'].includes(s.t);if(roamOff&&isRoam())fpClose();
+    roamOff=['defend','duel','minigame','blockade','shipfight','poker'].includes(s.t);if(roamOff&&isRoam())fpClose();
     if(s.t==='say')await say(s.title||'',paras(s.text),[s.button||'Continue'],s.picture);
     else if(s.t==='choice'){const every=(s.options||[]).filter(o=>o&&o.label),fit=every.filter(cond),os=fit.length?fit:every.slice(0,1);if(os.length){const cs=os.map(x=>{const n=clamp(x.rating|0,0,PTS.MAX),id=SK.by.has(x.skill)?x.skill:'persuasion';if(!n)return x.label;
         const c=checkSkill(id==='persuasion'?'talk':id,n,'say:'+run.chapter+':'+(s.title||'')+':'+x.label,true),nm=SK.by.get(id).name+' '+n;
@@ -3014,6 +3016,7 @@ async function runSteps(steps){
     else if(s.t==='ship'){if(PT_DATA.CRAFT[s.id]){setCraft(s.id);drawParty();if(!s.quiet){sfx.win();toast('The '+craft().name+' is yours','Hull '+ship.max+(craft().guns>1?', and guns that hit '+craft().guns+' times as hard':''),4200);}}else toast('Story error','There is no ship called '+s.id);}
     else if(s.t==='blockade')await runBlockade(s);
     else if(s.t==='minigame')await runMinigame(s);
+    else if(s.t==='poker')await runPoker(s);
     else if(s.t==='defend'){await defend(s);if(state==='title')return;}
     else if(s.t==='duel'){if(!await fpDuel(s)||state==='title')return;}
     else if(s.t==='give'){const l={potions:s.potions|0,grenades:s.grenades|0,credits:s.credits|0,items:(s.items||[]).filter(i=>WEAPONS[i]||ARMORS[i])};
@@ -3764,6 +3767,24 @@ async function runArcade(p,games,handled){
   const i=await say(p.name||'Arcade machines',[],[...games.map(a=>'Play '+PT_DATA.ARCADE[a].name),'Walk on']);if(i>=games.length)return;
   const was=state;busy=true;initAudio();await fade(true);state='arcade';const over=PT_ARCADE.play({game:games[i],ctx:ac,sound:soundOn,onSound(v){soundOn=v;store('snd',v?'1':'0');$('sndBtn').textContent=v?'Sound on':'Sound off';}});
   await fade(false);await over;state=was;
+}
+
+/* ---------- poker for credits ----------
+   The story step "poker" is a game of Texas hold'em with the people at the object lettered "at", up to three of them, for the credits that the crew carries.
+   The game is in poker.js. "names" is what they are called, in the order they sit, and "stakes" is what a seat may cost. */
+async function runPoker(s){
+  if(autoPlay||state!=='explore')return;const at=[...map.props.values()].find(p=>p.type==='person'&&p.letter===s.at),title=s.title||'A game of poker';
+  if(!at){toast('Story error','A game of poker needs people at something lettered '+(s.at||'')+' on this floor');return;}
+  const called=PT_STORIES.wants(s.names||[]),foes=[at,...at.with].filter(Boolean).slice(0,3).map((w,i)=>{const h=standIn(w,'Player '+(i+1));return{name:called[i]||h.called,face:h.model?'':h.race+'-'+h.gender+h.look,css:(RACES[h.race]||{}).css};});
+  const stakes=PT_STORIES.wants(s.stakes||[]).map(n=>Math.floor(+n)).filter(n=>n>=10&&n<=100000).slice(0,4);if(!stakes.length)stakes.push(50,100,250);
+  const poor=stakes.every(n=>n>credits),i=await say(title,paras(s.text).concat(poor?'A seat costs '+Math.min(...stakes)+' credits, and the crew carries '+credits+'.':"Texas hold'em. The crew carries "+credits+' credits.'),[...stakes.map(n=>({label:'Sit down with '+n,note:n>credits?'You need '+n+' credits':'You can lose '+n,off:n>credits})),'Not now']);
+  if(i>=stakes.length)return;
+  const was=state,had=credits;busy=true;initAudio();await fade(true);state='arcade';
+  // After every hand the crew's credits are put right and the game is saved, as if they stood at the table: a page that closes loses one hand at most.
+  const settle=n=>{credits=n;const st=state,b=busy;state=was;busy=false;keepLive();autosave();state=st;busy=b;};
+  const over=PT_POKER.play({title,foes,you:{name:'You'},buy:stakes[i],credits,settle,ctx:ac,sound:soundOn,onSound(v){soundOn=v;store('snd',v?'1':'0');$('sndBtn').textContent=v?'Sound on':'Sound off';}});
+  await fade(false);await over;state=was;drawParty();const d=credits-had;if(d>0)sfx.pick();
+  toast(d>0?'You leave '+d+' credits up':d<0?'You leave '+-d+' credits down':'You leave as you came','You carry '+credits+' credits',2600);
 }
 
 /* ---------- a story's own mini-games ----------
@@ -5441,6 +5462,14 @@ const actWords=(g,s)=>g.story&&g.story.id==='builtin-port-titan'?OLD_WORDS.reduc
 // A save from then gets what Act Three now begins with, and what the signal room makes of it on the way in.
 const WORLDS_BEEN=['savedMiners','minersOwe','wonGracefully','noQuestions','followedSignal','doneMercury','doneMars','doneJupiter','doneNeptune','goodMercury','goodMars','goodJupiter','poorNeptune'];
 function mendWorlds(){const f=run.flags;if(STORY.id==='brotherhood'&&['act3','act4'].includes(run.chapter)&&!['Mercury','Venus','Earth','Mars','Jupiter','Neptune'].some(w=>f['done'+w]))for(const k of WORLDS_BEEN)f[k]=true;}
+// Lucan Fane's table on Aphros takes players since 2026-12-27. A save holds the story it was started with, so an older one gets the game here.
+// Steps are only added to events that are there, because run.fired counts the events by their place in the list.
+function mendPoker(){
+  const act=STORY.id==='brotherhood'&&STORY.chapters.find(c=>c.id==='act2'),at=((act&&act.events)||[]).filter(e=>e.when==='bump'&&e.key==='L'&&e.floor==='promenade'&&Array.isArray(e.do));if(!at.length||at.some(e=>e.do.some(s=>s.t==='poker')))return;
+  const game=()=>({t:'poker',title:"Lucan Fane's table",text:'He pushes a chair out with his foot. His friends are already counting your chips.',at:'L',names:['Lucan Fane','Isaura','Corvin'],stakes:['50','100','250']});
+  for(const e of at){const c=e.do.find(s=>s.t==='choice'&&Array.isArray(s.options));if(!c){e.do.push(game());continue;}
+    c.options.splice(-1,0,{label:'Sit down for a few hands',flag:'dealtIn'});e.do.unshift({t:'flag',name:'dealtIn',value:false});e.do.push(Object.assign(game(),{ifFlag:'dealtIn'}));}
+}
 /* A refresh carries on where the crew was. The game as it stands at the last quiet moment, when nobody is talking, fighting or walking, is kept
    in this tab's sessionStorage, and read again when the page opens. The story is kept apart, because it is large and never changes.
    So a refresh in a conversation or a fight goes back to just before it. In the opening of an act (redo) the opening is told again. */
@@ -5467,7 +5496,7 @@ function applySave(g){
     if(!g||g.kind!=='game'||!g.story||!Array.isArray(g.story.chapters)||!Array.isArray(g.party)||!g.run)throw new Error('bad');
     STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
     run.bodies=(run.bodies||[]).map(e=>e&&e.def?e:{sys:systemDef(run.system).id,def:e});if(!run.th)run.th={[systemDef(run.system).id]:g.th||{}};
-    const ch=chapterNow();if(!ch)throw new Error('chapter');mendWorlds();
+    const ch=chapterNow();if(!ch)throw new Error('chapter');mendWorlds();mendPoker();
     loadSystem(run.system);
     party=g.party.slice(0,PT_STORIES.LIMITS.crew).map(m=>hydrate(m));oneCaptain(party.concat((run.away||[]).map(a=>a.who)));stash=(g.stash||[]).filter(i=>WEAPONS[i]||ARMORS[i]);potions=g.potions|0;grenades=g.grenades|0;credits=g.credits|0;bank=g.bank|0;plevel=g.plevel|0||1;xp=g.xp|0;wins=g.wins|0;depth=1;site=null;cur=null;busy=false;holoWarned=false;
     setCraft((g.ship||{}).kind);if(g.ship)Object.assign(ship,{x:g.ship.x|0,z:g.ship.z|0,hull:g.ship.hull|0,max:g.ship.max|0||60,moves:g.ship.moves|0,since:0});if(typeof g.holo==='string')holoCode=g.holo;
@@ -5598,7 +5627,7 @@ const KIT=window.PT_KIT||null;
    a layer, never on the way back, because browsers skip entries that a page adds without the player doing anything.
    A new popup needs a line in layers() and its id in WATCH. */
 const BACK=(()=>{
-  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini','arc'];
+  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','story','mini','arc','poker'];
   const on=id=>!$(id).hidden,tap=id=>()=>$(id).click(),times=(n,fn)=>Array(Math.max(0,n)).fill(fn);
   let have=(history.state&&history.state.ptBack)|0,moving=false,timer=0;
   // What is open, from the bottom up: how to close each. One that answers false stays.
@@ -5614,6 +5643,7 @@ const BACK=(()=>{
     if(!trying&&(resuming||document.body.classList.contains('game')))L.push(()=>{if(resuming)return false;$('menuBtn').click();});
     if(on('mini')&&!miniOut)L.push(()=>{$('miniLeave').click();return miniOut;});
     if(on('arc'))L.push(PT_ARCADE.leave);
+    if(on('poker'))L.push(PT_POKER.back);
     if(on('port')||on('shop')&&!shopAlone)L.push(()=>$('ptBtns').lastElementChild.click());   // lift off
     if(on('shop'))L.push(tap('shBack'));
     if(on('menu'))L.push(tap('mBack'));
@@ -5681,7 +5711,7 @@ function frame(now){
     const m=ship.mesh.position,w=innerWidth,h=innerHeight;spCam.position.set(m.x,16,m.z+9);spCam.lookAt(m.x,0,m.z-.5);spCam.updateMatrixWorld();
     for(const b of BODIES){b.mesh.rotation.y+=dt*.3;v3.copy(b.mesh.position).project(spCam);const on=Math.abs(v3.x)<1.05&&Math.abs(v3.y)<1.05&&v3.z<1;b.lab.style.display=on?'':'none';if(on){b.lab.style.left=(v3.x*.5+.5)*w+'px';b.lab.style.top=(-v3.y*.5+.5)*h+'px';}}
     for(const u of SUNS)u.glow.scale.setScalar(8*u.size+Math.sin(time*2+u.x)*.5);renderer.render(space,spCam);
-  }else if(state==='blockade'||state==='arcade'){ // blockade.js or arcade.js draws it
+  }else if(state==='blockade'||state==='arcade'){ // blockade.js, arcade.js or poker.js draws it
   }else if(state==='shipfight'){
     dYou.position.y=Math.sin(time*1.3)*.15;if(dFoe)dFoe.position.y=Math.sin(time*1.1+2)*.15;renderer.render(duel,dCam);
   }else if(map&&floorG){
