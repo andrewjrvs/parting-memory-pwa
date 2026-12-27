@@ -844,6 +844,7 @@ Change on 2026-12-27: a saved game can move to the newest version of its story.
   or a change in the editor, the save has an "Update story" button under Saved games. After a story update the game also says how many saves have the older version.
 - updateSave() in index.html keeps the save from before as a save of its own, "... (before the update)". baseOf() finds the story of a save by its id or where it came from
   (from), and sameStory() compares version, or when it was last changed.
+- The menu of a running game has the same button (offerUpdate() and updateGame()). It also downloads the newer version from the library if need be, and goes on from the same spot.
 - update.js does the work and says how. A save knows events by their place in the act's list and things on a floor by their tile, so rebase() finds the same ones in the new
   version. What was taken, beaten or opened stays so, and what is new is there. Crew, credits, flags, values and mail stay as they are.
 - A crew on a tile that is a wall now, or has something on it, gets the nearest free tile it could have walked to. If its floor is gone, it goes to where the act begins.
