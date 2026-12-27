@@ -911,10 +911,16 @@ function needGLTF(){
   return gltfReady||(gltfReady=one(()=>!!THREE.GLTFLoader,'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js').then(()=>one(()=>!!THREE.SkeletonUtils,'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js')).catch(e=>{gltfReady=null;throw e;}));
 }
 const toDataURL=(bytes,type)=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(new Blob([bytes],{type}));});
-const b64bytes=uri=>{const b=atob(uri.slice(uri.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+// The browser's own reading of base64 is many times quicker, where it has one.
+const b64bytes=uri=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(uri.slice(uri.indexOf(',')+1));const b=atob(uri.slice(uri.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
 // A text glTF keeps its mesh data and textures as data: links. The hosted page may not fetch those,
 // so the mesh data is repacked into a binary .glb in memory and the textures are loaded as plain images.
 // An uploaded .glb goes the same way, because the loader would otherwise fetch its textures from blob: links.
+// A model's picture, unpacked away from the game's own work, so that walking stays smooth while people load. The older way is for browsers without it.
+async function pictureOf(uri){
+  if(window.createImageBitmap)try{return await createImageBitmap(new Blob([b64bytes(uri)],{type:uri.slice(5,uri.indexOf(';'))}),{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch(e){}
+  return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=uri;});
+}
 async function parseModel(data,file){
   const bad=()=>new Error(file+' is not a model file the game can read.');let texJobs=[];const packed=typeof data==='string'?null:openGLB(data,bad);
   {let j;try{j=packed?packed.json:JSON.parse(data);}catch(e){throw bad();}
@@ -935,7 +941,7 @@ async function parseModel(data,file){
     }catch(e){throw bad();}}
   const gltf=await new Promise((res,rej)=>new THREE.GLTFLoader().parse(data,'',res,()=>rej(bad())));
   if(texJobs.length){
-    const cache={},tex=uri=>uri?(cache[uri]||(cache[uri]=new Promise(res=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;res(t);};im.onerror=()=>res(null);im.src=uri;}))):Promise.resolve(null);
+    const cache={},tex=uri=>uri?(cache[uri]||(cache[uri]=pictureOf(uri).then(im=>{if(!im)return null;const t=new THREE.Texture(im);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;}))):Promise.resolve(null);
     const mats=new Set();gltf.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>mats.add(m));});
     for(const job of texJobs){const[map,mr,normal,emissive,ao]=await Promise.all([tex(job.map),tex(job.mr),tex(job.normal),tex(job.emissive),tex(job.ao)]);
       for(const m of mats)if(m.name===job.name){if(map){map.encoding=THREE.sRGBEncoding;m.map=map;}if(mr){m.metalnessMap=mr;m.roughnessMap=mr;}if(normal){m.normalMap=normal;const k=job.nscale==null?1:job.nscale;m.normalScale=new THREE.Vector2(k,-k);}if(emissive){emissive.encoding=THREE.sRGBEncoding;m.emissiveMap=emissive;}if(ao)m.aoMap=ao;m.needsUpdate=true;}}
@@ -1090,6 +1096,8 @@ function thinOf(g){
 }
 // Draws a figure with its light shape, or with its full one again.
 function setFar(root,far){root.traverse(o=>{if(!o.isSkinnedMesh)return;if(far){if(o.geometry.userData.far){FULL.set(o,o.geometry);o.geometry=thinOf(o.geometry);}}else if(FULL.has(o)){o.geometry=FULL.get(o);FULL.delete(o);}});}
+// Lets the game draw a frame between the parts of a long job.
+const breathe=()=>new Promise(r=>setTimeout(r));
 function needChar(h,retry){
   ensurePack(h);const P=rigged(h)&&PACKS[h.pack],c=P&&P.chars[h.char];if(c)c.used=placeNo;if(!c||!c.lazy||c.gltf)return null;if(c.failed&&!retry)return null;const key=P.id+'/'+c.id;
   if(c.own)return(charLoads[key]||(charLoads[key]=(c.tale?loadTale(c):OWN.load(c)).finally(()=>{delete charLoads[key];}))).then(ok=>ok||needChar(h,retry)||true);
@@ -1097,8 +1105,8 @@ function needChar(h,retry){
     if(text)try{g=await parseModel(text,c.file);}catch(e){g=null;}
     if(!g){c.from='download';const r=await fetch(c.url);if(!r.ok)throw new Error('The model for '+c.name+' could not be downloaded.');text=await r.text();g=await parseModel(text,c.file);modelStore.put(c.key,text);for(let r=c.rev-1;r>0;r--)modelStore.drop(P.id+'-'+r+'-'+c.file);}
     // a bundled model made without animations borrows the ones its pack.json lists under anims
-    if(!g.animations.length&&c.def.anims)await lendAnims(g,Object.keys(c.def.anims),c.def.anims);
-    Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
+    await breathe();if(!g.animations.length&&c.def.anims)await lendAnims(g,Object.keys(c.def.anims),c.def.anims);
+    await breathe();Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
 }
 const ACTS={wait:['fold_arms','stretch','wait','warmup','warm_up','scratch'],ready_gun:['fire'],ready_swing:['ready_swing','holding_a_sword_at_the_ready'],walk:['walk','run'],attack_shoot:['attack_shoot','fire_a_gun'],attack_throw:['pitch_baseball'],attack_swing:['attack_swing','swing_a_two_handed_sword'],hit:['hit_to_stomach'],down:['fall'],celebrate:['cheer','bow','clap','dance_04','dance_06']};
 const ACT_OLD={wait:['idle','stand'],ready_gun:['ready'],attack_shoot:['attack_shoot_far','attack'],attack_throw:['attach_throw'],hit:['hurt']};
