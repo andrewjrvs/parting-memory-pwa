@@ -642,6 +642,7 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
 <script src="minigames.js"></script>
 <script src="beachball.js"></script>
 <script src="waypoints.js"></script>
+<script src="update.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -5265,10 +5266,27 @@ function showTitle(){
   signUpdates();
 }
 async function showLoads(){
-  show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when);
+  show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when),mine=await DB.all('stories'),late=newer(mine);
   if(!a.length){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
   // A save the player has named also says where it was made (about). The autosave is written over all the time, so it has no name to give.
-  for(const g of a){const own=!String(g.id).startsWith('auto-'),d=card(box,actWords(g,g.name),(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when),[['Load',()=>applySave(g)],...(own?[['Rename',()=>renameSave(g,d)]]:[]),['Download',()=>downloadSave(g)],['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);}
+  for(const g of a){const own=!String(g.id).startsWith('auto-'),st=newBase(g,mine),wait=!st&&late.some(e=>{const b=baseOf(g,mine);return b&&ownCopy(e,[b]).length;}),
+    d=card(box,actWords(g,g.name),(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when)+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>applySave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...(own?[['Rename',()=>renameSave(g,d)]]:[]),['Download',()=>downloadSave(g)],['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);}
+}
+/* A save holds the story as it was when the game began. If the player's copy of that story has changed since then, by an update or in the editor, the save can be moved
+   to it (update.js). That is up to the player, and the save from before stays in the list. */
+const baseOf=(g,mine)=>{const s=g.story||{},root=x=>x.from||x.id,l=mine.filter(x=>root(x)===root(s));return mine.find(x=>x.id===s.id)||l.find(x=>x.version)||l[0];};
+const sameStory=(a,b)=>!!a.version&&a.version===b.version||a.when!=null&&a.when===b.when;
+const newBase=(g,mine)=>{const st=baseOf(g,mine);return st&&!sameStory(st,g.story)?st:null;};
+let moving=false;
+async function updateSave(g,st){
+  if(moving||packing)return;moving=true;let say;
+  const put=async r=>DB.ok?DB.keep('saves',r):(await DB.put('saves',r),true),name=actWords(g,g.name);
+  try{
+    const now=PT_UPDATE.rebase(g,st,{craft:(g.ship||{}).kind,past:PT_DATA.PAST}),was=Object.assign({},g,{id:'g'+Date.now(),when:g.when-1,name:name.replace(/^Autosave · /,'')+' (before the update)',about:g.about||name.replace(/^Autosave · /,'')});
+    if(!await put(was)||!await put(now))throw new Error('This browser would not store it.');
+    say='Updated "'+name+'" to the newest version of "'+(st.title||'Untitled story')+'". The save from before is still here, as "'+was.name+'".';
+  }catch(e){say='"'+name+'" was not updated. '+(e&&e.message||'The save could not be read.');}
+  moving=false;if(!$('loads').hidden){await showLoads();tellSave(say);}
 }
 function renameSave(g,d){
   const was=d.querySelector('.naming');if(was)return was.remove();const f=document.createElement('form'),i=document.createElement('input'),b=document.createElement('button');f.className='naming';b.className='mini';b.textContent='Keep';
@@ -5346,7 +5364,7 @@ async function drawLibrary(mine){
 }
 const libBtns=()=>document.querySelectorAll('#library button,#updates button');
 function askStory(text,opts){$('storyMsg').textContent=text;const ask=$('storyAsk');ask.textContent='';for(const[label,fn]of[...opts,['Cancel',()=>{$('storyMsg').textContent='';}]]){const b=document.createElement('button');b.className='mini';b.textContent=label;b.onclick=()=>{ask.hidden=true;fn();};ask.append(b);}ask.hidden=false;ask.scrollIntoView({block:'nearest'});}
-const KEPT_SAVES=' Saved games keep the version they were started with.';
+const KEPT_SAVES=' Saved games keep the version they were started with, until you update them under Saved games.';
 // A copy that came from a zip before versions were kept, or that was changed in the editor, is only replaced if the player says so.
 async function addFromLibrary(e){
   if(adding)return;const old=ownCopy(e,await DB.all('stories')),plain=old.find(s=>s.version);if(plain||!old.length)return addStory(null,e,plain&&plain.id);
@@ -5369,7 +5387,10 @@ async function addStory(file,entry,over){
     const twin=(await DB.all('stories')).find(s=>s.id===story.from||s.from===story.from),save=async id=>{
       story.id=id;story.when=Date.now();let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),story,files);}catch(e){}
       if(!kept){for(const[k,d]of files)TALES.files.set(k,d);await DB.put('stories',story);}else if(twin)await tidyModels();
-      adding=false;if(!$('stories').hidden||inSettings())await drawStories((over?'Updated "':'Added "')+story.title+'".'+(kept?'':' This browser would not store all of it, so its models will be gone when you leave the page.')+(notes.length?' '+notes.slice(0,6).join(' '):''));};
+      adding=false;if(!$('stories').hidden||inSettings())await drawStories((over?'Updated "':'Added "')+story.title+'".'+(kept?'':' This browser would not store all of it, so its models will be gone when you leave the page.')+(notes.length?' '+notes.slice(0,6).join(' '):''));
+      // saves that were started with the version from before
+      const n=(await DB.all('saves')).filter(g=>newBase(g,[story])).length;
+      if(n&&(!$('stories').hidden||inSettings()))askStory($('storyMsg').textContent+' '+(n===1?'A saved game still has':n+' saved games still have')+' the older version. You can update '+(n===1?'it':'them')+' too.',[['Go to saved games',showLoads]]);};
     if(entry||!twin)await save(over||'s'+Date.now());
     else askStory('You already have this story, as "'+(twin.title||'Untitled story')+'".'+KEPT_SAVES,[['Replace it',()=>save(twin.id)],['Keep both',()=>save('s'+Date.now())]]);
   }catch(e){tell('That story was not added. '+(e&&e.message||'The zip could not be read.'));
