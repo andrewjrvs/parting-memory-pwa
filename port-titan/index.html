@@ -1076,6 +1076,20 @@ function faceFront(gltf){
   const g=new THREE.Group();g.rotation.y=-q*Math.PI/2;g.add(...sc.children.slice());sc.add(g);
 }
 const charLoads={};
+/* A person far away is drawn with fewer triangles: the ones listed in the model's .far.json file, made by tools/far.mjs. They use the points of the full
+   shape, so nothing else about the figure changes. A model without a list is light enough, or is not one of the game's own. */
+const FAR={at:12,back:11,rest:24},THIN=new WeakMap(),FULL=new WeakMap();
+async function farShapes(c,scene){
+  let corners=0;const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.geometry.index){meshes.push(o.geometry);corners+=o.geometry.index.count;}});if(corners<=45000)return;
+  try{const r=await fetch(c.url.replace('.gltf.json','.far.json'));if(!r.ok)return;
+    for(const f of await r.json()){const g=meshes.find(g=>g.index.count===f.corners&&g.attributes.position.count===f.points),b=g&&b64bytes(','+f.list);if(g)g.userData.far=new THREE.BufferAttribute(new(f.wide?Uint32Array:Uint16Array)(b.buffer),1);}}catch(e){}
+}
+function thinOf(g){
+  let t=THIN.get(g);if(!t){t=new THREE.BufferGeometry();Object.assign(t.attributes,g.attributes);t.setIndex(g.userData.far);t.boundingBox=g.boundingBox;t.boundingSphere=g.boundingSphere;THIN.set(g,t);g.addEventListener('dispose',()=>t.dispose());}
+  return t;
+}
+// Draws a figure with its light shape, or with its full one again.
+function setFar(root,far){root.traverse(o=>{if(!o.isSkinnedMesh)return;if(far){if(o.geometry.userData.far){FULL.set(o,o.geometry);o.geometry=thinOf(o.geometry);}}else if(FULL.has(o)){o.geometry=FULL.get(o);FULL.delete(o);}});}
 function needChar(h,retry){
   ensurePack(h);const P=rigged(h)&&PACKS[h.pack],c=P&&P.chars[h.char];if(c)c.used=placeNo;if(!c||!c.lazy||c.gltf)return null;if(c.failed&&!retry)return null;const key=P.id+'/'+c.id;
   if(c.own)return(charLoads[key]||(charLoads[key]=(c.tale?loadTale(c):OWN.load(c)).finally(()=>{delete charLoads[key];}))).then(ok=>ok||needChar(h,retry)||true);
@@ -1084,7 +1098,7 @@ function needChar(h,retry){
     if(!g){c.from='download';const r=await fetch(c.url);if(!r.ok)throw new Error('The model for '+c.name+' could not be downloaded.');text=await r.text();g=await parseModel(text,c.file);modelStore.put(c.key,text);for(let r=c.rev-1;r>0;r--)modelStore.drop(P.id+'-'+r+'-'+c.file);}
     // a bundled model made without animations borrows the ones its pack.json lists under anims
     if(!g.animations.length&&c.def.anims)await lendAnims(g,Object.keys(c.def.anims),c.def.anims);
-    Object.assign(c,{gltf:g},modelInfo(g,c.def));return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
+    Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
 }
 const ACTS={wait:['fold_arms','stretch','wait','warmup','warm_up','scratch'],ready_gun:['fire'],ready_swing:['ready_swing','holding_a_sword_at_the_ready'],walk:['walk','run'],attack_shoot:['attack_shoot','fire_a_gun'],attack_throw:['pitch_baseball'],attack_swing:['attack_swing','swing_a_two_handed_sword'],hit:['hit_to_stomach'],down:['fall'],celebrate:['cheer','bow','clap','dance_04','dance_06']};
 const ACT_OLD={wait:['idle','stand'],ready_gun:['ready'],attack_shoot:['attack_shoot_far','attack'],attack_throw:['attach_throw'],hit:['hurt']};
@@ -1620,7 +1634,7 @@ function buildModel(h){
   const straighten=()=>{if(!hips||!spine||!neck)return;const a0=lean(),fix=Math.max(0,Math.abs(a0)-POSTURE.lean*Math.PI/180)*Math.sign(a0)*hw;if(!fix)return;
     const hp=fix*POSTURE.pelvis;turnW(hips,side,-hp);for(const l of legs)turnW(l,side,hp);turnW(spine,side,-(fix-hp));for(const a of arms)turnW(a,side,fix);};
   const dang=dangleRig(m),cloth=[clothRig(m,'Coat'),clothRig(m,'Jacket'),clothRig(m,'Hair')].filter(Boolean);
-  const after=dt=>{shootFix(dt);if(dang)dang.update(dt);for(const c of cloth)c.update(dt);};
+  const after=dt=>{shootFix(dt);if(farOff)return;if(dang)dang.update(dt);for(const c of cloth)c.update(dt);};
   const shootFix=dt=>{
     // both hands close for a punch or a kick, and a weapon in the hand is out of sight until it is over
     const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;
@@ -2461,7 +2475,7 @@ function dropFloor(){
    on this floor and anything still in a scene stay. A model that this browser could not store stays too, because it would have to download again.
    With among, a set of characters, only those are looked at, and it does not matter that this floor used them: farParts() has just sent these people away. */
 function freeModels(among){
-  const keep=new Set(),pin=h=>{if(!h)return;h=Object.assign({},h);ensurePack(h);keep.add(packPick(h));},live=new Set(),parts=(root,fn)=>root.traverse(o=>{if(o.geometry)fn(o.geometry);for(const m of[].concat(o.material||[]))if(m.map&&m.map!==glowTex)fn(m.map);});
+  const keep=new Set(),pin=h=>{if(!h)return;h=Object.assign({},h);ensurePack(h);keep.add(packPick(h));},live=new Set(),parts=(root,fn)=>root.traverse(o=>{if(o.geometry)fn(FULL.get(o)||o.geometry);for(const m of[].concat(o.material||[]))if(m.map&&m.map!==glowTex)fn(m.map);});
   for(const h of party.concat(((run&&run.away)||[]).map(a=>a.who)))pin(h);if(run)alliesFor().forEach(pin);for(const e of map.enc.values())for(const kind of e.group)pin(foeLook(kind,!!e.fists));
   for(const s of[world,arena,space,duel,fpScene,stage,VW.scene])if(s)parts(s,x=>live.add(x));
   const idle=(root,used)=>{if(!among&&used>=placeNo-1)return false;let on=false;parts(root,x=>{on=on||live.has(x);});return!on;};
@@ -5683,11 +5697,28 @@ const GUEST=KIT&&PT_MINIGAMES.guest({
 });
 let last=performance.now(),time=0;
 // People in a place that is not on screen, such as the floor behind a fight or an arcade game, stand still until the crew is back.
-let onView=null;
-function unseen(g){let o=g;while(o.parent)o=o.parent;return(o===world||o===arena)&&o!==onView;}
+/* ---------- people ----------
+   Every figure with an animation is in mixers. The ones in a place that is not on screen, such as the floor behind a fight or an arcade game, stand still until
+   the crew is back. Far away, people move at half the rate and then at a third, their hair and clothes hang as they are, and they are drawn lighter (setFar).
+   slow: every how many frames a figure moves at the most. after: what is laid over the animation. farOff is true while after() is asked for less. */
+let farOff=false;
+function movePeople(dt){
+  frameNo++;if(state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused&&!fp.roam||state==='minigame'&&(!GUEST||GUEST.paused))return;
+  const onView=state==='combat'?arena:['space','shipfight','blockade','arcade','title','create'].includes(state)?null:world,cx=wCam.position.x,cz=wCam.position.z;
+  for(let i=mixers.length-1;i>=0;i--){
+    const x=mixers[i],g=x.g;let root=g;while(root.parent)root=root.parent;
+    if((root===world||root===arena)&&root!==onView){x.idle=0;continue;}
+    if(!g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}
+    x.idle=0;if(g.parent.visible===false)continue;
+    // how far away, by where the figure was last drawn. A new one is near until its clothes have found their place
+    if(x.after&&root===world&&(x.age=(x.age||0)+1)>20&&(x.age+i)%8===0){const m=g.matrixWorld.elements;x.off=Math.hypot(m[12]-cx,m[14]-cz);const far=x.off>(x.far?FAR.back:FAR.at);if(far!==!!x.far){x.far=far;setFar(g,far);}}
+    x.owed=(x.owed||0)+dt;const every=Math.max(x.slow||1,x.far?x.off>FAR.rest?3:2:1);if((frameNo+i)%every)continue;
+    const t=x.owed;x.owed=0;x.mixer.update(t);if(x.after){farOff=!!x.far;x.after(t);farOff=false;}
+  }
+}
 function frame(now){
   requestAnimationFrame(frame);const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
-  frameNo++;onView=state==='combat'?arena:['space','shipfight','blockade','arcade','title','create'].includes(state)?null:world;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused&&!fp.roam||state==='minigame'&&(!GUEST||GUEST.paused)?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(unseen(x.g)){x.idle=0;continue;}if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
+  movePeople(dt);
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   roamTick();
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
