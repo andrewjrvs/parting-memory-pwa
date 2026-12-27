@@ -806,3 +806,11 @@ Change on 2026-12-26: hair and shoe colors.
 - LOOKS in outfit.js says what the colors of a crew look cannot tell: its hairline, that it wears a helmet or a cap or is bald, where its belt is, where its sleeves end, or how high its boots go. A crew look
   whose model changes needs its line there checked. An uploaded model is worked out without it. The comment above the table explains every setting.
 - 19 of the 90 looks show no hair, and their hair tab says so. The color is kept, and shows again with a look that has hair.
+
+Change on 2026-12-26: pictures for the walls.
+- Five framed pictures that any story can hang: picsaturn, picvenus, picadmiral, piccomet and picroses (PICTURES in data.js). In the story editor they are
+  scenery like any other. Put one on the tile in front of a wall, with its back to the wall. The crew can walk on that tile.
+- PROP_AT in index.html says how high each hangs. They carry more light of their own than other objects, so that they can be made out in a dark room.
+- They were made with Tripo, which carves what is painted. tools/wallpic.py turns such a model into a flat picture in a thin frame. For a new one, run
+  tools/foe_prep.mjs in.glb a.glb 6000 0, then tools/wallpic.py a.glb packs/props/<name>.gltf.json SIZE FRAME, and add its name to data.js
+  (PLACES, PICTURES, PAST and WALLED) and to PROP_AT.
