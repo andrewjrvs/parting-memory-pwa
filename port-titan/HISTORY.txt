@@ -870,3 +870,8 @@ Change on 2026-12-27: a clean-up of the whole game.
 Change on 2026-12-27: dresses no longer flip when you walk up to someone.
 - Hair and clothes stand still far away (FAR in game/models.js), but their points stayed where the person was then. A dancer had moved on and turned by the time the
   crew came close, so the skirt whipped round or turned inside out. hangAsSeen() now lets them go on from how they hang on the person at that moment.
+
+Change on 2026-12-27: the repairs for old Brotherhood saves are gone.
+- mendWorlds() and mendPoker() changed a save from before when it was loaded. "Update the story" does that for the poker table, and the flags for the worlds
+  were kept with every save made since. A Brotherhood save that was never opened since then loads as it was: without the poker table, and in Acts Three and Four
+  without the worlds the crew has been to.
