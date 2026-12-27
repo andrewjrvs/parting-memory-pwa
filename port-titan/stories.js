@@ -168,7 +168,7 @@ function problems(st){
     (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t!=='look')return;const sn=name+', event '+(i+1)+', step '+(j+1);if(!cs.has(s.who))out.push(sn+' changes the look of a character who does not exist.');if(s.model&&!ms.has(s.model))out.push(sn+' uses a custom model that does not exist.');}));}
   const asked=[],ask=(at,o)=>{for(const id of[].concat(o.anim||[]))asked.push([at,String(id)]);};
   for(const c of st.chapters){const an='Act "'+(c.title||c.id)+'"';for(const f of c.floors)for(const[k,l]of[f.legend,...Object.values(f.ships||{}).map(o=>o.legend)].flatMap(g=>Object.entries(g||{})))for(const w of[l,...list(l.with)])if(w)ask(an+', floor "'+(f.name||f.id)+'": '+k,w);
-    (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t==='anim')ask(an+', event '+(i+1)+', step '+(j+1),s);}));}
+    (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t==='anim')ask(an+', event '+(i+1)+', step '+(j+1),s);if(s.t==='join')ask(an+', event '+(i+1)+', step '+(j+1),{anim:wants(s.anims||[])});}));}
   out.push(...M.problems(st,asked));
   const vs=new Map(readValues(st.values).map(v=>[v.id,v]));
   const need=(o,at)=>{if(!o.ifValue)return;if(!obj(o.ifValue)){out.push(at+' has an "ifValue" that is not laid out right, so it never happens.');return;}

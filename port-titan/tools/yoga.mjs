@@ -41,7 +41,7 @@ const {ORIGINS:names}=window.PT_DATA;
 const floors=[],events=[],on=(when,key,floor,steps,more)=>events.push({when,key,floor,...more,do:steps});
 
 for(const[k,room]of ROOMS.entries()){
-  const legend={S:{kind:'start',dir:0},'+':{kind:'prop',look:'scenery',place:'plant',dir:2,name:'A plant that has seen a lot of yoga'},X:{kind:'door',name:'Way out',stay:true}};
+  const legend={S:{kind:'start',dir:0},'+':{kind:'prop',look:'scenery',place:'plant',dir:2,name:'A plant that has seen a lot of yoga'},X:{kind:'door',name:'Way out',stay:true},J:{kind:'prop',look:'scenery',place:'mat',dir:0,name:'A free mat'}};
   const crowd=people(k),mat=(who,anim,dir)=>({kind:'prop',look:'person',place:'mat',dir,...who,anim});
   // the most experienced of the class teaches, except where Mia does
   crowd.forEach((who,i)=>{const p=need(room.do[i]);legend[LETTERS[i]]={...mat(who,'do-'+p.id,0),name:p.name};
@@ -49,13 +49,15 @@ for(const[k,room]of ROOMS.entries()){
   legend.T=k?{...mat({race:crowd[3].race,gender:crowd[3].gender,figure:crowd[3].figure},'do-'+need(room.do[3]).id,2),name:'The teacher'}:{...mat({who:'mia'},'do-mountain',2),name:'Mia'};
   let letters=LETTERS;if(k){delete legend[LETTERS[3]];events.splice(events.findIndex(e=>e.floor===room.id&&e.key===LETTERS[3]),1);letters=LETTERS.replace(LETTERS[3],'');}
   const all=letters+'T',flow=id=>flows.find(f=>f.id===id);
-  floors.push({id:room.id,name:room.name,desc:room.about,view:'studio',locked:true,traffic:false,height:3.9,legend,grid:[
-    '###############','#+,,,,,T,,,,,+#','#,,,,,,,,,,,,,#','#,a,b,c,'+(k?',':'d')+',e,f,#','#,,,,,,,,,,,,,#','#,g,h,i,j,k,l,#','#,,,,,,,,,,,,,#','#,m,n,o,p,q,r,#','#,,,,,,,,,,,,,#','#+,,,,,S,,,,,+#','#######X#######','###############']});
+  floors.push({id:room.id,name:room.name,desc:room.about+'. The mat in front of you is free',view:'studio',locked:true,traffic:false,height:3.9,legend,grid:[
+    '###############','#+,,,,,T,,,,,+#','#,,,,,,,,,,,,,#','#,a,b,c,'+(k?',':'d')+',e,f,#','#,,,,,,,,,,,,,#','#,g,h,i,j,k,l,#','#,,,,,,,,,,,,,#','#,m,n,oJp,q,r,#','#,,,,,,,,,,,,,#','#+,,,,,S,,,,,+#','#######X#######','###############']});
   on('bump','T',room.id,[{t:'choice',title:k?'The teacher':'Mia',text:k?'"'+room.about+' today," the teacher says without coming out of the pose. "You are welcome to watch. Or shall I lead everybody through something?"':'Mia comes out of her pose and smiles.\n\n"You found us. Everybody works on their own pose in here, or they can all follow me. What would you like to see?"',options:[
       ...room.lead.map((id,i)=>({label:flow(id).name,flag:'lead'+i})),{label:'Every pose, one after another',flag:'leadAll'},{label:'Everybody does their own',flag:'leadOwn'}]},
     ...room.lead.flatMap((id,i)=>[{t:'anim',at:all,anim:id,ifFlag:'lead'+i},{t:'toast',title:flow(id).name,text:'Everybody follows the teacher',ifFlag:'lead'+i}]),
     {t:'anim',at:all,anim:POSES.map(p=>'do-'+p.id),ifFlag:'leadAll'},{t:'toast',title:'Every pose',text:POSES.length+' poses, one after another',ifFlag:'leadAll'},
     {t:'anim',at:all,ifFlag:'leadOwn'},...['lead0','lead1','leadAll','leadOwn'].map(name=>({t:'flag',name,value:false}))]);
+  // the free mat: what this room does comes first, and then everything else
+  on('bump','J',room.id,[{t:'join',at:'J',with:'T',wear:'yoga',title:room.name,anims:[...new Set([...room.lead,...room.do.map(id=>'do-'+id),...flows.map(f=>f.id),...POSES.map(p=>'do-'+p.id)])]}]);
   on('bump','X',room.id,[{t:'goto',floor:'lobby',at:String(k+1)}]);
 }
 function line(who,look,p,n){
@@ -68,13 +70,13 @@ floors.unshift({id:'lobby',name:'The yoga school',desc:'Five studios, one front 
     D:{kind:'prop',look:'person',race:'venusian',gender:'f',figure:5,place:'desk',sign:'YOGA SCHOOL',dir:0,name:'The front desk'},
     ...Object.fromEntries(ROOMS.map((r,i)=>[String(i+1),{kind:'door',name:r.name,stay:true}]))}});
 ROOMS.forEach((r,i)=>on('bump',String(i+1),'lobby',[{t:'choice',title:r.name,text:r.about+'. '+(i?'Eighteen':'Nineteen')+' mats, and not a sound but breathing.',options:[{label:'Go in',flag:'goIn'},{label:'Not this one',flag:'stayOut'}]},{t:'flag',name:'stayOut',value:false},{t:'goto',floor:r.id,ifFlag:'goIn'},{t:'flag',name:'goIn',value:false}]));
-on('bump','D','lobby',[{t:'choice',title:'The front desk',text:'"First time? Then it is free," says the clerk. "Five studios, and every one of them has a class on. Go in quietly, and talk to the teacher at the front if you want the whole room to follow along."',options:[{label:'Look around',flag:'stayOn'},{label:'Go home',flag:'goHome'}]},{t:'flag',name:'stayOn',value:false},{t:'end',title:'Class dismissed',text:'You leave with loose shoulders and the address of a mat shop.',ifFlag:'goHome'}]);
+on('bump','D','lobby',[{t:'choice',title:'The front desk',text:'"First time? Then it is free," says the clerk. "Five studios, and every one of them has a class on. Go in quietly, and talk to the teacher at the front if you want the whole room to follow along. There is a free mat in every room, if you would rather join in."',options:[{label:'Look around',flag:'stayOn'},{label:'Go home',flag:'goHome'}]},{t:'flag',name:'stayOn',value:false},{t:'end',title:'Class dismissed',text:'You leave with loose shoulders and the address of a mat shop.',ifFlag:'goHome'}]);
 
-const story={kind:'story',id:'yoga-class',title:'Yoga class',blurb:'A trial class at the yoga school: five studios, '+(ORIGINS.length*10+1)+' people and '+POSES.length+' poses. Walk around, talk to anybody about their pose, or ask a teacher to lead the whole room.',start:'class',
+const story={kind:'story',id:'yoga-class',title:'Yoga class',blurb:'A trial class at the yoga school: five studios, '+(ORIGINS.length*10+1)+' people and '+POSES.length+' poses. Walk around, talk to anybody about their pose, ask a teacher to lead the whole room, or join in on the free mat.',start:'class',
   characters:[{id:'mia',name:'Mia',race:'terran',gender:'f',figure:12}],poses,animations,
   chapters:[{id:'class',title:'The trial class',attacks:false,intro:'The sign on the door says that the first class is free.\n\nInside it is warm, and it smells of wood and clean mats. Five doors, five studios. Somebody behind one of them is breathing out very slowly.',start:{floor:'lobby'},goals:[{id:'look',text:'Look into the studios'}],floors,events}]};
 // the checks that the game makes when a story is added
 const S=window.PT_STORIES,ok=S.clean(JSON.parse(JSON.stringify(story))),wrong=S.problems(ok);if(wrong.length){console.error(wrong.join('\n'));process.exit(1);}
 const out=process.argv[2]||'yoga-class.zip';if(/\.json$/.test(out))fs.writeFileSync(out,JSON.stringify(story,null,1));
 else fs.writeFileSync(out,Buffer.from(await S.zip([['story.json',new TextEncoder().encode(JSON.stringify(story,null,1))]]).arrayBuffer()));
-console.log(out+': '+POSES.length+' poses, '+animations.length+' animations, '+floors.reduce((n,f)=>n+Object.values(f.legend).filter(l=>l.place==='mat').length,0)+' people on mats, '+Math.round(fs.statSync(out).size/1024)+' KB');
+console.log(out+': '+POSES.length+' poses, '+animations.length+' animations, '+floors.reduce((n,f)=>n+Object.values(f.legend).filter(l=>l.place==='mat'&&l.look==='person').length,0)+' people on mats, '+Math.round(fs.statSync(out).size/1024)+' KB');

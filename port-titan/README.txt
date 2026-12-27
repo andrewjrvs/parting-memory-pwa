@@ -22,6 +22,7 @@ game/               the game itself, in the order it loads
   firstperson.js      defenses, duels and whole floors in first person
   create.js           making a crew
   viewer.js           the model viewer
+  join.js             joining in with a story's animations, with a camera that goes round (the step "join")
   saves.js            storage, the title screen, stories, saved games, settings
   frame.js            what happens in every frame, how much is drawn, the Back button, and the start of the game
 shared.js           what the game, the editor and the arcade games share: storage, sound, pinching, skeleton maths

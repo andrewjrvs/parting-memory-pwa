@@ -879,3 +879,13 @@ Change on 2026-12-27: the repairs for old Brotherhood saves are gone.
 - mendWorlds() and mendPoker() changed a save from before when it was loaded. "Update the story" does that for the poker table, and the flags for the worlds
   were kept with every save made since. A Brotherhood save that was never opened since then loads as it was: without the poker table, and in Acts Three and Four
   without the worlds the crew has been to.
+
+Change on 2026-12-27: nobody floats above their yoga mat, and the crew can join the class.
+- Two things held bodies up. In some seated poses a foot or shin was lower than the seat, and on the way from one pose to the next a leg swung lower than the
+  rest. A pose can now say "down": "seat" (moves.js): that part stays on the ground, and a leg or arm that would go through it bends up instead (lift()).
+  Between two poses, build() finds what the body rests on in both, keeps that on the ground, and bends the other legs and arms out of the way. That goes for every story.
+- The step "join" (game/join.js, TOGETHER) puts one of the crew on an object, such as the place "mat" with nobody on it. They follow the person lettered "with",
+  in time with them, or do what the player picks. One finger turns the camera, two zoom and move it up or down. It stays inside the walls and under the ceiling.
+- "wear" dresses them for it: WEAR says which yoga or swim look belongs to each look of the crew. Their hair and clothes colors stay, and an uploaded model keeps its own clothes.
+- tools/yoga.mjs puts a free mat in every studio.
+- The bars of the model viewer and of this screen share their styles, as classes (.vw, .vwStage, .vwBar and so on).
