@@ -5259,16 +5259,16 @@
      "name": "The Vane gala",
      "grid": [
       "#######################################",
-      "#####f,,e,,,###,T,T,rMr,T,T,,##P,,w,,P#",
+      "#####f,,e,,,###,T,T,rMr,b,T,,##P,,w,,P#",
       "#,,,#,,,,,,,###,,,,,,,,,,,,p,##,,,,,,,#",
       "O,Skkkkkkkkk,kk,,,,h,,,,h,,,,,,kkkkkkkN",
-      "#,,,#,,,,,,,###T,,c,x,,u,c,,T##,,,,,,,#",
+      "#,,,#,,,,,,,###a,,c,x,,u,c,,T##,,,,,,,#",
       "#####,,,,,,,###,,,,,,,,,,,,,,##w,,,,,w#",
-      "########,######T,,x,u,,c,x,,T##P,,g,,P#",
-      "########,######,,,,h,,,,h,,,,##########",
-      "####,,,,,,,,,##T,,u,c,,x,u,,T##########",
-      "####,,a,,,b,,##,T,,,,,I,,,,T,##########",
-      "####,,,,,,,,,##~~~~~~~~~~~~~~##########",
+      "###############T,,x,u,,c,x,,T##P,,g,,P#",
+      "###############,,,,h,,,,h,,,,##########",
+      "###############T,,u,c,,x,u,,T##########",
+      "###############,T,,,,,I,,,,T,##########",
+      "###############~~~~~~~~~~~~~~##########",
       "###############~~~~~~~~~~~~~~##########",
       "###############~~~~~~~~~~~~~~##########"
      ],
@@ -5302,17 +5302,17 @@
        "race": "venusian",
        "gender": "m",
        "figure": 7,
-       "place": "cafe",
+       "place": "banquet",
        "dir": 0,
        "with": [
         {
-         "race": "venusian",
-         "gender": "f",
+         "race": "jovian",
+         "gender": "m",
          "figure": 7
         },
         {
-         "race": "jovian",
-         "gender": "m",
+         "race": "venusian",
+         "gender": "f",
          "figure": 7
         }
        ],
@@ -5324,8 +5324,8 @@
        "race": "venusian",
        "gender": "f",
        "figure": 7,
-       "place": "cafe",
-       "dir": 0,
+       "place": "banquet",
+       "dir": 2,
        "with": [
         {
          "race": "neptunian",
@@ -9673,7 +9673,7 @@
       {
        "t": "say",
        "title": "Madam Oriel Vane",
-       "text": "She has a rose-red ball gown, and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, {darlings|darling}. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see anybody sitting at them? They were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
+       "text": "She has a rose-red ball gown, and a glass that is never empty and never full. She has known who you are since before you landed.\n\n\"The parcel,\" says Madam Oriel Vane. \"Of course. But one doesn't ask at a party, {darlings|darling}. One trades.\" She looks over your shoulder at two hundred guests, and lowers her voice. \"Look at the tables. Do you see how many are empty? Those people were meant to be out in my rose garden by now. They can't go out in my rose garden.\"",
        "picture": "venus"
       },
       {
@@ -9896,7 +9896,7 @@
       {
        "t": "say",
        "title": "An empty table",
-       "text": "Gold chairs, a white cloth and a card with a name on it, for everybody who was going to eat outside. Nobody sits down. On Venus the first one to sit has lost."
+       "text": "Gold chairs, a white cloth and a card with a name on it, for everybody who was going to eat outside. Most of them would rather stand. On Venus the first one to sit has lost."
       }
      ],
      "floor": "gala"
@@ -14039,7 +14039,7 @@
       {
        "t": "say",
        "title": "Mia",
-       "text": "There are two hundred people in this room, and one of them is sitting down on purpose.\n\nShe has a table for four by the railing, three empty chairs and a ball gown that has stopped several conversations. On Venus the first one to sit has lost. She doesn't look like somebody who has lost.\n\n\"Mia,\" she says. \"Don't bow. Everybody bows, and then they want something.\""
+       "text": "There are two hundred people in this room, and only one of them is sitting by herself, on purpose.\n\nShe has a table for four by the railing, three empty chairs and a ball gown that has stopped several conversations. On Venus the first one to sit has lost. She doesn't look like somebody who has lost.\n\n\"Mia,\" she says. \"Don't bow. Everybody bows, and then they want something.\""
       },
       {
        "t": "say",
