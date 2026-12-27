@@ -649,7 +649,7 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const{el,openStore,inStore,sound,span,fingers}=window.PT_SHARED;
+const{el,openStore,inStore,sound,span,fingers,plainBone,curve,along}=window.PT_SHARED;
 const fail=()=>{$('title').hidden=true;$('err').hidden=false;};
 if(!window.PT_DATA||!window.PT_SKILLS||!window.PT_STORIES)return fail();const PT_DATA=window.PT_DATA,PTS=window.PT_SKILLS,PTF=window.PT_STORIES;
 if(!window.THREE)return fail();
@@ -1006,7 +1006,7 @@ const LEND_CORE=['hips','spine','head','leftarm','leftforearm','lefthand','right
 let lendFile=null;
 const needLend=()=>lendFile||(lendFile=fetch('packs/anims/lend.json').then(r=>{if(!r.ok)throw new Error();return r.json();}).then(j=>Object.assign(j,{buf:b64bytes(j.bin).buffer})).catch(()=>{lendFile=null;throw new Error('The game\'s animations could not be downloaded. Check your connection and try again.');}));
 async function lendAnims(gltf,acts,pick=LEND){
-  const plain=n=>String(n).toLowerCase().replace(/^.*mixamorig\d*/,'').replace(/[^a-z0-9]/g,''),sc=gltf.scene,V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
+  const plain=plainBone,sc=gltf.scene,V=()=>new THREE.Vector3(),Q=()=>new THREE.Quaternion();
   const mine={},inv=new Map();sc.updateMatrixWorld(true);sc.traverse(o=>{if(o.isBone&&!mine[plain(o.name)])mine[plain(o.name)]=o;if(o.isSkinnedMesh)o.skeleton.bones.forEach((b,i)=>{if(!inv.has(b))inv.set(b,o.skeleton.boneInverses[i]);});});
   if(LEND_CORE.some(n=>!mine[n]))return false;
   const[S,D]=await Promise.all([needAnims(),needLend()]),names=S.bones.map(plain),idx=new Map();names.forEach((n,i)=>{if(mine[n])idx.set(mine[n],i);});
@@ -1232,7 +1232,7 @@ function palmOf(hand,side,at){
 function fightClips(sc,clips,female){
   const todo=Object.keys(FIGHT).filter(k=>FISTS[k]||MEDIC[k]||PAIRS[k]||LONG.clips[k]||k==='attack_slash'||clips[k]&&clips[k].every(c=>FIGHT_CLIPS.test(c.name)));if(!female&&clips.wait&&clips.wait.some(HIP_WAIT))todo.unshift('stand');if(!todo.length)return;
   const V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),B={},R=new Map(),P=new Map(),bones=[];let skel=null;
-  sc.updateMatrixWorld(true);sc.traverse(o=>{if(o.isSkinnedMesh)skel=skel||o.skeleton;if(o.isBone){bones.push(o);R.set(o,o.getWorldQuaternion(Q()));P.set(o,o.getWorldPosition(V()));const n=o.name.toLowerCase().replace(/^.*mixamorig\d*/,'').replace(/[^a-z0-9]/g,'');if(!B[n])B[n]=o;}});
+  sc.updateMatrixWorld(true);sc.traverse(o=>{if(o.isSkinnedMesh)skel=skel||o.skeleton;if(o.isBone){bones.push(o);R.set(o,o.getWorldQuaternion(Q()));P.set(o,o.getWorldPosition(V()));const n=plainBone(o.name);if(!B[n])B[n]=o;}});
   if(!skel||LEND_CORE.concat('neck').some(n=>!B[n]))return;
   const inv=o=>skel.boneInverses[skel.bones.indexOf(o)];
   for(const n of LEND_CORE){const o=B[n],p=o.parent;if(!inv(o)||!inv(p))continue;const q=Q();inv(p).clone().multiply(inv(o).clone().invert()).decompose(V(),q,V());if(q.angleTo(o.quaternion)>.05)return;}
@@ -1244,11 +1244,9 @@ function fightClips(sc,clips,female){
   // the turn that takes direction a, with b as near as it gets, to c and d
   const turn=(a,b,c,d)=>frame(c,d).multiply(frame(a,b).invert());
   const euler=(yaw,lean,tilt)=>{const q=Q().setFromAxisAngle(UP,yaw*rad);if(tilt)q.multiply(Q().setFromAxisAngle(Z,-tilt*rad));return q.multiply(Q().setFromAxisAngle(X,lean*rad));};
-  // the poses between keys: every number runs smoothly through its keys and stops where it turns back
+  // a key as one row of numbers, and back
   const five=a=>[0,1,2,3,4].map(i=>a&&a[i]||0),flat=k=>[].concat(k.hips,k.yaw,k.lean,k.head,k.grip,k.aim,k.lf,k.rf,k.out,five(k.lh),five(k.rh),k.tilt||0,k.orbit||[0,0,0],k.air||0),shape=v=>({hips:v.slice(0,3),yaw:v.slice(3,5),lean:v[5],head:v.slice(6,8),grip:v.slice(8,11),aim:v.slice(11,13),lf:v.slice(13,18),rf:v.slice(18,23),out:v[23],lh:v.slice(24,29),rh:v.slice(29,34),tilt:v[34],orbit:v.slice(35,38),air:v[38]});
-  const sampler=(F,base)=>{const T=F.keys.map(k=>k[0]),K=F.keys.map(k=>flat(Object.assign({},base,k[1]))),n=T.length,D=(i,c)=>(K[i+1][c]-K[i][c])/(T[i+1]-T[i]);
-    const M=K.map((k,i)=>k.map((_,c)=>{if(!i||i===n-1)return 0;const a=D(i-1,c),b=D(i,c);return a*b<=0?0:2*a*b/(a+b);}));
-    return t=>{let i=0;while(i<n-2&&t>T[i+1])i++;const h=T[i+1]-T[i],u=(t-T[i])/h,u2=u*u,u3=u2*u;return shape(K[i].map((a,c)=>a*(2*u3-3*u2+1)+M[i][c]*h*(u3-2*u2+u)+K[i+1][c]*(3*u2-2*u3)+M[i+1][c]*h*(u3-u2)));};};
+  const sampler=(F,base)=>{const at=curve(F.keys.map(k=>k[0]),F.keys.map(k=>flat(Object.assign({},base,k[1]))));return t=>shape(at(t));};
   const solve=(k,gun,free,fist,follow,pair,long)=>{
     const W=new Map(),pos=new Map(),set=(o,q)=>{W.set(o,q);return q;};
     // where a bone sits once the bones above it are placed
@@ -1274,7 +1272,7 @@ function fightClips(sc,clips,female){
       limb(s+'upleg',s+'leg',s+'foot',at,knee,V(0,0,-1));
       if(air){const lg=B[s+'leg'];q.slerp(W.get(lg).clone().multiply(R.get(lg).clone().invert()).multiply(Q().setFromAxisAngle(X,45*rad)),air);}
       by(foot,q);if(toe)by(toe,air?yaw.slerp(q,air):yaw);}
-    const chest=spine[spine.length-1],sh={};for(const s of['left','right'])if(B[s+'shoulder'])put(B[s+'shoulder']);
+    const chest=spine[spine.length-1];for(const s of['left','right'])if(B[s+'shoulder'])put(B[s+'shoulder']);
     const base=s=>P.get(B[s+'arm']).clone().sub(P.get(chest)).applyQuaternion(W.get(chest).clone().multiply(R.get(chest).clone().invert())).add(pos.get(chest));
     const grips=base('left').add(base('right')).multiplyScalar(.5),grip=grips.clone().add(V(...k.grip).multiplyScalar(arm));
     const aimed=(u,l)=>{const up=u*rad,left=l*rad;return[V(Math.cos(up)*Math.sin(left),Math.sin(up),Math.cos(up)*Math.cos(left)),V(-Math.sin(up)*Math.sin(left),Math.cos(up),-Math.sin(up)*Math.cos(left))];};let[aim,top]=aimed(...k.aim);
@@ -1344,7 +1342,8 @@ function modelInfo(gltf,def){
   if(skinned)fightClips(sc,clips,!!def&&def.gender==='f');
   return{skinned,fit,clips,held,rest};
 }
-const findBone=(m,re)=>{let b=null;m.traverse(o=>{if(!b&&o.isBone&&re.test(o.name))b=o;});return b;};
+// The first bone below m whose name fits. A figure is asked for many of them, so its bones are listed once.
+const BONES=new WeakMap(),findBone=(m,re)=>{let l=BONES.get(m);if(!l){l=[];m.traverse(o=>{if(o.isBone)l.push(o);});if(l.length)BONES.set(m,l);}return l.find(o=>re.test(o.name))||null;};
 // GRIP: curl in degrees for finger joints 1 to 3. hold: a weapon handle. saber: a round handle across the palm. brace: the free hand steadying a two-handed aim.
 const GRIP={fist:{thumb:[20,40,35],index:[80,95,60],other:[85,95,60]},saber:{thumb:[25,35,30],index:[65,85,45],other:[75,95,55]},grip:{thumb:[25,35,30],index:[8,14,10],other:[4,88,85]},hold:{thumb:[20,25,20],index:[30,45,25],other:[70,85,55]},brace:{thumb:[10,15,10],index:[30,40,25],other:[40,50,30]},handle:{thumb:[20,40,35],index:[70,85,50],other:[70,85,50]},cradle:{thumb:[10,35,30],index:[50,55,35],other:[55,55,35]},ball:{thumb:[25,30,25],index:[50,55,35],other:[55,55,35]}};
 // THUMB: a thumb does not curl like a finger, so where it closes round something each of its joints points a set way instead: [along the hand
@@ -1366,7 +1365,7 @@ function dangleRig(m){
   const n=bones.length,rest=bones.map(b=>b.quaternion.clone()),V=()=>new THREE.Vector3(),P=bones.map(V),O=bones.map(V),T=bones.map(V),L=new Array(n).fill(0);
   const caps=COLLIDE.map(([a,b,r])=>[findBone(m,a),findBone(m,b),r]).filter(c=>c[0]&&c[1]),hips=findBone(m,/hips$/i),neck=findBone(m,/neck$/i);
   const a=V(),b=V(),d=V(),cur=V(),q=new THREE.Quaternion(),wq=new THREE.Quaternion(),pq=new THREE.Quaternion();let live=false,acc=0;
-  const push=(p,s)=>{for(const[x,y,r]of caps){x.getWorldPosition(a);y.getWorldPosition(b);d.subVectors(b,a);const t=Math.max(0,Math.min(1,cur.subVectors(p,a).dot(d)/(d.lengthSq()||1)));
+  const push=(p,s)=>{for(const[x,y,r]of caps){x.getWorldPosition(a);y.getWorldPosition(b);d.subVectors(b,a);const t=along(p,a,d);
     cur.copy(a).addScaledVector(d,t);const off=p.clone().sub(cur),len=off.length(),R=r*s;if(len<R&&len>1e-6)p.copy(cur).addScaledVector(off,R/len);}};
   const fix=()=>{for(let i=1;i<n;i++){d.subVectors(P[i],P[i-1]);const len=d.length()||1;P[i].copy(P[i-1]).addScaledVector(d,L[i]/len);}};
   return{update(dt){
@@ -1409,11 +1408,11 @@ function clothRig(m,kind){
   let live=false,acc=0,size=1,floor=-1e9;const mid=V();
   // where the coat was modelled to hang, from the skin's own rest pose: how far each joint lies from each limb, as a share of size
   let sk=null;m.traverse(o=>{if(o.isSkinnedMesh)sk=sk||o.skeleton;});const home=b=>V().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[sk.bones.indexOf(b)]).invert()),unit=hips&&neck?home(hips).distanceTo(home(neck)):1,H=bones.map(home),UPW=new THREE.Vector3(0,1,0),up=b=>{const i=sk.bones.indexOf(b);return i<0?UPW.clone():UPW.clone().transformDirection(sk.boneInverses[i]);},upL=up(cols[0][0].parent),upH=hips?up(hips):UPW,ramp=(v,lo,hi)=>Math.max(0,Math.min(1,(v-lo)/(hi-lo)));let st0=0,st1=0,thin=K.give[0];
-  for(const k of caps){const s=home(k.a),v=home(k.b).sub(s);k.gap=H.map(p=>{const h=Math.max(0,Math.min(1,a.subVectors(p,s).dot(v)/(v.lengthSq()||1)));return b.copy(s).addScaledVector(v,h).distanceTo(p)/unit;});}
+  for(const k of caps){const s=home(k.a),v=home(k.b).sub(s);k.gap=H.map(p=>{const h=along(p,s,v);return b.copy(s).addScaledVector(v,h).distanceTo(p)/unit;});}
   const push=(p,t,i)=>{
-    for(const k of arms){const h=Math.max(0,Math.min(1,a.subVectors(p,k.p).dot(k.d)/(k.d.lengthSq()||1))),R=(closed?.06:K.arm)*size;b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);if(a.lengthSq()>=R*R)continue;
+    for(const k of arms){const h=along(p,k.p,k.d),R=(closed?.06:K.arm)*size;b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);if(a.lengthSq()>=R*R)continue;
       e.subVectors(mid,b);e.y=0;e.normalize();const s=a.dot(e);p.addScaledVector(e,Math.sqrt(Math.max(0,s*s-a.lengthSq()+R*R))-s);}
-    for(let j=0;j<caps.length;j++){const k=caps[j];const h=Math.max(0,Math.min(1,a.subVectors(p,k.p).dot(k.d)/(k.d.lengthSq()||1))),R=Math.min((k.r+(k.q-k.r)*h)*size,k.gap[i]*size);b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);let l=a.length();if(l>=R)continue;
+    for(let j=0;j<caps.length;j++){const k=caps[j];const h=along(p,k.p,k.d),R=Math.min((k.r+(k.q-k.r)*h)*size,k.gap[i]*size);b.copy(k.p).addScaledVector(k.d,h);a.subVectors(p,b);let l=a.length();if(l>=R)continue;
       if(l<R*.35){a.subVectors(t,b);l=a.length();}if(l>1e-6)p.copy(b).addScaledVector(a,R/l);}
     if(p.y<floor)p.y=floor;};
   // two joints side by side: moved apart or together only when they leave the range the cloth gives
@@ -1432,7 +1431,7 @@ function clothRig(m,kind){
   // Every point of the skirt, joints and the middles between them, lies further out from the body than the legs at that place.
   const out=wraps.length?bones.map(V):[],wrap=()=>{for(let c=0;c<nc;c++){const c2=(c+1)%nc;for(let r=1;r<nr;r++)for(let k=0;k<8;k++){const f=(k&3)/4,g=1-f,mid=k&4,i=at(c,r),j=at(c2,r);
     e.copy(out[i]).multiplyScalar(g).addScaledVector(out[j],f).normalize();v.copy(P[i]).multiplyScalar(g).addScaledVector(P[j],f);if(mid)v.multiplyScalar(.5).addScaledVector(P[i-1],g/2).addScaledVector(P[j-1],f/2);
-    let most=0;for(const w of wraps){const h=Math.max(0,Math.min(1,a.subVectors(v,w.p).dot(w.d)/(w.d.lengthSq()||1))),R=(w.r+(w.q-w.r)*h)*size;b.copy(w.p).addScaledVector(w.d,h);a.subVectors(v,b);const s=a.dot(e),side=a.lengthSq()-s*s;if(side<R*R)most=Math.max(most,Math.sqrt(R*R-side)-s);}
+    let most=0;for(const w of wraps){const h=along(v,w.p,w.d),R=(w.r+(w.q-w.r)*h)*size;b.copy(w.p).addScaledVector(w.d,h);a.subVectors(v,b);const s=a.dot(e),side=a.lengthSq()-s*s;if(side<R*R)most=Math.max(most,Math.sqrt(R*R-side)-s);}
     if(!most)continue;most=Math.min(most,size*.3)/(g*g+f*f);P[i].addScaledVector(e,most*g);P[j].addScaledVector(e,most*f);if(mid&&r>1){P[i-1].addScaledVector(e,most*g/2);P[j-1].addScaledVector(e,most*f/2);}}}};
   /* Someone in a gown who sits: the legs of such a model move with the skirt, so there is no cloth to work out. Each joint goes where it
      would be as part of the hips, the thighs or the shins (both together, or the cloth and shoes between them would tear): over the lap, down from the knees and round both shins. */

@@ -66,5 +66,21 @@ function fingers(box, {on, turn, pinch, wheel}) {
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) box.addEventListener(n, e => { pts.delete(e.pointerId); was = null; });
   box.addEventListener('wheel', e => { if (!on(e)) return; e.preventDefault(); wheel(e); }, {passive: false});
 }
-return {el, openStore, inStore, sound, span, fingers};
+
+/* ---------- skeletons ---------- */
+// The name of a bone without what differs from one modelling program to another: 'mixamorig:LeftUpLeg' is 'leftupleg'.
+const plainBone = n => String(n).toLowerCase().replace(/^.*mixamorig\d*/, '').replace(/[^a-z0-9]/g, '');
+// Smooth movement through rows of numbers at these times: every number runs through its keys and stops where it turns back. Answers with the row at a time.
+function curve(times, rows) {
+  const n = rows.length, D = (i, c) => (rows[i + 1][c] - rows[i][c]) / (times[i + 1] - times[i]);
+  const M = rows.map((r, i) => r.map((_, c) => { if (!i || i === n - 1) return 0; const a = D(i - 1, c), b = D(i, c); return a * b <= 0 ? 0 : 2 * a * b / (a + b); }));
+  return t => {
+    if (n === 1) return rows[0]; let i = 0; while (i < n - 2 && t > times[i + 1]) i++;
+    const h = times[i + 1] - times[i], u = Math.min(1, (t - times[i]) / h), u2 = u * u, u3 = u2 * u;
+    return rows[i].map((v, c) => v * (2 * u3 - 3 * u2 + 1) + M[i][c] * h * (u3 - 2 * u2 + u) + rows[i + 1][c] * (3 * u2 - 2 * u3) + M[i + 1][c] * h * (u3 - u2));
+  };
+}
+// How far along the line that starts at a and runs along d the nearest point to p is, 0 to 1.
+const along = (p, a, d) => Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / (d.x * d.x + d.y * d.y + d.z * d.z || 1)));
+return {el, openStore, inStore, sound, span, fingers, plainBone, curve, along};
 })();
