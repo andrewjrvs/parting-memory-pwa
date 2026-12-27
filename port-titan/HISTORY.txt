@@ -866,3 +866,7 @@ Change on 2026-12-27: a clean-up of the whole game.
 - BAKE has more furniture, and JOIN makes one shape of the crates, café chairs and gala chairs on a tile.
 - A model's pictures are unpacked off the main thread (pictureOf()), and a frame can be drawn between the parts of loading one (breathe()).
 - tools/test_floors.mjs opens every floor and starts one fight of each kind. --out keeps what it counted and --same compares with that.
+
+Change on 2026-12-27: dresses no longer flip when you walk up to someone.
+- Hair and clothes stand still far away (FAR in game/models.js), but their points stayed where the person was then. A dancer had moved on and turned by the time the
+  crew came close, so the skirt whipped round or turned inside out. hangAsSeen() now lets them go on from how they hang on the person at that moment.
