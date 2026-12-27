@@ -806,3 +806,13 @@ Change on 2026-12-26: hair and shoe colors.
 - LOOKS in outfit.js says what the colors of a crew look cannot tell: its hairline, that it wears a helmet or a cap or is bald, where its belt is, where its sleeves end, or how high its boots go. A crew look
   whose model changes needs its line there checked. An uploaded model is worked out without it. The comment above the table explains every setting.
 - 19 of the 90 looks show no hair, and their hair tab says so. The color is kept, and shows again with a look that has hair.
+
+Change on 2026-12-27: poker for credits, at Lucan Fane's table on Aphros.
+- The story step "poker" is a game of Texas hold'em with up to three people at a lettered object: {"t": "poker", "title", "text", "at": "L", "names": [...], "stakes": ["50", "100", "250"]}.
+  The people are the ones on the floor ("at" and its "with"), so the table shows their faces. The story editor has it as "Play poker for credits".
+- poker.js holds the rules, the way the others play (decide() and STYLES), and the page. They never look at the player's cards. runPoker() in index.html asks for the stakes.
+- A chip is a credit. The blinds are a fiftieth and a twenty-fifth of the seat. Each opponent buys in once more, so a sitting pays six seats at most.
+- After every hand the crew's credits are put right and the game is saved. A page that closes in the middle of a hand undoes that hand only.
+- node tools/test_poker.mjs checks the hands, side pots, split pots and who may raise, and that no credits appear or disappear. It also prints what simple ways to play earn:
+  the table should beat all of them except careful play.
+- A save holds the story it was started with, so mendPoker() in index.html adds the game to Brotherhood saves from before. If the step changes in story.json, change it there too.
