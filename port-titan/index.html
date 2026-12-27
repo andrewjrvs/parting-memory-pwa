@@ -2052,7 +2052,7 @@ function makeFloor(fl){
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
         if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
-        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
+        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,...PT_OUTFIT.colors(L),place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
@@ -2401,7 +2401,7 @@ function placeMesh(c,p){
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=c.userData.out||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
-    const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true});
+    const as=()=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK),...PT_OUTFIT.colors(who)},{unarmed:true,calm:true});
     const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
     const w=as(),late=!w.foe&&MODEL_PACK[w.race]&&!PACKS[MODEL_PACK[w.race]],ld=late?loadingPacks.then(()=>needChar(as())||true):needNear(c,as);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;leaves(c,g,as,put);if(castOf(who.who))redo.push(put);
@@ -2458,7 +2458,7 @@ function propMesh(p){
   else if(p.type==='sci'||p.type==='person'){
     // A person can be drawn as one of the bundled character models: race, gender and figure (look 1 to 4) in the floor legend.
     // Or as one of the story's characters: who. That is looked up each time, since a story can change a character's look.
-    const whoNow=()=>castOf(p.who)?Object.assign(castOf(p.who),{unarmed:true}):MODEL_PACK[p.race]?{race:p.race,gender:p.gender==='m'?'m':'f',look:clamp((p.figure|0)-1,0,LAST_LOOK),unarmed:true}:{race:'terran',gender:'f',look:2,unarmed:true};
+    const whoNow=()=>castOf(p.who)?Object.assign(castOf(p.who),{unarmed:true}):MODEL_PACK[p.race]?{race:p.race,gender:p.gender==='m'?'m':'f',look:clamp((p.figure|0)-1,0,LAST_LOOK),...PT_OUTFIT.colors(p),unarmed:true}:{race:'terran',gender:'f',look:2,unarmed:true};
     let who=whoNow();const put=()=>{if(c.userData.out)return;c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');
       c.userData.still=doAnim(b,p,p,c.id);b.g.position.y=c.userData.still?clamp(+p.raise||0,0,4):0;if(c.userData.still)c.rotation.y=facing(p.dir==null?2:p.dir);};put();c.userData.reanim=put;
     needNear(c,whoNow).then(ok=>{if(ok&&c.parent)put();});leaves(c,c,whoNow,put);c.userData.face=true;
@@ -3791,7 +3791,7 @@ async function runPoker(s){
 /* ---------- a story's own mini-games ----------
    The story step "minigame" plays one of story.minigames, a script that came with the story. It runs in a box of its own: minigames.js says why and how.
    This page chooses who plays, asks about another game, turns on "flag" and pays "reward" for a win. Losing costs nothing. */
-const standIn=(who,called)=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK)},{unarmed:true,calm:true,called:who.name||(castOf(who.who)||{}).called||called||''});
+const standIn=(who,called)=>Object.assign(castOf(who.who)||{race:MODEL_PACK[who.race]?who.race:'terran',gender:who.gender==='m'?'m':'f',look:clamp((who.figure|0)-1,0,LAST_LOOK),...PT_OUTFIT.colors(who)},{unarmed:true,calm:true,called:who.name||(castOf(who.who)||{}).called||called||''});
 async function minigameFile(kind,name){
   if(kind==='file'){const r=await fetch(name);return r.ok?r.arrayBuffer():null;}
   // the downloaded models that this browser keeps, and the models of the story itself
@@ -4878,7 +4878,7 @@ function brighten(g,race){const lift=liftOf(race);g.traverse(o=>{if(!o.isMesh)re
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'lift';
   m.onBeforeCompile=s=>{base(s);s.uniforms.crewLift={value:1/lift};s.fragmentShader='uniform float crewLift;\n'+s.fragmentShader.replace('#include <encodings_fragment>','#include <encodings_fragment>\ngl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(crewLift));');};m.needsUpdate=true;}});}
 // The hair, shirt, pants and shoe colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
-const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.race==='martian'&&h.look===1?'bib':''});
+const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.look===7&&h.gender!=='m'?'gown':h.look===6||h.look===7?'court':h.race==='martian'&&h.look===1?'bib':''});
 {const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,32),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;stage.add(f);const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
 const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=false;stage.add(sRing);
 let poseCur=null;
