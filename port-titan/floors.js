@@ -191,16 +191,17 @@ function problems(F){
   const out=[],W=wide(F),H=tall(F),add=(t,p)=>out.push({t,p}),starts=[],reach=new Set(),q=[];
   // What an event can take away does not block the way for good.
   const gone=new Set((ed.C.events||[]).flatMap(e=>(e.do||[]).filter(s=>s.t==='remove'&&(s.floor||e.floor||F.id)===F.id).map(s=>s.key)));
-  // Thin things with a wall behind them can be walked past.
-  const past=(L,x,z)=>{const b=((L.dir|0)+2)%4;return L.look==='scenery'&&L.place in D.PAST&&inside(F,x+DX[b],z+DZ[b])&&(at(F,x+DX[b],z+DZ[b])==='#'||(legend(F,at(F,x+DX[b],z+DZ[b]))||{}).kind==='terminal');};
-  const blocks=(x,z)=>{const c=at(F,x,z),L=legend(F,c);return!inside(F,x,z)||c==='#'||c==='~'||!!L&&!gone.has(c)&&(solid(L)||L.kind==='door'&&!!L.stay||L.kind==='prop'&&L.look!=='crate'&&!past(L,x,z));};
+  // Thin things do not block their tile, only its back edge. shut(x,z,i): do they stand between this tile and the next one in direction i?
+  const past=L=>!!L&&L.kind==='prop'&&L.look==='scenery'&&L.place in D.PAST,backed=(x,z,i)=>{const c=inside(F,x,z)?at(F,x,z):'#',L=legend(F,c);return past(L)&&!gone.has(c)&&((L.dir|0)+2)%4===i;};
+  const shut=(x,z,i)=>backed(x,z,i)||backed(x+DX[i],z+DZ[i],(i+2)%4);
+  const blocks=(x,z)=>{const c=at(F,x,z),L=legend(F,c);return!inside(F,x,z)||c==='#'||c==='~'||!!L&&!gone.has(c)&&(solid(L)||L.kind==='door'&&!!L.stay||L.kind==='prop'&&L.look!=='crate'&&!past(L));};
   const go=(x,z)=>{const k=z*W+x;if(!blocks(x,z)&&!reach.has(k)){reach.add(k);q.push([x,z]);}};
   for(const c in F.legend)if(F.legend[c].kind==='start')starts.push(...tilesOf(F,c));
   if(!starts.length)add('There is no start, so the crew will appear in the top left corner.');else if(starts.length>1)add('There is more than one start. The crew uses the last one.',starts[0]);
   starts.forEach(p=>go(...p));
   // Events can also bring the crew to a letter: they arrive beside it.
   for(const c of ed.C.events||[])for(const s of c.do||[])if(s.t==='goto'&&s.floor===F.id&&s.at)for(const[x,z]of tilesOf(F,s.at))for(let i=0;i<4;i++)go(x+DX[i],z+DZ[i]);
-  while(q.length){const[x,z]=q.pop();for(let i=0;i<4;i++)go(x+DX[i],z+DZ[i]);}
+  while(q.length){const[x,z]=q.pop();for(let i=0;i<4;i++)if(!shut(x,z,i))go(x+DX[i],z+DZ[i]);}
   const seen=new Set(),near=(x,z)=>reach.has(z*W+x)||DX.some((d,i)=>inside(F,x+d,z+DZ[i])&&reach.has((z+DZ[i])*W+x+d));
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(F,x,z),L=legend(F,c);if(GROUND.includes(c)||seen.has(c))continue;
     if(!L){seen.add(c);add('The letter '+c+' is on the map but stands for nothing.',[x,z]);continue;}

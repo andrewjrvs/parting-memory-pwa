@@ -9519,6 +9519,11 @@
      "ifNot": "invited",
      "do": [
       {
+       "t": "flag",
+       "name": "dealtIn",
+       "value": false
+      },
+      {
        "t": "choice",
        "title": "Lucan Fane",
        "text": "\"You want my spare,\" says Lucan Fane, without looking up from his cards. \"Everybody does. My terms are always the same. Beat me. House rules: coats off, no blades, and nobody sulks afterwards.\"\n\nHe is very large for a man with such clean gloves.",
@@ -9532,6 +9537,10 @@
          "flag": "talkedLucan",
          "skill": "persuasion",
          "rating": 25
+        },
+        {
+         "label": "Sit down for a few hands",
+         "flag": "dealtIn"
         },
         {
          "label": "Come back later",
@@ -9581,6 +9590,23 @@
        "t": "goal",
        "id": "gala",
        "ifFlag": "invited"
+      },
+      {
+       "t": "poker",
+       "title": "Lucan Fane's table",
+       "text": "He pushes a chair out with his foot. His friends are already counting your chips.",
+       "at": "L",
+       "names": [
+        "Lucan Fane",
+        "Isaura",
+        "Corvin"
+       ],
+       "stakes": [
+        "50",
+        "100",
+        "250"
+       ],
+       "ifFlag": "dealtIn"
       }
      ],
      "floor": "promenade"
@@ -9594,6 +9620,22 @@
        "t": "say",
        "title": "Lucan Fane",
        "text": "\"I'm told I went down like a chandelier,\" says Lucan Fane proudly. \"People are already describing it wrong.\""
+      },
+      {
+       "t": "poker",
+       "title": "Lucan Fane's table",
+       "text": "He pushes a chair out with his foot. His friends are already counting your chips.",
+       "at": "L",
+       "names": [
+        "Lucan Fane",
+        "Isaura",
+        "Corvin"
+       ],
+       "stakes": [
+        "50",
+        "100",
+        "250"
+       ]
       }
      ],
      "floor": "promenade"
@@ -9606,6 +9648,22 @@
        "t": "say",
        "title": "Lucan Fane",
        "text": "\"Do you play?\" says the man in white gloves. \"Don't. Look at me.\""
+      },
+      {
+       "t": "poker",
+       "title": "Lucan Fane's table",
+       "text": "He pushes a chair out with his foot. His friends are already counting your chips.",
+       "at": "L",
+       "names": [
+        "Lucan Fane",
+        "Isaura",
+        "Corvin"
+       ],
+       "stakes": [
+        "50",
+        "100",
+        "250"
+       ]
       }
      ],
      "floor": "promenade"

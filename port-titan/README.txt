@@ -792,10 +792,10 @@ Change on 2026-12-26: the people in a part of a floor leave the memory when the 
   lists what the service worker keeps, so models also leave between floors, as described under 2026-12-25.
 
 Change on 2026-12-26: the crew can walk past flags, banners and boards with photographs.
-- They stand along the back edge of their tile, so with a wall behind them the rest of the tile is free. PAST in data.js lists the places this goes for.
+- They stand along the back edge of their tile, so the rest of the tile is free. PAST in data.js lists the places this goes for.
   makeFloor() notes the side they stand on as "back", and inWay() says whether an object is in the way. PAST also says how many rows of squares they take up in a fight.
-- A "bump" event on one runs when the crew stands on its tile and walks on towards the wall. A hint says so when they step onto the tile.
-- Without a wall behind them they still block their tile. So turn them with their back to a wall.
+- A "bump" event on one runs when the crew stands on its tile and walks on towards it. A hint says so when they step onto the tile.
+- The same goes for book shelves. between() keeps the crew from walking through any of these from behind, so they can also stand in the middle of a room.
 
 Change on 2026-12-26: hair and shoe colors.
 - The Look step has one color picker with four tabs: hair, shirt, pants and shoes. PARTS in index.html holds the tabs and the colors each one offers.
@@ -817,3 +817,13 @@ Change on 2026-12-26: pictures for the walls.
 - They were made with Tripo, which carves what is painted. tools/wallpic.py turns such a model into a flat picture in a thin frame. For a new one, run
   tools/foe_prep.mjs in.glb a.glb 6000 0, then tools/wallpic.py a.glb packs/props/<name>.gltf.json SIZE FRAME, and add its name to data.js
   (PLACES, PICTURES, PAST and WALLED) and to PROP_AT.
+
+Change on 2026-12-27: poker for credits, at Lucan Fane's table on Aphros.
+- The story step "poker" is a game of Texas hold'em with up to three people at a lettered object: {"t": "poker", "title", "text", "at": "L", "names": [...], "stakes": ["50", "100", "250"]}.
+  The people are the ones on the floor ("at" and its "with"), so the table shows their faces. The story editor has it as "Play poker for credits".
+- poker.js holds the rules, the way the others play (decide() and STYLES), and the page. They never look at the player's cards. runPoker() in index.html asks for the stakes.
+- A chip is a credit. The blinds are a fiftieth and a twenty-fifth of the seat. Each opponent buys in once more, so a sitting pays six seats at most.
+- After every hand the crew's credits are put right and the game is saved. A page that closes in the middle of a hand undoes that hand only.
+- node tools/test_poker.mjs checks the hands, side pots, split pots and who may raise, and that no credits appear or disappear. It also prints what simple ways to play earn:
+  the table should beat all of them except careful play.
+- A save holds the story it was started with, so mendPoker() in index.html adds the game to Brotherhood saves from before. If the step changes in story.json, change it there too.
