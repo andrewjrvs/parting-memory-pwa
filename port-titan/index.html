@@ -2549,7 +2549,7 @@ function freeModels(among){
 const PART={back:17,gone:19};let partAt='',partOf=null,partBack=Promise.resolve();
 const leaves=(c,g,who,put)=>(c.userData.leaves||(c.userData.leaves=[])).push({g,who,put});
 // The model for someone on a new floor. Whoever turns out to stand far away can wait, unless this browser has yet to store their model.
-const needNear=async(c,who)=>{await null;const w=who(),m=charOf(w);if(c.userData.out&&m&&modelStore.has.has(m.key))return null;const ok=await needChar(w);if(ok&&c.userData.out)freeModels(new Set([charOf(w)]));return ok;};
+const needNear=async(c,who)=>{await null;const w=who(),m=charOf(w);if(c.userData.out&&m&&modelStore.has.has(m.key))return null;const ok=await needChar(w);if(ok&&map&&c.userData.out)freeModels(new Set([charOf(w)]));return ok;};
 const charOf=w=>{w=Object.assign({},w);ensurePack(w);return packPick(w);};
 function stepsFrom(x,z){
   const W=map.W,H=map.H,far=new Uint16Array(W*H).fill(65535),list=[z*W+x],shore=!!VIEWS[viewSet].shore;far[list[0]]=0;
@@ -2633,7 +2633,7 @@ function placeEnc(k,e){
   if(e.mesh){floorG.remove(e.mesh);const i=markers.indexOf(e.mesh);if(i>=0)markers.splice(i,1);}
   const lead=e.group.find(v=>FOES[v]&&FOES[v].captain)||e.group.find(v=>!isDrone(v))||e.group[0]||'drone',b=buildFoe(lead,!!e.fists);
   b.g.position.set((k%map.W)*CELL,0,(k/map.W|0)*CELL);floorG.add(b.g);e.mesh=b.g;markers.push(b.g);
-  const who=foeLook(lead,!!e.fists),ld=who&&needChar(who);if(ld)ld.then(ok=>{if(ok&&e.mesh===b.g&&b.g.parent===floorG)placeEnc(k,e);});
+  const who=foeLook(lead,!!e.fists),ld=who&&needChar(who);if(ld)ld.then(ok=>{if(ok&&map&&e.mesh===b.g&&b.g.parent===floorG)placeEnc(k,e);});
 }
 function removeEnc(k){const e=map.enc.get(k);if(!e)return;floorG.remove(e.mesh);const i=markers.indexOf(e.mesh);if(i>=0)markers.splice(i,1);map.enc.delete(k);if(isRoam()&&fp.loaded)roamFoes();}
 function removeProp(k){const p=map.props.get(k);if(!p)return;floorG.remove(p.mesh);const i=markers.indexOf(p.mesh);if(i>=0)markers.splice(i,1);map.props.delete(k);if(isRoam())fp.stale=true;}
@@ -5775,7 +5775,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={BACK,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,BODIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={renderer,mixers,world,arena,charLoads,gotoFloor,get turners(){return turners;},trigger,defend,fpDuel,runPoker,runArcade,runBlockade,BACK,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,importPackFiles,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>
