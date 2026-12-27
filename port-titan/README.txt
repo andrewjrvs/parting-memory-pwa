@@ -478,7 +478,7 @@ Change on 2026-12-25: a crew starts with its captain, and people are made step b
 - CREATE in index.html is the whole screen: five steps for each person (PAGES), the crew on deck (deckPage()) and the figures (VIEW). The page is drawn again
   from C after every tap, and ACT holds what each button does. "View in 3D" plays the actions in POSES. __game.CREATE is there for tests.
 - The small pictures of the looks are packs/people/<origin>-<f or m><look>.webp, made by tools/portraits.js. Run it for a look whose model changes.
-- Shirt and pants colors are h.shirt and h.pants (#rrggbb). outfit.js tells the parts of a model apart by the bones that move them, by the colors of its picture,
+- Hair, shirt, pants and shoe colors are h.hair, h.shirt, h.pants and h.shoes (#rrggbb). Hair and shoes came on 2026-12-26, see the end. outfit.js tells the parts of a model apart by the bones that move them, by the colors of its picture,
   and for long hair and bare arms by following the surface from the head and the hands. buildModel() uses it, so the colors show wherever the crew member is
   drawn. dressUp() names the looks with a coat or overalls. A model without the usual bone names keeps its own colors.
 - Battles, the crew strip and the mine defense take a crew of 1 to 6. Fights are still tuned for four, so a small crew has it harder.
@@ -796,3 +796,13 @@ Change on 2026-12-26: the crew can walk past flags, banners and boards with phot
   makeFloor() notes the side they stand on as "back", and inWay() says whether an object is in the way. PAST also says how many rows of squares they take up in a fight.
 - A "bump" event on one runs when the crew stands on its tile and walks on towards the wall. A hint says so when they step onto the tile.
 - Without a wall behind them they still block their tile. So turn them with their back to a wall.
+
+Change on 2026-12-26: hair and shoe colors.
+- The Look step has one color picker with four tabs: hair, shirt, pants and shoes. PARTS in index.html holds the tabs and the colors each one offers.
+- outfit.js marks every corner of a model with four numbers: shirt, pants, shoes and hair. Shoes are what the foot bones move, and a boot goes up the shin as far as its color does.
+  Hair is above and behind a hairline on the head, and has the color of the hair on the crown. Beards keep their color.
+- The shirt ends in a level line at the belt (or at the hem, for a jacket without one), and a collar in the color of the chest belongs to it.
+- Where hair and face differ in color, each point of the picture is told by the nearer of the two. Where they do not, the hairline in LOOKS is drawn as a smooth line.
+- LOOKS in outfit.js says what the colors of a crew look cannot tell: its hairline, that it wears a helmet or a cap or is bald, where its belt is, where its sleeves end, or how high its boots go. A crew look
+  whose model changes needs its line there checked. An uploaded model is worked out without it. The comment above the table explains every setting.
+- 19 of the 90 looks show no hair, and their hair tab says so. The color is kept, and shows again with a look that has hair.
