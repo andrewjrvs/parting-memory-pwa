@@ -22,6 +22,8 @@
 //   "level": ["hands", "feet"]   turns the whole body until both touch the ground, whatever its proportions. The parts are in PARTS; an l or r in front is one side.
 //                     Hands and feet that are flat on the ground stay flat. "still": ["ll", "rl"] does the same for a shin or forearm that lies on it
 //   "hips": [x, y, z] where the hips are, for a pose on two feet with "floor" legs. y is 1 when standing
+//   "down": "seat"    this part stays on the ground, and a leg or arm that would go through it bends up instead of lifting the body.
+//                     ["seat", "head"] leans the pelvis until the second part is down as well
 //   "up": .3          how high the lowest part of the body is above the ground, as a share of the height of the hips. Without it the body rests on the ground
 //   "at": [x, z]      where the middle of the body is, from the middle of the spot. "on": "feet" (or another part) puts that part there instead
 window.PT_MOVES=(()=>{
@@ -29,7 +31,7 @@ window.PT_MOVES=(()=>{
 const LIMITS={poses:300,animations:200,keys:200,seconds:600},ID=/^[a-z0-9-]{1,40}$/i,BAD=['constructor','prototype'];
 const obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),num=(v,d,lo=-1e4,hi=1e4)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,v)):d;
 const three=(v,d)=>Array.isArray(v)?[num(v[0],0),num(v[1],0),num(v[2],0)]:d;
-const FIELDS=['like','flip','pelvis','spine','head','ll','rl','la','ra','lf','rf','lh','rh','level','still','hips','up','at','on'];
+const FIELDS=['like','flip','pelvis','spine','head','ll','rl','la','ra','lf','rf','lh','rh','level','still','down','hips','up','at','on'];
 const PARTS={feet:['foot','toebase'],hands:['hand'],knees:['leg'],elbows:['forearm'],seat:['hips','upleg'],back:['spine','spine1','spine2','shoulder'],head:['head','neck']};
 
 /* ---------- reading ---------- */
@@ -101,7 +103,7 @@ function measure(root){
   const palm={};for(const[s,m]of SIDES){const at=f=>B[s+'hand'+f+'1']&&P.get(B[s+'hand'+f+'1']).clone().sub(P.get(B[s+'hand'])),F=['index','middle','ring','pinky'].map(at),along=P.get(B[s+'hand']).clone().sub(P.get(B[s+'forearm'])).normalize();
     if(F[0]&&F[1]&&F[3]){const fd=F.filter(Boolean).reduce((a,p)=>a.add(p),V()).normalize(),ac=F[0].clone().sub(F[3]);ac.addScaledVector(fd,-ac.dot(fd)).normalize();palm[s]={fd,pn:m<0?V().crossVectors(ac,fd):V().crossVectors(fd,ac)};}else palm[s]={fd:along,pn:V(0,-1,0).addScaledVector(along,along.y).normalize()};}
   const len=(a,b)=>P.get(B[a]).distanceTo(P.get(B[b])),fingers=bones.filter(o=>/hand.?(thumb|index|middle|ring|pinky).?\d$/i.test(o.name));
-  return{B,R,P,order,skin,palm,len,fingers,hipY:P.get(B.hips).y,arm:len('rightarm','rightforearm')+len('rightforearm','righthand'),mid:V((P.get(B.leftupleg).x+P.get(B.rightupleg).x)/2,0,P.get(B.hips).z),spine:['spine','spine1','spine2'].filter(n=>B[n]),toHips:B.hips.parent.matrixWorld.clone().invert()};
+  const rig={B,R,P,order,skin,palm,len,fingers,hipY:P.get(B.hips).y,arm:len('rightarm','rightforearm')+len('rightforearm','righthand'),mid:V((P.get(B.leftupleg).x+P.get(B.rightupleg).x)/2,0,P.get(B.hips).z),spine:['spine','spine1','spine2'].filter(n=>B[n]),toHips:B.hips.parent.matrixWorld.clone().invert()};rig.parts=partsOf(rig);return rig;
 }
 // Works out where every bone is in one pose. Returns {q: name -> turn away from rest, p: name -> place}.
 function solve(rig,pose){
@@ -111,7 +113,8 @@ function solve(rig,pose){
   const turn=(a,b,c,d)=>frame(c,d).multiply(frame(a,b).invert()),at=n=>P.get(B[n]);
   const pel=three(pose.pelvis,[0,0,0]),spi=three(pose.spine,[0,0,0]),hea=three(pose.head,[0,0,0]),still=[].concat(pose.still||[]),floorY=at('leftfoot').y;
   const hipsAt=three(pose.hips,[0,1,0]);
-  const build=G=>{const q={},p={},put=(n,from)=>{const o=from||plain(B[n].parent.name);return p[n]=at(n).clone().sub(at(o)).applyQuaternion(q[o]).add(p[o]);};
+  // floor: the height that no leg or arm may go below
+  const build=(G,floor)=>{const q={},p={},put=(n,from)=>{const o=from||plain(B[n].parent.name);return p[n]=at(n).clone().sub(at(o)).applyQuaternion(q[o]).add(p[o]);};
     q.hips=G.clone().multiply(euler(pel));p.hips=V(mid.x+hipsAt[0]*hipY,hipsAt[1]*hipY,mid.z+hipsAt[2]*hipY);
     let below='hips';rig.spine.forEach((n,i)=>{const t=(i+1)/rig.spine.length;put(n,below);q[n]=q.hips.clone().multiply(euler(spi.map(a=>a*t)));below=n;});
     const chest=below;put('neck',chest);q.neck=q[chest].clone().multiply(euler(hea.map(a=>a*.45)));put('head','neck');q.head=q[chest].clone().multiply(euler(hea));
@@ -136,6 +139,7 @@ function solve(rig,pose){
       if(ball){q[fn]=ball.q;if(tn){put(tn,fn);q[tn]=ball.yaw;}continue;}
       if(Array.isArray(foot))q[fn]=turn(Z,V(0,-1,0),vec(foot[0],Z).applyQuaternion(G),vec(foot[1],V(0,-1,0)).applyQuaternion(G));else q[fn]=shin.clone().multiply(axis(X,foot==='point'?62:foot==='flex'?-12:0));
       if(tn){put(tn,fn);q[tn]=q[fn].clone();}}
+    if(floor!=null)for(const[s,,k]of SIDES)lift(rig,{q,p},s+'leg',floor,typeof pose[k+'f']==='number');
     for(const[s,m,k]of SIDES){const sh=B[s+'shoulder']?s+'shoulder':null,L=pose[k+'a'];if(sh){put(sh,chest);q[sh]=q[chest].clone();}
       const under=sh||chest,first=put(s+'arm',under).clone();
       // the shoulder goes up and forward with the arm a little
@@ -150,12 +154,14 @@ function solve(rig,pose){
       let fd=got.l;if(Array.isArray(h)&&h[0])fd=vec(h[0],fd).applyQuaternion(G);else if(flat)fd=vec(null,V(0,0,1).applyQuaternion(G).setY(0));if(flat)fd.setY(0).normalize();
       q[hn]=pn||fd!==got.l?turn(H.fd,H.pn,fd,pn||H.pn.clone().applyQuaternion(q[fn])):q[fn].clone();
       // half of the wrist's twist is taken by the forearm, as in a real arm
-      const d=q[hn].clone().multiply(q[fn].clone().invert()),tw=2*Math.atan2(V(d.x,d.y,d.z).dot(got.l),d.w),t=Math.atan2(Math.sin(tw),Math.cos(tw));q[fn].premultiply(Q().setFromAxisAngle(got.l,t*.5));}
+      const d=q[hn].clone().multiply(q[fn].clone().invert()),tw=2*Math.atan2(V(d.x,d.y,d.z).dot(got.l),d.w),t=Math.atan2(Math.sin(tw),Math.cos(tw));q[fn].premultiply(Q().setFromAxisAngle(got.l,t*.5));if(floor!=null)lift(rig,{q,p},s+'arm',floor,flat);}
     return{q,p};};
   let G=Q(),S=build(G);
   // both parts on the ground: turn the body about the level line between them, a few times over, since flat hands and feet do not turn with it
   if(Array.isArray(pose.level)&&pose.level.length>1)for(let i=0;i<9;i++){const a=lowest(rig,S,pose.level[0]),b=lowest(rig,S,pose.level[1]);if(!a||!b)break;const d=b.clone().sub(a),flat=Math.hypot(d.x,d.z);if(Math.abs(d.y)<.001*hipY||flat<.05*hipY)break;
     const ax=V().crossVectors(V(d.x,0,d.z).normalize(),Y).normalize();G=Q().setFromAxisAngle(ax,-Math.max(-.6,Math.min(.6,Math.atan2(d.y,flat)))).multiply(G);S=build(G);}
+  if(pose.down){const[a,b]=[].concat(pose.down),seat=()=>a==='seat'?lowOf(rig,S,rig.parts.core):(lowest(rig,S,a)||{y:0}).y;
+    for(let i=0;i<8;i++){const y=seat();if(b){const v=lowest(rig,S,b);if(v){const z=v.clone().sub(S.p.hips).applyQuaternion(G.clone().invert()).z;if(Math.abs(z)>.05*hipY)pel[0]-=Math.max(-12,Math.min(12,(y-v.y)/z/rad));}}S=build(G,y);}}
   // then down onto the ground, and to its place on the spot
   let lo=1e9,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;each(rig,S,null,v=>{lo=Math.min(lo,v.y);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);});
   const move=V(0,(S.up=num(pose.up,0,0,5)*hipY)-lo,0),to=Array.isArray(pose.at)?[num(pose.at[0],0),num(pose.at[1],0)]:[0,0];
@@ -167,8 +173,29 @@ const partBones=part=>{if(part==null)return null;let s='',k=String(part);if(!PAR
 function each(rig,S,part,fn){const ok=partBones(part),v=new window.THREE.Vector3();for(const n in rig.skin){if(ok&&!ok(n))continue;for(const r of rig.skin[n])fn(v.copy(r).applyQuaternion(S.q[n]).add(S.p[n]));}}
 function lowest(rig,S,part){let b=null;each(rig,S,part,v=>{if(!b||v.y<b.y)b=v.clone();});return b;}
 
+// The skin in parts: the middle with the upper half of the thighs, the head, and each leg and arm. Each is a list of [bone, points].
+const LIMBS=['leftleg','rightleg','leftarm','rightarm'],chainOf=(rig,l)=>{const s=/^left/.test(l)?'left':'right';return(/leg$/.test(l)?['upleg','leg','foot','toebase']:['arm','forearm','hand']).map(n=>s+n).filter(n=>rig.B[n]);};
+function partsOf(rig){
+  const o={core:[],head:[]},add=(k,n,l)=>{if(l.length)o[k].push([n,l]);};for(const l of LIMBS)o[l]=[];
+  for(const n in rig.skin){const l=rig.skin[n],m=/^(left|right)(upleg|leg|foot|toebase|arm|forearm|hand)$/.exec(n);if(!m){add(/^(neck|head)$/.test(n)?'head':'core',n,l);continue;}
+    const k=m[1]+(/arm|hand/.test(m[2])?'arm':'leg');if(m[2]!=='upleg'){add(k,n,l);continue;}
+    const half=rig.len(n,m[1]+'leg')*.5,near=p=>p.length()<half;add('core',n,l.filter(near));add(k,n,l.filter(p=>!near(p)));}
+  return o;
+}
+// Bends a leg or arm up until nothing of it is below this height: at the hip or at the knee, whichever is further from the lowest point. flat keeps the foot or hand as it is turned.
+function lift(rig,S,limb,floor,flat){
+  const T=window.THREE,bones=chainOf(rig,limb),[a,b]=bones,Y=new T.Vector3(0,1,0),v=new T.Vector3(),w=new T.Vector3();
+  const turn=(from,at,by)=>{const r=v.clone().sub(at).setY(0),d=r.length();if(d<1e-5||!by)return;const q=new T.Quaternion().setFromAxisAngle(r.divideScalar(d).cross(Y),by);for(let i=from;i<bones.length;i++)if(!(flat&&i>1))S.q[bones[i]].premultiply(q);};
+  let moved=false;for(let n=0;n<10;n++){let lo=1e9,on='';for(const[o,l]of rig.parts[limb])for(const p of l){w.copy(p).applyQuaternion(S.q[o]).add(S.p[o]);if(w.y<lo){lo=w.y;on=o;v.copy(w);}}
+    const D=floor-lo;if(D<.0005*rig.hipY)break;moved=true;
+    const pa=S.p[a].clone(),pb=S.p[b].clone(),d1=Math.hypot(v.x-pa.x,v.z-pa.z),d2=on===a?0:Math.hypot(v.x-pb.x,v.z-pb.z),sum=d1**4+d2**4+(.05*rig.hipY)**4;
+    turn(0,pa,Math.min(.4,D*d1**3/sum));turn(1,pb,Math.min(.4,D*d2**3/sum));
+    for(let i=1;i<bones.length;i++){const n=bones[i],o=bones[i-1];S.p[n]=rig.P.get(rig.B[n]).clone().sub(rig.P.get(rig.B[o])).applyQuaternion(S.q[o]).add(S.p[o]);}}
+  return moved;
+}
 // How low the whole body reaches. The same as lowest(), and much quicker, because it runs for every frame.
-function low(rig,S){let lo=1e9;for(const n in rig.skin){const{x,y,z,w}=S.q[n],a=2*(x*y+w*z),b=1-2*(x*x+z*z),c=2*(y*z-w*x),h=S.p[n].y;for(const r of rig.skin[n]){const v=a*r.x+b*r.y+c*r.z+h;if(v<lo)lo=v;}}return lo;}
+const low=(rig,S)=>lowOf(rig,S,Object.entries(rig.skin));
+function lowOf(rig,S,part){let lo=1e9;for(const[n,l]of part){const{x,y,z,w}=S.q[n],a=2*(x*y+w*z),b=1-2*(x*x+z*z),c=2*(y*z-w*x),h=S.p[n].y;for(const r of l){const v=a*r.x+b*r.y+c*r.z+h;if(v<lo)lo=v;}}return lo;}
 // How long an animation takes once through.
 const seconds=a=>{const k=a.keys,e=k[k.length-1];return Math.max(e[0]+(e[2]||0)-k[0][0],.1);};
 
@@ -192,11 +219,22 @@ function build(st,a,rig){
   // a whole number of breaths in a loop, so that it joins up
   const breath=(a.breath==null?a.loop?1:0:a.breath)*1.5*Math.PI/180,breaths=Math.max(1,Math.round(end/4.5))*Math.PI*2/end,ci=order.indexOf(rig.spine[rig.spine.length-1]),kids=order.map((_,i)=>i).filter(i=>parent[i]===order[ci]),ax=new T.Vector3(1,0,0).applyQuaternion(R.get(B[order[ci]]).clone().invert()),bq=Q();
   const F=ts.length,hip=new Float32Array(F*3),rot=order.map(()=>new Float32Array(F*4)),L=order.map(Q),S={q:{},p:{}},iR=order.map(o=>R.get(B[o]).clone().invert()),W=order.map(Q);
-  ts.forEach((t,f)=>{const r=sample(t);order.forEach((o,i)=>L[i].fromArray(r,4+i*4).normalize());
+  // where every bone is with these turns
+  const above=order.map((_,i)=>parent[i]?order.indexOf(parent[i]):-1);
+  const place=r=>order.forEach((o,i)=>{const pi=above[i],up=parent[i];W[i].copy(pi<0?I.copy(top).invert():W[pi]).multiply(L[i]);S.q[o]=W[i].clone().multiply(iR[i]);S.p[o]=pi<0?V().fromArray(r):P.get(B[o]).clone().sub(P.get(B[up])).applyQuaternion(S.q[up]).add(S.p[up]);});
+  // what the body rests on from one key to the next: its middle if that is down in both, or else the legs, arms and head that are. from and to: how high that is in each
+  const downs=[];rows.forEach((r,i)=>{if(i&&still(i-1)){downs.push(downs[i-1]);return;}order.forEach((o,k)=>L[k].fromArray(r,4+k*4).normalize());place(r);const lo=low(rig,S),o={};for(const k in rig.parts)o[k]=lowOf(rig,S,rig.parts[k])-lo;downs.push(o);});
+  const rests=downs.slice(1).map((b,i)=>{const a=downs[i],both=(k,e)=>a[k]<e*rig.hipY&&b[k]<e*rig.hipY,on=both('core',.05)?['core']:[...LIMBS,'head'].filter(k=>both(k,.02));return on.length?{on,from:Math.min(...on.map(k=>a[k])),to:Math.min(...on.map(k=>b[k]))}:null;});
+  let seg=0;ts.forEach((t,f)=>{const r=sample(t);while(seg<n-2&&t>=times[seg+1])seg++;order.forEach((o,i)=>L[i].fromArray(r,4+i*4).normalize());
     if(breath){bq.setFromAxisAngle(ax,-breath*(1-Math.cos((t-T0)*breaths))/2);L[ci].multiply(bq);bq.invert();for(const i of kids)L[i].premultiply(bq);}
     // the ground again: between two poses the body would sink into it or float above it
-    order.forEach((o,i)=>{const pi=parent[i]?order.indexOf(parent[i]):-1;W[i].copy(pi<0?I.copy(top).invert():W[pi]).multiply(L[i]);S.q[o]=W[i].clone().multiply(iR[i]);S.p[o]=pi<0?V().fromArray(r):P.get(B[o]).clone().sub(P.get(B[parent[i]])).applyQuaternion(S.q[parent[i]]).add(S.p[parent[i]]);});
-    const lo=low(rig,S),h=V().fromArray(r);h.y+=r[3]-lo;h.applyMatrix4(rig.toHips).toArray(hip,f*3);L.forEach((q,i)=>q.toArray(rot[i],f*4));});
+    place(r);const rest=rests[seg],h=V().fromArray(r);let lo=low(rig,S);
+    if(rest){const u=Math.max(0,Math.min(1,(t-times[seg])/Math.max(.001,times[seg+1]-times[seg])));let y=1e9;for(const k of rest.on)y=Math.min(y,lowOf(rig,S,rig.parts[k]));
+      y=Math.min(y-rest.from-(rest.to-rest.from)*u,lowOf(rig,S,rig.parts.core),lowOf(rig,S,rig.parts.head));
+      // a leg or arm that swings lower than that bends out of the way
+      if(lo<y-.001*rig.hipY&&LIMBS.map(l=>lift(rig,S,l,y)).some(Boolean))order.forEach((o,i)=>{const pi=above[i];W[i].copy(S.q[o]).multiply(R.get(B[o]));L[i].copy(pi<0?top:I.copy(W[pi]).invert()).multiply(W[i]);});
+      lo=y;}
+    h.y+=r[3]-lo;h.applyMatrix4(rig.toHips).toArray(hip,f*3);L.forEach((q,i)=>q.toArray(rot[i],f*4));});
   for(const v of rot)for(let i=4;i<v.length;i+=4)if(v[i]*v[i-4]+v[i+1]*v[i-3]+v[i+2]*v[i-2]+v[i+3]*v[i-1]<0)for(let k=0;k<4;k++)v[i+k]=-v[i+k];
   const tt=Float32Array.from(ts,t=>t-T0),tracks=[new T.VectorKeyframeTrack(B.hips.name+'.position',tt,hip)];order.forEach((o,i)=>tracks.push(new T.QuaternionKeyframeTrack(B[o].name+'.quaternion',tt,rot[i])));
   for(const o of rig.fingers)tracks.push(new T.QuaternionKeyframeTrack(o.name+'.quaternion',[0,end],o.quaternion.toArray().concat(o.quaternion.toArray())));

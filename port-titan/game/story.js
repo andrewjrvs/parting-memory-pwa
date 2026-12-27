@@ -163,7 +163,7 @@ async function runSteps(steps){
   for(const s of steps){
     if(state==='over'||state==='won'||state==='title')return;if(!cond(s))continue;
     // these take over the whole screen, so a first person floor waits until they are done
-    roamOff=['defend','duel','minigame','blockade','shipfight','poker'].includes(s.t);if(roamOff&&isRoam())fpClose();
+    roamOff=['defend','duel','minigame','blockade','shipfight','poker','join'].includes(s.t);if(roamOff&&isRoam())fpClose();
     if(s.t==='say')await say(s.title||'',paras(s.text),[s.button||'Continue'],s.picture);
     else if(s.t==='choice'){const every=(s.options||[]).filter(o=>o&&o.label),fit=every.filter(cond),os=fit.length?fit:every.slice(0,1);if(os.length){const cs=os.map(x=>{const n=clamp(x.rating|0,0,PTS.MAX),id=SK.by.has(x.skill)?x.skill:'persuasion';if(!n)return x.label;
         const c=checkSkill(id==='persuasion'?'talk':id,n,'say:'+run.chapter+':'+(s.title||'')+':'+x.label,true),nm=SK.by.get(id).name+' '+n;
@@ -178,6 +178,7 @@ async function runSteps(steps){
     else if(s.t==='blockade')await runBlockade(s);
     else if(s.t==='minigame')await runMinigame(s);
     else if(s.t==='poker')await runPoker(s);
+    else if(s.t==='join')await TOGETHER.run(s);
     else if(s.t==='defend'){await defend(s);if(state==='title')return;}
     else if(s.t==='duel'){if(!await fpDuel(s)||state==='title')return;}
     else if(s.t==='give'){const l={potions:s.potions|0,grenades:s.grenades|0,credits:s.credits|0,items:(s.items||[]).filter(i=>WEAPONS[i]||ARMORS[i])};
