@@ -5483,11 +5483,13 @@ const actWords=(g,s)=>g.story&&g.story.id==='builtin-port-titan'?OLD_WORDS.reduc
 // Brotherhood crews that started at Act Three were once not told which worlds they had been to, so nobody answered them in Act Four's signal room.
 // A save from then gets what Act Three now begins with, and what the signal room makes of it on the way in.
 const WORLDS_BEEN=['savedMiners','minersOwe','wonGracefully','noQuestions','followedSignal','doneMercury','doneMars','doneJupiter','doneNeptune','goodMercury','goodMars','goodJupiter','poorNeptune'];
-function mendWorlds(){const f=run.flags;if(STORY.id==='brotherhood'&&['act3','act4'].includes(run.chapter)&&!['Mercury','Venus','Earth','Mars','Jupiter','Neptune'].some(w=>f['done'+w]))for(const k of WORLDS_BEEN)f[k]=true;}
+// A story from the library or a .zip has an id of its own in this browser, and from says which one it was.
+const isTale=id=>(STORY.from||STORY.id)===id;
+function mendWorlds(){const f=run.flags;if(isTale('brotherhood')&&['act3','act4'].includes(run.chapter)&&!['Mercury','Venus','Earth','Mars','Jupiter','Neptune'].some(w=>f['done'+w]))for(const k of WORLDS_BEEN)f[k]=true;}
 // Lucan Fane's table on Aphros takes players since 2026-12-27. A save holds the story it was started with, so an older one gets the game here.
 // Steps are only added to events that are there, because run.fired counts the events by their place in the list.
 function mendPoker(){
-  const act=STORY.id==='brotherhood'&&STORY.chapters.find(c=>c.id==='act2'),at=((act&&act.events)||[]).filter(e=>e.when==='bump'&&e.key==='L'&&e.floor==='promenade'&&Array.isArray(e.do));if(!at.length||at.some(e=>e.do.some(s=>s.t==='poker')))return;
+  const act=isTale('brotherhood')&&STORY.chapters.find(c=>c.id==='act2'),at=((act&&act.events)||[]).filter(e=>e.when==='bump'&&e.key==='L'&&e.floor==='promenade'&&Array.isArray(e.do));if(!at.length||at.some(e=>e.do.some(s=>s.t==='poker')))return;
   const game=()=>({t:'poker',title:"Lucan Fane's table",text:'He pushes a chair out with his foot. His friends are already counting your chips.',at:'L',names:['Lucan Fane','Isaura','Corvin'],stakes:['50','100','250']});
   for(const e of at){const c=e.do.find(s=>s.t==='choice'&&Array.isArray(s.options));if(!c){e.do.push(game());continue;}
     c.options.splice(-1,0,{label:'Sit down for a few hands',flag:'dealtIn'});e.do.unshift({t:'flag',name:'dealtIn',value:false});e.do.push(Object.assign(game(),{ifFlag:'dealtIn'}));}

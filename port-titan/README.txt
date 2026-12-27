@@ -641,6 +641,7 @@ Change on 2026-12-25: Act Four's signal room answers a crew that started at Act 
 - An act's "begin" has to list every flag that later acts ask about, not only the ones its own act uses. Act Three's now says which four worlds the crew went to in Act Two
   (Mercury, Mars, Jupiter and Neptune) and how each went. Without that none of the six lines in the signal room led anywhere.
 - mendWorlds() in index.html gives saves from before the same flags when they are loaded, since a save holds its own story.
+  It and mendPoker() ask isTale(), because a story that was added from the library has an id of its own, with the old one in from.
 
 Change on 2026-12-25: a medkit.
 - "medkit" in WEAPONS: heals marks a weapon that is used on a hurt friend on the next tile (a diagonal counts) instead of an enemy. dmg is then the health it gives back, 8 to 12.
