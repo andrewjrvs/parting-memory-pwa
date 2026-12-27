@@ -4048,7 +4048,7 @@
      "name": "The Chairman's office",
      "grid": [
       "###################################",
-      "###########f,,r,,,r,,f#############",
+      "###########f,,r,4,r,,f#############",
       "###########t,,,,C,,,,,#############",
       "###########,,,,,,,,,,N#############",
       "################D##################",
@@ -4242,6 +4242,12 @@
        "kind": "prop",
        "look": "med",
        "name": "First aid cabinet"
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "picsaturn",
+       "dir": 2
       }
      },
      "on": "saturn",
@@ -5061,7 +5067,7 @@
      "grid": [
       "######################################",
       "~..YY..#####t,,n,,m,,#################",
-      "~......#####,,,,,,,,,#####f,,,,,######",
+      "~......#####,,,,,,,,,#####f,,4,,######",
       "~HH....,,,,,,,,,,,,,,,,,,,,,,,,D######",
       "~..S...,,,,,.........,,,,,,,,,,,Q,,,,G",
       "~......#####T.......T#####f,,,,,######",
@@ -5249,6 +5255,12 @@
        "kind": "door",
        "name": "Up to the gala",
        "stay": true
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "picvenus",
+       "dir": 2
       }
      },
      "on": "venus",
@@ -5259,7 +5271,7 @@
      "name": "The Vane gala",
      "grid": [
       "#######################################",
-      "#####f,,e,,,###,T,T,rMr,b,T,,##P,,w,,P#",
+      "#####f,,e,,,###,T4T,rMr,b,T,,##P,,w,,P#",
       "#,,,#,,,,,,,###,,,,,,,,,,,,p,##,,,,,,,#",
       "O,Skkkkkkkkk,kk,,,,h,,,,h,,,,,,kkkkkkkN",
       "#,,,#,,,,,,,###a,,c,x,,u,c,,T##,,,,,,,#",
@@ -5505,6 +5517,12 @@
        "look": "person",
        "who": "mia",
        "place": "banquet",
+       "dir": 2
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "picroses",
        "dir": 2
       }
      },
@@ -9501,6 +9519,11 @@
      "ifNot": "invited",
      "do": [
       {
+       "t": "flag",
+       "name": "dealtIn",
+       "value": false
+      },
+      {
        "t": "choice",
        "title": "Lucan Fane",
        "text": "\"You want my spare,\" says Lucan Fane, without looking up from his cards. \"Everybody does. My terms are always the same. Beat me. House rules: coats off, no blades, and nobody sulks afterwards.\"\n\nHe is very large for a man with such clean gloves.",
@@ -9514,6 +9537,10 @@
          "flag": "talkedLucan",
          "skill": "persuasion",
          "rating": 25
+        },
+        {
+         "label": "Sit down for a few hands",
+         "flag": "dealtIn"
         },
         {
          "label": "Come back later",
@@ -9563,6 +9590,23 @@
        "t": "goal",
        "id": "gala",
        "ifFlag": "invited"
+      },
+      {
+       "t": "poker",
+       "title": "Lucan Fane's table",
+       "text": "He pushes a chair out with his foot. His friends are already counting your chips.",
+       "at": "L",
+       "names": [
+        "Lucan Fane",
+        "Isaura",
+        "Corvin"
+       ],
+       "stakes": [
+        "50",
+        "100",
+        "250"
+       ],
+       "ifFlag": "dealtIn"
       }
      ],
      "floor": "promenade"
@@ -9576,6 +9620,22 @@
        "t": "say",
        "title": "Lucan Fane",
        "text": "\"I'm told I went down like a chandelier,\" says Lucan Fane proudly. \"People are already describing it wrong.\""
+      },
+      {
+       "t": "poker",
+       "title": "Lucan Fane's table",
+       "text": "He pushes a chair out with his foot. His friends are already counting your chips.",
+       "at": "L",
+       "names": [
+        "Lucan Fane",
+        "Isaura",
+        "Corvin"
+       ],
+       "stakes": [
+        "50",
+        "100",
+        "250"
+       ]
       }
      ],
      "floor": "promenade"
@@ -9588,6 +9648,22 @@
        "t": "say",
        "title": "Lucan Fane",
        "text": "\"Do you play?\" says the man in white gloves. \"Don't. Look at me.\""
+      },
+      {
+       "t": "poker",
+       "title": "Lucan Fane's table",
+       "text": "He pushes a chair out with his foot. His friends are already counting your chips.",
+       "at": "L",
+       "names": [
+        "Lucan Fane",
+        "Isaura",
+        "Corvin"
+       ],
+       "stakes": [
+        "50",
+        "100",
+        "250"
+       ]
       }
      ],
      "floor": "promenade"
@@ -19719,7 +19795,7 @@
      "locked": true,
      "grid": [
       "#########################",
-      "####f,q,,f##r,,abc,,,,r##",
+      "####f,q,,f##r,,abc,,4,r##",
       "####,,,,,,##,,,,,,,,,,,##",
       "W,S,,,,,,,D,jhjjmjjhjC,O#",
       "####A,,,p,##,,,,,,,,,,,##",
@@ -20003,6 +20079,12 @@
         }
        ],
        "name": "Members of the Council"
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "picadmiral",
+       "dir": 2
       }
      },
      "height": 6
@@ -20018,7 +20100,7 @@
       "####,,,,###,,,,###,,,,,###,,,,,#######",
       "####,,,,###,,,,###,,,,,###,,,,,#######",
       "#####,#######,#######,######,#########",
-      "W,S,,,,,1,,,,,,,,,,,,,,,,,,,,,2,,,,,L#",
+      "W,S,,,,,1,,,,,,,,4,,,,,,,,,,,,2,,,,,L#",
       "######,#######,########,#####K########",
       "####,,,,,###,,,,,###,,,,,###,,,#######",
       "####,,,,,###,,,,,###,,,,,###,u,#######",
@@ -20149,6 +20231,12 @@
        "kind": "prop",
        "look": "med",
        "name": "First aid cabinet"
+      },
+      "4": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "piccomet",
+       "dir": 2
       }
      }
     },
