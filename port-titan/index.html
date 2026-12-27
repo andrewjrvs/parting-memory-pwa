@@ -2285,7 +2285,7 @@ function danceRig(root){
   return{pose,keep};
 }
 // A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider','shelves','chandelier','rail','queue','shop','carpet','flags','cones','racks','ringmat','bench','press'];
 function bake(g,key){
   g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
   // whatever modelOr put there stays apart, since its simple shapes go when the model has loaded
@@ -2294,12 +2294,30 @@ function bake(g,key){
     const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));return b;}));
   const mats=[...by.keys()];for(const o of gone)o.parent.remove(o);mats.forEach((m,i)=>g.add(new THREE.Mesh(shapes[i],m)));
 }
+// Several of one model on a tile, such as the chairs round a table, become one shape as well, once the model has loaded. JOIN names the objects and which
+// of their models; each stands the same way on every tile. The shapes leave the memory with the model (freeProps).
+const JOIN={crates:'crate',cafe:'cafechair',banquet:'galachair'},JOINED={};
+function join(g,place){
+  const kind=JOIN[place],all=g.children.filter(h=>h.userData.own===kind);
+  const put=()=>{
+    if(!PROP_MODEL[kind])return;g.updateMatrixWorld(true);
+    const inv=g.matrixWorld.clone().invert(),sets=JOINED[place]||(JOINED[place]=new Map()),lists=all.map(h=>{const l=[];h.traverse(o=>{if(o.isMesh)l.push(o);});return l;});
+    lists[0].forEach((first,i)=>{let geo=sets.get(first.geometry);
+      if(!geo){geo=new THREE.BufferGeometry();const parts=lists.map(l=>l[i].geometry.clone().applyMatrix4(inv.clone().multiply(l[i].matrixWorld))),n=parts[0].attributes.position.count,ids=[];
+        for(const name in parts[0].attributes){const a=parts[0].attributes[name],all=new Float32Array(a.array.length*parts.length);parts.forEach((p,j)=>all.set(p.attributes[name].array,j*a.array.length));geo.setAttribute(name,new THREE.BufferAttribute(all,a.itemSize));}
+        parts.forEach((p,j)=>{for(const k of p.index.array)ids.push(k+j*n);});geo.setIndex(ids);sets.set(first.geometry,geo);}
+      const m=new THREE.Mesh(geo,first.material);g.add(m);});
+    for(const h of all)g.remove(h);
+  };
+  if(PROP_MODEL[kind])put();else wantProp(kind).then(put);
+}
+function freeJoined(kind){for(const place in JOIN)if(JOIN[place]===kind&&JOINED[place]){for(const geo of JOINED[place].values())geo.dispose();delete JOINED[place];}}
 function placeMesh(c,p){
   const set=new THREE.Group(),d=p.dir==null?2:p.dir&3,dir=facing(d);set.rotation.y=dir;c.add(set);
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
   else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
-  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):''));if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
+  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
@@ -2325,7 +2343,7 @@ function placeMesh(c,p){
 let propsHere=new Set(),propsBefore=new Set(),floorOf=null,builtMap=null;
 function freeProps(){
   for(const k in PROP_MODEL){if(PROP_TYPES.includes(k)||propsHere.has(k)||propsBefore.has(k))continue;
-    PROP_MODEL[k].traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();const m=o.material;for(const t in m)if(m[t]&&m[t].isTexture)m[t].dispose();m.dispose();});delete PROP_MODEL[k];delete propJobs[k];}
+    PROP_MODEL[k].traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();const m=o.material;for(const t in m)if(m[t]&&m[t].isTexture)m[t].dispose();m.dispose();});delete PROP_MODEL[k];delete propJobs[k];freeJoined(k);}
   if(!Object.keys(PT_DATA.ARCADES).some(k=>propsHere.has(k)||propsBefore.has(k)))freeArcade();
 }
 // What shines on a model is drawn by the game: the candle flames of the banquet table, and what is on the screens of the control desk.
@@ -2337,7 +2355,7 @@ const PROP_LIT={
 };
 // Shows an object's model, or draw() until it has loaded. The scale is optional.
 function modelOr(parent,kind,draw,sx=1,sy=sx,sz=sx){
-  propsHere.add(kind);const h=new THREE.Group();h.userData.own=true;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(h.userData.tint!=null)tint(h,h.userData.tint);if(h.userData.art)dressArcade(h,h.userData.art,kind);if(kind==='drillframe'){const o=m.clone(true);m.rotation.y=Math.PI/4;o.rotation.y=-Math.PI/4;h.add(o);}if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}};
+  propsHere.add(kind);const h=new THREE.Group();h.userData.own=kind;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(h.userData.tint!=null)tint(h,h.userData.tint);if(h.userData.art)dressArcade(h,h.userData.art,kind);if(kind==='drillframe'){const o=m.clone(true);m.rotation.y=Math.PI/4;o.rotation.y=-Math.PI/4;h.add(o);}if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}};
   if(PROP_MODEL[kind]){put();return h;}draw(h);wantProp(kind).then(()=>{if(PROP_MODEL[kind])put();});return h;
 }
 // Colours a model that modelOr shows, now or once it has loaded: what is white in its picture takes the colour and shines in it.
@@ -5566,8 +5584,28 @@ canvas.addEventListener('pointerup',e=>{
 document.addEventListener('contextmenu',e=>{if(!e.target||e.target.tagName!=='TEXTAREA')e.preventDefault();});
 
 /* ---------- frame ---------- */
+/* ---------- how much work to draw ----------
+   On a phone that cannot keep up, the picture gets a little less sharp until it does. And where a smooth picture is not missed, it is drawn about 30 times
+   a second, which spares the battery: behind a menu, on the title screen, and when nobody has touched the game for a while and the crew stands still. */
+const PACE={
+  cut:0,gaps:[],trial:0,done:false,touched:performance.now(),
+  sharp(){return Math.max(1,Math.min(window.devicePixelRatio||1,2)-this.cut*.25);},
+  // gap: milliseconds since the frame before. Every 90 frames the middle one is looked at, so that a single hitch, or a model that loads, does not count.
+  watch(gap){
+    if(this.done||document.hidden||Object.keys(charLoads).length||!['explore','combat','fps','minigame'].includes(state)){this.gaps.length=0;return;}
+    if(this.gaps.push(gap)<90)return;const mid=this.gaps.sort((a,b)=>a-b)[45];this.gaps.length=0;
+    // a lower sharpness that did not help is taken back, because then it is not the drawing that takes the time
+    if(this.trial){if(mid>this.trial*.93){this.cut--;this.done=true;resize();return;}this.trial=0;}
+    if(mid>24){if(this.sharp()>1){this.trial=mid;this.cut++;resize();}else this.done=true;}
+  },
+  resting(now){
+    if(state==='title'||['menu','sheet','skills','term','coder','port','shop','over','win'].some(id=>!$(id).hidden))return true;
+    return(state==='explore'||state==='space')&&!tweens.length&&now-this.touched>10000&&!(fp&&fp.foes.length);
+  }
+};
+for(const n of['pointerdown','pointermove','keydown','wheel'])addEventListener(n,()=>{PACE.touched=performance.now();},{capture:true,passive:true});
 function resize(){
-  const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false);
+  const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PACE.sharp());renderer.setSize(w,h,false);
   wCam.aspect=w/h;wCam.fov=clamp(2*Math.atan(Math.tan(.61)/(w/h))*180/Math.PI,72,96);wCam.updateProjectionMatrix();spCam.aspect=w/h;spCam.fov=w<h?62:48;spCam.updateProjectionMatrix();if(state==='combat')fitArena();if(state==='viewer')fitViewer();if(state==='title'){sCam.clearViewOffset();sCam.aspect=w/h;sCam.updateProjectionMatrix();}if(state==='shipfight')fitDuel();fpCam.aspect=w/h;fpCam.updateProjectionMatrix();
 }
 // The small map is only drawn after a step, so it is drawn again when its canvas comes back empty.
@@ -5648,7 +5686,7 @@ let last=performance.now(),time=0;
 let onView=null;
 function unseen(g){let o=g;while(o.parent)o=o.parent;return(o===world||o===arena)&&o!==onView;}
 function frame(now){
-  requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+  requestAnimationFrame(frame);const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   frameNo++;onView=state==='combat'?arena:['space','shipfight','blockade','arcade','title','create'].includes(state)?null:world;for(let i=state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused&&!fp.roam||state==='minigame'&&(!GUEST||GUEST.paused)?-1:mixers.length-1;i>=0;i--){const x=mixers[i];if(unseen(x.g)){x.idle=0;continue;}if(x.slow&&x.g.parent&&(x.owed=(x.owed||0)+dt)&&(frameNo+i)%x.slow)continue;if(!x.g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}x.idle=0;if(x.g.parent.visible===false)continue;const t=x.slow?x.owed:dt;x.owed=0;x.mixer.update(t);if(x.after)x.after(t);}
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   roamTick();
@@ -5681,7 +5719,7 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={renderer,mixers,world,arena,charLoads,defend,fpDuel,runPoker,runArcade,runBlockade,BACK,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={PACE,renderer,mixers,world,arena,charLoads,defend,fpDuel,runPoker,runArcade,runBlockade,BACK,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
 })();
 </script>
 </body>
