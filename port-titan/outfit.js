@@ -17,8 +17,8 @@ const lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),lum=(r,g,b)=>.2126*r
 // plain: the hair is told by its marks alone, not point by point. covered: no skin is seen anywhere.
 const NOTHING={},NO={hair:'none'},HELMET={hair:'none',collar:false},RING='#cdb9a8',at=(line,o)=>Object.assign({hair:'place',line},o),by=(line,o)=>Object.assign({line},o),LOOKS={
   // the nobles
-  'venusian-f6':NO,'venusian-m6':NO,'mercurian-f6':NO,'mercurian-m6':NO,'jovian-m6':NO,'neptunian-m6':NO,
-'uranian-f7':{tone:'#d8d8e0',long:true},'venusian-m7':{hair:'none',boot:.62},'saturnian-m7':{boot:.62},
+  'venusian-f6':at([[.5,.78],[.35,.7],[.26,.6],[.18,.4],[.08,.3],[-.1,.1],[-.35,-.05]],{sure:true,nape:-.1,room:.21}),'venusian-m6':at([[.5,.78],[.35,.71],[.27,.62],[.19,.4],[.08,.3],[-.1,.1],[-.35,-.05]],{sure:true,nape:-.12,room:.18}),'mercurian-f6':NO,'mercurian-m6':NO,'jovian-m6':NO,'neptunian-m6':NO,
+'uranian-f7':{tone:'#d8d8e0',long:true},'venusian-m7':at([[.6,.92],[.42,.84],[.32,.75],[.2,.5],[.08,.42],[-.08,.3],[-.35,0]],{sure:true,ears:.38,tips:.35,nape:-.12,boot:.62}),'saturnian-m7':{boot:.62},
   'venusian-f7':at([[.55,.85],[.4,.74],[.26,.2],[.1,-.4]],{wide:.36,long:true,front:true}),'jovian-f7':at([[.55,.62],[.38,.5],[.24,.1],[.1,-.4]],{wide:.36,long:true,front:true}),'neptunian-f7':at([[.55,.72],[.38,.6],[.24,.1],[.1,-.4]],{wide:.36,long:true,room:.12}),'saturnian-f7':at([[.55,.62],[.38,.5],[.24,.1],[.1,-.4]],{wide:.36,long:true,front:true,not:RING}),'holo-f7':at([[.55,.62],[.38,.5],[.24,.1],[.1,-.4]],{wide:.36,back:-.25,collar:false}),
   // the crew
   'neptunian-f2':{waist:.2},

@@ -5300,13 +5300,16 @@
          "race": "venusian",
          "gender": "m",
          "figure": 8,
+         "hair": "#703020",
          "shirt": "#c8a040",
-         "pants": "#3a2418"
+         "pants": "#5a4030"
         },
         {
          "race": "saturnian",
          "gender": "f",
-         "figure": 7
+         "figure": 8,
+         "hair": "#d8a050",
+         "shirt": "#e8e0d0"
         }
        ]
       },
@@ -5316,7 +5319,8 @@
        "race": "venusian",
        "gender": "m",
        "figure": 7,
-       "shirt": "#b83a50",
+       "hair": "#805030",
+       "shirt": "#b83a80",
        "pants": "#44444c",
        "place": "banquet",
        "dir": 0,
@@ -5330,6 +5334,7 @@
          "race": "venusian",
          "gender": "f",
          "figure": 7,
+         "hair": "#2c2624",
          "shirt": "#8058d0",
          "pants": "#484058"
         }
@@ -5339,21 +5344,27 @@
       "b": {
        "kind": "prop",
        "look": "person",
-       "race": "terran",
+       "race": "venusian",
        "gender": "f",
        "figure": 7,
+       "hair": "#d8d8e0",
+       "shirt": "#58a868",
+       "pants": "#404840",
        "place": "banquet",
        "dir": 2,
        "with": [
         {
-         "race": "jovian",
+         "race": "neptunian",
          "gender": "m",
-         "figure": 8
+         "figure": 7
         },
         {
-         "race": "jovian",
-         "gender": "f",
-         "figure": 8
+         "race": "venusian",
+         "gender": "m",
+         "figure": 8,
+         "hair": "#907060",
+         "shirt": "#6a7488",
+         "pants": "#7a8090"
         }
        ],
        "name": "Three bankers"
@@ -5373,15 +5384,14 @@
          "figure": 8
         },
         {
-         "race": "terran",
+         "race": "venusian",
          "gender": "m",
          "figure": 8
         },
         {
-         "race": "saturnian",
+         "race": "uranian",
          "gender": "f",
-         "figure": 8,
-         "hair": "#e8c878"
+         "figure": 8
         }
        ],
        "name": "Dancers"
@@ -5389,62 +5399,36 @@
       "d": {
        "kind": "prop",
        "look": "person",
-       "race": "terran",
+       "race": "venusian",
        "gender": "m",
        "figure": 7,
+       "hair": "#4a2c18",
+       "shirt": "#c03038",
+       "pants": "#d8d0c0",
        "place": "dance",
        "dir": 2,
        "with": [
         {
-         "race": "neptunian",
+         "race": "martian",
          "gender": "f",
-         "figure": 8
+         "figure": 8,
+         "hair": "#a8481e",
+         "shirt": "#d8902a"
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 8,
+         "hair": "#2a2428",
+         "shirt": "#3a62c8",
+         "pants": "#e8e4d8"
         },
         {
          "race": "uranian",
-         "gender": "m",
-         "figure": 8,
-         "hair": "#c06a2a",
-         "shirt": "#4a9a6a",
-         "pants": "#3a4440"
-        },
-        {
-         "race": "holo",
          "gender": "f",
          "figure": 8,
-         "shirt": "#d87a30"
-        }
-       ],
-       "name": "Dancers"
-      },
-      "i": {
-       "kind": "prop",
-       "look": "person",
-       "race": "uranian",
-       "gender": "m",
-       "figure": 8,
-       "place": "dance",
-       "dir": 2,
-       "with": [
-        {
-         "race": "venusian",
-         "gender": "f",
-         "figure": 8,
-         "hair": "#7a2a4a",
-         "shirt": "#d8d0c0"
-        },
-        {
-         "race": "neptunian",
-         "gender": "m",
-         "figure": 8,
-         "hair": "#d8d8e0",
-         "shirt": "#2f94a8",
-         "pants": "#d8d8d0"
-        },
-        {
-         "race": "terran",
-         "gender": "f",
-         "figure": 8
+         "hair": "#d8a848",
+         "shirt": "#58c0a8"
         }
        ],
        "name": "Dancers"
@@ -5452,30 +5436,74 @@
       "j": {
        "kind": "prop",
        "look": "person",
-       "race": "neptunian",
+       "race": "venusian",
        "gender": "m",
-       "figure": 8,
+       "figure": 7,
+       "hair": "#2c2624",
+       "shirt": "#9a48b0",
+       "pants": "#5a4a68",
        "place": "dance",
        "dir": 2,
        "with": [
-        {
-         "race": "mercurian",
-         "gender": "f",
-         "figure": 8
-        },
-        {
-         "race": "venusian",
-         "gender": "m",
-         "figure": 7,
-         "shirt": "#7a7a8c",
-         "pants": "#a83040"
-        },
         {
          "race": "martian",
          "gender": "f",
          "figure": 8,
          "hair": "#d8b048",
-         "shirt": "#e0a0b0"
+         "shirt": "#4f9ae0"
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 8,
+         "hair": "#e0b860",
+         "shirt": "#4a8a5a",
+         "pants": "#d8d0b8"
+        },
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#4a78b8",
+         "shirt": "#d85a88"
+        }
+       ],
+       "name": "Dancers"
+      },
+      "i": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 8,
+       "hair": "#1f8a78",
+       "shirt": "#c03038",
+       "pants": "#44444c",
+       "place": "dance",
+       "dir": 2,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 7,
+         "hair": "#8a4ab0",
+         "shirt": "#38b0a0",
+         "pants": "#38505a"
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 7,
+         "hair": "#6a4a30",
+         "shirt": "#d8d0c0",
+         "pants": "#a08868"
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#38a8b8",
+         "shirt": "#c060c8"
         }
        ],
        "name": "Dancers"
@@ -5483,103 +5511,29 @@
       "x": {
        "kind": "prop",
        "look": "person",
-       "race": "neptunian",
+       "race": "venusian",
        "gender": "m",
        "figure": 8,
-       "shirt": "#a03448",
-       "pants": "#4a3038",
+       "hair": "#5a3018",
+       "shirt": "#b0702a",
+       "pants": "#e0d8c8",
        "place": "dance",
        "dir": 1,
        "with": [
-        {
-         "race": "terran",
-         "gender": "f",
-         "figure": 8,
-         "hair": "#3a2418",
-         "shirt": "#c8962a"
-        },
-        {
-         "race": "venusian",
-         "gender": "m",
-         "figure": 8,
-         "shirt": "#3a62c8",
-         "pants": "#e8e4d8"
-        },
-        {
-         "race": "uranian",
-         "gender": "f",
-         "figure": 8
-        }
-       ],
-       "name": "Dancers"
-      },
-      "l": {
-       "kind": "prop",
-       "look": "person",
-       "race": "saturnian",
-       "gender": "m",
-       "figure": 8,
-       "hair": "#2a2028",
-       "shirt": "#9a48b0",
-       "pants": "#5a4a68",
-       "place": "dance",
-       "dir": 1,
-       "with": [
-        {
-         "race": "martian",
-         "gender": "f",
-         "figure": 8,
-         "hair": "#7a2f1c",
-         "shirt": "#7a4ad0"
-        },
-        {
-         "race": "venusian",
-         "gender": "m",
-         "figure": 7,
-         "shirt": "#b0702a",
-         "pants": "#d8c8a0"
-        },
-        {
-         "race": "terran",
-         "gender": "f",
-         "figure": 8,
-         "hair": "#c89048",
-         "shirt": "#8fb8d8"
-        }
-       ],
-       "name": "Dancers"
-      },
-      "m": {
-       "kind": "prop",
-       "look": "person",
-       "race": "terran",
-       "gender": "m",
-       "figure": 8,
-       "hair": "#8a8a90",
-       "shirt": "#c03038",
-       "pants": "#4a4a54",
-       "place": "dance",
-       "dir": 1,
-       "with": [
-        {
-         "race": "uranian",
-         "gender": "f",
-         "figure": 8,
-         "hair": "#4a78b8",
-         "shirt": "#b8c850"
-        },
-        {
-         "race": "mercurian",
-         "gender": "m",
-         "figure": 8,
-         "hair": "#a83a28",
-         "shirt": "#6a7488",
-         "pants": "#7a8090"
-        },
         {
          "race": "venusian",
          "gender": "f",
          "figure": 7
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 7
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 8
         }
        ],
        "name": "Dancers"
@@ -5589,25 +5543,110 @@
        "look": "person",
        "race": "venusian",
        "gender": "m",
-       "figure": 8,
+       "figure": 7,
+       "hair": "#a8481e",
+       "shirt": "#e0d8c8",
+       "pants": "#6a4a38",
        "place": "dance",
        "dir": 1,
        "with": [
         {
+         "race": "martian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#8a4ab0",
+         "shirt": "#e8a8c0"
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 8,
+         "hair": "#c8c8d0",
+         "shirt": "#7a7a8c",
+         "pants": "#a83040"
+        },
+        {
+         "race": "uranian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#6a3a8a",
+         "shirt": "#b8c850"
+        }
+       ],
+       "name": "Dancers"
+      },
+      "l": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 8,
+       "hair": "#f0e0a0",
+       "shirt": "#38a0a8",
+       "pants": "#44444c",
+       "place": "dance",
+       "dir": 1,
+       "with": [
+        {
+         "race": "venusian",
+         "gender": "f",
+         "figure": 7,
+         "hair": "#6a3418",
+         "shirt": "#4a80d8",
+         "pants": "#e0dcd0"
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 7,
+         "hair": "#3a2418",
+         "shirt": "#c84a3a",
+         "pants": "#d8c8a0"
+        },
+        {
          "race": "saturnian",
          "gender": "f",
          "figure": 8,
-         "shirt": "#8a8f9c"
-        },
+         "hair": "#e8c878",
+         "shirt": "#38b060"
+        }
+       ],
+       "name": "Dancers"
+      },
+      "m": {
+       "kind": "prop",
+       "look": "person",
+       "race": "venusian",
+       "gender": "m",
+       "figure": 8,
+       "hair": "#3a62a8",
+       "shirt": "#a04a84",
+       "pants": "#4a4a54",
+       "place": "dance",
+       "dir": 1,
+       "with": [
         {
-         "race": "martian",
-         "gender": "m",
-         "figure": 8
-        },
-        {
-         "race": "holo",
+         "race": "venusian",
          "gender": "f",
-         "figure": 8
+         "figure": 7,
+         "hair": "#a83a28",
+         "shirt": "#e0c050",
+         "pants": "#5a4a38"
+        },
+        {
+         "race": "terran",
+         "gender": "m",
+         "figure": 7,
+         "hair": "#a8481e",
+         "shirt": "#5aa060",
+         "pants": "#4a5048"
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#4a2c20",
+         "shirt": "#e07030"
         }
        ],
        "name": "Dancers"
@@ -5615,31 +5654,34 @@
       "u": {
        "kind": "prop",
        "look": "person",
-       "race": "martian",
+       "race": "terran",
        "gender": "m",
-       "figure": 8,
-       "hair": "#1c1a1c",
-       "shirt": "#4a6288",
-       "pants": "#c8c0b0",
+       "figure": 7,
+       "hair": "#2a2428",
+       "shirt": "#a83a60",
+       "pants": "#e0d8c8",
        "place": "dance",
        "dir": 0,
        "with": [
         {
-         "race": "venusian",
+         "race": "neptunian",
          "gender": "f",
-         "figure": 8,
-         "shirt": "#18a89a"
-        },
-        {
-         "race": "saturnian",
-         "gender": "m",
          "figure": 8
         },
         {
-         "race": "mercurian",
+         "race": "venusian",
+         "gender": "m",
+         "figure": 7,
+         "hair": "#d8d8d8",
+         "shirt": "#4a80c8",
+         "pants": "#44505a"
+        },
+        {
+         "race": "saturnian",
          "gender": "f",
          "figure": 8,
-         "shirt": "#c8466e"
+         "hair": "#a83a28",
+         "shirt": "#d8c890"
         }
        ],
        "name": "Dancers"
@@ -5647,30 +5689,36 @@
       "o": {
        "kind": "prop",
        "look": "person",
-       "race": "mercurian",
+       "race": "terran",
        "gender": "m",
-       "figure": 8,
+       "figure": 7,
+       "hair": "#c89048",
+       "shirt": "#c8902a",
+       "pants": "#5a4a38",
        "place": "dance",
        "dir": 0,
        "with": [
         {
-         "race": "saturnian",
-         "gender": "f",
-         "figure": 8,
-         "hair": "#a83a28",
-         "shirt": "#2fa05a"
-        },
-        {
-         "race": "martian",
-         "gender": "m",
-         "figure": 7
-        },
-        {
          "race": "neptunian",
          "gender": "f",
          "figure": 8,
-         "hair": "#6a3a8a",
-         "shirt": "#d8a8b8"
+         "hair": "#e0c060",
+         "shirt": "#e060a0"
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 7,
+         "hair": "#6a3418",
+         "shirt": "#7a9440",
+         "pants": "#8a7450"
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#3a62c8",
+         "shirt": "#78b8e0"
         }
        ],
        "name": "Dancers"
@@ -5678,37 +5726,36 @@
       "q": {
        "kind": "prop",
        "look": "person",
-       "race": "martian",
+       "race": "terran",
        "gender": "m",
        "figure": 7,
-       "hair": "#1c1a1c",
-       "shirt": "#7a9440",
-       "pants": "#8a7450",
+       "hair": "#8a5a30",
+       "shirt": "#7a7a8c",
+       "pants": "#44444c",
        "place": "dance",
        "dir": 0,
        "with": [
-        {
-         "race": "terran",
-         "gender": "f",
-         "figure": 7,
-         "hair": "#a8501e",
-         "shirt": "#4f9ac0",
-         "pants": "#38465a"
-        },
-        {
-         "race": "terran",
-         "gender": "m",
-         "figure": 7,
-         "hair": "#4a2c18",
-         "shirt": "#a04a84",
-         "pants": "#8a8078"
-        },
         {
          "race": "neptunian",
          "gender": "f",
          "figure": 8,
          "hair": "#c84a5a",
-         "shirt": "#e0c050"
+         "shirt": "#f0b040"
+        },
+        {
+         "race": "venusian",
+         "gender": "m",
+         "figure": 7,
+         "hair": "#e8d8a0",
+         "shirt": "#d86a30",
+         "pants": "#4a4a54"
+        },
+        {
+         "race": "saturnian",
+         "gender": "f",
+         "figure": 8,
+         "hair": "#e070a0",
+         "shirt": "#8a8f9c"
         }
        ],
        "name": "Dancers"
@@ -5716,35 +5763,36 @@
       "s": {
        "kind": "prop",
        "look": "person",
-       "race": "saturnian",
+       "race": "terran",
        "gender": "m",
-       "figure": 8,
-       "hair": "#b8b0b0",
-       "shirt": "#a85a24",
-       "pants": "#3a2a20",
+       "figure": 7,
+       "hair": "#d8d8e0",
+       "shirt": "#8058d0",
+       "pants": "#c8c0d0",
        "place": "dance",
        "dir": 0,
        "with": [
         {
-         "race": "uranian",
+         "race": "neptunian",
          "gender": "f",
          "figure": 8,
-         "hair": "#3a2a4a",
-         "shirt": "#e07048"
+         "hair": "#e8e0e8",
+         "shirt": "#9a60e0"
         },
         {
-         "race": "terran",
+         "race": "venusian",
          "gender": "m",
-         "figure": 8,
-         "hair": "#5a3018",
-         "shirt": "#4a8a5a",
-         "pants": "#d8d0b8"
+         "figure": 7,
+         "hair": "#3a62a8",
+         "shirt": "#38a078",
+         "pants": "#e0d8c0"
         },
         {
-         "race": "mercurian",
+         "race": "saturnian",
          "gender": "f",
          "figure": 8,
-         "shirt": "#38a8c8"
+         "hair": "#38b060",
+         "shirt": "#d84050"
         }
        ],
        "name": "Dancers"
@@ -5773,6 +5821,7 @@
        "race": "venusian",
        "gender": "m",
        "figure": 7,
+       "hair": "#b0a8a0",
        "shirt": "#d8d0c0",
        "pants": "#44444c",
        "place": "piano",
@@ -10273,18 +10322,6 @@
     },
     {
      "when": "bump",
-     "key": "i",
-     "do": [
-      {
-       "t": "say",
-       "title": "Dancers",
-       "text": "\"Don't stop us,\" says a Venusian, going round. \"We've only just worked out where to put our feet.\" The next couple goes past the other way, looking less sure."
-      }
-     ],
-     "floor": "gala"
-    },
-    {
-     "when": "bump",
      "key": "j",
      "do": [
       {
@@ -10297,7 +10334,31 @@
     },
     {
      "when": "bump",
+     "key": "i",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dancers",
+       "text": "\"Don't stop us,\" says a Venusian, going round. \"We've only just worked out where to put our feet.\" The next couple goes past the other way, looking less sure."
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
      "key": "x",
+     "do": [
+      {
+       "t": "say",
+       "title": "Dancers",
+       "text": "They go past you, and round, and past you again. Nobody bumps into anybody. It must have taken years."
+      }
+     ],
+     "floor": "gala"
+    },
+    {
+     "when": "bump",
+     "key": "n",
      "do": [
       {
        "t": "say",
@@ -10322,18 +10383,6 @@
     {
      "when": "bump",
      "key": "m",
-     "do": [
-      {
-       "t": "say",
-       "title": "Dancers",
-       "text": "They go past you, and round, and past you again. Nobody bumps into anybody. It must have taken years."
-      }
-     ],
-     "floor": "gala"
-    },
-    {
-     "when": "bump",
-     "key": "n",
      "do": [
       {
        "t": "say",

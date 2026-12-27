@@ -835,5 +835,5 @@ Change on 2026-12-27: every guest at the Vane gala looks different.
   how far a color may be from the cloth and still be part of it. LOOKS has lines for the nobles as well; the ones with hair: 'none' keep their hair.
 - In the ballroom of Brotherhood no two of the 59 people have the same model and colors. The dancers have a letter for each tile (c d i j l m n o q s u x) where three
   letters used to be repeated four times, and each letter has its own "bump" event with what they say.
-- The ballroom now uses 26 models at once instead of 12, three of them of only a few thousand cubes. Reuse those with other colors before adding one.
+- They share the same 12 models as before, so there is nothing more to download. Adding a model there costs about 1 MB; another color costs nothing.
 - Dark dyes turn black under the ballroom's lamps. Pick lighter ones than you want to see.
