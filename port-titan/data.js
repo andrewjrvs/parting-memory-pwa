@@ -49,6 +49,7 @@ window.PT_DATA = {
   // The designs, with the color of the machine's edge. The pictures are packs/arcade/<id>-upright, -table, -sign and -screen.
   ARCADE: {'comet-run': {name: 'Comet Run', edge: '#ff2e7e'}, 'saturn-rally': {name: 'Saturn Rally', edge: '#ff4a30'}, 'moon-moles': {name: 'Moon Moles', edge: '#ffb51f'}, 'titan-fists': {name: 'Titan Fists', edge: '#ea2a22'}, 'crystal-vault': {name: 'Crystal Vault', edge: '#14c8c0'}, 'drone-swarm': {name: 'Drone Swarm', edge: '#7dff5a'}},
   OVER: ['flood', 'chandelier', 'carpet', 'ringmat', 'light', 'arch'], // for a marked tile: these are overhead or underfoot
+  PAST: {flags: 1, banner: 0, board: 0}, // thin things along the back edge of their tile: with a wall behind them, the crew can walk on the rest of it. The number is how many of the four rows of squares they take up in a fight
   SIGNED: ['arch', 'window', 'fastfood', 'barrier', 'stall', 'shop', 'racks', 'desk', 'exhibit', 'statue', 'elevator', 'engine'],
   TALL: ['palm', 'lifeguard', 'elevator', 'engine', 'tree', 'tank', 'statue'], // no roof over these
   WALLED: ['window', 'fastfood', 'bins', 'stall', 'shop', 'racks', 'shelves', 'bench', 'crates', 'flags', 'stands', 'bunks', 'banner', 'target', 'stove', 'board', 'station', 'pods', 'arcade', 'arcadeduo', 'arcaderacer'], // these have a back, so they belong with a wall behind them

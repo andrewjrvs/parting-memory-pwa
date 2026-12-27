@@ -6197,7 +6197,7 @@
        "kind": "prop",
        "look": "scenery",
        "place": "flags",
-       "dir": 2
+       "dir": 0
       },
       "Y": {
        "kind": "prop",
@@ -19723,7 +19723,7 @@
       "####,,,,,,##,,,,,,,,,,,##",
       "W,S,,,,,,,D,jhjjmjjhjC,O#",
       "####A,,,p,##,,,,,,,,,,,##",
-      "####k,,u+,##r,,deg,,,,r##",
+      "####k,,u+,##R,,deg,,,,R##",
       "#########################"
      ],
      "legend": {
@@ -19822,6 +19822,12 @@
        "look": "scenery",
        "place": "flags",
        "dir": 2
+      },
+      "R": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "flags",
+       "dir": 0
       },
       "+": {
        "kind": "prop",
