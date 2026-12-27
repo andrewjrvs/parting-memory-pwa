@@ -69,14 +69,17 @@ function study(o,map,solid,wear,known){
     const c=at(i),t=tone(c);light[i]=lum(...c);tones.push(t);T[k].push(t);if(w[3]>.15&&w[4]>.15)knee.push(t);if(k>0&&k<5)all.push([k,t,lum(...c),i]);}
   if(known!==NOTHING){for(let i=0;i<P.count;i++)if(zone[i*4+2]<.02&&(!known.legs&&(part[i]===3||part[i]===4)||known.chest&&part[i]===1||known.arms&&part[i]===2))zone[i*4+2]=-1;if(known.sleeve)sleeves(o,part,zone,known.sleeve);if(known.hem)hem(o,part,zone,known.hem);}
   g.setAttribute('outfit',new THREE.BufferAttribute(zone,4));
-  const room=known.room||ROOM[wear]||0;let long=null,net=null,skin=NONE,hair=NONE,top=NONE,low=NONE;const legs=T[3].concat(T[4]);
+  const room=known.room||ROOM[wear]||0;let long=null,cloth=NONE,net=null,skin=NONE,hair=NONE,top=NONE,low=NONE;const legs=T[3].concat(T[4]);
   if(px&&!solid){
     // skin is on the face and, unless there are gloves, on the hands. Hair is on the head only. Neither is what the pants are made of.
     const head=common(T[5].concat(T[8])).filter(b=>b.share>.03&&!gray(b.t)&&b.t[2]>-.47&&!known.covered),onHand=b=>share(T[6],b.t,.05);
     const s=head.filter(b=>onHand(b)>.12&&share(legs,b.t,.05)<.3).sort((a,b)=>b.share*onHand(b)-a.share*onHand(a))[0]||head.find(b=>share(legs,b.t,.05)<.06);if(s)skin=s.t;
     const h=head.find(b=>far(b.t,skin)>.06&&share(legs,b.t,.05)<.04&&share(T[2],b.t,.05)<.12);if(h&&wear!=='tied'&&(known===NOTHING||known.mixed))hair=h.t;
-    const S=net=surface(g);let kept=all;for(const own of[long=wear!=='tied'&&strands(S,part.map(k=>k===8?5:k),tones,skin),bareArms(S,part,tones,skin)])if(own){for(let i=0;i<P.count;i++)if(own[i])zone[i*4]=zone[i*4+1]=0;kept=kept.filter(a=>!own[a[3]]);}
+    const S=net=surface(g),found={};let kept=all;for(const own of[long=wear!=='tied'&&strands(S,part.map(k=>k===8?5:k),tones,skin,known===NOTHING&&limbs(o),found),bareArms(S,part,tones,skin),known===NOTHING&&bareLegs(S,part,tones,skin,found)])if(own){for(let i=0;i<P.count;i++)if(own[i])zone[i*4]=zone[i*4+1]=0;kept=kept.filter(a=>!own[a[3]]);}
     all=kept;for(const k of[1,2,3,4])T[k]=[];for(const[k,t]of all)T[k].push(t);
+    // hair that was followed to its ends needs no color test, which would leave shaded cloth undyed
+    if(found.sure)hair=NONE;
+    if(found.cloth)cloth=found.cloth;
     // a coat that hangs over the legs, or overalls that reach the chest, go by their color
     const most=l=>common(l.filter(t=>far(t,skin)>.05&&far(t,hair)>.05))[0],a=most(T[2]),b=most(knee);
     if((wear==='coat'||wear==='bib')&&a&&b&&far(a.t,b.t,1)>.11){top=a.t;low=b.t;}
@@ -89,9 +92,10 @@ function study(o,map,solid,wear,known){
     net.at.forEach((l,a)=>{const near=net.links[a].flatMap(b=>net.links[b]);if(near.filter(b=>own[b]).length>near.length*.8)for(const i of l)if(part[i]===1&&zone[i*4]+zone[i*4+1]>0){zone[i*4]=0;zone[i*4+1]=1;}});
   }
   const L=[[],[]];for(const[k,t,l]of all){if(far(t,skin)<.05||far(t,hair)<.05)continue;let leg=k>2;if(ROOM[wear]&&top!==NONE){if(leg&&far(top,low,1)>.11&&far(t,top,1)<far(t,low,1))leg=false;if(off(t,leg?low:top)>room)continue;}if(top!==NONE){const d=far(t,top,1)-far(t,low,1);if(wear==='coat'&&k===3&&d<-.03)leg=false;if(wear==='bib'&&k===1&&d>.03)leg=true;}L[+leg].push(l);}
-  const feet=px?shoes(o,part,tones,light,zone,skin,solid,known):null,mane=px&&known.hair!=='none'?scalp(o,part,tones,light,zone,skin,long,known,solid,net):null;
+  const feet=px?shoes(o,part,tones,light,zone,skin,solid,known):null;if(px&&!feet)for(let i=0;i<P.count;i++)zone[i*4+2]=Math.min(0,zone[i*4+2]);
+  const mane=px&&known.hair!=='none'?scalp(o,part,tones,light,zone,skin,long,known,solid,net):null;
   if(px&&!solid&&known!==NOTHING&&known.collar!==false)collar(o,part,tones,zone,skin,known.collar);
-  const r={skin,hair,top,low,feet,mane,coat:top!==NONE&&(wear==='coat'||ROOM[wear]&&far(top,low,1)>.11),court:top!==NONE&&room||0,bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
+  const r={skin,hair,cloth,top,low,feet,mane,coat:top!==NONE&&(wear==='coat'||ROOM[wear]&&far(top,low,1)>.11),court:top!==NONE&&room||0,bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
 }
 // Where the bones are in the resting pose, in the same measure as the corners: joint(o)('leftfoot').
 function joint(o){const back=new THREE.Matrix4().copy(o.bindMatrix).invert(),m=new THREE.Matrix4();
@@ -180,7 +184,7 @@ function scalp(o,part,tones,light,zone,skin,long,L,solid,S){
   const f=common(face)[0],middle=[0,1,2].map(k=>mid(own.map(t=>t[k])));
   if(S&&!solid&&!byPlace&&!L.tone&&!L.plain&&f&&far(f.t,middle)>.1){
     let rim=S.at.map(l=>l.some(i=>on[i]));for(let k=0;k<3;k++)rim=rim.map((v,a)=>v||S.links[a].some(b=>rim[b]));
-    S.at.forEach((l,a)=>{if(rim[a]&&!never(spot(l[0])))for(const i of l)if(part[i]===5||part[i]===8||on[i]||L.long!==false&&far(tones[i],middle,1)<.07)zone[i*4+3]=1;});
+    S.at.forEach((l,a)=>{if(rim[a]&&!never(spot(l[0])))for(const i of l)if(part[i]===5||part[i]===8||on[i]||L!==NOTHING&&L.long!==false&&far(tones[i],middle,1)<.07)zone[i*4+3]=1;});
     return{mean:Math.max(.004,mid(lit)),skin:f.t,lock:middle};
   }
   return{mean:Math.max(.004,mid(lit)),skin:L.hair||L.tone?NONE:skin,lock:NONE};
@@ -205,16 +209,55 @@ function bareArms(S,own,tones,skin){
   const cloth=common(chest.filter(t=>far(t,skin)>.06))[0],room=Math.min(.11,cloth?far(cloth.t,skin)*.5:.11);
   return walk(S,i=>own[i]===6&&far(tones[i],skin)<.05,i=>own[i]===2&&far(tones[i],skin)<room);
 }
+// Bare legs in the same way, up from the shins, so that a shadow between them is not taken for trousers.
+function bareLegs(S,own,tones,skin,found){
+  const shin=[],hip=[];for(let i=0;i<S.n;i++)(own[i]===4?shin:own[i]===3?hip:[]).push(tones[i]);if(skin===NONE||share(shin,skin,.05)<.3)return null;
+  const cloth=common(hip.filter(t=>far(t,skin)>.1))[0],room=Math.min(.075,cloth?far(cloth.t,skin)*.4:.075);
+  // the edge of a garment has a color between the two, and stays with the garment. There each point of the picture is told by the nearer of the two
+  if(cloth)found.cloth=cloth.t;
+  const edge=S.at.map((l,a)=>S.links[a].some(b=>far(tones[S.at[b][0]],skin)>.1)),out=walk(S,i=>own[i]===4&&far(tones[i],skin)<.05,i=>(own[i]===3||own[i]===4||own[i]===7)&&far(tones[i],skin)<room);
+  for(let i=0;i<S.n;i++)if(edge[S.spot[i]])out[i]=0;return out;
+}
+// 2 for each corner that a forearm moves most, 1 for one that a leg does. Long hair may move with the shoulders, the upper arms and the hips, but sleeves and trousers move with these.
+function limbs(o){
+  const I=o.geometry.attributes.skinIndex,W=o.geometry.attributes.skinWeight,limb=o.skeleton.bones.map(b=>{const n=plain(b.name);return/^(left|right)forearm$/.test(n)?2:/^(left|right)(upleg|leg)$/.test(n)?1:0;}),out=new Uint8Array(I.count),get=['getX','getY','getZ','getW'];
+  for(let i=0;i<I.count;i++){let most=0,k=0;for(const f of get){const w=W[f](i);if(w>most){most=w;k=I[f](i);}}out[i]=limb[k];}
+  return out;
+}
+// Locks that are pieces of their own, not joined to the hair on the head. A piece is hair if most of it has that color and none of it is on a limb.
+function loose(S,on,own,tones,limb,like){
+  const seen=new Uint8Array(S.at.length);
+  for(let a=0;a<seen.length;a++)if(!seen[a]){
+    const piece=[a];seen[a]=1;for(let k=0;k<piece.length;k++)for(const b of S.links[piece[k]])if(!seen[b]){seen[b]=1;piece.push(b);}
+    const all=piece.flatMap(b=>S.at[b]);if(!all.some(i=>on[i]||limb[i]||own[i]>4)&&all.filter(i=>like(tones[i])).length>all.length*.5)for(const i of all)on[i]=1;
+  }
+  return on;
+}
+// Gives each place on the body what most places around it have, three times, so that a bright strand or a dark fold does not stand alone.
+function even(S,on,own){
+  let v=S.at.map(l=>on[l[0]]);for(let k=0;k<3;k++)v=v.map((a,i)=>{if(own[S.at[i][0]]===5)return a;const l=S.links[i];let c=0;for(const b of l)c+=v[b];return c>l.length*.5?1:c<l.length*.5?0:a;});
+  const out=new Uint8Array(S.n);for(let i=0;i<S.n;i++)out[i]=v[S.spot[i]];return out;
+}
 // Hair that hangs over the shoulders is moved by the chest and arm bones, so bones alone would dye it. It is found by walking over the surface
 // from the hair on the head, as long as the color stays that of the hair. If nearly all of the chest and arms is reached that way,
 // it was a hood or a helmet in the color of the suit, and nothing is held back.
-function strands(S,own,tones,skin){
+// Hair down to the hips puts its color on them too. So where that color looked like cloth, it is hair after all if the walk hardly comes to the limbs (see limbs()) and the forearms are bare.
+function strands(S,own,tones,skin,limb,found={}){
   const{n}=S;
   const body=[],head=[],arms=[];for(let i=0;i<n;i++){if(own[i]===5)head.push(tones[i]);else if(own[i]===3||own[i]===4)body.push(tones[i]);else if(own[i]===2)arms.push(tones[i]);}
   // a color that the legs wear as well, or the sleeves while there is little of it on the head, is cloth
   const cloth=b=>{const l=share(body,b.t,.05),a=share(arms,b.t,.05);return l>.2||a>.2&&(l>.1||b.share<.1);};
-  const kinds=common(head.filter(t=>far(t,skin)>.06)).filter(b=>b.share>.04&&!cloth(b)).slice(0,14);if(!kinds.length)return null;
-  const like=i=>far(tones[i],skin)>.05&&kinds.some(b=>far(tones[i],b.t,1)<.06),out=walk(S,i=>own[i]===5&&like(i),i=>own[i]!==6&&like(i));
+  const kinds=common(head.filter(t=>far(t,skin)>.06)).filter(b=>b.share>.04),hair=kinds.filter(b=>!cloth(b)).slice(0,14);
+  const from=(kinds,cloth)=>{const like=i=>far(tones[i],skin)>.05&&kinds.some(b=>far(tones[i],b.t,1)<.06)&&!(cloth&&own[i]!==5&&far(tones[i],cloth,1)<far(tones[i],kinds[0].t,1));return walk(S,i=>own[i]===5&&like(i),i=>own[i]!==6&&like(i));};
+  if(limb&&hair.length<kinds.length){
+    const all=kinds.slice(0,14);let out=from(all),got=0,most=0;for(let i=0;i<n;i++)if(limb[i]){most++;got+=out[i];}
+    if(got<most*.1&&share(tones.filter((t,i)=>limb[i]===2),skin,.075)>.5){
+      // clothes that the hair touches and that are nearly its color: what the walk left out tells theirs, and the second walk stops where that is nearer
+      const rest=common(tones.filter((t,i)=>!out[i]&&own[i]<4&&own[i]>0&&far(t,skin)>.1)).find(b=>b.share>.03&&far(b.t,all[0].t,1)>.035);
+      found.sure=true;return even(S,loose(S,rest?from(all,rest.t):out,own,tones,limb,t=>far(t,skin)>.05&&all.some(b=>far(t,b.t,1)<.06)&&!(rest&&far(t,rest.t,1)<far(t,all[0].t,1))),own);
+    }
+  }
+  if(!hair.length)return null;const out=from(hair);
   let got=0,all=0;for(let i=0;i<n;i++){if(own[i]===1||own[i]===2){all++;got+=out[i];}}
   return got>all*.9?null:out;
 }
@@ -235,12 +278,13 @@ function dress(root,{lift,solid,wear,look}={}){
     // a material that two meshes share is copied for the second, because each mesh has its own colors to look for
     const was=used.get(m),base=was?was.base:m.onBeforeCompile,key=was?was.key:m.customProgramCacheKey();if(was){m=m.clone();if(Array.isArray(o.material))o.material=[...mats.slice(0,-1),m];else o.material=m;}else used.set(m,{base,key});
     m.customProgramCacheKey=()=>key+'outfit';
-    m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{ofShirt:U.shirt,ofPants:U.pants,ofShoes:U.shoes,ofMane:U.hair,ofToes:{value:new THREE.Vector3(...feet.skin)},ofBrow:{value:new THREE.Vector3(...mane.skin)},ofLock:{value:new THREE.Vector3(...mane.lock)},ofMean2:{value:new THREE.Vector2(feet.mean,mane.mean)},ofUse:U.use,ofSkin:{value:new THREE.Vector3(...I.skin)},ofHair:{value:new THREE.Vector3(...I.hair)},ofTop:{value:new THREE.Vector3(...I.top)},ofLow:{value:new THREE.Vector3(...I.low)},ofBib:{value:I.bib?1:0},ofCourt:{value:I.court},ofCoat:{value:I.coat?1:0},ofMean:{value:new THREE.Vector2(...I.mean)}});
+    m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{ofShirt:U.shirt,ofPants:U.pants,ofShoes:U.shoes,ofMane:U.hair,ofToes:{value:new THREE.Vector3(...feet.skin)},ofBrow:{value:new THREE.Vector3(...mane.skin)},ofLock:{value:new THREE.Vector3(...mane.lock)},ofMean2:{value:new THREE.Vector2(feet.mean,mane.mean)},ofUse:U.use,ofSkin:{value:new THREE.Vector3(...I.skin)},ofHair:{value:new THREE.Vector3(...I.hair)},ofCloth:{value:new THREE.Vector3(...I.cloth)},ofTop:{value:new THREE.Vector3(...I.top)},ofLow:{value:new THREE.Vector3(...I.low)},ofBib:{value:I.bib?1:0},ofCourt:{value:I.court},ofCoat:{value:I.coat?1:0},ofMean:{value:new THREE.Vector2(...I.mean)}});
       s.vertexShader='attribute vec4 outfit;varying vec4 vOutfit;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvOutfit=outfit;');
-      s.fragmentShader='varying vec4 vOutfit;uniform vec3 ofShirt,ofPants,ofShoes,ofMane;uniform vec3 ofSkin,ofHair,ofTop,ofLow,ofToes,ofBrow,ofLock;uniform vec4 ofUse;uniform vec2 ofMean,ofMean2;uniform float ofBib,ofCoat,ofCourt;\nvec3 ofDye(vec3 dye,float l,float mean){float k=l/mean;k=k<1.?pow(k,.75):1.+(1.-exp(-(k-1.)*.6))*1.1;vec3 c=dye*k;return c+max(0.,k-1.)*.05;}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      s.fragmentShader='varying vec4 vOutfit;uniform vec3 ofShirt,ofPants,ofShoes,ofMane;uniform vec3 ofSkin,ofHair,ofCloth,ofTop,ofLow,ofToes,ofBrow,ofLock;uniform vec4 ofUse;uniform vec2 ofMean,ofMean2;uniform float ofBib,ofCoat,ofCourt;\nvec3 ofDye(vec3 dye,float l,float mean){float k=l/mean;k=k<1.?pow(k,.75):1.+(1.-exp(-(k-1.)*.6))*1.1;vec3 c=dye*k;return c+max(0.,k-1.)*.05;}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {float ofL=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),ofT=diffuseColor.r+diffuseColor.g+diffuseColor.b+.0001;
 vec3 ofC=vec3(diffuseColor.rg/ofT,log2(ofL+.002)*.055);
 float ofBare=max(1.-smoothstep(.04,.065,distance(ofC.xy,ofSkin.xy)),1.-smoothstep(.04,.065,distance(ofC.xy,ofHair.xy)));ofBare*=smoothstep(.0015,.005,ofL)*(1.-smoothstep(.1,.4,-vOutfit.z));
+if(ofCloth.x>-1.&&vOutfit.y>vOutfit.x){float d=distance(ofC.xy,ofSkin.xy);ofBare=max(ofBare,(1.-smoothstep(-.015,.015,d-distance(ofC.xy,ofCloth.xy)))*(1.-smoothstep(.1,.13,d)));}
 float ofA=vOutfit.x+vOutfit.y,ofOn=smoothstep(.45,.6,ofA)*(1.-ofBare),ofP=smoothstep(.485,.515,vOutfit.y/max(ofA,.001));
 if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,vOutfit.y))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));if(ofCourt>0.)ofOn*=1.-smoothstep(ofCourt,ofCourt+.05,length((ofC-mix(ofTop,ofLow,ofP))*vec3(1.,1.,.5)));}
 float ofS=smoothstep(.45,.55,vOutfit.z),ofM=smoothstep(.4,.6,vOutfit.w);if(ofLock.x>-1.)ofM*=smoothstep(-.012,.012,distance(ofC,ofBrow)-distance(ofC,ofLock));else ofM*=smoothstep(.015,.03,distance(ofC,ofBrow));ofOn*=(1.-ofS)*(1.-ofM);ofS*=smoothstep(.04,.065,distance(ofC.xy,ofToes.xy));
