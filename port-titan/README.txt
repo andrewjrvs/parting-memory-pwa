@@ -837,3 +837,14 @@ Change on 2026-12-27: every guest at the Vane gala looks different.
   letters used to be repeated four times, and each letter has its own "bump" event with what they say.
 - They share the same 12 models as before, so there is nothing more to download. Adding a model there costs about 1 MB; another color costs nothing.
 - Dark dyes turn black under the ballroom's lamps. Pick lighter ones than you want to see.
+
+Change on 2026-12-27: a saved game can move to the newest version of its story.
+- A save still holds the story it was started with, and nothing changes by itself. If the player's copy of that story is different now, by an update from the library, a newer .zip
+  or a change in the editor, the save has an "Update story" button under Saved games. After a story update the game also says how many saves have the older version.
+- updateSave() in index.html keeps the save from before as a save of its own, "... (before the update)". baseOf() finds the story of a save by its id or where it came from
+  (from), and sameStory() compares version, or when it was last changed.
+- update.js does the work and says how. A save knows events by their place in the act's list and things on a floor by their tile, so rebase() finds the same ones in the new
+  version. What was taken, beaten or opened stays so, and what is new is there. Crew, credits, flags, values and mail stay as they are.
+- A crew on a tile that is a wall now, or has something on it, gets the nearest free tile it could have walked to. If its floor is gone, it goes to where the act begins.
+- What happens only when an act begins is not done again for the act the crew is in. A save in an act that the new version does not have cannot be updated.
+- node tools/test_saves.mjs checks all of this.
