@@ -570,6 +570,9 @@ const GUN_RAKE=.25; // barrel tilts up from the line of the fingers, as a pistol
 // two bones and a radius as a share of the hips-to-neck length).
 const DANGLE={grav:9.8,damp:.9,stiff:[.025,.004],step:1/60};
 const COLLIDE=[[/hips$/i,/spine.?2$/i,.4],[/spine.?2$/i,/neck$/i,.36],[/left.?up.?leg$/i,/left.?leg$/i,.27],[/right.?up.?leg$/i,/right.?leg$/i,.27],[/left.?arm$/i,/left.?fore.?arm$/i,.17],[/right.?arm$/i,/right.?fore.?arm$/i,.17]];
+/* Hair and clothes that stood still for a while, as they do far away, still have their points where the figure was back then. It may have
+   walked on or turned round since, and a skirt would whip round or turn inside out. So they go on from how they hang on the figure now. */
+function hangAsSeen(m,bones,P,O){m.updateWorldMatrix(true,false);m.updateMatrixWorld(true);for(let i=0;i<bones.length;i++){P[i].setFromMatrixPosition(bones[i].matrixWorld);O[i].copy(P[i]);}}
 function dangleRig(m){
   const bones=[];m.traverse(o=>{if(o.isBone&&/^Dangle_\d+$/.test(o.name))bones.push(o);});if(bones.length<2)return null;
   bones.sort((a,b)=>+a.name.slice(7)-+b.name.slice(7));
@@ -579,7 +582,8 @@ function dangleRig(m){
   const push=(p,s)=>{for(const[x,y,r]of caps){x.getWorldPosition(a);y.getWorldPosition(b);d.subVectors(b,a);const t=along(p,a,d);
     cur.copy(a).addScaledVector(d,t);const off=p.clone().sub(cur),len=off.length(),R=r*s;if(len<R&&len>1e-6)p.copy(cur).addScaledVector(off,R/len);}};
   const fix=()=>{for(let i=1;i<n;i++){d.subVectors(P[i],P[i-1]);const len=d.length()||1;P[i].copy(P[i-1]).addScaledVector(d,L[i]/len);}};
-  return{update(dt){
+  return{update(dt,back){
+    if(back&&live)hangAsSeen(m,bones,P,O);
     for(let i=0;i<n;i++)bones[i].quaternion.copy(rest[i]);if(!live)m.updateWorldMatrix(true,false);m.updateMatrixWorld(true);
     for(let i=0;i<n;i++)bones[i].getWorldPosition(T[i]);
     const s=hips&&neck?hips.getWorldPosition(a).distanceTo(neck.getWorldPosition(b)):1,far=s*3;
@@ -658,7 +662,8 @@ function clothRig(m,kind){
       for(let i=0;i<n;i++)if(i%nr<nr-1){const G=seated.go[i];a.copy(seated.kid[i]).transformDirection(G);b.subVectors(P[i+1],P[i]).normalize();G.premultiply(seated.M.makeRotationFromQuaternion(q.setFromUnitVectors(a,b)));}}
     for(let c=0;c<nc;c++)for(let r=out.length?0:1;r<nr;r++){const i=at(c,r),bo=bones[i];seated.go[i].setPosition(P[i]);
       seated.M.copy(bo.parent.matrixWorld).invert().multiply(seated.go[i]).decompose(bo.position,bo.quaternion,seated.one);bo.updateMatrixWorld(true);}};
-  return{sit,update(dt){
+  return{sit,update(dt,back){
+    if(back&&live&&!seated)hangAsSeen(m,bones,P,O);
     for(let i=0;i<n;i++)bones[i].quaternion.copy(rest[i]);if(!live)m.updateWorldMatrix(true,false);m.updateMatrixWorld(true);if(seated)return settle();
     for(let i=0;i<n;i++)T[i].setFromMatrixPosition(bones[i].matrixWorld);
     // hang: when the bone above leans well over, as in a bow, each joint is drawn to straight below its top joint instead, and less firmly.
@@ -831,7 +836,8 @@ function buildModel(h){
   const straighten=()=>{if(!hips||!spine||!neck)return;const a0=lean(),fix=Math.max(0,Math.abs(a0)-POSTURE.lean*Math.PI/180)*Math.sign(a0)*hw;if(!fix)return;
     const hp=fix*POSTURE.pelvis;turnW(hips,side,-hp);for(const l of legs)turnW(l,side,hp);turnW(spine,side,-(fix-hp));for(const a of arms)turnW(a,side,fix);};
   const dang=dangleRig(m),cloth=[clothRig(m,'Coat'),clothRig(m,'Jacket'),clothRig(m,'Hair')].filter(Boolean);
-  const after=dt=>{shootFix(dt);if(farOff)return;if(dang)dang.update(dt);for(const c of cloth)c.update(dt);};
+  let hung=0;// the frame in which hair and clothes last moved
+  const after=dt=>{shootFix(dt);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;if(dang)dang.update(dt,back);for(const c of cloth)c.update(dt,back);};
   const shootFix=dt=>{
     // both hands close for a punch or a kick, and a weapon in the hand is out of sight until it is over
     const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;
