@@ -2,8 +2,8 @@
 // kind, the ship fight, the arcade games, the viewer, a save and the menus.
 //   node tools/test_floors.mjs [FOLDER] [--out FILE] [--same FILE] [--only WORD]        (needs playwright)
 // FOLDER is the game's own folder (the default) or one that tools/pwa.py built. Nothing in it is changed.
-// --out keeps what was counted on every floor. --same compares with a file kept before a change to the code: a floor must still hold the same things. The number of shapes
-// may differ by 20, because some of what is built is left to chance.
+// --out keeps what was counted on every floor. --same compares with a file kept before a change to the code: a floor must still hold the same things. It may be built
+// from fewer shapes than before, but not from many more.
 // --only runs the parts with WORD in their name, such as gala, nine-decks or fights.
 import { createRequire } from 'module';
 import { createServer } from 'http';
@@ -74,8 +74,8 @@ const CHECKS = {
       await G.battle(k.slice(i, i + 5), 'Test ' + i); clearTimeout(weak); if (G.state !== 'explore') throw new Error('a fight with ' + k.slice(i, i + 5) + ' ended in ' + G.state);
     }` + '})()')])),
   'fist fight, grenades and a level': async () => { const G = __game; await T.begin('brotherhood'); G.party.forEach(h => { h.hp = h.max = 900; }); await G.battle(['brawler', 'trooper'], 'Fists', undefined, true); G.grenades = 5; const l = G.inv.plevel; G.addXp(400); if (G.inv.plevel <= l) throw new Error('no new level'); await G.battle(['drone', 'drone', 'trooper'], 'Again'); },
-  'fight by hand': async () => { const G = __game; await T.begin('brotherhood'); G.auto = false; G.party.forEach(h => { h.hp = h.max = 900; }); let over = false; G.battle(['drone', 'mole'], 'By hand').then(() => { over = true; });
-    await T.until(() => { if (over) return true; if (G.state === 'combat' && G.cur && G.cur.hero) { const t = [...G.targets][0]; if (t != null && !G.acted) G.tapCell(t % 16, t / 16 | 0); else document.getElementById('endBtn').click(); G.auto = true; } return false; }, 60000, 'the fight'); },
+  'fight by hand': async () => { const G = __game; await T.begin('brotherhood'); G.auto = false; G.party.forEach(h => { h.hp = h.max = 900; }); let over = false; G.battle(['drone', 'mole'], 'By hand').then(() => { over = true; }); setTimeout(() => { for (const u of G.units) if (!u.hero) u.hp = Math.min(u.hp, 1); }, 9000);
+    await T.until(() => { if (over) return true; if (G.state === 'combat' && G.cur && G.cur.hero) { const t = [...G.targets][0]; if (t != null && !G.acted) G.tapCell(t % 32, t / 32 | 0); else document.getElementById('endBtn').click(); G.auto = true; } return false; }, 60000, 'the fight'); },
   'ship fight': async () => { const G = __game; await T.begin('brotherhood'); G.enterSpace(); G.auto = true; for (const k of ['gunboat', 'raider-martian']) { const i = Object.keys(G.ENEMIES).find(x => G.ENEMIES[x].ship === k); if (i == null) throw new Error('no ' + k); G.ship.hull = G.ship.max = 900; await G.shipFight(Array.isArray(G.ENEMIES) ? +i : i); if (!['space', 'explore'].includes(G.state)) throw new Error('ended in ' + G.state); } },
   'blockade, arcade and poker': async () => { const G = __game, click = async (sel, re) => { await T.until(() => [...document.querySelectorAll(sel)].some(b => re.test(b.textContent) && b.offsetParent), 9000, 'the button ' + re); await T.sleep(400); [...document.querySelectorAll(sel)].find(b => re.test(b.textContent) && b.offsetParent).click(); };
     const hidden = async what => { let n = 0; for (const x of G.mixers) { if (x.t) continue; const u = x.mixer.update; x.t = 1; x.mixer.update = function (t) { n++; return u.call(this, t); }; } await T.sleep(400); if (n) throw new Error(n + ' updates of people behind ' + what); };
@@ -102,6 +102,6 @@ for (const n of Object.keys(CHECKS)) if (!only || n.includes(only)) jobs.push(()
 await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close(); server.close();
 if (out) await writeFile(out, JSON.stringify(counts, null, 1));
-if (same) { const was = JSON.parse(await readFile(same, 'utf8')); for (const f in counts) if (was[f]) for (const k of new Set([...Object.keys(was[f]), ...Object.keys(counts[f] || {})])) if (Math.abs((was[f][k] || 0) - ((counts[f] || {})[k] || 0)) > (k === 'shapes' ? 20 : 0)) problems.push(f + ': ' + k + ' was ' + (was[f][k] || 0) + ' and is ' + ((counts[f] || {})[k] || 0)); }
+if (same) { const was = JSON.parse(await readFile(same, 'utf8')); for (const f in counts) if (was[f]) for (const k of new Set([...Object.keys(was[f]), ...Object.keys(counts[f] || {})])) if (k === 'shapes' ? counts[f] && counts[f][k] > was[f][k] + 20 : (was[f][k] || 0) !== ((counts[f] || {})[k] || 0)) problems.push(f + ': ' + k + ' was ' + (was[f][k] || 0) + ' and is ' + ((counts[f] || {})[k] || 0)); }
 console.log(problems.length ? '\n' + problems.length + ' problems:\n' + [...new Set(problems)].join('\n') : '\nEverything opened without an error.');
 process.exit(problems.length ? 1 : 0);

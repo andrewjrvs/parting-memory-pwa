@@ -1,4 +1,4 @@
-// Running a blockade: an arcade shooter in the style of Galaga, for the story step "blockade" (runBlockade() in index.html).
+// Running a blockade: an arcade shooter in the style of Galaga, for the story step "blockade" (runBlockade() in game/space.js).
 // PT_BLOCKADE.play({hull, max, friends, boss, gun, pilot, ship, name, power}) opens it over the whole page and answers, when it is over,
 // {won, skipped, hull, downed, score}. won is false if the player slipped past any part. It needs only shared.js from the game.
 // ship is the crew's own ship ('wren' or 'kestrel'), name is what she is called, and power multiplies her shots.

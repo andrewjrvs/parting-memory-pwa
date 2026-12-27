@@ -3,7 +3,7 @@
 # usage: wallpic.py in.glb out.json|out.glb size frame [picture size, default 1024]        (needs numpy, scipy and Pillow)
 #   size: the longer side, in game units (a tile is 4).   frame: how wide the frame is, as a share of the picture's width.
 # Run tools/foe_prep.mjs on the .glb first, with yaw 0: it makes plain floats, and leaves the front along +X as Tripo has it.
-# The front of the result is along +Z, the bottom at 0 and the back at z 0. PROP_AT in index.html says how high it hangs.
+# The front of the result is along +Z, the bottom at 0 and the back at z 0. PROP_AT in game/models.js says how high it hangs.
 import sys,json,struct,io,base64
 import numpy as np
 from PIL import Image

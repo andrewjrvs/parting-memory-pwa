@@ -7,7 +7,7 @@
 # (a few leg tracks, where the model maker adjusts the stride to the leg length).
 # To add a character: put its converted model, clips and all, in its pack and run this again. Models that are
 # already done are left alone, motions already in shared.json are reused, and new ones are added to it.
-# Then raise that pack.json's revision, and ANIM_REV in index.html if shared.json changed.
+# Then raise that pack.json's revision, and ANIM_REV in game/models.js if shared.json changed.
 import json,sys,os,re,glob,base64
 import numpy as np
 TOL=.05;TOL_POS=1e-4

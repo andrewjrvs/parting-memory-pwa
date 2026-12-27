@@ -2,7 +2,7 @@
 
 A science fiction party role-playing game that runs in the browser and can be installed as an app.
 
-- `port-titan/` is the game's source. `port-titan/README.txt` explains how each part works.
+- `port-titan/` is the game's source. `port-titan/README.txt` says where everything is, and `port-titan/HISTORY.txt` how each feature works.
 - `.github/workflows/pages.yml` builds the installable version and publishes it with GitHub Pages each time the default branch changes, once Pages is turned on.
 
 ## Build it yourself

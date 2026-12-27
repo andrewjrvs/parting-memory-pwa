@@ -54,7 +54,7 @@ window.PT_DATA = {
   SIGNED: ['arch', 'window', 'fastfood', 'barrier', 'stall', 'shop', 'racks', 'desk', 'exhibit', 'statue', 'elevator', 'engine'],
   TALL: ['palm', 'lifeguard', 'elevator', 'engine', 'tree', 'tank', 'statue'], // no roof over these
   WALLED: ['window', 'fastfood', 'bins', 'stall', 'shop', 'racks', 'shelves', 'bench', 'crates', 'flags', 'stands', 'bunks', 'banner', 'target', 'stove', 'board', 'station', 'pods', 'arcade', 'arcadeduo', 'arcaderacer', 'picsaturn', 'picvenus', 'picadmiral', 'piccomet', 'picroses'], // these have a back, so they belong with a wall behind them
-  // the inside of the player's own ship, for a look around from open space (goAboard() in index.html). It has the rooms of the Wren in Brotherhood Act 5.
+  // the inside of the player's own ship, for a look around from open space (goAboard() in game/space.js). It has the rooms of the Wren in Brotherhood Act 5.
   WREN: {id: 'aboard', name: 'Inside the Wren', view: 'wren', locked: true, traffic: false, height: 3.5,
     grid: ['#########################',
            '##f,g##b,b##s,x##C##~~~~~',
@@ -70,7 +70,7 @@ window.PT_DATA = {
       b: {kind: 'prop', look: 'scenery', place: 'bunks', dir: 2, name: 'Bunks'}, c: {kind: 'prop', look: 'scenery', place: 'crates', dir: 0, name: 'Lockers'},
       B: {kind: 'prop', look: 'scenery', place: 'bunks', dir: 0, name: 'Bunks'},
       s: {kind: 'prop', look: 'scenery', place: 'stove', dir: 2, name: 'The kettle'}, x: {kind: 'prop', look: 'scenery', place: 'shelves', dir: 2, name: 'Books and tins'}, T: {kind: 'prop', look: 'scenery', place: 'cafe', dir: 0, name: 'The table'}}},
-  // The inside of the Kestrel, the bigger ship: engine hall, two cabins and stores, lounge, chart room and sickbay, bridge. "tall" is explained at topAt() in index.html.
+  // The inside of the Kestrel, the bigger ship: engine hall, two cabins and stores, lounge, chart room and sickbay, bridge. "tall" is explained at topAt() in game/world.js.
   KESTREL: {id: 'aboard', name: 'Inside the Kestrel', view: 'kestrel', locked: true, traffic: false, height: 3.5, tall: [{x: 2, z: 3, w: 5, d: 5, top: 7, walk: [1, 3]}],
     grid: ['#################~~~~~##############',
            '########b,b#b,l##vvvvv##xnx#########',

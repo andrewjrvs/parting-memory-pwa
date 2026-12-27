@@ -13,7 +13,7 @@ const server = createServer(async (q, a) => {
   const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^\/$/, '/index.html');
   try {
     let d = await readFile(join(root, p));
-    if (p === '/sw.js') { asked++; d = d + '\n// release ' + release; }
+    if (p === '/sw.js') d = d + '\n// release ' + release;
     a.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream', 'cache-control': 'max-age=600' }); a.end(d);
   } catch (e) { a.writeHead(404); a.end(); }
 });
@@ -32,6 +32,9 @@ const press = id => page.evaluate(i => document.getElementById(i).click(), id);
 const front = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 const offered = () => page.evaluate(() => [...document.querySelectorAll('#appBox button')].some(b => b.textContent === 'Update and restart' && !b.hidden));
 
+// Only what the game asks for counts: the browser also looks by itself now and then, a while after a page opens.
+await page.exposeFunction('gameLooked', () => { asked++; });
+await page.addInitScript(() => { const own = ServiceWorkerRegistration.prototype.update; ServiceWorkerRegistration.prototype.update = function () { window.gameLooked(); return own.call(this); }; });
 const url = 'http://localhost:' + server.address().port + '/';
 await page.goto(url); await page.waitForFunction(() => window.__game && navigator.serviceWorker.controller, null, { timeout: 60000 });
 await page.waitForTimeout(1500);

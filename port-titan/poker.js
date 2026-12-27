@@ -1,4 +1,4 @@
-// Poker for credits: Texas hold'em against the people who sit at a table. The story step "poker" opens it (runPoker() in index.html).
+// Poker for credits: Texas hold'em against the people who sit at a table. The story step "poker" opens it (runPoker() in game/space.js).
 // PT_POKER.play({title, foes: [{name, face, css}], you: {name, face, css}, buy, credits, settle(credits)}) covers the page
 // and resolves when the player leaves, with {hands, credits}. face is a name in packs/people. It needs the empty element #poker.
 //
