@@ -874,3 +874,8 @@ Change on 2026-12-27: dresses no longer flip when you walk up to someone.
 Change on 2026-12-27: colors on uploaded models with long hair and bare legs.
 - On a model with one mesh, hair down to the hips took the shirt color, bare legs took some of the pants color and bare feet took the shoe color. outfit.js now follows
   the hair to its ends (strands(), loose(), even()), and the bare skin up from the shins (bareLegs()). This is only for models that are not in LOOKS.
+
+Change on 2026-12-27: the repairs for old Brotherhood saves are gone.
+- mendWorlds() and mendPoker() changed a save from before when it was loaded. "Update the story" does that for the poker table, and the flags for the worlds
+  were kept with every save made since. A Brotherhood save that was never opened since then loads as it was: without the poker table, and in Acts Three and Four
+  without the worlds the crew has been to.
