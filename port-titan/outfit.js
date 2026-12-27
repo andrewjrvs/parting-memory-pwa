@@ -13,8 +13,14 @@ const lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),lum=(r,g,b)=>.2126*r
 // long: it hangs over the back as well, no farther to the side than span. false: it does not, whatever the colors say. front: and over the chest and arms.
 // boot: how far up the shin the boots go, 1 being the knee. toes: the shoes are open. legs: skin shows on the hips or legs. chest, arms: none shows there. waist: see waist(). collar: how high a collar may reach, see collar(). false: there is a helmet. sleeve: see sleeves(). hem: see hem().
 // sure: all above the line is hair, whatever its color. mixed: the skin has the color of the hair in places.
+// room: see ROOM, for a noble whose skin is too close to the color of the gown.
 // plain: the hair is told by its marks alone, not point by point. covered: no skin is seen anywhere.
 const NOTHING={},NO={hair:'none'},HELMET={hair:'none',collar:false},RING='#cdb9a8',at=(line,o)=>Object.assign({hair:'place',line},o),by=(line,o)=>Object.assign({line},o),LOOKS={
+  // the nobles
+  'venusian-f6':NO,'venusian-m6':NO,'mercurian-f6':NO,'mercurian-m6':NO,'jovian-m6':NO,'neptunian-m6':NO,
+'uranian-f7':{tone:'#d8d8e0',long:true},'venusian-m7':{hair:'none',boot:.62},'saturnian-m7':{boot:.62},
+  'venusian-f7':at([[.55,.85],[.4,.74],[.26,.2],[.1,-.4]],{wide:.36,long:true,front:true}),'jovian-f7':at([[.55,.62],[.38,.5],[.24,.1],[.1,-.4]],{wide:.36,long:true,front:true}),'neptunian-f7':at([[.55,.72],[.38,.6],[.24,.1],[.1,-.4]],{wide:.36,long:true,room:.12}),'saturnian-f7':at([[.55,.62],[.38,.5],[.24,.1],[.1,-.4]],{wide:.36,long:true,front:true,not:RING}),'holo-f7':at([[.55,.62],[.38,.5],[.24,.1],[.1,-.4]],{wide:.36,back:-.25,collar:false}),
+  // the crew
   'neptunian-f2':{waist:.2},
   'martian-m0':{plain:true,long:false},
   'jovian-m14':{plain:true},
@@ -45,7 +51,9 @@ const tone=c=>{const t=c[0]+c[1]+c[2]+1e-4;return[c[0]/t,c[1]/t,Math.log2(lum(..
 // The colors in a list of tones, commonest first, each with its share of the list.
 function common(list){const m=new Map();for(const t of list){const k=Math.round(t[0]*12)+'|'+Math.round(t[1]*12)+'|'+Math.round(t[2]*14);let b=m.get(k);if(!b)m.set(k,b={n:0,t:[0,0,0]});b.n++;for(let i=0;i<3;i++)b.t[i]+=t[i];}
   return[...m.values()].sort((a,b)=>b.n-a.n).map(b=>({share:b.n/list.length,t:b.t.map(v=>v/b.n)}));}
-const share=(list,t,d)=>list.length?list.filter(x=>far(x,t)<d).length/list.length:0,NONE=[-9,-9,0];
+const share=(list,t,d)=>list.length?list.filter(x=>far(x,t)<d).length/list.length:0,NONE=[-9,-9,0],
+// how far a color may be from the main one of a noble's clothes and still be the same cloth, with light and shade counting half: a gown has less on it that is not cloth
+  ROOM={court:.14,gown:.22},off=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],(a[2]-b[2])*.5);
 // Works out, once for each mesh, which corner belongs to what, how bright each part is, and the colors of skin, hair, shirt and pants.
 function study(o,map,solid,wear,known){
   const g=o.geometry;if(done.has(g))return done.get(g);const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,U=g.attributes.uv;if(!S||!W)return null;
@@ -61,7 +69,7 @@ function study(o,map,solid,wear,known){
     const c=at(i),t=tone(c);light[i]=lum(...c);tones.push(t);T[k].push(t);if(w[3]>.15&&w[4]>.15)knee.push(t);if(k>0&&k<5)all.push([k,t,lum(...c),i]);}
   if(known!==NOTHING){for(let i=0;i<P.count;i++)if(zone[i*4+2]<.02&&(!known.legs&&(part[i]===3||part[i]===4)||known.chest&&part[i]===1||known.arms&&part[i]===2))zone[i*4+2]=-1;if(known.sleeve)sleeves(o,part,zone,known.sleeve);if(known.hem)hem(o,part,zone,known.hem);}
   g.setAttribute('outfit',new THREE.BufferAttribute(zone,4));
-  let long=null,net=null,skin=NONE,hair=NONE,top=NONE,low=NONE;const legs=T[3].concat(T[4]);
+  const room=known.room||ROOM[wear]||0;let long=null,net=null,skin=NONE,hair=NONE,top=NONE,low=NONE;const legs=T[3].concat(T[4]);
   if(px&&!solid){
     // skin is on the face and, unless there are gloves, on the hands. Hair is on the head only. Neither is what the pants are made of.
     const head=common(T[5].concat(T[8])).filter(b=>b.share>.03&&!gray(b.t)&&b.t[2]>-.47&&!known.covered),onHand=b=>share(T[6],b.t,.05);
@@ -72,16 +80,18 @@ function study(o,map,solid,wear,known){
     // a coat that hangs over the legs, or overalls that reach the chest, go by their color
     const most=l=>common(l.filter(t=>far(t,skin)>.05&&far(t,hair)>.05))[0],a=most(T[2]),b=most(knee);
     if((wear==='coat'||wear==='bib')&&a&&b&&far(a.t,b.t,1)>.11){top=a.t;low=b.t;}
+    // Court dress: only the cloth itself takes a color. A sash, a waistcoat, gold trim and medals are too far from it, and stay as they are.
+    if(ROOM[wear]&&a){top=a.t;low=(most(T[3].concat(T[4]))||a).t;}
   }
   // Amid the overalls all belongs to them, whatever its color: pockets, buttons and labels.
   if(wear==='bib'&&top!==NONE&&net){
     const own=net.at.map(l=>l.some(i=>part[i]===1&&far(tones[i],top,1)-far(tones[i],low,1)>.03));
     net.at.forEach((l,a)=>{const near=net.links[a].flatMap(b=>net.links[b]);if(near.filter(b=>own[b]).length>near.length*.8)for(const i of l)if(part[i]===1&&zone[i*4]+zone[i*4+1]>0){zone[i*4]=0;zone[i*4+1]=1;}});
   }
-  const L=[[],[]];for(const[k,t,l]of all){if(far(t,skin)<.05||far(t,hair)<.05)continue;let leg=k>2;if(top!==NONE){const d=far(t,top,1)-far(t,low,1);if(wear==='coat'&&k===3&&d<-.03)leg=false;if(wear==='bib'&&k===1&&d>.03)leg=true;}L[+leg].push(l);}
+  const L=[[],[]];for(const[k,t,l]of all){if(far(t,skin)<.05||far(t,hair)<.05)continue;let leg=k>2;if(ROOM[wear]&&top!==NONE){if(leg&&far(top,low,1)>.11&&far(t,top,1)<far(t,low,1))leg=false;if(off(t,leg?low:top)>room)continue;}if(top!==NONE){const d=far(t,top,1)-far(t,low,1);if(wear==='coat'&&k===3&&d<-.03)leg=false;if(wear==='bib'&&k===1&&d>.03)leg=true;}L[+leg].push(l);}
   const feet=px?shoes(o,part,tones,light,zone,skin,solid,known):null,mane=px&&known.hair!=='none'?scalp(o,part,tones,light,zone,skin,long,known,solid,net):null;
   if(px&&!solid&&known!==NOTHING&&known.collar!==false)collar(o,part,tones,zone,skin,known.collar);
-  const r={skin,hair,top,low,feet,mane,coat:top!==NONE&&wear==='coat',bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
+  const r={skin,hair,top,low,feet,mane,coat:top!==NONE&&(wear==='coat'||ROOM[wear]&&far(top,low,1)>.11),court:top!==NONE&&room||0,bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
 }
 // Where the bones are in the resting pose, in the same measure as the corners: joint(o)('leftfoot').
 function joint(o){const back=new THREE.Matrix4().copy(o.bindMatrix).invert(),m=new THREE.Matrix4();
@@ -160,7 +170,7 @@ function scalp(o,part,tones,light,zone,skin,long,L,solid,S){
   if(L.tone&&L.long)for(let i=0;i<n;i++){if(part[i]<3&&near(tones[i],kinds)<.05)on[i]=1;}
   else if(!byPlace&&!L.tone&&long&&L.long!==false)for(let i=0;i<n;i++)if(long[i]&&part[i]!==5)on[i]=1;
   // single corners that were missed amid the hair
-  if(!byPlace)for(const l of S.at.map((l,a)=>!l.every(i=>on[i])&&hairy[l[0]]&&(l.some(i=>on[i])||far(tones[l[0]],skin,1)>.03)&&S.links[a].filter(b=>S.at[b].some(i=>on[i])).length>S.links[a].length*.5?l:[]))for(const i of l)on[i]=1;
+  if(!byPlace&&S)for(const l of S.at.map((l,a)=>!l.every(i=>on[i])&&hairy[l[0]]&&(l.some(i=>on[i])||far(tones[l[0]],skin,1)>.03)&&S.links[a].filter(b=>S.at[b].some(i=>on[i])).length>S.links[a].length*.5?l:[]))for(const i of l)on[i]=1;
   const lit=[],own=[];for(let i=0;i<n;i++){if(part[i]===8)on[i]=1;if(on[i]){zone[i*4+3]=byPlace&&part[i]===5?Math.min(1,.5+off(spot(i))*4):1;lit.push(light[i]);own.push(tones[i]);}}
   if(lit.length<n*.004)return null;
   // The marks fade out over the hairline of the table, so that it is a smooth line across large triangles.
@@ -212,6 +222,7 @@ function strands(S,own,tones,skin){
 // this model has. null: this model has no known body parts.
 // lift: how much the game brightens this figure afterwards (see brighten). The dye is made darker to match. solid: a model of one color, such as a Holo.
 // wear: 'coat' for a coat that hangs over the legs, 'bib' for overalls that reach up the chest. Those are told apart by color as well.
+// 'court' and 'gown' for the nobles: only the main color of the jacket or gown and of the trousers changes, and the tails of a jacket go with the jacket.
 // 'tied' for hair that never hangs over the clothes, so that clothes in the color of the hair are dyed too.
 // look: the name in LOOKS of a figure that comes with the game.
 function dress(root,{lift,solid,wear,look}={}){
@@ -224,14 +235,14 @@ function dress(root,{lift,solid,wear,look}={}){
     // a material that two meshes share is copied for the second, because each mesh has its own colors to look for
     const was=used.get(m),base=was?was.base:m.onBeforeCompile,key=was?was.key:m.customProgramCacheKey();if(was){m=m.clone();if(Array.isArray(o.material))o.material=[...mats.slice(0,-1),m];else o.material=m;}else used.set(m,{base,key});
     m.customProgramCacheKey=()=>key+'outfit';
-    m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{ofShirt:U.shirt,ofPants:U.pants,ofShoes:U.shoes,ofMane:U.hair,ofToes:{value:new THREE.Vector3(...feet.skin)},ofBrow:{value:new THREE.Vector3(...mane.skin)},ofLock:{value:new THREE.Vector3(...mane.lock)},ofMean2:{value:new THREE.Vector2(feet.mean,mane.mean)},ofUse:U.use,ofSkin:{value:new THREE.Vector3(...I.skin)},ofHair:{value:new THREE.Vector3(...I.hair)},ofTop:{value:new THREE.Vector3(...I.top)},ofLow:{value:new THREE.Vector3(...I.low)},ofBib:{value:I.bib?1:0},ofCoat:{value:I.coat?1:0},ofMean:{value:new THREE.Vector2(...I.mean)}});
+    m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{ofShirt:U.shirt,ofPants:U.pants,ofShoes:U.shoes,ofMane:U.hair,ofToes:{value:new THREE.Vector3(...feet.skin)},ofBrow:{value:new THREE.Vector3(...mane.skin)},ofLock:{value:new THREE.Vector3(...mane.lock)},ofMean2:{value:new THREE.Vector2(feet.mean,mane.mean)},ofUse:U.use,ofSkin:{value:new THREE.Vector3(...I.skin)},ofHair:{value:new THREE.Vector3(...I.hair)},ofTop:{value:new THREE.Vector3(...I.top)},ofLow:{value:new THREE.Vector3(...I.low)},ofBib:{value:I.bib?1:0},ofCourt:{value:I.court},ofCoat:{value:I.coat?1:0},ofMean:{value:new THREE.Vector2(...I.mean)}});
       s.vertexShader='attribute vec4 outfit;varying vec4 vOutfit;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvOutfit=outfit;');
-      s.fragmentShader='varying vec4 vOutfit;uniform vec3 ofShirt,ofPants,ofShoes,ofMane;uniform vec3 ofSkin,ofHair,ofTop,ofLow,ofToes,ofBrow,ofLock;uniform vec4 ofUse;uniform vec2 ofMean,ofMean2;uniform float ofBib,ofCoat;\nvec3 ofDye(vec3 dye,float l,float mean){float k=l/mean;k=k<1.?pow(k,.75):1.+(1.-exp(-(k-1.)*.6))*1.1;vec3 c=dye*k;return c+max(0.,k-1.)*.05;}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      s.fragmentShader='varying vec4 vOutfit;uniform vec3 ofShirt,ofPants,ofShoes,ofMane;uniform vec3 ofSkin,ofHair,ofTop,ofLow,ofToes,ofBrow,ofLock;uniform vec4 ofUse;uniform vec2 ofMean,ofMean2;uniform float ofBib,ofCoat,ofCourt;\nvec3 ofDye(vec3 dye,float l,float mean){float k=l/mean;k=k<1.?pow(k,.75):1.+(1.-exp(-(k-1.)*.6))*1.1;vec3 c=dye*k;return c+max(0.,k-1.)*.05;}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {float ofL=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),ofT=diffuseColor.r+diffuseColor.g+diffuseColor.b+.0001;
 vec3 ofC=vec3(diffuseColor.rg/ofT,log2(ofL+.002)*.055);
 float ofBare=max(1.-smoothstep(.04,.065,distance(ofC.xy,ofSkin.xy)),1.-smoothstep(.04,.065,distance(ofC.xy,ofHair.xy)));ofBare*=smoothstep(.0015,.005,ofL)*(1.-smoothstep(.1,.4,-vOutfit.z));
 float ofA=vOutfit.x+vOutfit.y,ofOn=smoothstep(.45,.6,ofA)*(1.-ofBare),ofP=smoothstep(.485,.515,vOutfit.y/max(ofA,.001));
-if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,vOutfit.y))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));}
+if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,vOutfit.y))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));if(ofCourt>0.)ofOn*=1.-smoothstep(ofCourt,ofCourt+.05,length((ofC-mix(ofTop,ofLow,ofP))*vec3(1.,1.,.5)));}
 float ofS=smoothstep(.45,.55,vOutfit.z),ofM=smoothstep(.4,.6,vOutfit.w);if(ofLock.x>-1.)ofM*=smoothstep(-.012,.012,distance(ofC,ofBrow)-distance(ofC,ofLock));else ofM*=smoothstep(.015,.03,distance(ofC,ofBrow));ofOn*=(1.-ofS)*(1.-ofM);ofS*=smoothstep(.04,.065,distance(ofC.xy,ofToes.xy));
 diffuseColor.rgb=mix(diffuseColor.rgb,ofDye(ofShirt,ofL,ofMean.x),ofOn*(1.-ofP)*ofUse.x);
 diffuseColor.rgb=mix(diffuseColor.rgb,ofDye(ofPants,ofL,ofMean.y),ofOn*ofP*ofUse.y);

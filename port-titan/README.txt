@@ -827,3 +827,13 @@ Change on 2026-12-27: poker for credits, at Lucan Fane's table on Aphros.
 - node tools/test_poker.mjs checks the hands, side pots, split pots and who may raise, and that no credits appear or disappear. It also prints what simple ways to play earn:
   the table should beat all of them except careful play.
 - A save holds the story it was started with, so mendPoker() in index.html adds the game to Brotherhood saves from before. If the step changes in story.json, change it there too.
+
+Change on 2026-12-27: every guest at the Vane gala looks different.
+- A person on a floor, and each one in its "with", can have hair, shirt, pants and shoes (#rrggbb), like the crew. The story editor has them under the look.
+  A gown takes the shirt color. A story's own characters ("who") do not have them.
+- The nobles (figures 7 and 8) are dyed as 'court' and 'gown' in outfit.js: only the main cloth changes, so a sash, a waistcoat, medals and gold trim stay. ROOM there says
+  how far a color may be from the cloth and still be part of it. LOOKS has lines for the nobles as well; the ones with hair: 'none' keep their hair.
+- In the ballroom of Brotherhood no two of the 59 people have the same model and colors. The dancers have a letter for each tile (c d i j l m n o q s u x) where three
+  letters used to be repeated four times, and each letter has its own "bump" event with what they say.
+- The ballroom now uses 26 models at once instead of 12, three of them of only a few thousand cubes. Reuse those with other colors before adding one.
+- Dark dyes turn black under the ballroom's lamps. Pick lighter ones than you want to see.
