@@ -516,6 +516,7 @@ body.viewer #hud{display:none}body.viewer #settings,body.viewer #term{visibility
     <button class="go" id="mSave">Save game</button>
     <form class="naming" id="saveAs" hidden><input id="saveAsName" maxlength="40" aria-label="A name for this save" placeholder="Name this save" autocomplete="off" enterkeyhint="done"><button class="mini">Save</button></form>
     <button class="go alt" id="mTeam">Save this crew</button>
+    <button class="go alt" id="mStory" hidden>Update story</button>
     <button class="go alt" id="sndBtn">Sound on</button>
     <button class="go alt" id="mQuit">Quit to title</button><button class="go" id="mBack">Back to the game</button>
   </div>
@@ -5278,15 +5279,39 @@ const baseOf=(g,mine)=>{const s=g.story||{},root=x=>x.from||x.id,l=mine.filter(x
 const sameStory=(a,b)=>!!a.version&&a.version===b.version||a.when!=null&&a.when===b.when;
 const newBase=(g,mine)=>{const st=baseOf(g,mine);return st&&!sameStory(st,g.story)?st:null;};
 let moving=false;
+// Stores the moved save under its own id and the one from before beside it. Returns both, or throws an error for the player to read.
+async function moveSave(g,st){
+  const put=async r=>DB.ok?DB.keep('saves',r):(await DB.put('saves',r),true),name=actWords(g,g.name),now=PT_UPDATE.rebase(g,st,{craft:(g.ship||{}).kind,past:PT_DATA.PAST}),
+    was=Object.assign({},g,{id:'g'+Date.now(),when:g.when-1,name:name.replace(/^Autosave · /,'')+' (before the update)',about:g.about||name.replace(/^Autosave · /,'')});
+  if(!await put(was)||!await put(now))throw new Error('This browser would not store it.');
+  return{now,was};
+}
 async function updateSave(g,st){
-  if(moving||packing)return;moving=true;let say;
-  const put=async r=>DB.ok?DB.keep('saves',r):(await DB.put('saves',r),true),name=actWords(g,g.name);
+  if(moving||packing)return;moving=true;let say;const name=actWords(g,g.name);
   try{
-    const now=PT_UPDATE.rebase(g,st,{craft:(g.ship||{}).kind,past:PT_DATA.PAST}),was=Object.assign({},g,{id:'g'+Date.now(),when:g.when-1,name:name.replace(/^Autosave · /,'')+' (before the update)',about:g.about||name.replace(/^Autosave · /,'')});
-    if(!await put(was)||!await put(now))throw new Error('This browser would not store it.');
+    const{was}=await moveSave(g,st);
     say='Updated "'+name+'" to the newest version of "'+(st.title||'Untitled story')+'". The save from before is still here, as "'+was.name+'".';
   }catch(e){say='"'+name+'" was not updated. '+(e&&e.message||'The save could not be read.');}
   moving=false;if(!$('loads').hidden){await showLoads();tellSave(say);}
+}
+// The same for the game that is being played, from the menu. If the newer version is still in the library, it is downloaded first.
+const libraryHas=(st,mine)=>st&&newer(mine).find(e=>ownCopy(e,[st]).length);
+async function offerUpdate(){
+  const b=$('mStory');b.hidden=true;if(trying||site)return;const g={story:STORY},look=async()=>{const mine=await DB.all('stories');return!!(newBase(g,mine)||libraryHas(baseOf(g,mine),mine));};
+  let any=await look();if(!any&&!shelf){try{shelf=await PTF.readLibrary();}catch(e){}any=await look();}
+  if(any&&g.story===STORY&&!$('menu').hidden)b.hidden=false;
+}
+async function updateGame(){
+  if(moving||packing||adding||busy||trying||site||(state!=='explore'&&state!=='space'))return;moving=busy=true;const tell=t=>{$('menuMsg').textContent=t;},keys=[...$('menu').querySelectorAll('button')],off=keys.map(b=>b.disabled);
+  for(const b of keys)b.disabled=true;$('saveAs').hidden=true;tell('Updating the story…');let done=null;
+  try{
+    const g=snapshot('auto-'+STORY.id,'Autosave · '+saveName());let mine=await DB.all('stories'),st=baseOf(g,mine);const e=libraryHas(st,mine);
+    if(e){storyTell=tell;await addStory(null,e,st.id);storyTell=null;mine=await DB.all('stories');st=baseOf(g,mine);if(!st||st.version!==e.version)throw new Error($('storyMsg').textContent.replace('That story was not added. ',''));}
+    done=await moveSave(g,st);
+  }catch(e){tell('The story was not updated. '+(e&&e.message||''));}
+  keys.forEach((b,i)=>{b.disabled=off[i];});moving=busy=false;if(!done)return;
+  // The game is left and loaded again, so that nothing of the old floor stays behind.
+  $('menu').hidden=true;showTitle();applySave(done.now);if(state==='explore'||state==='space'){keepLive();toast('Story updated','Your game from before is under Saved games',3600);}
 }
 function renameSave(g,d){
   const was=d.querySelector('.naming');if(was)return was.remove();const f=document.createElement('form'),i=document.createElement('input'),b=document.createElement('button');f.className='naming';b.className='mini';b.textContent='Keep';
@@ -5342,7 +5367,8 @@ async function drawStories(say){
 }
 /* The story library: stories that come with the game but download only when the player adds one (see stories.js). A story that is here already
    is left out of the list. If the library has a newer version, it is under Updates, and the title screen says so. st.version is set when a story is added and goes when the editor changes it. */
-let shelf=null,adding=false;const megabytes=n=>n<1e5?'under 0.1 MB':(n/1e6).toFixed(n<1e7?1:0)+' MB',ownCopy=(e,mine)=>mine.filter(s=>s.from===e.id||s.id===e.id);
+let shelf=null,adding=false,storyTell=null; // storyTell: also hears how far a download is
+const megabytes=n=>n<1e5?'under 0.1 MB':(n/1e6).toFixed(n<1e7?1:0)+' MB',ownCopy=(e,mine)=>mine.filter(s=>s.from===e.id||s.id===e.id);
 // The stories with a newer version in the library. A copy that was changed in the editor has no version, so it is not one of them.
 const newer=mine=>(shelf||[]).filter(e=>{const c=ownCopy(e,mine);return c.some(s=>s.version)&&!c.some(s=>s.version===e.version);});
 async function signUpdates(){
@@ -5376,7 +5402,7 @@ const tidyModels=async()=>{if(DB.ok)try{await PTF.tidy(await DB.open());}catch(e
 // entry: the story comes from the library, and takes the place of the story with the id over, if there is one.
 async function addStory(file,entry,over){
   if(adding)return;adding=true;for(const b of libBtns())b.disabled=true;
-  const tell=t=>{$('storyMsg').textContent=t;};$('storyAsk').hidden=true;$('storyAdd').disabled=true;tell('Reading '+(entry?'"'+entry.title+'"':file.name)+'…');$('storyMsg').scrollIntoView({block:'center'});
+  const tell=t=>{$('storyMsg').textContent=t;if(storyTell)storyTell(t);};$('storyAsk').hidden=true;$('storyAdd').disabled=true;tell('Reading '+(entry?'"'+entry.title+'"':file.name)+'…');$('storyMsg').scrollIntoView({block:'center'});
   try{
     if(entry)file=await PTF.fetchStory(entry,keptModel,(n,all)=>tell('Downloading "'+entry.title+'": '+(n/1e6).toFixed(1)+' of '+megabytes(all)));
     const{story,files,notes,version}=await PTF.readZip(file),list=story.models||[];
@@ -5552,10 +5578,11 @@ async function tryFloor({story,act,floor}){
 addEventListener('message',e=>{if(e.source!==$('edframe').contentWindow||!e.data)return;if(e.data.type==='pt-try-floor')tryFloor(e.data);else if(e.data.type==='pt-editor-deep'){edDeep=e.data.deep|0;BACK.sync();}});
 $('tryBtn').onclick=()=>{if(!busy&&(state==='explore'||state==='space'))showTitle();};
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
-function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;}
+function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;offerUpdate();}
 $('menuBtn').onclick=()=>{if(fpLive())fpPause();else openMenu();};$('mBack').onclick=()=>{$('menu').hidden=true;};
 $('mSave').onclick=()=>{const f=$('saveAs');f.hidden=!f.hidden;$('menuMsg').textContent=f.hidden?'':'Give the save a name, or leave it empty.';if(!f.hidden)$('saveAsName').focus();};
 $('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save.';};
+$('mStory').onclick=updateGame;
 $('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew.';};
 $('mQuit').onclick=()=>{const q=$('mQuit');if(trying||q.dataset.sure)showTitle();else{q.dataset.sure=1;q.textContent='Unsaved progress is lost. Quit?';}};
 const snd=$('sndBtn');snd.textContent=soundOn?'Sound on':'Sound off';snd.onclick=()=>{soundOn=!soundOn;store('snd',soundOn?'1':'0');snd.textContent=soundOn?'Sound on':'Sound off';initAudio();};
