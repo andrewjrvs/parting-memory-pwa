@@ -209,7 +209,7 @@ function bareArms(S,own,tones,skin){
 // from the hair on the head, as long as the color stays that of the hair. If nearly all of the chest and arms is reached that way,
 // it was a hood or a helmet in the color of the suit, and nothing is held back.
 function strands(S,own,tones,skin){
-  const{at,n}=S;
+  const{n}=S;
   const body=[],head=[],arms=[];for(let i=0;i<n;i++){if(own[i]===5)head.push(tones[i]);else if(own[i]===3||own[i]===4)body.push(tones[i]);else if(own[i]===2)arms.push(tones[i]);}
   // a color that the legs wear as well, or the sleeves while there is little of it on the head, is cloth
   const cloth=b=>{const l=share(body,b.t,.05),a=share(arms,b.t,.05);return l>.2||a>.2&&(l>.1||b.share<.1);};

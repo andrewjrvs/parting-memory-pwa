@@ -128,7 +128,7 @@ function solve(rig,pose){
         else if(A[2])f1=f2=vec(A[2],Z).applyQuaternion(G).negate();
         else f1=f2=bend.clone().applyQuaternion(Q().setFromUnitVectors(r1,u.clone().applyQuaternion(body.clone().invert()))).applyQuaternion(body);}
       q[a]=turn(r1,bend,u,f1);p[b]=s.clone().addScaledVector(u,l1);q[b]=turn(r2,bend,l,f2);p[c]=p[b].clone().addScaledVector(l,l2);return{l,knee:f1.clone().negate(),straight:u.dot(l)>.998};};
-    for(const[s,m,k]of SIDES){put(s+'upleg','hips');const spec=pose[k+'l'],foot=pose[k+'f'],fn=s+'foot',tn=B[s+'toebase']?s+'toebase':null;let ball=null;
+    for(const[s,,k]of SIDES){put(s+'upleg','hips');const spec=pose[k+'l'],foot=pose[k+'f'],fn=s+'foot',tn=B[s+'toebase']?s+'toebase':null;let ball=null;
       const flat=typeof foot==='number'?[foot,0]:Array.isArray(foot)&&typeof foot[0]==='number'?[num(foot[0],0),num(foot[1],0)]:null;let L=spec;
       // a raised heel turns about the ball of the foot, which stays where it is
       if(flat){const yaw=axis(Y,flat[0]),tq=yaw.clone().multiply(axis(X,flat[1]));ball={q:tq,yaw};if(tn&&obj(spec)&&spec.of==='floor'&&flat[1]){const v=at(tn).clone().sub(at(fn));const d=v.clone().applyQuaternion(yaw).sub(v.applyQuaternion(tq)).divideScalar(hipY),to=three(spec.to,[0,0,0]);L=Object.assign({},spec,{to:[to[0]+d.x,to[1]+d.y,to[2]+d.z]});}}
@@ -186,7 +186,7 @@ function build(st,a,rig){
   for(const[t,pose,hold]of a.keys){let r=typeof pose==='string'?row.get(pose):null;if(!r){const S=solve(rig,whole(st,pose));r=[S.p.hips.x,S.p.hips.y,S.p.hips.z,S.up];order.forEach((n,i)=>{const w=S.q[n].clone().multiply(R.get(B[n])),pq=parent[i]?S.q[parent[i]].clone().multiply(R.get(B[parent[i]])).invert():top;r.push(...pq.clone().multiply(w).normalize().toArray());});if(typeof pose==='string')row.set(pose,r);}
     r=r.slice();if(prev)for(let i=4;i<r.length;i+=4){let d=0;for(let k=0;k<4;k++)d+=r[i+k]*prev[i+k];if(d<0)for(let k=0;k<4;k++)r[i+k]=-r[i+k];}
     rows.push(r);times.push(t);if(hold){rows.push(r);times.push(t+hold);}prev=r;}
-  const n=rows.length,w=rows[0].length,D=(i,c)=>(rows[i+1][c]-rows[i][c])/(times[i+1]-times[i]),M=rows.map((r,i)=>r.map((_,c)=>{if(!i||i===n-1)return 0;const x=D(i-1,c),y=D(i,c);return x*y<=0?0:2*x*y/(x+y);}));
+  const n=rows.length,D=(i,c)=>(rows[i+1][c]-rows[i][c])/(times[i+1]-times[i]),M=rows.map((r,i)=>r.map((_,c)=>{if(!i||i===n-1)return 0;const x=D(i-1,c),y=D(i,c);return x*y<=0?0:2*x*y/(x+y);}));
   const rate=a.rate||(a.loop?15:30),still=(i)=>rows[i]===rows[i+1],T0=times[0],end=Math.max(times[n-1]-T0,.1),ts=[];
   for(let i=0;i<n-1;i++){const d=times[i+1]-times[i],k=Math.max(1,Math.round(d*(still(i)?3:rate)));for(let j=0;j<k;j++)ts.push(times[i]+d*j/k);}ts.push(n>1?times[n-1]:T0+end);
   const sample=t=>{if(n===1)return rows[0];let i=0;while(i<n-2&&t>times[i+1])i++;const h=times[i+1]-times[i],u=Math.min(1,(t-times[i])/h),u2=u*u,u3=u2*u;return rows[i].map((v,c)=>v*(2*u3-3*u2+1)+M[i][c]*h*(u3-2*u2+u)+rows[i+1][c]*(3*u2-2*u3)+M[i+1][c]*h*(u3-u2));};

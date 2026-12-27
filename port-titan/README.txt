@@ -408,7 +408,7 @@ Change on 2026-12-24: new touch controls and more weapons in the first person de
 
 Change on 2026-12-24: running a blockade, an arcade shooter.
 - The step "blockade" opens blockade.js over the page: seven short parts, drawn on a 2D canvas, the last against a warship called "title". runBlockade() in
-  index.html starts it and pays the crew. blockade.js needs nothing else from the game, so it can be tried on a page of its own (PT_BLOCKADE.play()).
+  index.html starts it and pays the crew. blockade.js needs only shared.js, so it can be tried on a page of its own (PT_BLOCKADE.play()).
 - "mercury", "venus", "earth", "mars", "jupiter" and "neptune" each name a flag. If it is on, that world helps once, with a button (PALS and call()).
 - A part that is lost can be tried again, each time a little kinder, or slipped past. "flag" is turned on only if the crew slipped past nothing. The Wren starts
   with a whole hull and keeps what is left of it. Gunnery makes her fire faster, and Piloting gives a longer moment of safety after a hit.

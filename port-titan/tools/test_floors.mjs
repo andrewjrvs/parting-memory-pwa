@@ -2,7 +2,8 @@
 // kind, the ship fight, the arcade games, the viewer, a save and the menus.
 //   node tools/test_floors.mjs [FOLDER] [--out FILE] [--same FILE] [--only WORD]        (needs playwright)
 // FOLDER is the game's own folder (the default) or one that tools/pwa.py built. Nothing in it is changed.
-// --out keeps what was counted on every floor. --same compares with a file kept before a change to the code: a floor must still hold the same things.
+// --out keeps what was counted on every floor. --same compares with a file kept before a change to the code: a floor must still hold the same things. The number of shapes
+// may differ by 20, because some of what is built is left to chance.
 // --only runs the parts with WORD in their name, such as gala, nine-decks or fights.
 import { createRequire } from 'module';
 import { createServer } from 'http';
@@ -79,9 +80,9 @@ const CHECKS = {
   'blockade, arcade and poker': async () => { const G = __game, click = async (sel, re) => { await T.until(() => [...document.querySelectorAll(sel)].some(b => re.test(b.textContent) && b.offsetParent), 9000, 'the button ' + re); await T.sleep(400); [...document.querySelectorAll(sel)].find(b => re.test(b.textContent) && b.offsetParent).click(); };
     const hidden = async what => { let n = 0; for (const x of G.mixers) { if (x.t) continue; const u = x.mixer.update; x.t = 1; x.mixer.update = function (t) { n++; return u.call(this, t); }; } await T.sleep(400); if (n) throw new Error(n + ' updates of people behind ' + what); };
     await T.begin('brotherhood', 'act2'); G.auto = true; await G.gotoFloor('arcade'); await T.settled(); G.auto = false;
-    const at = [...G.map.props].find(([, p]) => p.type === 'scenery' && /^arcade/.test(p.place || '')); let done = false; G.interact(at[1], at[0]).then(() => { done = true; }); await click('#story button', /^Play/); await T.until(() => G.state === 'arcade', 9000, 'the arcade'); await T.sleep(500); await hidden('the arcade'); document.querySelector('#ar-snd,#arc [id$=snd]')?.click(); PT_ARCADE.leave(); await T.until(() => done, 9000, 'the way out of the arcade');
+    const at = [...G.map.props].find(([, p]) => p.type === 'scenery' && /^arcade/.test(p.place || '')); let done = false; G.interact(at[1], at[0]).then(() => { done = true; }); await click('#story button', /^Play/); await T.until(() => G.state === 'arcade', 9000, 'the arcade'); await T.sleep(500); await hidden('the arcade'); PT_ARCADE.leave(); await T.until(() => done, 9000, 'the way out of the arcade'); G.busy = false;
     G.auto = true; await G.gotoFloor('promenade'); await T.settled(); G.auto = false; G.credits = 500; done = false; G.runPoker({ at: 'L', title: 'Poker', names: ['X'], stakes: ['50'] }).then(() => { done = true; }); await click('#story button', /^Sit down/); await T.until(() => G.state === 'arcade', 9000, 'poker'); await T.sleep(1500); await T.until(() => { PT_POKER.back(); const b = [...document.querySelectorAll('#pk-btns button')].find(x => /^Fold/.test(x.textContent)); if (b) b.click(); return done; }, 15000, 'the way out of poker');
-    done = false; G.runBlockade({ title: 'Flagship' }).then(() => { done = true; }); await T.until(() => G.state === 'blockade', 15000, 'the blockade'); await T.sleep(400); PT_BLOCKADE.test.step(.03); PT_BLOCKADE.close(); },
+    G.busy = false; done = false; G.runBlockade({ title: 'Flagship' }).then(() => { done = true; }); await T.until(() => G.state === 'blockade', 15000, 'the blockade'); await T.sleep(400); PT_BLOCKADE.test.step(.03); PT_BLOCKADE.close(); },
   'first person defense and duel': async () => { const G = __game, st = await T.begin('brotherhood'); const ev = await (await fetch('stories/brotherhood/story.json')).json(); let d = null, u = null, act = null; for (const c of ev.chapters) for (const e of c.events) for (const s of e.do || []) { if (s.t === 'defend' && !d) { d = s; act = c.id; } if (s.t === 'duel' && !u) u = [s, c.id, e.floor]; }
     for (const [s, a, run] of [[d, act, x => G.defend(x)], [u[0], u[1], x => G.fpDuel(x)]]) { await T.begin('brotherhood', a); const f = s.floor || u[2]; if (f) await G.gotoFloor(f); await T.settled(); G.auto = false; let over = false; run(Object.assign({}, s, { waves: [['trooper', 'drone']] })).then(() => { over = true; });
       await T.until(() => { const b = document.querySelector('#story:not([hidden]) button'); if (b) b.click(); return G.state === 'fps' && G.fp; }, 30000, s.t); await T.sleep(6500); if (!G.fp.foes.length) throw new Error('nobody came in ' + s.t); G.fp.h.hp = 900; G.showTitle(); } },
@@ -101,6 +102,6 @@ for (const n of Object.keys(CHECKS)) if (!only || n.includes(only)) jobs.push(()
 await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
 await browser.close(); server.close();
 if (out) await writeFile(out, JSON.stringify(counts, null, 1));
-if (same) { const was = JSON.parse(await readFile(same, 'utf8')); for (const f in counts) if (was[f]) for (const k of new Set([...Object.keys(was[f]), ...Object.keys(counts[f] || {})])) if ((was[f][k] || 0) !== ((counts[f] || {})[k] || 0)) problems.push(f + ': ' + k + ' was ' + (was[f][k] || 0) + ' and is ' + ((counts[f] || {})[k] || 0)); }
+if (same) { const was = JSON.parse(await readFile(same, 'utf8')); for (const f in counts) if (was[f]) for (const k of new Set([...Object.keys(was[f]), ...Object.keys(counts[f] || {})])) if (Math.abs((was[f][k] || 0) - ((counts[f] || {})[k] || 0)) > (k === 'shapes' ? 20 : 0)) problems.push(f + ': ' + k + ' was ' + (was[f][k] || 0) + ' and is ' + ((counts[f] || {})[k] || 0)); }
 console.log(problems.length ? '\n' + problems.length + ' problems:\n' + [...new Set(problems)].join('\n') : '\nEverything opened without an error.');
 process.exit(problems.length ? 1 : 0);

@@ -1,6 +1,6 @@
 // Running a blockade: an arcade shooter in the style of Galaga, for the story step "blockade" (runBlockade() in index.html).
-// PT_BLOCKADE.play({hull, max, friends, boss, gun, pilot, ship, name, power, ctx, sound, onSound}) opens it over the whole page and answers, when it is over,
-// {won, skipped, hull, downed, score}. won is false if the player slipped past any part. It needs nothing else from the game.
+// PT_BLOCKADE.play({hull, max, friends, boss, gun, pilot, ship, name, power}) opens it over the whole page and answers, when it is over,
+// {won, skipped, hull, downed, score}. won is false if the player slipped past any part. It needs only shared.js from the game.
 // ship is the crew's own ship ('wren' or 'kestrel'), name is what she is called, and power multiplies her shots.
 // Everything is drawn on one 2D canvas. The ships are the game's own models, drawn from above once and saved in packs/blockade/.
 window.PT_BLOCKADE = (() => {
@@ -76,11 +76,9 @@ function resize() {
 const floorY = () => H - 32 - (innerWidth > innerHeight && innerHeight <= 480 ? 0 : 66 / K); // above the friends' buttons
 
 /* ---------- sound: made here, no files ---------- */
-let ac, out, muted = false, beat = 0, note = 0;
-function wake() { if (!ac) try { ac = opt.ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } if (!out) { out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); } if (ac.state === 'suspended') ac.resume().catch(() => {}); }
-function tone(f, to, len, type = 'square', vol = .1) { if (!ac || muted) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(v).connect(out); o.start(t); o.stop(t + len); }
-let hiss;
-function boom(len = .3, vol = .3, cut = 900) { if (!ac || muted) return; if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; s.buffer = hiss; f.type = 'lowpass'; f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(60, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(v).connect(out); s.start(t); s.stop(t + len); }
+const {sound} = window.PT_SHARED, voice = sound.voice({gain: .5, floor: 60}); let beat = 0, note = 0;
+
+const tone = (f, to, len, type = 'square', vol = .1) => voice.tone(type, f, to, len, vol), boom = (len = .3, vol = .3, cut = 900) => voice.noise(len, vol, cut);
 const BASS = [55, 55, 82, 55, 65, 65, 98, 49];
 function music(dt) { beat -= dt; if (beat > 0) return; beat = wave === LAST ? .19 : .25 - wave * .006; const f = BASS[(note >> 2) % 8]; tone(note % 4 === 3 ? f * 2 : f, f, .18, 'triangle', .2); if (note % 8 === 4) boom(.05, .06, 6000); note++; }
 
@@ -470,11 +468,11 @@ function pause() { if (mode !== 'play') return; mode = 'paused'; endScreen('Paus
 // Puts the crew back at the start of a part. A friend who was in the middle of helping has helped.
 function fresh() { helpers = []; jam = 0; for (const k in pals) if (pals[k] === 'on') pals[k] = 'used'; me.x = me.tx = W / 2; me.y = me.ty = floorY(); }
 function again() {
-  wake(); if (mode === 'paused') { mode = 'play'; show('hud', 'pals'); $('foe').hidden = !boss || !!boss.dead; if (bannerT > 0) $('ban').hidden = false; }
+  sound.wake(); if (mode === 'paused') { mode = 'play'; show('hud', 'pals'); $('foe').hidden = !boss || !!boss.dead; if (bannerT > 0) $('ban').hidden = false; }
   else if (mode === 'lost') { score = waveScore; downed = waveDowned; gun = tries > 1 ? Math.min(3, waveGun + 1) : waveGun; me.hull = HULL; fresh(); pals = {...wavePals}; startWave(wave, true); }
   else if (mode === 'won') { const f = done, r = {won: !skipped, skipped, hull: Math.ceil(me.hull), downed, score}; close(); if (f) f(r); }
 }
-function slip() { wake(); skipped++; tries = 0; me.hull = Math.round(HULL / 2); fresh(); if (wave < LAST) startWave(wave + 1); else { foes = []; boss = null; win(); } }
+function slip() { sound.wake(); skipped++; tries = 0; me.hull = Math.round(HULL / 2); fresh(); if (wave < LAST) startWave(wave + 1); else { foes = []; boss = null; win(); } }
 
 /* ---------- opening and closing ---------- */
 const keys = {}; let hold = null, bin = null, last = 0, held = false;
@@ -483,11 +481,11 @@ function open() {
   if (root) return; root = document.createElement('div'); root.id = 'bk'; root.innerHTML = HTML; document.body.append(root); cv = $('c'); g = cv.getContext('2d'); mode = 'title'; foes = []; bits = []; pops = []; me = null; zoom = .3; for (const k in keys) keys[k] = false;
   bin = new AbortController(); const on = (o, n, f) => o.addEventListener(n, f, {signal: bin.signal});
   $('again').onclick = again; $('skip').onclick = slip; $('pau').onclick = pause;
-  $('snd').onclick = () => { muted = !muted; $('wav').style.opacity = muted ? 0 : 1; if (opt.onSound) opt.onSound(!muted); };
+  $('snd').onclick = () => { sound.set(!sound.on); waves(); };
   for (const n of ['pointerdown', 'click']) on($('pals'), n, e => { const b = e.target.closest('button'); if (b) call(b.dataset.k); });
   on(document, 'visibilitychange', () => document.hidden && pause()); on(window, 'blur', pause); on(window, 'resize', resize);
   // a finger drags the ship from wherever it lands, so that it never covers the ship; a mouse is simply followed
-  on(cv, 'pointerdown', e => { wake(); if (!me || e.pointerType === 'mouse') return; hold = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: me.tx, sy: me.ty}; try { cv.setPointerCapture(e.pointerId); } catch {} });
+  on(cv, 'pointerdown', e => { sound.wake(); if (!me || e.pointerType === 'mouse') return; hold = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: me.tx, sy: me.ty}; try { cv.setPointerCapture(e.pointerId); } catch {} });
   on(cv, 'pointermove', e => {
     if (mode !== 'play') return; if (e.pointerType === 'mouse') { me.tx = clamp(e.clientX / K - OX, 18, W - 18); me.ty = clamp(e.clientY / K, H * .45, floorY()); return; }
     if (!hold || hold.id !== e.pointerId) return; const x = hold.sx + (e.clientX - hold.x) / K * 1.3, y = hold.sy + (e.clientY - hold.y) / K * 1.3; me.tx = clamp(x, 18, W - 18); me.ty = clamp(y, H * .45, floorY()); hold.sx += me.tx - x; hold.sy += me.ty - y;
@@ -498,7 +496,8 @@ function open() {
   resize(); last = performance.now(); raf = requestAnimationFrame(frame);
 }
 function close() { if (!root) return; cancelAnimationFrame(raf); bin.abort(); root.remove(); root = null; mode = 'closed'; hold = null; done = null; }
-function play(o) { opt = o || {}; muted = opt.sound === false; open(); $('wav').style.opacity = muted ? 0 : 1; if (ac !== opt.ctx && opt.ctx) { ac = null; out = null; } wake(); return new Promise(res => { done = res; newRun(); }); }
+const waves = () => { $('wav').style.opacity = sound.on ? 1 : 0; };
+function play(o) { opt = o || {}; open(); waves(); sound.wake(); return new Promise(res => { done = res; newRun(); }); }
 
 // open() alone shows the comet with the line of ships in front of it, for a title page. test is for tests: stop the clock, step it by hand, look inside.
 return {play, open, close, load, PALS, WAVES, test: {hold: v => { held = v; }, step, draw, call, startWave, get s() { return {mode, wave, wt, me, foes, shots, boss, score, downed, gun, ice, mines, nets, drops, W, H}; }}};

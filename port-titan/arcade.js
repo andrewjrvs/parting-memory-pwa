@@ -1,5 +1,5 @@
 // The games on the arcade machines: six small ones, each with one level that takes about a minute.
-// PT_ARCADE.play({game, ctx, sound, onSound}) opens one over the whole page and resolves when the player walks away, with {game, won, score}.
+// PT_ARCADE.play({game}) opens one over the whole page and resolves when the player walks away, with {game, won, score}.
 // game is a design from ARCADE in data.js. It needs nothing else from the page but the empty element #arc.
 // Everything is drawn on one 2D canvas, W by H, that is scaled to the screen. The pictures are packs/arcade/play-*.webp, made by tools/arcade/make.mjs.
 //
@@ -13,7 +13,7 @@ window.PT_ARCADE = (() => {
 const TAU = Math.PI * 2, W = 360, H = 520, FILES = 'packs/arcade/', BEST = 'portTitanArcade';
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0], mix = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer: fine)').matches;
-let root, cv, g, opt = {}, id = '', game = null, G = null, mode = 'closed', done = null, K = 1, OX = 0, OY = 0, dpr = 1, raf = 0, last = 0, held = false, bin = null, shown = 0, result = null, T = 0;
+let root, cv, g, id = '', game = null, G = null, mode = 'closed', done = null, K = 1, OX = 0, OY = 0, dpr = 1, raf = 0, last = 0, held = false, bin = null, shown = 0, result = null, T = 0;
 const $ = n => root.querySelector('#arc-' + n), keys = {};
 
 /* ---------- pictures ---------- */
@@ -33,10 +33,8 @@ const SKY = Array.from({length: 70}, () => [Math.random() * W, Math.random() * H
 function stars(v) { for (const [x, y, z] of SKY) { g.fillStyle = `rgba(210,225,255,${z * .8})`; const s = z * 2; g.fillRect(x, (y + T * v * z) % H, s, s + v * z * .02); } }
 
 /* ---------- sound: made here, no files ---------- */
-let ac = null, out = null, muted = false, hiss = null;
-function wake() { if (opt.ctx && ac !== opt.ctx) { ac = opt.ctx; out = null; hiss = null; } if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } if (!out) { out = ac.createGain(); out.gain.value = .4; out.connect(ac.destination); } if (ac.state === 'suspended') ac.resume().catch(() => {}); }
-function tone(f, to, len, type = 'square', vol = .1, late = 0) { if (!ac || !out || muted) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + late; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); v.gain.setValueAtTime(.0001, t); v.gain.linearRampToValueAtTime(vol, t + .005); v.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(v).connect(out); o.start(t); o.stop(t + len); }
-function boom(len = .3, vol = .35, cut = 900) { if (!ac || !out || muted) return; if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; s.buffer = hiss; f.type = 'lowpass'; f.frequency.value = cut; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(v).connect(out); s.start(t); s.stop(t + len); }
+const {sound} = window.PT_SHARED, voice = sound.voice({gain: .4, attack: .005, floor: 0});
+const tone = (f, to, len, type = 'square', vol = .1, late = 0) => voice.tone(type, f, to, len, vol, late), boom = (len = .3, vol = .35, cut = 900) => voice.noise(len, vol, cut);
 const tune = l => l.forEach((f, i) => tone(f, f, .16, 'square', .09, i * .11));
 
 /* ---------- what every game uses ---------- */
@@ -208,7 +206,7 @@ const num = n => Math.round(n).toLocaleString('en');
 function panel(h, p, go, score) { $('h').textContent = h; $('h').hidden = !h; $('p').textContent = p; $('score').textContent = score || ''; $('score').hidden = !score; $('go').textContent = go; $('end').hidden = false; $('pau').hidden = true; shown = performance.now(); if (fine) $('go').focus({preventScroll: true}); }
 function resize() { const w = innerWidth, h = innerHeight, top = w < h ? 60 : 0; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); K = Math.min(w / W, (h - top) / H); OX = (w - W * K) / 2; OY = top + (h - top - H * K) / (top ? 3 : 2); }
 function ready() { G = {t: 0, score: 0, shake: 0, safe: 0, x: W / 2, vx: 0, lo: 22, hi: W - 22, pops: [], bits: [], over: 0}; G.want = G.x; game.start(); }
-function go() { wake(); if (mode === 'paused') mode = 'play'; else { ready(); mode = 'play'; tune([392, 523]); } $('end').hidden = true; $('pau').hidden = false; hold = null; if (document.activeElement) document.activeElement.blur(); }
+function go() { sound.wake(); if (mode === 'paused') mode = 'play'; else { ready(); mode = 'play'; tune([392, 523]); } $('end').hidden = true; $('pau').hidden = false; hold = null; if (document.activeElement) document.activeElement.blur(); }
 function pause() { if (mode !== 'play' || G.over) return; mode = 'paused'; for (const k in keys) keys[k] = false; panel('Paused', game.how[fine ? 1 : 0], 'Carry on'); }
 function end() {
   mode = 'end'; const b = bests(), old = b[id] || 0, s = Math.round(G.score), top = s > old; result = {game: id, won: G.won || !!(result && result.won), score: Math.max(s, result ? result.score : 0)};
@@ -236,10 +234,10 @@ function open() {
   $('sign').src = FILES + id + '-sign.webp';
   // the last tap of a game, or the one that opened it, must not press a button that appears under the finger
   const tap = (n, f) => { let armed = false; on($(n), 'pointerdown', () => { armed = performance.now() - shown > 400; }); on($(n), 'click', e => { if (armed || e.detail === 0 && performance.now() - shown > 400) f(); armed = false; }); };
-  tap('go', go); tap('off', leave); on($('pau'), 'click', pause); on($('snd'), 'click', () => { muted = !muted; $('wav').style.opacity = muted ? 0 : 1; if (opt.onSound) opt.onSound(!muted); $('snd').blur(); }); $('wav').style.opacity = muted ? 0 : 1;
+  tap('go', go); tap('off', leave); on($('pau'), 'click', pause); const waves = () => { $('wav').style.opacity = sound.on ? 1 : 0; }; on($('snd'), 'click', () => { sound.set(!sound.on); waves(); $('snd').blur(); }); waves();
   on(document, 'visibilitychange', () => document.hidden && pause()); on(window, 'blur', pause); on(window, 'resize', resize);
   // a finger moves the player from wherever it lands, so that it never covers the ship. A mouse is simply followed
-  on(cv, 'pointerdown', e => { wake(); if (mode !== 'play' || G.over) return; if (game.drag) { if (e.pointerType !== 'mouse') hold = {id: e.pointerId, x: e.clientX}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } else game.tap(X(e), Y(e)); });
+  on(cv, 'pointerdown', e => { sound.wake(); if (mode !== 'play' || G.over) return; if (game.drag) { if (e.pointerType !== 'mouse') hold = {id: e.pointerId, x: e.clientX}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } else game.tap(X(e), Y(e)); });
   on(cv, 'pointermove', e => { if (mode !== 'play' || !game.drag) return; if (e.pointerType === 'mouse') G.want = clamp(X(e), G.lo, G.hi); else if (hold && hold.id === e.pointerId) { G.want = clamp(G.want + (e.clientX - hold.x) / K * 1.4, G.lo, G.hi); hold.x = e.clientX; } });
   for (const n of ['pointerup', 'pointercancel']) on(cv, n, e => { if (hold && hold.id === e.pointerId) hold = null; });
   // keys go to the game that is open and not to the page behind it
@@ -248,7 +246,7 @@ function open() {
 }
 function leave() { if (mode === 'closed') return; const f = done, r = result || {game: id, won: false, score: 0}; cancelAnimationFrame(raf); bin.abort(); root.hidden = true; root.textContent = ''; root = null; G = null; mode = 'closed'; done = null; if (f) f(r); }
 async function play(o) {
-  if (mode !== 'closed' || !GAMES[o.game]) return null; opt = o; id = o.game; game = GAMES[id]; muted = o.sound === false; mode = 'wait'; const over = new Promise(res => { done = res; }); open(); wake(); $('end').hidden = true; $('pau').hidden = true;
+  if (mode !== 'closed' || !GAMES[o.game]) return null; id = o.game; game = GAMES[id]; mode = 'wait'; const over = new Promise(res => { done = res; }); open(); sound.wake(); $('end').hidden = true; $('pau').hidden = true;
   await Promise.race([load(game.pics), new Promise(r => setTimeout(r, 6000))]); if (mode === 'wait') { ready(); mode = 'title'; const b = bests()[id]; panel('', game.how[fine ? 1 : 0], 'Start', b ? 'Best ' + num(b) : ''); } return over;
 }
 

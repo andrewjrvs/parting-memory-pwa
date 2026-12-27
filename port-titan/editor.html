@@ -68,6 +68,7 @@ summary{cursor:pointer;min-height:28px}details[open]>summary{margin-bottom:6px}
 <body>
 <header><button class="btn alt sm" id="back" hidden>Back</button><h1 id="crumb">Stories</h1><span id="status" role="status"></span></header>
 <main id="view"><section><p>Loading your stories…</p></section></main>
+<script src="shared.js"></script>
 <script src="data.js"></script>
 <script src="skills.js"></script>
 <script src="moves.js"></script>
@@ -81,8 +82,7 @@ if(!D||!PTS||!PTF||!window.PT_FLOORS){view.textContent='The editor could not loa
 
 /* ---------- storage (same database the game reads) ---------- */
 const DB={p:null,ok:true,mem:[],
-  open(){return this.p||(this.p=new Promise((res,rej)=>{try{const r=indexedDB.open('portTitan',2);r.onupgradeneeded=()=>{for(const n of['stories','teams','saves','packs'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));}catch(e){rej(e);}}));},
-  async tx(mode,fn){if(!this.ok)return;try{const db=await this.open();return await new Promise((res,rej)=>{const t=db.transaction('stories',mode),r=fn(t.objectStore('stories'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error);});}catch(e){this.ok=false;}},
+  async tx(mode,fn){if(!this.ok)return;try{return await PT_SHARED.inStore(this.p||(this.p=PT_SHARED.openStore()),'stories',mode,fn);}catch(e){this.ok=false;}},
   async all(){const r=await this.tx('readonly',o=>o.getAll());return this.ok&&r?r:this.mem.slice();},
   async put(v){await this.tx('readwrite',o=>o.put(v));if(!this.ok){const i=this.mem.findIndex(x=>x.id===v.id);if(i>=0)this.mem[i]=v;else this.mem.push(v);}return this.ok;},
   async del(id){await this.tx('readwrite',o=>o.delete(id));if(!this.ok)this.mem=this.mem.filter(x=>x.id!==id);}};

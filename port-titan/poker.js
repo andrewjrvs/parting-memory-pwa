@@ -1,5 +1,5 @@
 // Poker for credits: Texas hold'em against the people who sit at a table. The story step "poker" opens it (runPoker() in index.html).
-// PT_POKER.play({title, foes: [{name, face, css}], you: {name, face, css}, buy, credits, settle(credits), ctx, sound, onSound}) covers the page
+// PT_POKER.play({title, foes: [{name, face, css}], you: {name, face, css}, buy, credits, settle(credits)}) covers the page
 // and resolves when the player leaves, with {hands, credits}. face is a name in packs/people. It needs the empty element #poker.
 //
 // Everybody sits down with the same number of chips, buy, and a chip is a credit. settle() is told what the crew owns after every hand,
@@ -166,12 +166,12 @@ const HTML = `<style>
 <div id="pk-table"><div id="pk-seats"></div><div id="pk-mid"><div id="pk-pot"></div><div id="pk-board"></div></div><div id="pk-line" role="status"></div></div>
 <div id="pk-me"><div class="pk-hold"></div><div id="pk-info"><b></b><span class="pk-chips"></span><span id="pk-hand"></span><span class="pk-say"></span></div></div>
 <div id="pk-acts"></div><section id="pk-pop" hidden><div><h2></h2><div id="pk-text"></div><div id="pk-btns"></div></div></section>`;
-let root = null, opt = {}, T = null, done = null, bin = null, pocket = 0, played = 0, going = false, open = false, muted = false, ac = null, speed = 1, game = 0;
-const $ = n => root.querySelector('#pk-' + n), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let root = null, opt = {}, T = null, done = null, bin = null, pocket = 0, played = 0, going = false, open = false, speed = 1, game = 0;
+const $ = n => root.querySelector('#pk-' + n), {el, sound} = window.PT_SHARED, voice = sound.voice();
 const cr = n => n + (n === 1 ? ' credit' : ' credits'), cap = t => t[0].toUpperCase() + t.slice(1), me = () => T.seats[0];
 // Waits as long as this game is open. When the player has left, whatever was waiting stops there for good.
 const wait = ms => { const g = game; return new Promise(r => setTimeout(() => { if (g === game) r(); }, ms * speed)); };
-function tone(f, len = .09, vol = .05, late = 0, type = 'triangle') { if (!ac || muted) return; const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + late; o.type = type; o.frequency.value = f; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0005, t + len); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len); }
+const tone = (f, len = .09, vol = .05, late = 0, type = 'triangle') => voice.tone(type, f, f, len, vol, late);
 const snd = {card: () => tone(320, .05, .06), chip: () => { tone(1500, .05, .05); tone(1900, .05, .04, .05); }, turn: () => tone(660, .1, .05), win: () => [523, 659, 784].forEach((f, i) => tone(f, .16, .08, i * .1)), lose: () => tone(220, .25, .06)};
 function card(c, best) {
   if (c == null) { const e = el('div', 'pk-card back'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'A hidden card'); return e; }
@@ -271,11 +271,11 @@ function back() {
 }
 function leave() { if (!open) return; open = false; game++; const f = done, credits = owned(); opt.settle(credits); bin.abort(); root.hidden = true; root.textContent = ''; root = T = done = null; f({hands: played, credits}); }
 function play(o) {
-  if (open || o.credits < o.buy || !o.foes.length) return Promise.resolve(null); opt = o; open = true; game++; played = 0; going = false; muted = o.sound === false; ac = o.ctx || null; pocket = o.credits - o.buy;
+  if (open || o.credits < o.buy || !o.foes.length) return Promise.resolve(null); opt = o; open = true; game++; played = 0; going = false; sound.wake(); pocket = o.credits - o.buy;
   root = document.getElementById('poker'); root.innerHTML = HTML; root.hidden = false; bin = new AbortController(); $('title').textContent = o.title || 'Poker'; const big = Math.max(2, Math.round(o.buy / 50) * 2); $('sub').textContent = 'Blinds ' + big / 2 + ' and ' + big;
   T = {big, board: [], turn: -1, best: null, seats: [o.you, ...o.foes.slice(0, 3)].map((p, i) => ({name: p.name, chips: o.buy, cards: [], bet: 0, put: 0, more: 1, el: i ? el('div', 'pk-seat') : $('me')}))}; T.button = Math.floor(Math.random() * T.seats.length);
   T.seats.forEach((s, i) => { if (!i) { s.el.querySelector('b').append(s.name, dealer()); return; } const f = el('div', 'pk-face'), pic = el('span'); pic.style.cssText = 'display:grid;place-items:center;width:100%;height:100%;border-radius:50%'; f.append(pic, dealer()); face(pic, o.foes[i - 1]); s.el.append(f, el('b', '', s.name), el('span', 'pk-chips'), el('div', 'pk-hold'), el('span', 'pk-say')); $('seats').append(s.el); });
-  const on = (e, n, f, c) => e.addEventListener(n, f, {signal: bin.signal, capture: !!c}), wav = () => { $('wav').style.opacity = muted ? 0 : 1; }; wav(); on($('off'), 'click', back); on($('help'), 'click', help); on($('snd'), 'click', () => { muted = !muted; wav(); if (o.onSound) o.onSound(!muted); });
+  const on = (e, n, f, c) => e.addEventListener(n, f, {signal: bin.signal, capture: !!c}), wav = () => { $('wav').style.opacity = sound.on ? 1 : 0; }; wav(); on($('off'), 'click', back); on($('help'), 'click', help); on($('snd'), 'click', () => { sound.set(!sound.on); wav(); });
   // keys belong to the table and not to the floor behind it
   on(window, 'keydown', e => { e.stopPropagation(); if (e.code === 'Escape' && !e.repeat) back(); }, true); on(window, 'keyup', e => e.stopPropagation(), true);
   draw(); return new Promise(r => { done = r; hands(); });
