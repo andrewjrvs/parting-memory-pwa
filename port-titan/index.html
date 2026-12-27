@@ -2591,7 +2591,7 @@ function buildWorld(){
   if(map.roof){const ks=[];map.roof.forEach((v,k)=>{if(v)ks.push(k);});if(ks.length){
     const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||darkOn||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;if(!!roofM.map===!!VIEWS[viewSet].plain)roofM.needsUpdate=true;roofM.map=VIEWS[viewSet].plain?null:wallM.map;
     ks.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
-  let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])){
+  let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;const hung=map.props.get(z*W+x);for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])&&!(hung&&hung.back===i&&PT_DATA.PICTURES.includes(hung.place))){ // no lamp in front of a picture
     const col=darkOn?0xc02a20:(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;add(floorG,G.box,bas(col),tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);floorG.add(s);
     const dd=disc(col,3.4,.16);dd.position.set(x*CELL+DX[i]*.6,.03,z*CELL+DZ[i]*.6);floorG.add(dd);lamps.push({s,p:R()*9});tc++;break;}}
   for(const[k,e]of map.enc)placeEnc(k,e);doorFrames();

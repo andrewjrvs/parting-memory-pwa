@@ -811,6 +811,9 @@ Change on 2026-12-26: pictures for the walls.
 - Five framed pictures that any story can hang: picsaturn, picvenus, picadmiral, piccomet and picroses (PICTURES in data.js). In the story editor they are
   scenery like any other. Put one on the tile in front of a wall, with its back to the wall. The crew can walk on that tile.
 - PROP_AT in index.html says how high each hangs. They carry more light of their own than other objects, so that they can be made out in a dark room.
+  No wall lamp is put where a picture hangs.
+- Brotherhood hangs all five: Saturn behind the Chairman, the Venus poster on the promenade of Aphros and the roses in the ballroom (Act Two), the admiral in
+  the Council chamber and the comet in the members' corridor (Act Four).
 - They were made with Tripo, which carves what is painted. tools/wallpic.py turns such a model into a flat picture in a thin frame. For a new one, run
   tools/foe_prep.mjs in.glb a.glb 6000 0, then tools/wallpic.py a.glb packs/props/<name>.gltf.json SIZE FRAME, and add its name to data.js
   (PLACES, PICTURES, PAST and WALLED) and to PROP_AT.
