@@ -47,4 +47,10 @@ assert.deepEqual([...pairEvents(old.chapters[0].events, old.chapters[0].events.s
 
 // Every act of the stories that come with the game, moved to the same story: every event is itself.
 for (const s of JSON.parse(read('stories/library.json')).stories) { const st = JSON.parse(read('stories/' + s.folder + '/story.json')); for (const c of st.chapters) for (const [a, b] of pairEvents(c.events || [], c.events || [])) assert.equal(a, b); }
+// A story with a step or a trigger that this version does not have is turned away, and none of the game's own stories is.
+for (const f of ['shared.js', 'data.js', 'moves.js', 'stories.js']) (0, eval)(read(f));
+{ const { mustKnow } = window.PT_STORIES, st = (e, s) => ({ kind: 'story', chapters: [{ events: [{ when: e, do: [{ t: 'say' }, { t: s }] }] }] });
+  mustKnow(st('bump', 'join')); mustKnow(null); mustKnow({ chapters: [null, { events: [null, {}] }] });
+  assert.throws(() => mustKnow(st('bump', 'levitate')), e => e.stale && /"levitate"/.test(e.message)); assert.throws(() => mustKnow(st('sneeze', 'say')), /"sneeze"/); assert.throws(() => mustKnow(st('bump', 'constructor')), /"constructor"/);
+  for (const s of JSON.parse(read('stories/library.json')).stories) mustKnow(JSON.parse(read('stories/' + s.folder + '/story.json'))); }
 console.log('ok');

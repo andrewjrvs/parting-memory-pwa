@@ -139,6 +139,13 @@ function cleanFloor(f,named){
   if(f.tall!=null)f.tall=list(f.tall).filter(obj);
   const lg={};if(obj(f.legend))for(const k in f.legend)if(k.length===1&&obj(f.legend[k]))lg[k]=f.legend[k];f.legend=lg;for(const k in lg)setAllies(lg[k]);for(const k in lg)if(lg[k].loot!=null&&!obj(lg[k].loot))delete lg[k].loot;
 }
+// A story from outside may use a step or a trigger that came after this version of the game. clean() drops such a step, and an event with such a trigger never runs,
+// so without this a part of the story would do nothing, and nobody would know why. stale has the game look for its own update.
+const tooNew=m=>{throw Object.assign(new Error(m+' Go to the title screen and tap "Update and restart", or close the game and open it again. Then try again.'),{stale:true});};
+function mustKnow(raw){
+  const odd=new Set();for(const c of list(obj(raw)&&raw.chapters))for(const e of list(obj(c)&&c.events))if(obj(e)){if(e.when&&!has(D.TRIGGERS,e.when))odd.add(e.when);for(const s of list(e.do))if(obj(s)&&s.t&&!has(D.STEPS,s.t))odd.add(s.t);}
+  if(odd.size)tooNew('It needs a newer version of the game, or it has a mistake in it: this version does not know '+[...odd].slice(0,5).map(t=>'"'+txt(String(t),30)+'"').join(', ')+'.');
+}
 // Returns a story that has everything the game relies on, or throws with what is wrong.
 function clean(raw){
   if(!obj(raw)||raw.kind!=='story'||!Array.isArray(raw.chapters))oops('That is not a Port Titan story.');
@@ -248,7 +255,7 @@ async function storyIn(buf,all,lost){
   const names=[...all.keys()],depth=n=>n.split('/').length,base=n=>n.split('/').pop();
   const jsons=names.filter(n=>/\.json$/i.test(n)).sort((a,b)=>depth(a)-depth(b)),jn=jsons.find(n=>base(n).toLowerCase()==='story.json')||(jsons.length===1?jsons[0]:null);if(!jn)oops('There is no story.json in that zip.');
   let raw;const bytes=await unpack(buf,jn,all.get(jn),LIMITS.json),text=new TextDecoder().decode(bytes);try{raw=JSON.parse(text);}catch(e){oops(base(jn)+' has a mistake in it, so it could not be read. '+txt(e.message,120));}
-  const story=clean(raw),dir=jn.slice(0,jn.length-base(jn).length),files=new Map(),notes=[],used=new Set();let total=0;
+  mustKnow(raw);const story=clean(raw),dir=jn.slice(0,jn.length-base(jn).length),files=new Map(),notes=[],used=new Set();let total=0;
   const named=[...story.models||[],...story.pictures||[],...story.minigames||[]],pics=new Set(story.pictures||[]),plays=new Set(story.minigames||[]);
   for(const m of named){
     const pic=pics.has(m),play=plays.has(m),want=m.file.replace(/\\/g,'/').replace(/^(\.?\/)+/,''),same=names.filter(n=>base(n).toLowerCase()===base(want).toLowerCase());
@@ -340,7 +347,7 @@ async function fetchStory(e,have,tell){
   const files=[['story.json',new Uint8Array(await(await load('story.json')).arrayBuffer())]];
   // The app keeps its own copy of the library's list until it is updated, but a file it has not kept comes from the site, which may be newer.
   // The story is compared with the list first, so that nothing else is downloaded and no file of it is reported as missing.
-  const stale=()=>{throw Object.assign(new Error('It needs a newer version of the game. Go to the title screen and tap "Update and restart", or close the game and open it again. Then try again.'),{stale:true});};
+  const stale=()=>tooNew('It needs a newer version of the game.');
   if(await versionOf(files[0][1],[...new Set(e.models.map(m=>m.key))])!==e.version)stale();
   for(const m of e.models){if(!got.has(m.key)){const j=JSON.parse(await(await load(m.file+'.json')).text());got.set(m.key,Uint8Array.from(atob(j.glb),c=>c.charCodeAt(0)));if(await keyOf(got.get(m.key))!==m.key)stale();}files.push([m.file,got.get(m.key)]);}
   return new File([zip(files)],'story.zip');
@@ -363,5 +370,5 @@ async function tidy(db){
     const p=t.objectStore('packs');p.getAllKeys().onsuccess=c=>{for(const k of c.target.result)if(String(k).startsWith(FILE)&&!used.has(k))p.delete(k);};};};
   return done(t);
 }
-return{LIMITS,crewMax,FILE,KEY,entries,zip,clean,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,checkMinigame,keyOf,readZip,writeZip,ownId,writeSave,readSave,saveFile,readLibrary,fetchStory,keep,keepSave,tidy};
+return{LIMITS,crewMax,FILE,KEY,entries,zip,clean,mustKnow,problems,readValues,readCombat,readAllies,levelOf,wants,checkGLB,checkPicture,checkMinigame,keyOf,readZip,writeZip,ownId,writeSave,readSave,saveFile,readLibrary,fetchStory,keep,keepSave,tidy};
 })();

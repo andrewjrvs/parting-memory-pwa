@@ -108,6 +108,8 @@ async function downloadSave(g){
   }catch(e){tell('That save was not downloaded. '+(e&&e.message||'The zip could not be made.'));}
   packing=false;
 }
+// After a story or save that is too new for this version. pwa/app.js shows the button for the newer version once the browser has found it.
+const lookNewer=e=>{if(e&&e.stale&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});};
 // Every model is opened first, as when a story is added.
 async function addSave(file){
   if(packing)return;packing=true;$('gameAdd').disabled=true;const tell=tellSave;tell('Reading '+file.name+'…');
@@ -124,7 +126,7 @@ async function addSave(file){
       for(const{id,name}of own){if(!OWN.list.some(x=>x.id===id))OWN.list=OWN.list.concat({id,name});const c=PACKS.own.chars[id];if(c&&c.missing)delete PACKS.own.chars[id];}
       if(!$('loads').hidden)await showLoads();
       tell('Added "'+actWords(g,g.name)+'".'+(kept?'':' This browser would not store all of it, so some of it will be gone when you leave the page.')+(lost.length?' Not in the zip, so the usual look is shown instead: '+someOf(lost)+'.':''));}
-  }catch(e){tell('That saved game was not added. '+(e&&e.message||'The zip could not be read.'));}
+  }catch(e){tell('That saved game was not added. '+(e&&e.message||'The zip could not be read.'));lookNewer(e);}
   packing=false;$('gameAdd').disabled=false;
 }
 $('gameAdd').onclick=()=>$('gameFile').click();
@@ -199,8 +201,7 @@ async function addStory(file,entry,over){
     if(entry||!twin)await save(over||'s'+Date.now());
     else askStory('You already have this story, as "'+(twin.title||'Untitled story')+'".'+KEPT_SAVES,[['Replace it',()=>save(twin.id)],['Keep both',()=>save('s'+Date.now())]]);
   }catch(e){tell('That story was not added. '+(e&&e.message||'The zip could not be read.'));
-    // pwa/app.js shows the button for the newer version once the browser has found it
-    if(e&&e.stale&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});}
+    $('storyMsg').scrollIntoView({block:'nearest'});lookNewer(e);}
   adding=false;$('storyAdd').disabled=false;for(const b of libBtns())b.disabled=false;if(!$('title').hidden)signUpdates();
 }
 $('storyAdd').onclick=()=>$('storyFile').click();
