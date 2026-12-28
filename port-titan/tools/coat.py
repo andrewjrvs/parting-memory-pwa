@@ -8,33 +8,19 @@
 # Made for upright models about 1 unit tall that face +Z, with Mixamo bone names, a coat open at the front and hands beside it.
 # Every point of the surface is counted as body, coat or arm by which sure example of each is nearest along the surface.
 # The coat below the waist then follows the hips and the new bones only, and triangles that join a finger to it are dropped.
-import sys,json,struct,io,numpy as np
-from PIL import Image
+import sys,numpy as np
+from glb import Glb,four,weld as welded
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra,connected_components
 FIT=sys.argv[sys.argv.index('-fit')+1] if '-fit' in sys.argv else 'coat';assert FIT in('coat','jacket','skirt')
 COLS=9;ROWS={'coat':5,'jacket':4,'skirt':6}[FIT];TOP={'coat':.575,'jacket':.6,'skirt':.545}[FIT];KNEE=.44
 JOIN=.5
 EASE={'coat':(.61,.05),'jacket':(.63,.05),'skirt':(.56,.03)}[FIT]   # where the maker's weights begin again, and over what height
-CT={5121:('u1',1),5123:('<u2',2),5125:('<u4',4),5126:('<f4',4)};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
-src,dst=sys.argv[1:3];raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=bytearray(raw[20+n+8:])
-def loc(i):
-    a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];dt,sz=CT[a['componentType']];nc=NC[a['type']];assert not v.get('byteStride') or v['byteStride']==sz*nc
-    return a,dt,nc,v.get('byteOffset',0)+a.get('byteOffset',0)
-def rd(i):
-    a,dt,nc,off=loc(i);x=np.frombuffer(bytes(B),dt,a['count']*nc,off).reshape(-1,nc).astype('f8')
-    return x/(255 if dt=='u1' else 65535) if a.get('normalized') else x
-def wr(i,x):
-    a,dt,nc,off=loc(i);b=(np.round(x*(255 if dt=='u1' else 65535)) if a.get('normalized') else x).astype(dt).tobytes();B[off:off+len(b)]=b
-def add(b):
-    while len(B)%4:B.append(0)
-    j['bufferViews'].append({'buffer':0,'byteOffset':len(B),'byteLength':len(b)});B.extend(b);return len(j['bufferViews'])-1
-sk=j['skins'][0];names=[j['nodes'][k]['name'].split(':')[-1] for k in sk['joints']];ix={k:i for i,k in enumerate(names)}
-IBM=rd(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1);jp=np.array([np.linalg.inv(m)[:3,3] for m in IBM])
+src,dst=sys.argv[1:3];g=Glb(src);j,rd,wr=g.j,g.rd,g.wr;sk,names,ix,IBM,jp=g.bones()
 assert len(j['meshes'])==1 and len(j['meshes'][0]['primitives'])==1
 prim=j['meshes'][0]['primitives'][0];at=prim['attributes'];P=rd(at['POSITION']);J=rd(at['JOINTS_0']).astype(int);W=rd(at['WEIGHTS_0']);W/=W.sum(1,keepdims=True);F=rd(prim['indices']).reshape(-1,3).astype(int)
 # --- body, coat or arm
-_,weld=np.unique(np.round(P*20000).astype(int),axis=0,return_inverse=True);weld=weld.ravel();nw=weld.max()+1;Q=np.zeros((nw,3));Q[weld]=P
+weld=welded(P);nw=weld.max()+1;Q=np.zeros((nw,3));Q[weld]=P
 def near(chains):
     d=np.full(nw,9.)
     for ch in chains:
@@ -43,7 +29,7 @@ def near(chains):
     return d
 def texels(points=False):
     # the colour of the texture at each point of the mesh, or averaged over points that share a place
-    im=j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']];bv=j['bufferViews'][im['bufferView']];o=bv.get('byteOffset',0);T=np.asarray(Image.open(io.BytesIO(bytes(B[o:o+bv['byteLength']]))).convert('RGB'))
+    T=np.asarray(g.picture(g.color()))
     uv=rd(at['TEXCOORD_0'])%1;px=T[(uv[:,1]*(T.shape[0]-1)).astype(int),(uv[:,0]*(T.shape[1]-1)).astype(int)].astype(float)
     if points:return px
     col=np.zeros((nw,3));np.add.at(col,weld,px);return col/np.bincount(weld)[:,None]
@@ -87,13 +73,7 @@ for a in range(COLS):
     for r in range(ROWS):
         w=np.exp(-((th-ta[a])/.18)**2-((V[:,1]-ry[r])/.025)**2);R[a,r]=(w*rad).sum()/w.sum()
 C=np.stack([c[0]+np.sin(ta)[:,None]*R,np.repeat(ry[None],COLS,0),c[2]-np.cos(ta)[:,None]*R],-1)
-hi_=ix['Hips'];HW=np.linalg.inv(IBM[hi_]);first=len(names);ibms=[]
-for a in range(COLS):
-    prev,pw=sk['joints'][hi_],HW
-    for r in range(ROWS):
-        j['nodes'].append({'name':'%s_%d_%d'%('Jacket' if FIT=='jacket' else 'Coat',a,r),'translation':[float(v) for v in (np.linalg.inv(pw)@np.r_[C[a,r],1])[:3]]});k=len(j['nodes'])-1
-        j['nodes'][prev].setdefault('children',[]).append(k);pw=HW.copy();pw[:3,3]=C[a,r];ibms.append(np.linalg.inv(pw));sk['joints'].append(k);prev=k
-v=add(np.concatenate([IBM,ibms]).transpose(0,2,1).astype('<f4').tobytes());j['accessors'].append({'bufferView':v,'componentType':5126,'count':len(sk['joints']),'type':'MAT4'});sk['inverseBindMatrices']=len(j['accessors'])-1
+hi_=ix['Hips'];first,_=g.hang(hi_,C,lambda a,r:'%s_%d_%d'%('Jacket' if FIT=='jacket' else 'Coat',a,r))
 # --- weights: Hips and Spine at the waist, blending into the two nearest columns and rows below it
 full=np.zeros((len(P),len(sk['joints'])));np.add.at(full,(np.arange(len(P))[:,None],J),W);old=full.copy()
 vs=np.nonzero(coat)[0];ca=np.clip((ang(P[vs])-lo)/(hi-lo)*(COLS-1),0,COLS-1);c0=np.minimum(ca.astype(int),COLS-2);ft=ca-c0
@@ -107,15 +87,15 @@ if FIT=='jacket':   # the trousers join the lining there, so near the join they 
 # above the waist, ease back into the maker's weights
 t=np.clip((P[vs,1]-EASE[0])/EASE[1],0,1)[:,None];full[vs]=full[vs]*(1-t)+old[vs]*t
 if FIT=='jacket':vs=np.r_[vs,un]
-J2=np.argsort(-full,1)[:,:4];W2=np.take_along_axis(full,J2,1);W2/=W2.sum(1,keepdims=True);J2[W2<=0]=0
+J2,W2=four(full)
 # a triangle left between a finger and the coat would stretch across the scene
 # nor should stray scraps the model maker left floating by a hand, joined to nothing
 _,part=connected_components(A,directed=False);scrap=[k for k in range(part.max()+1) if (lab[part==k]==2).all() and Q[part==k,1].max()<jp[ix['LeftHand'],1] and (part==k).sum()<.25*nw]
 fl=lab[weld][F];gone=np.isin(part[weld][F[:,0]],scrap);bad=gone|((fl==1).any(1)&(fl==2).any(1)&(P[F][:,:,1].max(1)<.58)&(FIT=='coat'))
 if '-tidy' in sys.argv:   # also cut the skin between the coat's hem and the trousers, and drop the crumbs that the cuts leave loose
     bad|=(fl==1).any(1)&(fl==0).any(1)&(P[F][:,:,1].max(1)<.47)
-    g=weld[F[~bad]];_,now=connected_components(coo_matrix((np.ones(len(g)*2),(np.r_[g[:,0],g[:,1]],np.r_[g[:,1],g[:,2]])),shape=(nw,nw)),directed=False)
-    size=np.bincount(now[g[:,0]],minlength=now.max()+1);whole=np.bincount(part[weld[F[:,0]]],minlength=part.max()+1)
+    left=weld[F[~bad]];_,now=connected_components(coo_matrix((np.ones(len(left)*2),(np.r_[left[:,0],left[:,1]],np.r_[left[:,1],left[:,2]])),shape=(nw,nw)),directed=False)
+    size=np.bincount(now[left[:,0]],minlength=now.max()+1);whole=np.bincount(part[weld[F[:,0]]],minlength=part.max()+1)
     crumb=(size[now[weld[F[:,0]]]]<250)&(whole[part[weld[F[:,0]]]]>1000)&~bad;gone|=crumb;bad|=crumb
 F=F[~bad]
 wr(at['JOINTS_0'],J2);wr(at['WEIGHTS_0'],W2)
@@ -138,10 +118,8 @@ while nxt:
     new+=[(v,tone) for v in loop];tri+=[(at0,at0+i,at0+i+1) for i in range(1,len(loop)-1)]
 if tri:
     F=np.concatenate([F,tri]);src_=np.array(new)
-    for name,i in list(at.items()):
-        ac,dt,nc,off=loc(i);d=np.frombuffer(bytes(B),dt,ac['count']*nc,off).reshape(-1,nc);x_=np.concatenate([d,d[src_[:,1 if name=='TEXCOORD_0' else 0]]]);ac=dict(ac,bufferView=add(x_.tobytes()),count=len(x_));ac.pop('byteOffset',None);j['accessors'].append(ac);at[name]=len(j['accessors'])-1
-ct=j['accessors'][prim['indices']]['componentType'];v=add(F.reshape(-1).astype(CT[ct][0]).tobytes());j['accessors'].append({'bufferView':v,'componentType':ct,'count':F.size,'type':'SCALAR'});prim['indices']=len(j['accessors'])-1
-j['buffers'][0]['byteLength']=len(B);js=json.dumps(j,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4)
-while len(B)%4:B.append(0)
-open(dst,'wb').write(struct.pack('<III',0x46546C67,2,20+len(js)+8+len(B))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(B),0x004E4942)+bytes(B))
+    for name,i in at.items():
+        d=g.raw(i);g.regrow(i,np.concatenate([d,d[src_[:,1 if name=='TEXCOORD_0' else 0]]]))
+g.regrow(prim['indices'],g.stored(prim['indices'],F.reshape(-1)))
+g.save(dst)
 print('coat points',int(coat.sum()),'bones',COLS*ROWS,'hem',round(float(hem),3),'angles',np.degrees([lo,hi]).round(),'triangles dropped',int(bad.sum()),'of them scraps',int(gone.sum()),'patch triangles',len(tri))

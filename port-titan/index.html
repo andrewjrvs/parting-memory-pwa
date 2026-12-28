@@ -45,7 +45,7 @@ body.kit #top,body.kit #bottom,body.kit #labels{display:none}
 body.game #hud{display:block}
 #top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #info{font-size:14px;line-height:1.3;padding:6px 10px;border-radius:4px;background:var(--panel);border:1px solid var(--line);max-width:min(64vw,320px)}
-#info b{font-family:var(--display);font-size:16px;letter-spacing:.04em;display:block}
+#info b,#fpTop b{font-family:var(--display);font-size:16px;letter-spacing:.04em;display:block}
 #infoB{font-variant-numeric:tabular-nums;display:block}
 #infoC{display:block;color:var(--amber)}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -143,7 +143,6 @@ body.fps #toast{top:21%;font-size:clamp(18px,5vw,28px)}
 #fpCross.on{color:#ff6a5a}
 #fpCross.hit .x,#fpCross.on.hit .x{opacity:.9}#fpCross.big .x{opacity:1;color:var(--amber);stroke-width:3}
 #fpTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));width:min(calc(100% - 160px),320px);padding:7px 10px 8px;border-radius:4px;background:var(--panel);border:1px solid var(--line);font-size:14px;line-height:1.3}
-#fpTop b{display:block;font-family:var(--display);font-size:16px;letter-spacing:.04em}
 #fpTop .hb,#fpMe .hb{height:8px;margin:5px 0;border-radius:2px;background:rgba(200,220,255,.18);overflow:hidden}
 #fp .hb i{display:block;height:100%;background:#5fe08a;transform-origin:left;transition:transform .15s}
 #fpPostBar{background:var(--amber)!important}
@@ -318,7 +317,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 #mkFull{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}#mkFull[hidden]{display:none}#mkFull .slot{left:0}
 #mkFull .out{position:absolute;right:var(--r);top:calc(10px + var(--t))}#create #mkFull .cap{right:110px}
 #mkFull footer{display:grid;gap:8px;padding:10px var(--r) calc(10px + var(--b)) var(--l);background:#0a0f1e;border-top:1px solid var(--line)}
-#create .poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+#create .poses,#create .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
 #create .dye{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#create .dye h3{width:100%}
 #create .dye .sw,#create .dye label{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--c)}
 #create .dye .sw[aria-pressed=true],#create .dye label.on{border-color:#fff;outline:3px solid var(--amber);background:var(--c)}
@@ -331,7 +330,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 #create .foot .go{flex:1;border:2px solid var(--cyan);background:#10344a;min-height:52px;padding:6px 10px}
 #create .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #create .steps button{font-size:14px;padding:4px 1px;border-width:0 0 4px;border-radius:0;background:none}#create .steps .done{border-color:var(--cyan)}#create .steps [aria-current]{border-color:var(--amber);font-weight:700}
-#create .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}#create .faces.ten{grid-template-columns:repeat(5,minmax(0,1fr))}
+#create .faces.ten{grid-template-columns:repeat(5,minmax(0,1fr))}
 #create .face{padding:0 2px 6px;overflow:hidden;font-size:14px;line-height:1.15;display:block}
 #create .face span{display:block;height:104px;overflow:hidden;margin:0 -2px 4px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--k) 45%,#0d1326),#0d1326 72%)}
 #create .face img{height:236px;aspect-ratio:2/3;margin-left:50%;transform:translateX(-50%);display:block;max-width:none}#create .face.short img{height:270px;margin-top:-66px}
@@ -555,7 +554,7 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
 #skTabs{display:flex;flex-wrap:wrap;gap:6px}
 #skTabs button,#skStep button{min-height:42px;padding:0 12px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#0e1428;font-size:15px}
 #skTabs button.on,#skStep button.on{border-color:var(--amber);background:rgba(255,176,58,.22);font-weight:700}
-#skStep{display:flex;align-items:center;gap:6px;font-size:14px}#skStep button{min-width:44px}#skAuto{margin-left:auto}
+#skStep{display:flex;align-items:center;gap:6px;font-size:14px}#skStep button{min-width:44px}
 #skMsg{font-size:14px;line-height:1.35;min-height:1.35em;text-align:left;color:var(--amber)}
 #skList{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:min(560px,100%);text-align:left}
 #skList .about{font-size:14px;opacity:.85}
@@ -656,6 +655,7 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
 <script src="waypoints.js"></script>
 <script src="update.js"></script>
 <script src="game/core.js"></script>
+<script src="game/turntable.js"></script>
 <script src="game/models.js"></script>
 <script src="game/world.js"></script>
 <script src="game/crew.js"></script>

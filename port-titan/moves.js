@@ -73,16 +73,13 @@ function whole(st,p,deep=0){
 
 /* ---------- fitting a pose to a skeleton ---------- */
 const CORE=['hips','spine','neck','head',...['left','right'].flatMap(s=>['arm','forearm','hand','upleg','leg','foot'].map(n=>s+n))],SIDES=[['left',1,'l'],['right',-1,'r']];
-const {plainBone: plain, curve} = window.PT_SHARED;
+const {plainBone: plain, restOf, curve} = window.PT_SHARED;
 const rigs=new WeakMap();
 // What there is to know about a model at rest (root: the scene of its file, not a copy that is already moving). null if its bones are not a person's.
 function rigOf(root){if(!rigs.has(root)){let r=null;try{r=measure(root);}catch(e){console.warn('No story animations for this model:',e);}rigs.set(root,r);}return rigs.get(root);}
 function measure(root){
-  const T=window.THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),B={},R=new Map(),P=new Map(),bones=[],skins=[];root.updateMatrixWorld(true);
-  root.traverse(o=>{if(o.isSkinnedMesh)skins.push(o);if(o.isBone){bones.push(o);R.set(o,o.getWorldQuaternion(Q()));P.set(o,o.getWorldPosition(V()));const n=plain(o.name);if(!B[n])B[n]=o;}});
-  if(!skins.length||CORE.some(n=>!B[n]))return null;
-  // the skin has to be at rest where the bones are
-  const sk=skins[0].skeleton,inv=o=>sk.boneInverses[sk.bones.indexOf(o)];for(const n of CORE){const o=B[n],p=o.parent;if(!inv(o)||!inv(p))continue;const q=Q();inv(p).clone().multiply(inv(o).clone().invert()).decompose(V(),q,V());if(q.angleTo(o.quaternion)>.05)return null;}
+  const T=window.THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{B,R,P,bones,skins,moved}=restOf(root);
+  if(!skins.length||CORE.some(n=>!B[n])||moved(CORE))return null;
   const order=['hips','spine','spine1','spine2','neck','head',...SIDES.flatMap(([s])=>['shoulder','arm','forearm','hand','upleg','leg','foot','toebase'].map(n=>s+n))].filter(n=>B[n]);
   // The outermost points of the skin round every bone, so that the body can be set down on them. Hair and cloth hang by themselves and are left out.
   const dirs=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)if(x||y||z)dirs.push(V(x,y,z).normalize());

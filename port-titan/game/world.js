@@ -836,13 +836,13 @@ function reveal(){
   const s=map.seen,W=map.W,H=map.H,mark=(x,z)=>{if(x>=0&&z>=0&&x<W&&z<H)s[kk(x,z)]=1;};
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)mark(pos.x+dx,pos.z+dz);
   for(let i=1,x=pos.x,z=pos.z;i<8;i++){x+=DX[pos.dir];z+=DZ[pos.dir];mark(x,z);if(!isOpen(x,z)||inWay(kk(x,z)))break;mark(x+DZ[pos.dir],z+DX[pos.dir]);mark(x-DZ[pos.dir],z-DX[pos.dir]);}
-  const c=$('map').getContext('2d'),u=112/Math.max(W,H),ox=(112-W*u)/2,oz=(112-H*u)/2;c.clearRect(0,0,112,112);
+  const M=smallMap();
   const COL={wallterm:'#4fe0ff',crate:'#ffb03a',med:'#5fe08a',term:'#ff7ad0',terminal:'#ff7ad0',lift:'#b07aff',sci:'#ffffff',person:'#ffffff',ship:'#4fe0ff',parked:'#8a90a0',door:'#c8d0e0',scenery:'#7a86a0'};
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=kk(x,z);if(!s[k])continue;c.fillStyle=map.open&&map.open[k]?'#0a0d18':map.g[z][x]===1?'#5a6884':'#141a2e';c.fillRect(ox+x*u,oz+z*u,u+.5,u+.5);
-    const dot=col=>{c.fillStyle=col;c.fillRect(ox+x*u+1.5,oz+z*u+1.5,u-3,u-3);};
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=kk(x,z);if(!s[k])continue;M.tile(x,z,map.open&&map.open[k]?'#0a0d18':map.g[z][x]===1?'#5a6884':'#141a2e');
+    const dot=col=>M.box(x,z,1-3/M.u,1-3/M.u,col);
     const p=map.props.get(k);if(p&&p.back==null)dot(COL[p.type]);if(map.enc.has(k))dot('#ff4a4a');else if(litNow(k))dot('#f0e0a0');}
-  for(const l of spots())ringTiles(c,l,ox,oz,u);
-  c.save();c.translate(ox+(pos.x+.5)*u,oz+(pos.z+.5)*u);c.rotate(pos.dir*Math.PI/2);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-u*.6);c.lineTo(u*.5,u*.5);c.lineTo(-u*.5,u*.5);c.fill();c.restore();farParts();
+  for(const l of spots())M.ring(l);
+  M.arrow(pos.x,pos.z,pos.dir*Math.PI/2,M.u*.6,M.u*.5,M.u*.5);farParts();
 }
 
 /* ---------- where to go next: circles on the overhead map (waypoints.js works out which spots) ---------- */
@@ -885,5 +885,15 @@ function spots(){
   return l.filter(s=>s.key).map(s=>{const all=cells(s.when,s.key),grp=all.splice(0,1),W=map.W;for(let i=0;i<grp.length;i++)for(let j=all.length;j--;)if(Math.abs(all[j]%W-grp[i]%W)<2&&Math.abs((all[j]/W|0)-(grp[i]/W|0))<2)grp.push(...all.splice(j,1));return grp;});
 }
 // round a group of tiles, on a map whose tiles are u wide and begin at ox, oz
-function ringTiles(c,l,ox,oz,u){const W=map.W,xs=l.map(k=>k%W),zs=l.map(k=>k/W|0),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);circle(c,ox+(x0+x1+1)/2*u,oz+(z0+z1+1)/2*u,clamp(Math.max(x1-x0,z1-z0)/2*u+3,6,14));}
+// The small map of this floor, empty, 112 pixels wide. wide: how many tiles it shows across. A larger floor scrolls, with x and z in the middle. Places are in tiles.
+function smallMap(wide=Math.max(map.W,map.H),x=0,z=0){
+  const c=$('map').getContext('2d'),u=112/wide,off=(n,v)=>n<=wide?(112-n*u)/2:-clamp((v+.5)*u-56,0,n*u-112),ox=off(map.W,x),oz=off(map.H,z),X=x=>ox+(x+.5)*u,Z=z=>oz+(z+.5)*u;c.clearRect(0,0,112,112);
+  return{u,tile(x,z,col){c.fillStyle=col;c.fillRect(ox+x*u,oz+z*u,u+.5,u+.5);},
+    box(x,z,w,h,col){c.fillStyle=col;c.fillRect(X(x)-w*u/2,Z(z)-h*u/2,w*u,h*u);},
+    dot(x,z,r,col){c.fillStyle=col;c.beginPath();c.arc(X(x),Z(z),r,0,TAU);c.fill();},
+    // round a spot of one or more tiles that the story leads to
+    ring(l){const xs=l.map(k=>k%map.W),zs=l.map(k=>k/map.W|0),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);circle(c,X((x0+x1)/2),Z((z0+z1)/2),clamp(Math.max(x1-x0,z1-z0)/2*u+3,6,14));},
+    // whoever leads, in pixels from the middle: how far ahead the tip is, how wide each side, and how far behind the back
+    arrow(x,z,turn,tip,side,back){c.save();c.translate(X(x),Z(z));c.rotate(turn);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-tip);c.lineTo(side,back);c.lineTo(-side,back);c.fill();c.restore();}};
+}
 function circle(c,x,y,r){for(const[col,w]of[['#05070f',4.5],['#ffe95c',2]]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(clamp(x,r+1.5,110.5-r),clamp(y,r+1.5,110.5-r),r,0,TAU);c.stroke();}}

@@ -2,7 +2,7 @@
 // One of the files that make up the game. They share their names and load in the order that index.html lists them.
 'use strict';
 /* ---------- crew creation ---------- */
-const stage=new THREE.Scene();addSky(stage);stage.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));{const l=new THREE.DirectionalLight(0xfff0d8,.8);l.position.set(3,6,8);stage.add(l);}
+const stage=new THREE.Scene();addSky(stage);stage.add(softLight());{const l=sunLight();l.position.set(3,6,8);stage.add(l);}
 // A light in front of the crew, on only while they stand on deck. It fades out before it reaches the ship.
 const crewL=new THREE.PointLight(0xfff4e6,0,10,1.2);crewL.position.set(0,2.4,5);stage.add(crewL);
 // The rigged models' textures come out much darker than the built-in figures. Lift their shadows and midtones here and in battle; whites stay as they are.
@@ -13,7 +13,7 @@ function brighten(g,race){const lift=liftOf(race);g.traverse(o=>{if(!o.isMesh)re
   m.onBeforeCompile=s=>{base(s);s.uniforms.crewLift={value:1/lift};s.fragmentShader='uniform float crewLift;\n'+s.fragmentShader.replace('#include <encodings_fragment>','#include <encodings_fragment>\ngl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(crewLift));');};m.needsUpdate=true;}});}
 // The hair, shirt, pants and shoe colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
 const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.look===7&&h.gender!=='m'?'gown':h.look===6||h.look===7?'court':h.race==='martian'&&h.look===1?'bib':''});
-{const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,32),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;stage.add(f);const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
+stage.add(roundDeck());{const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
 const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=false;stage.add(sRing);
 let poseCur=null;
 const roll=()=>{const o={};for(const s of STATS){const d=[ri(1,6),ri(1,6),ri(1,6),ri(1,6)].sort((a,b)=>a-b);o[s]=d[1]+d[2]+d[3];}return o;};
@@ -112,10 +112,12 @@ function draw(){
 }
 /* the figures, in two places: one person before their planet while they are made, and the whole crew in front of the ship */
 const VIEW=(()=>{
-  let room=null,sun=null,lamp=null,planet=null,planetG=null,fig=null,key='',ask=0,yaw=-.3,tilt=0,zoom=1,again=0,row=[],rowKey='';const cam=new THREE.PerspectiveCamera(17,1,.1,900),dCam=new THREE.PerspectiveCamera(24,1,.2,900),recent=[];
+  let booth=null,room=null,planet=null,planetG=null,fig=null,key='',ask=0,again=0,row=[],rowKey='';const cam=new THREE.PerspectiveCamera(17,1,.1,900),dCam=new THREE.PerspectiveCamera(24,1,.2,900),recent=[],
+    // where they are looked at from. The small picture only turns; on the whole screen the view also tilts and comes closer
+    at={yaw:.3,pitch:0,far:1};
+  turntable($('create'),{at:()=>at,on:e=>e.target.classList.contains('slot'),speed:[.012,.006],tilt:()=>full?[-.1,.9]:[0,0],far:()=>full?[1/3.2,1/.7]:[1,1]});
   function build(){
-    room=new THREE.Scene();addSky(room,true);room.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));sun=new THREE.DirectionalLight(0xfff0d8,.8);sun.position.set(3,6,8);room.add(sun);lamp=new THREE.PointLight(0xfff4e6,.8,10,1.2);lamp.position.set(0,2.4,5);room.add(lamp);
-    const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;room.add(f);
+    booth=showroom({bare:true,reach:10});room=booth.scene;
     // it hangs in front of the camera, so it stays behind the figure from every side
     planet=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:canvasTex(256,256,g=>{planetG=g;}),transparent:true,depthWrite:false,fog:false}));planet.material.map.encoding=THREE.sRGBEncoding;cam.add(planet);room.add(cam);
   }
@@ -148,7 +150,6 @@ const VIEW=(()=>{
     row=C.crew.map(h=>{const o={g:null,pose:null},x=person(h,{weapon:'pistol'}),set=b=>{if(o.g)stage.remove(o.g);const at=o.g?o.g.position.x:0;o.g=b.g;o.pose=b.pose;b.g.position.x=at;brighten(b.g,h.race);stage.add(b.g);if(b.pose)b.pose('wait');};
       ensurePack(x);const c=packPick(x);if(c&&c.gltf&&WEAPON_MODEL.pistol)set(buildHero(x));else{set(buildLoading(x));fetchModel(x).then(ok=>{if(ok&&row.includes(o))set(buildHero(x));});}return o;});
   }
-  const fit=(c,r)=>{c.aspect=r.width/r.height;c.setViewOffset(r.width,r.height,-r.left,-r.top,innerWidth,innerHeight);};
   return{
     show(){
       if(!room)build();if(C.view==='deck'){ask++;clear();key='';lineUp();return;}
@@ -156,27 +157,24 @@ const VIEW=(()=>{
       // a figure that has fallen is built anew to stand again
       const k=who(C.d)+'|'+pose[2];if(k!==key||(fig&&fig.pose&&fig.pose[1]==='down'&&pose[1]!=='down')){key=k;load(C.d);}else if(fig&&fig.pose!==pose)act();
       if(fig&&fig.b.outfit)fig.b.outfit.set(C.d);},
-    retry(){key='';},reset(){yaw=-.3;tilt=0;zoom=.88;held=false;},play(){if(fig)fig.pose=null;},
+    retry(){key='';},reset(){at.yaw=.3;at.pitch=0;at.far=full?1/.88:1;held=false;},play(){if(fig)fig.pose=null;},
     // Leaves the screen: nothing of it stays in memory but the models of the crew in play.
     close(){ask++;clear();key=rowKey='';row.forEach(o=>stage.remove(o.g));row=[];sRing.visible=false;crewL.intensity=0;tidy(true);},
     frame(dt){
       if(C.view==='deck')return this.deck();const s=(full?$('mkFull'):$('mkView')).querySelector('.slot');if(!s||!fig)return;const r=s.getBoundingClientRect();if(!r.width||!r.height)return;
       if(!held){again+=dt;if(pose[3]&&again>2.6&&fig.b.pose&&!fig.wait){again=0;fig.b.pose(pose[1],true);}}
-      fit(cam,r);const z=full?zoom:1,t=full?tilt:0,D=7.1*Math.max(1,.62/cam.aspect)/z,y=.93+(z-1)*.22,far=D+12,H=2*far*Math.tan(cam.fov*Math.PI/360);
-      cam.position.set(Math.sin(-yaw)*Math.cos(t)*D,Math.max(.05,y+Math.sin(t)*D+.17/z),Math.cos(yaw)*Math.cos(t)*D);cam.lookAt(0,y,0);
+      fitTo(cam,s);const z=1/at.far,D=7.1*Math.max(1,.62/cam.aspect)/z,y=.93+(z-1)*.22,far=D+12,H=2*far*Math.tan(cam.fov*Math.PI/360);
+      aroundOf(cam.position,at).multiplyScalar(D).setY(Math.max(.05,y+cam.position.y+.17/z));cam.lookAt(0,y,0);
       planet.position.set(0,H*.05,-far);planet.scale.setScalar(Math.min(.88*H,H*cam.aspect*1.05)/z);
-      // the lights go round with the camera, so the side you look at is always lit
-      sun.position.set(Math.sin(.36-yaw)*8.5,6,Math.cos(.36-yaw)*8.5);lamp.position.set(Math.sin(-yaw)*5,2.4,Math.cos(yaw)*5);renderer.render(room,cam);},
+      booth.light(at.yaw);renderer.render(room,cam);},
     deck(){
       const box=$('mkView').querySelector('.scene'),cols=[...$('mkView').querySelectorAll('.rank>button')];if(!box||!cols.length)return;const r=box.getBoundingClientRect(),c0=cols[0].getBoundingClientRect();if(!r.width||!r.height)return;
       // meters for each pixel: a person fits their column, and stands between the heading and the name
-      const u=Math.max(.9/c0.width,2.15/Math.max(60,c0.height-50)),H=u*r.height;fit(dCam,r);const D=H/2/Math.tan(dCam.fov*Math.PI/360),y=H/2-52*u;dCam.position.set(0,y,D);dCam.lookAt(0,y,0);crewL.intensity=.8;
+      const u=Math.max(.9/c0.width,2.15/Math.max(60,c0.height-50)),H=u*r.height;fitTo(dCam,box);const D=H/2/Math.tan(dCam.fov*Math.PI/360),y=H/2-52*u;dCam.position.set(0,y,D);dCam.lookAt(0,y,0);crewL.intensity=.8;
       row.forEach((o,i)=>{const b=cols[i];if(!b)return;const q=b.getBoundingClientRect();o.g.position.x=(q.left+q.width/2-r.left-r.width/2)*u;o.g.rotation.y=i===C.sel?Math.sin(time*.9)*.5:0;if(i===C.sel)sRing.position.set(o.g.position.x,.04,0);});
       sRing.visible=true;sRing.scale.setScalar(.42+Math.sin(time*5)*.02);renderer.render(stage,dCam);},
-    turn(dx,dy){yaw+=dx*.012;if(full)tilt=clamp(tilt+dy*.006,-.1,.9);},near(k){if(full)zoom=clamp(zoom*k,.7,3.2);},get moving(){return!held;}};
+    get moving(){return!held;}};
 })();
-/* one finger turns the figure, two pinch to zoom */
-fingers($('create'),{on:e=>e.target.classList.contains('slot'),turn:VIEW.turn,pinch:k=>VIEW.near(k),wheel:e=>VIEW.near(Math.exp(-e.deltaY*.0015))});
 /* what the buttons do */
 const ownOff=()=>{delete C.d.custom;ownNote=sure='';},isOwnName=h=>h.name&&!Object.values(CREW_NAMES).some(l=>l.includes(h.name));
 const spend=(up,id)=>{const h=C.d,k=SK.by.get(id),r=up?PTS.raise(SK,h,k,5,cap()):PTS.lower(SK,h,k,5,PTS.giftsOf(h.race));note=r.why||'';if(!r.why){h.sk[id]=r.to;h.pts+=up?-r.pts:r.back;}};

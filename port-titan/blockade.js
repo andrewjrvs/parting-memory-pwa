@@ -8,8 +8,7 @@ window.PT_BLOCKADE = (() => {
 const TAU = Math.PI * 2, FILES = 'packs/blockade/';
 let root = null, cv, g, opt = {}, done = null;
 const $ = id => root.querySelector('#bk-' + id);
-const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0];
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const {sound, rnd, clamp, pick, calm, smallGame} = window.PT_SHARED;
 
 /* ---------- what can be tuned ---------- */
 const SHOT = 25, CRASH = 14, KETTLE = 12, PAL_TIME = 9, JAM = 8, SHIELD = 64; // SHIELD: how far round the Wren the hauler from Jupiter stops everything
@@ -65,10 +64,8 @@ function sprite(i, x, y, size, a = -Math.PI / 2, alpha = 1) {
 const glow = (i, x, y, s, a = 1) => { g.globalAlpha = a; g.drawImage(i, x - s / 2, y - s / 2, s, s); g.globalAlpha = 1; };
 
 /* ---------- the size of the sky: W by H is where ships fly, OX is the empty sky at each side ---------- */
-let W = 360, H = 640, K = 1, OX = 0, dpr = 1;
-function resize() {
-  const w = innerWidth, h = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+let W = 360, H = 640, K = 1, OX = 0;
+function resize(w, h) {
   if (w < h) { H = clamp(360 * h / w, 540, 800); } else H = h < 500 ? 470 : 640;
   K = h / H; W = Math.min(w / K, 620); OX = (w / K - W) / 2;
   if (me) { me.x = me.tx = clamp(me.x, 20, W - 20); me.y = me.ty = clamp(me.y, H * .45, floorY()); }
@@ -76,7 +73,7 @@ function resize() {
 const floorY = () => H - 32 - (innerWidth > innerHeight && innerHeight <= 480 ? 0 : 66 / K); // above the friends' buttons
 
 /* ---------- sound: made here, no files ---------- */
-const {sound} = window.PT_SHARED, voice = sound.voice({gain: .5, floor: 60}); let beat = 0, note = 0;
+const voice = sound.voice({gain: .5, floor: 60}); let beat = 0, note = 0;
 
 const tone = (f, to, len, type = 'square', vol = .1) => voice.tone(type, f, to, len, vol), boom = (len = .3, vol = .3, cut = 900) => voice.noise(len, vol, cut);
 const BASS = [55, 55, 82, 55, 65, 65, 98, 49];
@@ -84,7 +81,7 @@ function music(dt) { beat -= dt; if (beat > 0) return; beat = wave === LAST ? .1
 
 /* ---------- the state of a run ---------- */
 let mode = 'closed', T = 0, me, foes = [], shots = [], hits = [], ice = [], bits = [], drops = [], pops = [], boss = null, pals = {}, helpers = [], script = [];
-let wave = 0, wt = 0, shake = 0, score = 0, downed = 0, kills = 0, gun = 1, zoom = 0, bannerT = 0, waveScore = 0, waveDowned = 0, waveGun = 1, skipped = 0, tries = 0, slow = 0, wavePals = {}, mines = [], nets = [], jam = 0, HULL = 60, raf = 0;
+let wave = 0, wt = 0, shake = 0, score = 0, downed = 0, kills = 0, gun = 1, zoom = 0, bannerT = 0, waveScore = 0, waveDowned = 0, waveGun = 1, skipped = 0, tries = 0, slow = 0, wavePals = {}, mines = [], nets = [], jam = 0, HULL = 60;
 const stars = Array.from({length: 130}, () => ({x: Math.random(), y: Math.random(), z: rnd(.2, 1)}));
 const flakes = Array.from({length: 34}, () => ({x: Math.random(), y: Math.random(), z: rnd(.5, 1.4), a: rnd(0, 6)}));
 let best = 0; try { best = +localStorage.getItem('portTitanBlockadeBest') || 0; } catch {}
@@ -287,7 +284,7 @@ function step(dt) {
   if (mode !== 'play') return;
   wt += dt; music(dt);
   // the Wren
-  const kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
+  const [kx, ky] = page.push();
   me.tx = clamp(me.tx + kx * 330 * dt, 18, W - 18); me.ty = clamp(me.ty + ky * 280 * dt, H * .45, floorY());
   const ox = me.x, m = Math.min(1, dt * 20); me.x += (me.tx - me.x) * m; me.y += (me.ty - me.y) * m; me.vx += ((me.x - ox) / dt - me.vx) * Math.min(1, dt * 12); me.safe -= dt;
   if ((me.cool -= dt) < 0) { me.cool = .155 * (1 - Math.min(.2, (opt.gun || 0) / 200)); const n = opt.power || 1; for (const s of [-6, 6]) hits.push({x: me.x + s, y: me.y - 24, vx: 0, n}); if (gun > 1) hits.push({x: me.x, y: me.y - 30, vx: 0, n}); if (gun > 2) for (const s of [-1, 1]) hits.push({x: me.x + s * 16, y: me.y - 8, vx: s * 95, n}); tone(980, 420, .06, 'square', .018); }
@@ -332,7 +329,7 @@ function step(dt) {
 
 /* ---------- drawing ---------- */
 function draw() {
-  g.setTransform(dpr * K, 0, 0, dpr * K, 0, 0); const FW = W + OX * 2; g.globalAlpha = 1; g.fillStyle = '#03060c'; g.fillRect(0, 0, FW, H);
+  g.setTransform(page.dpr * K, 0, 0, page.dpr * K, 0, 0); const FW = W + OX * 2; g.globalAlpha = 1; g.fillStyle = '#03060c'; g.fillRect(0, 0, FW, H);
   for (const s of stars) { g.globalAlpha = .25 + s.z * .6; g.fillStyle = s.z > .8 ? '#fff' : '#a8c8e0'; const q = s.z * 1.7; g.fillRect(s.x * FW, s.y * H, q, q); } g.globalAlpha = 1;
   if (shake > .5 && !calm) g.translate(rnd(-1, 1) * shake * .4, rnd(-1, 1) * shake * .4);
   // the comet, with the Earth behind it. It grows as the crew gets nearer.
@@ -464,7 +461,7 @@ function win() {
   const first = score > best && !skipped; if (first) { best = score; try { localStorage.setItem('portTitanBlockadeBest', best); } catch {} }
   setTimeout(() => { if (mode !== 'won') return; endScreen('Through', skipped ? 'Some of them are still out there, looking for you in the wrong place.' : 'Behind you the line has come apart. In front there is nothing but ice.', 'Carry on'); tally([downed, 'ships downed'], [Math.ceil(me.hull) + ' / ' + HULL, 'hull left'], [score.toLocaleString('en'), skipped ? 'score' : first ? 'score, your best' : 'score. Best ' + best.toLocaleString('en')]); }, calm ? 600 : 2600);
 }
-function pause() { if (mode !== 'play') return; mode = 'paused'; endScreen('Paused', HOW, 'Carry on'); tally(); }
+function pause() { if (mode !== 'play') return; mode = 'paused'; page.loose(); endScreen('Paused', HOW, 'Carry on'); tally(); }
 // Puts the crew back at the start of a part. A friend who was in the middle of helping has helped.
 function fresh() { helpers = []; jam = 0; for (const k in pals) if (pals[k] === 'on') pals[k] = 'used'; me.x = me.tx = W / 2; me.y = me.ty = floorY(); }
 function again() {
@@ -475,30 +472,21 @@ function again() {
 function slip() { sound.wake(); skipped++; tries = 0; me.hull = Math.round(HULL / 2); fresh(); if (wave < LAST) startWave(wave + 1); else { foes = []; boss = null; win(); } }
 
 /* ---------- opening and closing ---------- */
-const keys = {}; let hold = null, bin = null, last = 0, held = false;
-function frame(t) { raf = requestAnimationFrame(frame); if (held) return; const dt = Math.min(.034, Math.max(0, t - last) / 1000); last = t; if (mode !== 'paused') step(dt); if (root) draw(); }
+const to = (x, y) => { if (mode === 'play') { me.tx = clamp(x, 18, W - 18); me.ty = clamp(y, H * .45, floorY()); } };
+const page = smallGame({$, step(dt) { if (mode !== 'paused') step(dt); }, draw, pause, resize,
+  down: () => !!me, drag(dx, dy) { to(me.tx + dx / K * 1.3, me.ty + dy / K * 1.3); }, point(x, y) { to(x / K - OX, y / K); },
+  key(e) {
+    if (mode === 'title') return false; if (e.repeat) return mode === 'play'; if (e.code === 'KeyP' || e.code === 'Escape') mode === 'paused' ? again() : pause();
+    const k = Object.keys(pals)[+e.key - 1]; if (k) call(k); return mode === 'play'; }
+});
 function open() {
-  if (root) return; root = document.createElement('div'); root.id = 'bk'; root.innerHTML = HTML; document.body.append(root); cv = $('c'); g = cv.getContext('2d'); mode = 'title'; foes = []; bits = []; pops = []; me = null; zoom = .3; for (const k in keys) keys[k] = false;
-  bin = new AbortController(); const on = (o, n, f) => o.addEventListener(n, f, {signal: bin.signal});
+  if (root) return; root = document.createElement('div'); root.id = 'bk'; root.innerHTML = HTML; document.body.append(root); cv = $('c'); g = cv.getContext('2d'); mode = 'title'; foes = []; bits = []; pops = []; me = null; zoom = .3; page.open();
   $('again').onclick = again; $('skip').onclick = slip; $('pau').onclick = pause;
-  $('snd').onclick = () => { sound.set(!sound.on); waves(); };
-  for (const n of ['pointerdown', 'click']) on($('pals'), n, e => { const b = e.target.closest('button'); if (b) call(b.dataset.k); });
-  on(document, 'visibilitychange', () => document.hidden && pause()); on(window, 'blur', pause); on(window, 'resize', resize);
-  // a finger drags the ship from wherever it lands, so that it never covers the ship; a mouse is simply followed
-  on(cv, 'pointerdown', e => { sound.wake(); if (!me || e.pointerType === 'mouse') return; hold = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: me.tx, sy: me.ty}; try { cv.setPointerCapture(e.pointerId); } catch {} });
-  on(cv, 'pointermove', e => {
-    if (mode !== 'play') return; if (e.pointerType === 'mouse') { me.tx = clamp(e.clientX / K - OX, 18, W - 18); me.ty = clamp(e.clientY / K, H * .45, floorY()); return; }
-    if (!hold || hold.id !== e.pointerId) return; const x = hold.sx + (e.clientX - hold.x) / K * 1.3, y = hold.sy + (e.clientY - hold.y) / K * 1.3; me.tx = clamp(x, 18, W - 18); me.ty = clamp(y, H * .45, floorY()); hold.sx += me.tx - x; hold.sy += me.ty - y;
-  });
-  for (const n of ['pointerup', 'pointercancel']) on(cv, n, e => { if (hold && hold.id === e.pointerId) hold = null; });
-  on(window, 'keydown', e => { if (mode === 'title') return; keys[e.code] = true; if (/^Arrow|Space/.test(e.code) && mode === 'play') e.preventDefault(); if (e.repeat) return; if (e.code === 'KeyP' || e.code === 'Escape') mode === 'paused' ? again() : pause(); const k = Object.keys(pals)[+e.key - 1]; if (k) call(k); });
-  on(window, 'keyup', e => { keys[e.code] = false; });
-  resize(); last = performance.now(); raf = requestAnimationFrame(frame);
+  for (const n of ['pointerdown', 'click']) page.on($('pals'), n, e => { const b = e.target.closest('button'); if (b) call(b.dataset.k); });
 }
-function close() { if (!root) return; cancelAnimationFrame(raf); bin.abort(); root.remove(); root = null; mode = 'closed'; hold = null; done = null; }
-const waves = () => { $('wav').style.opacity = sound.on ? 1 : 0; };
-function play(o) { opt = o || {}; open(); waves(); sound.wake(); return new Promise(res => { done = res; newRun(); }); }
+function close() { if (!root) return; page.close(); root.remove(); root = null; mode = 'closed'; done = null; }
+function play(o) { opt = o || {}; open(); sound.wake(); return new Promise(res => { done = res; newRun(); }); }
 
 // open() alone shows the comet with the line of ships in front of it, for a title page. test is for tests: stop the clock, step it by hand, look inside.
-return {play, open, close, load, PALS, WAVES, test: {hold: v => { held = v; }, step, draw, call, startWave, get s() { return {mode, wave, wt, me, foes, shots, boss, score, downed, gun, ice, mines, nets, drops, W, H}; }}};
+return {play, open, close, load, PALS, WAVES, test: {hold: page.hold, step, draw, call, startWave, get s() { return {mode, wave, wt, me, foes, shots, boss, score, downed, gun, ice, mines, nets, drops, W, H}; }}};
 })();

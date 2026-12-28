@@ -7,24 +7,19 @@
 # and z 8 means the front cubes whose middles lie within the radius seen from the front, for glasses and badges. -legs "y;pairs" gives other pairs for the body below y. -neck is where the head starts.
 # -grow makes the head that much larger, as the first Mercurians have it. The other numbers are for the head before that.
 # -show prints the model's main colours by region, to write the pairs from.
-import sys,json,struct,io,numpy as np
+import sys,io,numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 from scipy import ndimage
 from scipy.cluster.vq import kmeans2
+from glb import Glb,Pack,four,write_glb
 opt=lambda k,d:sys.argv[sys.argv.index(k)+1] if k in sys.argv else d
-CT={5121:('u1',1),5123:('<u2',2),5125:('<u4',4),5126:('<f4',4)};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
 src,dst=sys.argv[1:3];SB=float(opt('-body',.02));SH=float(opt('-head',.0145))
-raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=raw[20+n+8:]
-def rd(i):
-    a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];dt,sz=CT[a['componentType']];nc=NC[a['type']];assert not v.get('byteStride') or v['byteStride']==sz*nc
-    x=np.frombuffer(B,dt,a['count']*nc,v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,nc)
-    return x/(255 if dt=='u1' else 65535) if a.get('normalized') else x
+glb=Glb(src);j,rd=glb.j,glb.rd
 assert len(j['meshes'])==1 and len(j['meshes'][0]['primitives'])==1
 pr=j['meshes'][0]['primitives'][0];at=pr['attributes'];P=rd(at['POSITION']).astype(float);UV=rd(at['TEXCOORD_0']).astype(float);J=rd(at['JOINTS_0']).astype(int);W=rd(at['WEIGHTS_0']).astype(float);W/=W.sum(1,keepdims=True);F=rd(pr['indices']).reshape(-1,3).astype(int)
-v=j['bufferViews'][j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]['bufferView']];o=v.get('byteOffset',0);T=np.asarray(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB')).astype(float)
-sk=j['skins'][0];names=[j['nodes'][k]['name'].split(':')[-1] for k in sk['joints']];nb=len(names);ix={k:i for i,k in enumerate(names)}
-IBM=rd(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1);jp=np.array([np.linalg.inv(m)[:3,3] for m in IBM])
+T=np.asarray(glb.picture(glb.color())).astype(float)
+sk,names,ix,IBM,jp=glb.bones('f4');nb=len(names)
 grow=float(opt('-grow',1));HB=jp[ix['Head']];big=lambda p:HB+(np.asarray(p)-HB)*grow
 if grow!=1:P=P+(P-HB)*((grow-1)*np.clip((W*np.array(['Head' in k for k in names])[J]).sum(1)*2-1,0,1))[:,None]
 # --- many points on the surface, each with its colour, its bones and the way it faces
@@ -85,17 +80,11 @@ key,ix_=np.unique(np.clip(np.round(C/8)*8,0,255).astype(int),axis=0,return_inver
 tile=np.full((TP,TP),1.);tile[[0,-1]]=.86;tile[:,[0,-1]]=.86;pic=np.zeros((SZ*TP,SZ*TP,3))
 for i,c in enumerate(key):pic[i//SZ*TP:(i//SZ+1)*TP,i%SZ*TP:(i%SZ+1)*TP]=tile[...,None]*c
 uv=(np.stack([ix_%SZ,ix_//SZ],1)[:,None]+np.array([[.06,.06],[.94,.06],[.94,.94],[.06,.94]]))/SZ
-Jn=np.argsort(-W,1)[:,:4];Wn=np.take_along_axis(W,Jn,1);Wn/=Wn.sum(1,keepdims=True);Jn[Wn<=0]=0;I=(np.arange(nf)[:,None]*4+np.array([0,1,2,0,2,3])).ravel()
-buf=bytearray();bvs=[];acs=[]
-def add(b,**k):
-    while len(buf)%4:buf.append(0)
-    bvs.append(dict({'buffer':0,'byteOffset':len(buf),'byteLength':len(b)},**k));buf.extend(b);return len(bvs)-1
-def ac(x,ct,ty,tg=None,**k):acs.append(dict({'bufferView':add(x.astype(CT[ct][0]).tobytes(),**({'target':tg} if tg else {})),'componentType':ct,'count':len(x),'type':ty},**k));return len(acs)-1
-pr['attributes']={'POSITION':ac(V,5126,'VEC3',34962,min=V.astype('f4').min(0).tolist(),max=V.astype('f4').max(0).tolist()),'NORMAL':ac(N,5126,'VEC3',34962),'TEXCOORD_0':ac(uv.reshape(-1,2),5126,'VEC2',34962),'JOINTS_0':ac(Jn,5121,'VEC4',34962),'WEIGHTS_0':ac(Wn,5126,'VEC4',34962)}
-pr['indices']=ac(I,5125,'SCALAR',34963);pr['material']=0;sk['inverseBindMatrices']=ac(IBM.transpose(0,2,1).reshape(-1,16),5126,'MAT4')
-f=io.BytesIO();Image.fromarray(pic.clip(0,255).astype('u1')).save(f,'PNG');j['images']=[{'mimeType':'image/png','bufferView':add(f.getvalue())}];j['samplers']=[{'magFilter':9729,'minFilter':9729,'wrapS':33071,'wrapT':33071}];j['textures']=[{'source':0,'sampler':0}]
+Jn,Wn=four(W);I=(np.arange(nf)[:,None]*4+np.array([0,1,2,0,2,3])).ravel()
+K=Pack()
+pr['attributes']={'POSITION':K.put(V.astype('<f4'),'VEC3',34962,minmax=True),'NORMAL':K.put(N.astype('<f4'),'VEC3',34962),'TEXCOORD_0':K.put(uv.reshape(-1,2).astype('<f4'),'VEC2',34962),'JOINTS_0':K.put(Jn.astype('u1'),'VEC4',34962),'WEIGHTS_0':K.put(Wn.astype('<f4'),'VEC4',34962)}
+pr['indices']=K.put(I.astype('<u4'),'SCALAR',34963);pr['material']=0;sk['inverseBindMatrices']=K.put(IBM.transpose(0,2,1).reshape(-1,16).astype('<f4'),'MAT4')
+f=io.BytesIO();Image.fromarray(pic.clip(0,255).astype('u1')).save(f,'PNG');j['images']=[{'mimeType':'image/png','bufferView':K.add(f.getvalue())}];j['samplers']=[{'magFilter':9729,'minFilter':9729,'wrapS':33071,'wrapT':33071}];j['textures']=[{'source':0,'sampler':0}]
 j['materials']=[{'name':'cubes','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.7}}]
 for k in('extensionsUsed','extensionsRequired','animations'):j.pop(k,None)
-while len(buf)%4:buf.append(0)
-j['accessors']=acs;j['bufferViews']=bvs;j['buffers']=[{'byteLength':len(buf)}];js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
-open(dst,'wb').write(struct.pack('<III',0x46546C67,2,28+len(js)+len(buf))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(buf),0x4E4942)+bytes(buf));print('triangles',nf*2,'colours',len(key),'MB',round(len(buf)/1e6,2))
+j['accessors']=K.accs;j['bufferViews']=K.views;write_glb(dst,j,K.buf);print('triangles',nf*2,'colours',len(key),'MB',round(len(K.buf)/1e6,2))

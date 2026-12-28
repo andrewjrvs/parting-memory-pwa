@@ -82,46 +82,42 @@ function fpNext(field,f){
 }
 
 /* ----- the step ----- */
-// True unless the story has moved on. If the crew holds, s.flag is turned on.
+// Fights until it is won, somebody gives up or the story has moved on, and says if it was won. fight(i): one try by party[i]. lost(): asks to try again (0) or stop (1).
+// The weapons in hand always come back. A lost try also gives back the health, potions and grenades it took. costly: but not if they stop then.
+async function fpTries(s,fight,lost,costly){
+  const had={potions,grenades,hp:party.map(h=>h.hp),arms:party.map(h=>[h.weapon,h.wi])};busy=true;
+  for(;;){
+    const won=await fight(await fpPick(s.title,paras(s.text),s.lend,!!s.fists));party.forEach((h,i)=>{[h.weapon,h.wi]=had.arms[i];h.bare=false;derive(h);});if(won||state!=='fps')return won;
+    const stop=await lost()===1;if(stop&&costly)return false;potions=had.potions;grenades=had.grenades;party.forEach((h,i)=>{h.hp=had.hp[i];});if(stop)return false;
+  }
+}
+// Back to where the crew stood before, with what they learned. more(): what else is different then.
+async function fpLeave(from,gain,more){
+  await fade(true);fpClose();for(const h of party)h.hp=Math.max(1,Math.round(h.hp));backTo(from);const up=gain>0&&addXp(gain);if(more)more();drawParty();await fade(false);if(up){levelToast();await wait(1);}
+}
+// If the crew holds, s.flag is turned on.
 async function defend(s){
   const fl=s.floor?((chapterNow()||{}).floors||[]).find(f=>f.id===s.floor):map&&map.data,on=c=>!!(c&&fl&&(fl.grid||[]).some(r=>r.includes(c))&&(fl.legend||{})[c]);
   const waves=(Array.isArray(s.waves)?s.waves:[]).map(w=>(Array.isArray(w)?w:[]).filter(k=>FOES[k]).slice(0,24)).filter(w=>w.length).slice(0,10);
   if(!fl||!on(s.guard)||!on(s.from)||!waves.length){toast('Story error','A defense needs a floor, something to guard, a way in for the enemies, and waves');return;}
   if(autoPlay){if(s.flag)run.flags[s.flag]=true;return;}
-  const from=state==='explore'&&run.loc&&run.loc.type==='floor'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null,name=(fl.legend[s.guard]||{}).name||'the post';
-  const had={potions,grenades,hp:party.map(h=>h.hp),arms:party.map(h=>[h.weapon,h.wi])},put=()=>party.forEach((h,i)=>{[h.weapon,h.wi]=had.arms[i];h.bare=false;derive(h);});
-  busy=true;let won=false;
-  for(;;){
-    const i=await fpPick(s.title,paras(s.text),s.lend);won=await fpFight(s,fl,waves,name,i);put();
-    if(won||state!=='fps')break;
-    if(await say(name+' is lost',['They got past you this time. {The crew|You} can go back to the moment before the attack and try again.'],['Try again','Fall back'])===1)break;
-    potions=had.potions;grenades=had.grenades;party.forEach((h,j)=>{h.hp=had.hp[j];});
-  }
+  const from=standing(),name=(fl.legend[s.guard]||{}).name||'the post';
+  const won=await fpTries(s,i=>fpFight(s,fl,waves,name,i),()=>say(name+' is lost',['They got past you this time. {The crew|You} can go back to the moment before the attack and try again.'],['Try again','Fall back']),true);
   if(state!=='fps')return;
   // a story can set the pay itself, and then there is no experience
   const set=s.reward!=null&&s.reward!=='',gain=won&&!set?Math.round(waves.flat().reduce((a,k)=>a+FOES[k].xp,0)*FPS.share):0,pay=set?Math.max(0,s.reward|0):gain;
   if(won){wins++;credits+=pay;toast(name+' holds',set?pay?'+'+pay+' credits':'':'+'+gain+' experience, +'+gain+' credits',2200);await wait(1.8);}
-  await fade(true);fpClose();for(const h of party)h.hp=Math.max(1,Math.round(h.hp));
-  backTo(from);
-  const up=gain>0&&addXp(gain);if(won&&s.flag)run.flags[s.flag]=true;drawParty();await fade(false);
-  if(up){levelToast();await wait(1);}
+  await fpLeave(from,gain,()=>{if(won&&s.flag)run.flags[s.flag]=true;});
 }
 // One of the crew against one opponent, on the floor they are on, round the tile lettered "at". True if the crew won.
 async function fpDuel(s){
   const fl=((chapterNow()||{}).floors||[]).find(f=>f.id===(s.floor||run.loc&&run.loc.id)),m=fl&&floorMap(fl.id),F=FOES[s.foe];
   if(!m||!F||!m.marks[s.at]){toast('Story error','A duel needs a floor, a marked tile and an opponent');return true;}if(autoPlay)return true;
-  const from=state==='explore'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null,had={potions,grenades,hp:party.map(h=>h.hp),arms:party.map(h=>[h.weapon,h.wi])},put=()=>party.forEach((h,i)=>{[h.weapon,h.wi]=had.arms[i];h.bare=false;derive(h);});
-  busy=true;duelLook=s.who?{who:s.who}:null;const name=(foeLook(s.foe,!!s.fists)||{}).called||F.name;let won=false;
-  for(;;){
-    const i=await fpPick(s.title,paras(s.text),s.lend,!!s.fists);won=await fpFight(Object.assign({},s,{duel:true}),fl,[[s.foe]],name,i);put();
-    if(won||state!=='fps')break;
-    const again=await say(name+' wins this one',['{The crew can pick somebody and go again, or come back when they are ready|You can go again, or come back when you are ready}.'],['Go again','Not now']);potions=had.potions;grenades=had.grenades;party.forEach((h,j)=>{h.hp=had.hp[j];});if(again===1)break;
-  }
+  duelLook=s.who?{who:s.who}:null;const from=standing(),name=(foeLook(s.foe,!!s.fists)||{}).called||F.name;
+  const won=await fpTries(s,i=>fpFight(Object.assign({},s,{duel:true}),fl,[[s.foe]],name,i),()=>say(name+' wins this one',['{The crew can pick somebody and go again, or come back when they are ready|You can go again, or come back when you are ready}.'],['Go again','Not now']));
   duelLook=null;if(state!=='fps')return false;
   const gain=won?F.xp*FPS.bout:0;if(won){wins++;toast(name+' is beaten','+'+gain+' experience',1800);await wait(1.2);}
-  await fade(true);fpClose();for(const h of party)h.hp=Math.max(1,Math.round(h.hp));
-  backTo(from);
-  const up=gain>0&&addXp(gain);drawParty();await fade(false);if(up){levelToast();await wait(1);}
+  await fpLeave(from,gain);
   return won;
 }
 const fpLent=lend=>[].concat(lend||[]).filter(w=>GUNS[w]),fpOwned=h=>(h.weapons||[]).filter(w=>GUNS[w]);
@@ -481,11 +477,15 @@ function fpParry(b){
   b.mine=b.back=true;b.life=4;[b.vx,b.vy,b.vz]=d.map(c=>c/l*v);const c=LOOKS[(fp.h.look||0)%4].acc;b.m.material.color.setHex(c);for(const g of b.m.children)if(g.material&&g.material.color)g.material.color.setHex(c);
   burst(b.x,b.y,b.z,c,14,4,.35);fp.light=Math.max(fp.light||0,3);fp.shake=Math.max(fp.shake||0,.12);tone('square',1500,420,.1,.1);noise(.05,.12,3200);
 }
+// Where o is from whoever leads: how far (d, and x and z of it), and how much of that is straight ahead (1) and not to the side (0) or behind (-1).
+const fpToward=o=>{const x=o.x-fp.x,z=o.z-fp.z,d=Math.hypot(x,z)||1;return{x,z,d,ahead:(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d};};
+// Whether a blow that goes this far lands on enemy f.
+const fpWithin=(f,reach,ahead)=>{const t=fpToward(f);return t.d<reach+f.r&&t.ahead>ahead&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z);};
 function fpBoltStep(b,dt){
   b.life-=dt;b.vy-=b.fall*dt;const v=Math.hypot(b.vx,b.vy,b.vz),d=v*dt,ux=b.vx/v,uy=b.vy/v,uz=b.vz/v,post=!b.mine&&fp.post.find(s=>Math.abs(b.x+ux*d-s.x)<s.hx+.1&&Math.abs(b.z+uz*d-s.z)<s.hz+.1&&b.y<s.h+.3);
   let hit=false,foe=null;
   // a saber that is being swung sends a bolt back to where it came from
-  if(!b.mine&&fp.h.weapon==='saber'&&fp.swing>.25&&!fp.down){const x=b.x-fp.x,z=b.z-fp.z,l=Math.hypot(x,z)||1;if(l<FPPARRY.near&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/l>FPPARRY.ahead&&(b.vx*x+b.vz*z)<0)return fpParry(b);}
+  if(!b.mine&&fp.h.weapon==='saber'&&fp.swing>.25&&!fp.down){const t=fpToward(b);if(t.d<FPPARRY.near&&t.ahead>FPPARRY.ahead&&b.vx*t.x+b.vz*t.z<0)return fpParry(b);}
   if(post){fpHurtPost(rollDmg(b.by,{armor:0},0).d);hit=true;}
   else if(!b.mine&&!fp.down&&Math.hypot(b.x-fp.x,b.z-fp.z)<.55&&b.y>.1&&b.y<2){fpHurtMe(b.by,b.x-b.vx,b.z-b.vz,true);hit=true;}
   else if(b.mine&&(foe=fp.foes.find(f=>!f.dead&&Math.hypot(b.x-f.x,b.z-f.z)<f.r+.3&&b.y>f.lo-.3&&b.y<f.hi+.3))){hit=true;if(b.back){const r=rollDmg(b.by,foe,0);burst(b.x,b.y,b.z,0x9fe8ff,8,3,.3);fpHurtFoe(foe,r.d*FPPARRY.pow,r.crit);}}
@@ -509,7 +509,7 @@ function fpShoot(how){
   const h=fp.h,w=h.weapon,G=GUNS[w],V=how==='heavy'&&G.heavy||G;if(V.boot)return fpKick();if(fp.cool>0||fp.load>0||fp.down||fp.over||fp.duel&&fp.rest>0)return;
   if(G.mag&&fp.ammo[w]<=0)return fpReload();
   fp.cool=Math.max(fp.cool,-.03)+(how==='tap'&&G.tap||V.every);fp.kick=1;fp.both=!!V.both;if(fpBoth(w))fp.hand=-fp.hand;const roll=(f,k)=>{const r=rollDmg(h,f,lr(h));return[r.d*V.pow*k,r.crit];};
-  if(G.reach){sfx.swing();fp.swing=1;fp.way=-fp.way;if(w==='fists')fpAct('attack_punch',.5);for(const f of fp.foes){if(f.dead&&!(f.gave&&fpAlone()))continue;const x=f.x-fp.x,z=f.z-fp.z,d=Math.hypot(x,z);if(d<G.reach+f.r&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d>.55&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z)){const[d2,c]=roll(f,1);fpHurtFoe(f,d2,c);}}return;}
+  if(G.reach){sfx.swing();fp.swing=1;fp.way=-fp.way;if(w==='fists')fpAct('attack_punch',.5);for(const f of fp.foes){if(f.dead&&!(f.gave&&fpAlone()))continue;if(fpWithin(f,G.reach,.55)){const[d2,c]=roll(f,1);fpHurtFoe(f,d2,c);}}return;}
   if(fp.roam)roamNoise();
   fp.flash=.05;fp.light=Math.max(fp.light||0,2.2);const steady=clamp(1-(h.st.aim-10)*.05,.5,1.4);
   if(G.auto){tone('sawtooth',w==='rifle'?1150:820,300,.07,.09);noise(.04,.07,2600);}else if(G.blast){tone('sine',190,60,.22,.3);noise(.12,.2,900);}else if(G.pellets)sfx.blam();else sfx.shot();
@@ -531,7 +531,7 @@ function fpAct(clip,t){fp.act=t;if(fp.body)fp.body.pose(clip);}
 // A kick, whatever is in hand: it hits whoever is nearest ahead, and pushes them back.
 function fpKick(){
   if(!fp||fp.paused||fp.down||fp.over||fp.boot>0||fp.duel&&fp.rest>0)return;const h=fp.h,K=FPBOOT,M=MOVES.kick;fp.boot=K.every;fp.leg=1;fp.cool=Math.max(fp.cool,.3);sfx.swing();fpAct(M.act,.75);
-  let t=null,near=1e9;for(const f of fp.foes){if(f.dead)continue;const x=f.x-fp.x,z=f.z-fp.z,d=Math.hypot(x,z);if(d<K.reach+f.r&&d<near&&(-Math.sin(fp.yaw)*x-Math.cos(fp.yaw)*z)/d>.6&&fpSees(fp.x,1.4,fp.z,f.x,1.4,f.z)){near=d;t=f;}}
+  let t=null,near=1e9;for(const f of fp.foes){if(f.dead)continue;const d=Math.hypot(f.x-fp.x,f.z-fp.z);if(d<near&&fpWithin(f,K.reach,.6)){near=d;t=f;}}
   if(!t)return;const r=rollDmg(Object.assign(Object.create(h),{rng:1,weapon:'fists',dmg:M.dmg,dbonus:fistBonus(h),crit:.05+h.st.aim*.005+(RACES[h.race].crit||0)+M.crit}),t,lr(h));
   if(!t.big){t.kx=(t.x-fp.x)/near*K.push;t.kz=(t.z-fp.z)/near*K.push;t.wind=0;t.stun=K.stun;t.cool=Math.max(t.cool,K.stun);}fpHurtFoe(t,r.d,r.crit);if(!t.dead&&!t.big)t.pose('hit');fp.shake=Math.max(fp.shake||0,.25);noise(.08,.16,420);
 }
@@ -692,15 +692,14 @@ function fpHud(all){
   if(all||F.frame++%5===0)fpMap();
 }
 function fpMap(){
-  const c=$('map').getContext('2d'),W=map.W,H=map.H,big=Math.max(W,H),wide=fp.roam?Math.min(big,ROAM.map):big,u=112/wide,
-    // a large first person floor scrolls under whoever leads
-    off=(n,v)=>n<=wide?(112-n*u)/2:-clamp((v/CELL+.5)*u-56,0,n*u-112),ox=off(W,fp.x),oz=off(H,fp.z),at=(x,z)=>[ox+(x/CELL+.5)*u,oz+(z/CELL+.5)*u],dot=(x,z,r,col)=>{const[a,b]=at(x,z);c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,TAU);c.fill();};c.clearRect(0,0,112,112);
-  const known=(x,z)=>!fp.roam||map.seen[kk(clamp(Math.round(x/CELL),0,W-1),clamp(Math.round(z/CELL),0,H-1))];
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(map.g[z][x]!==1&&known(x*CELL,z*CELL)){c.fillStyle='#2a3350';c.fillRect(ox+x*u,oz+z*u,u+.5,u+.5);}
-  for(const s of fp.solids)if(s.p&&known(s.x,s.z)){const[a,b]=at(s.x,s.z);c.fillStyle=fp.post.includes(s)?'#5fe08a':s.p.type==='med'?'#bfffd0':fp.roam&&s.p.type==='person'?'#ffffff':fp.roam&&s.p.type==='door'?'#c8d0e0':fp.roam&&s.p.type==='crate'?'#ffb03a':'#5a6884';c.fillRect(a-s.hx/CELL*u,b-s.hz/CELL*u,s.hx*2/CELL*u,s.hz*2/CELL*u);}
-  if(fp.roam)for(const l of fp.spots)ringTiles(c,l,ox,oz,u);
-  for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))dot(f.x,f.z,f.big?4:2.7,'#ff4a4a');
-  const[a,b]=at(fp.x,fp.z);c.save();c.translate(a,b);c.rotate(-fp.yaw);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-6);c.lineTo(4,4.5);c.lineTo(-4,4.5);c.fill();c.restore();
+  // a large first person floor scrolls under whoever leads
+  const W=map.W,H=map.H,big=Math.max(W,H),X=fp.x/CELL,Z=fp.z/CELL,M=smallMap(fp.roam?Math.min(big,ROAM.map):big,X,Z);
+  const known=(x,z)=>!fp.roam||map.seen[kk(clamp(Math.round(x),0,W-1),clamp(Math.round(z),0,H-1))];
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(map.g[z][x]!==1&&known(x,z))M.tile(x,z,'#2a3350');
+  for(const s of fp.solids)if(s.p&&known(s.x/CELL,s.z/CELL))M.box(s.x/CELL,s.z/CELL,s.hx*2/CELL,s.hz*2/CELL,fp.post.includes(s)?'#5fe08a':s.p.type==='med'?'#bfffd0':fp.roam&&s.p.type==='person'?'#ffffff':fp.roam&&s.p.type==='door'?'#c8d0e0':fp.roam&&s.p.type==='crate'?'#ffb03a':'#5a6884');
+  if(fp.roam)for(const l of fp.spots)M.ring(l);
+  for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))M.dot(f.x/CELL,f.z/CELL,f.big?4:2.7,'#ff4a4a');
+  M.arrow(X,Z,-fp.yaw,6,4,4.5);
 }
 function fpClear(){if(!fp)return;for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
 function fpClose(){const on=isRoam();fpClear();document.body.classList.remove('fps','roam');if(on&&map&&state==='explore'){reveal();drawParty();}}

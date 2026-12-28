@@ -2,7 +2,7 @@
 // One of the files that make up the game. They share their names and load in the order that index.html lists them.
 'use strict';
 const $=id=>document.getElementById(id);
-const{el,openStore,inStore,sound,span,fingers,plainBone,curve,along}=window.PT_SHARED;
+const{el,openStore,inStore,sound,span,fingers,plainBone,restOf,curve,along}=window.PT_SHARED;
 const fail=()=>{$('title').hidden=true;$('err').hidden=false;};
 if(!window.PT_DATA||!window.PT_SKILLS||!window.PT_STORIES){fail();throw new Error('A file of the game is missing');}const PTS=window.PT_SKILLS,PTF=window.PT_STORIES;
 if(!window.THREE){fail();throw new Error('three.js did not load');}

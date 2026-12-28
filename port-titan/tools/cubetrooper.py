@@ -2,17 +2,16 @@
 # beside the regular Mercurian crew. Keeps the skeleton. Run it after turn.py and before glbpack.py. The shape comes from the model; the uniform
 # of the common army is painted on by bone and height in uniform(), because the model's own picture is too fine for cubes this size.
 #   python3 cubetrooper.py in.glb out.glb [-light: white hair instead of blue] [-bun: a knot of hair at the back]        needs numpy, scipy and pillow
-import sys,json,struct,io,numpy as np
+import sys,io,numpy as np
 from PIL import Image
 from scipy.spatial import cKDTree
 from scipy import ndimage
+from glb import Glb,Pack,four,write_glb
 BODY,HEAD,GROW=.0185,.0145,1.45          # cube sizes for a model 1 unit tall, and how much larger the head becomes
-CT={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
-src,dst=sys.argv[1:3];raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=raw[20+n+8:]
-def rd(i):a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];k=NC[a['type']];return np.frombuffer(B,CT[a['componentType']],a['count']*k,v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(-1,k)
+src,dst=sys.argv[1:3];g=Glb(src);j,rd=g.j,g.raw
 pr=j['meshes'][0]['primitives'][0];at=pr['attributes'];P=rd(at['POSITION']).astype(float);UV=rd(at['TEXCOORD_0']).astype(float);J=rd(at['JOINTS_0']).astype(int);W=rd(at['WEIGHTS_0']).astype(float);W=W/W.sum(1,keepdims=True);F=rd(pr['indices']).reshape(-1,3).astype(int)
-im=j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']];v=j['bufferViews'][im['bufferView']];o=v.get('byteOffset',0);TX=np.asarray(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB'))
-sk=j['skins'][0];names=[j['nodes'][k]['name'].split(':')[-1] for k in sk['joints']];nb=len(names);IB=rd(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1);jp=np.array([np.linalg.inv(m)[:3,3] for m in IB])
+TX=np.asarray(g.picture(g.color()))
+sk,names,_,IB,jp=g.bones('f4');nb=len(names)
 full=np.zeros((len(P),nb),'f4');np.add.at(full,(np.arange(len(P))[:,None],J),W)
 H=jp[names.index('Head')];onhead=full[:,[k for k,x in enumerate(names) if x.startswith('Head')]].sum(1)
 P=P+(P-H)*((GROW-1)*np.clip((onhead-.5)*2,0,1))[:,None]
@@ -91,15 +90,9 @@ key,ix=np.unique((np.round(C/8)*8).clip(0,255).astype('u1'),axis=0,return_invers
 e=np.minimum(np.arange(K),np.arange(K)[::-1]);e=np.minimum(e[:,None],e[None])/K;rim=np.interp(e,[0,.11,.15,.2,.26],[.84,.86,1.05,1.04,1])
 A=np.zeros((G*G,3));A[:len(key)]=key;pic=np.zeros((1024,1024,3),'u1');pic[:G*K,:G*K]=np.clip(np.kron(A.reshape(G,G,3),np.ones((K,K,1)))*np.tile(rim,(G,G))[...,None],0,255)
 q4=np.array([[0,0],[1,0],[1,1],[0,1]])*.84+.08;uv=((np.stack([ix%G,ix//G],1)[:,None]+q4)*K/1024).reshape(-1,2)
-Jn=np.argsort(-W,1)[:,:4];Wn=np.take_along_axis(W,Jn,1);Wn/=Wn.sum(1,keepdims=True);Jn[Wn<=0]=0
-I=(np.arange(nf)[:,None]*4+np.array([0,1,2,0,2,3])).reshape(-1);buf=bytearray();bvs=[];acs=[]
-def add(b):
-    while len(buf)%4:buf.append(0)
-    bvs.append({'buffer':0,'byteOffset':len(buf),'byteLength':len(b)});buf.extend(b);return len(bvs)-1
-def ac(x,ct,ty,**k):acs.append({'bufferView':add(x.astype(CT[ct]).tobytes()),'componentType':ct,'count':len(x),'type':ty,**k});return len(acs)-1
-pr['attributes']={'POSITION':ac(V,5126,'VEC3',min=V.astype('f4').min(0).tolist(),max=V.astype('f4').max(0).tolist()),'NORMAL':ac(N,5126,'VEC3'),'TEXCOORD_0':ac(uv,5126,'VEC2'),'JOINTS_0':ac(Jn,5121,'VEC4'),'WEIGHTS_0':ac(Wn,5126,'VEC4')}
-pr['indices']=ac(I,5125,'SCALAR');pr['material']=0;sk['inverseBindMatrices']=ac(IB.transpose(0,2,1).reshape(-1,16),5126,'MAT4');f=io.BytesIO();Image.fromarray(pic).save(f,'PNG')
-j.update(images=[{'mimeType':'image/png','bufferView':add(f.getvalue())}],samplers=[{}],textures=[{'source':0,'sampler':0}],materials=[{'name':'cubes','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.55}}],accessors=acs,bufferViews=bvs)
-while len(buf)%4:buf.append(0)
-j['buffers']=[{'byteLength':len(buf)}];js=json.dumps(j,separators=(',',':')).encode();js+=b' '*(-len(js)%4)
-open(dst,'wb').write(struct.pack('<III',0x46546C67,2,28+len(js)+len(buf))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(buf),0x4E4942)+bytes(buf));print('triangles',nf*2,'colours',len(key))
+Jn,Wn=four(W)
+I=(np.arange(nf)[:,None]*4+np.array([0,1,2,0,2,3])).reshape(-1);K=Pack()
+pr['attributes']={'POSITION':K.put(V.astype('<f4'),'VEC3',34962,minmax=True),'NORMAL':K.put(N.astype('<f4'),'VEC3',34962),'TEXCOORD_0':K.put(uv.astype('<f4'),'VEC2',34962),'JOINTS_0':K.put(Jn.astype('u1'),'VEC4',34962),'WEIGHTS_0':K.put(Wn.astype('<f4'),'VEC4',34962)}
+pr['indices']=K.put(I.astype('<u4'),'SCALAR',34963);pr['material']=0;sk['inverseBindMatrices']=K.put(IB.transpose(0,2,1).reshape(-1,16).astype('<f4'),'MAT4');f=io.BytesIO();Image.fromarray(pic).save(f,'PNG')
+j.update(images=[{'mimeType':'image/png','bufferView':K.add(f.getvalue())}],samplers=[{}],textures=[{'source':0,'sampler':0}],materials=[{'name':'cubes','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.55}}],accessors=K.accs,bufferViews=K.views)
+write_glb(dst,j,K.buf);print('triangles',nf*2,'colours',len(key))

@@ -208,50 +208,40 @@ function moveSect(){
 const memModels=new Map(),castOpts=()=>(S.characters||[]).map(c=>[c.id,c.name||c.id]),modelOpts=()=>(S.models||[]).map(m=>[m.id,m.name||m.id]);
 const RACEOPTS=Object.entries(D.ORIGINS),FIGURES=[['1','1 Generic'],['2','2 Engineer'],['3','3 Scientist'],['4','4 Soldier'],['5','5 Clerk'],['6','6 Clerk, second'],['7','7 Noble, court dress'],['8','8 Noble, second (woman in a ball gown)'],['9','9 Soldier, common army'],['10','10 Mia, ball gown'],['11','11 Mia, Brotherhood uniform'],['12','12 Mia, yoga outfit'],['13','13 Mia, jumpsuit'],['14','14 Mia, judge'],['15','15 Ninja'],['16','16 Swimsuit, generic'],['17','17 Swimsuit, engineer'],['18','18 Swimsuit, scientist'],['19','19 Swimsuit, ninja'],['20','20 Swimsuit, soldier'],['21','21 Yoga outfit, generic'],['22','22 Yoga outfit, engineer'],['23','23 Yoga outfit, scientist'],['24','24 Yoga outfit, ninja'],['25','25 Yoga outfit, soldier']],GENDERS=[['f','Female'],['m','Male']];
 async function modelData(key){if(memModels.has(key))return memModels.get(key);if(!DB.ok)return null;try{const db=await DB.open();return await new Promise(res=>{const r=db.transaction('packs').objectStore('packs').get(PTF.FILE+key);r.onsuccess=()=>res(r.result?r.result.data:null);r.onerror=()=>res(null);});}catch(e){return null;}}
-function pickModel(fn){const i=h('input',{type:'file',hidden:true});document.body.append(i);i.oncancel=()=>i.remove();i.onchange=()=>{const f=i.files[0];i.remove();if(f)fn(f);};i.click();}
-async function readModel(f,m,msg){
-  try{if(!/\.glb$/i.test(f.name))throw new Error('Pick a file that ends in .glb.');if(f.size>PTF.LIMITS.model)throw new Error('That file is over 60 MB.');msg.textContent='Reading '+f.name+'…';
-    const u=new Uint8Array(await f.arrayBuffer());PTF.checkGLB(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
-    if(!kept)memModels.set(key,u.buffer);m.key=key;m.file=f.name;return kept?'':'This browser would not store the model, so it will be gone when you close the editor. Save the story as a .zip first.';}
-  catch(e){throw new Error(e&&e.message||'That model could not be read.');}
+function pickFile(fn){const i=h('input',{type:'file',hidden:true});document.body.append(i);i.oncancel=()=>i.remove();i.onchange=()=>{const f=i.files[0];i.remove();if(f)fn(f);};i.click();}
+const fileSize=n=>n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+/* Files that come with the story, such as models: a section with a card for each, which can be replaced or deleted, and a button that adds one.
+   title, hint: the heading of the section and what it says.  list: the name of the list in the story.  what: what one is called in a message.  max: the largest one, in bytes.
+   check(bytes, name): throws if the game could not use it.  add: the words on the button.  fresh(name, list): a new entry for a file with this name, without its ending.
+   head(entry): the heading of its card.  fields(entry): what else can be filled in on it. */
+const fileMsg={};
+function fileSect({title,hint,list,what,max,check,add,fresh,head=m=>m.name||m.id,fields}){
+  const msg=h('p',{class:'warn',role:'status'},fileMsg[list]||''),l=S[list]||[];fileMsg[list]='';
+  const read=async(f,m)=>{
+    if(f.size>max)throw new Error('That '+what+' is over '+max/1048576+' MB.');msg.textContent='Reading '+f.name+'…';
+    const u=new Uint8Array(await f.arrayBuffer());check(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
+    if(!kept){memModels.set(key,u.buffer);fileMsg[list]='This browser would not store the '+what+', so it will be gone when you close the editor. Save the story as a .zip first.';}m.key=key;m.file=f.name;};
+  const take=(f,m,then)=>read(f,m).then(()=>{if(then)then();dirty();if(path==='story')render();},e=>{msg.textContent=e&&e.message||'That '+what+' could not be read.';});
+  const card=(m,i)=>{
+    const file=h('small',{class:'hint'},m.file||'No file yet');if(m.key)modelData(m.key).then(d=>{file.textContent=d?m.file+', '+fileSize(d.byteLength):'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
+    return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},head(m)),h('div',{class:'row'},btn('Pick another file',()=>pickFile(f=>take(f,m)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,fields(m));};
+  return sect(title,h('p',{class:'hint'},hint),l.map(card),
+    l.length>=PTF.LIMITS[list]?null:h('div',{class:'row'},btn(add,()=>pickFile(f=>{const m=fresh(f.name.replace(/\.[a-z0-9]+$/i,''),l);take(f,m,()=>(S[list]||(S[list]=[])).push(m));}),'alt')),msg);
 }
-let modelMsg='';
-function modelSect(){
-  const msg=h('p',{class:'warn',role:'status'},modelMsg),l=S.models||[];modelMsg='';
-  const take=(f,m,add)=>readModel(f,m,msg).then(t=>{modelMsg=t;if(add)add();dirty();if(path==='story')render();},e=>{msg.textContent=e.message;});
-  return sect('Custom models',h('p',{class:'hint'},'Characters of your own as .glb files, kept with this story. Use one by picking it for a character above. A model with the usual humanoid (Mixamo) bone names can borrow the game\'s animations.'),
-    l.map((m,i)=>{const file=h('small',{class:'hint'},m.file||'No file yet');if(m.key)modelData(m.key).then(d=>{file.textContent=d?m.file+', '+(d.byteLength/1048576).toFixed(1)+' MB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
-      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},m.name||m.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,m)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,
-        h('div',{class:'three'},fText(m,'name','Name'),fText(m,'height','Height in metres, 1.8 if empty',{num:1,dec:1}),fPick(m,'gender','Stance when waiting',[['','Square'],['m','Square, male'],['f','On one hip, female']])));}),
-    l.length>=PTF.LIMITS.models?null:h('div',{class:'row'},btn('Add a .glb',()=>pickModel(f=>{const m={id:uid('model',l),name:f.name.replace(/\.glb$/i,'').replace(/[_\s-]+/g,' ').trim().slice(0,40)||'Model'};take(f,m,()=>(S.models||(S.models=[])).push(m));}),'alt')),msg);
-}
+const plainName=(n,none)=>n.replace(/[_\s-]+/g,' ').trim().slice(0,40)||none;
+const modelSect=()=>fileSect({title:'Custom models',list:'models',what:'model',max:PTF.LIMITS.model,add:'Add a .glb',
+  hint:'Characters of your own as .glb files, kept with this story. Use one by picking it for a character above. A model with the usual humanoid (Mixamo) bone names can borrow the game\'s animations.',
+  check(u,name){if(!/\.glb$/i.test(name))throw new Error('Pick a file that ends in .glb.');PTF.checkGLB(u,name);},fresh:(n,l)=>({id:uid('model',l),name:plainName(n,'Model')}),
+  fields:m=>h('div',{class:'three'},fText(m,'name','Name'),fText(m,'height','Height in metres, 1.8 if empty',{num:1,dec:1}),fPick(m,'gender','Stance when waiting',[['','Square'],['m','Square, male'],['f','On one hip, female']]))});
 // Pictures for the text and choice steps, as story.pictures (see stories.js)
-async function readPicture(f,p,msg){
-  if(f.size>PTF.LIMITS.picture)throw new Error('That picture is over 8 MB.');msg.textContent='Reading '+f.name+'…';
-  const u=new Uint8Array(await f.arrayBuffer());PTF.checkPicture(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
-  if(!kept)memModels.set(key,u.buffer);p.key=key;p.file=f.name;return kept?'':'This browser would not store the picture, so it will be gone when you close the editor. Save the story as a .zip first.';
-}
-let pictureMsg='';
-function pictureSect(){
-  const msg=h('p',{class:'warn',role:'status'},pictureMsg),l=S.pictures||[];pictureMsg='';
-  const take=(f,p,add)=>readPicture(f,p,msg).then(t=>{pictureMsg=t;if(add)add();dirty();if(path==='story')render();},e=>{msg.textContent=e&&e.message||'That picture could not be read.';});
-  return sect('Pictures',h('p',{class:'hint'},'JPEG, PNG or WebP pictures, shown above the text of a "Show text" or "Choice" step. Wide ones (16 by 9) fit best.'),
-    l.map((p,i)=>{const file=h('small',{class:'hint'},p.file||'No file yet');if(p.key)modelData(p.key).then(d=>{file.textContent=d?p.file+', '+Math.ceil(d.byteLength/1024)+' KB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
-      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},p.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,p)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,fText(p,'alt','What it shows, for players who cannot see it'));}),
-    l.length>=PTF.LIMITS.pictures?null:h('div',{class:'row'},btn('Add a picture',()=>pickModel(f=>{const name=f.name.replace(/\.[a-z0-9]+$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34)||'picture',p={id:l.some(x=>x.id===name)?uid(name,l):name,alt:''};take(f,p,()=>(S.pictures||(S.pictures=[])).push(p));}),'alt')),msg);
-}
+const pictureSect=()=>fileSect({title:'Pictures',list:'pictures',what:'picture',max:PTF.LIMITS.picture,add:'Add a picture',check:PTF.checkPicture,
+  hint:'JPEG, PNG or WebP pictures, shown above the text of a "Show text" or "Choice" step. Wide ones (16 by 9) fit best.',
+  fresh(n,l){const name=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,34)||'picture';return{id:l.some(x=>x.id===name)?uid(name,l):name,alt:''};},
+  head:p=>p.id,fields:p=>fText(p,'alt','What it shows, for players who cannot see it')});
 // Mini-games: scripts for the step "minigame", as story.minigames (see minigames.js)
-let playMsg='';
-function minigameSect(){
-  const msg=h('p',{class:'warn',role:'status'},playMsg),l=S.minigames||[];playMsg='';
-  const read=async(f,m)=>{if(f.size>PTF.LIMITS.minigame)throw new Error('That file is over 2 MB.');const u=new Uint8Array(await f.arrayBuffer());PTF.checkMinigame(u,f.name);const key=await PTF.keyOf(u);let kept=false;if(DB.ok)try{kept=await PTF.keep(await DB.open(),null,[[key,u.buffer]]);}catch(e){}
-    if(!kept)memModels.set(key,u.buffer);m.key=key;m.file=f.name;return kept?'':'This browser would not store the mini-game, so it will be gone when you close the editor. Save the story as a .zip first.';};
-  const take=(f,m,add)=>read(f,m).then(t=>{playMsg=t;if(add)add();dirty();if(path==='story')render();},e=>{msg.textContent=e&&e.message||'That file could not be read.';});
-  return sect('Mini-games',h('p',{class:'hint'},'Games of your own, each one a .js script. The step "Play one of the story\'s mini-games" starts one. It runs in a box of its own and cannot reach saved games, other stories or the internet.'),
-    l.map((m,i)=>{const file=h('small',{class:'hint'},m.file||'No file yet');if(m.key)modelData(m.key).then(d=>{file.textContent=d?m.file+', '+Math.ceil(d.byteLength/1024)+' KB':'The file is not in this browser. Pick it again.';if(!d)file.className='warn';});
-      return h('div',{class:'sub'},h('div',{class:'row'},h('b',{},m.name||m.id),h('div',{class:'row'},btn('Pick another file',()=>pickModel(f=>take(f,m)),'alt sm'),sure('Delete',()=>{l.splice(i,1);dirty();render();}))),file,fText(m,'name','Name'));}),
-    l.length>=PTF.LIMITS.minigames?null:h('div',{class:'row'},btn('Add a .js',()=>pickModel(f=>{const m={id:uid('minigame',l),name:f.name.replace(/\.js$/i,'').replace(/[_\s-]+/g,' ').trim().slice(0,40)||'Mini-game'};take(f,m,()=>(S.minigames||(S.minigames=[])).push(m));}),'alt')),msg);
-}
+const minigameSect=()=>fileSect({title:'Mini-games',list:'minigames',what:'mini-game',max:PTF.LIMITS.minigame,add:'Add a .js',check:PTF.checkMinigame,
+  hint:'Games of your own, each one a .js script. The step "Play one of the story\'s mini-games" starts one. It runs in a box of its own and cannot reach saved games, other stories or the internet.',
+  fresh:(n,l)=>({id:uid('minigame',l),name:plainName(n,'Mini-game')}),fields:m=>fText(m,'name','Name')});
 // How a character fights beside the crew. Nothing is kept until something is changed.
 function castCombat(c){
   const m=PTF.readCombat(c.combat),box=h('details',{},h('summary',{},'When they fight beside the crew'),h('div',{class:'three'},fPick(m,'weapon','Weapon',Object.entries(D.ALLYARMS)),fText(m,'health','Health',{num:1}),fText(m,'armor','Armor',{num:1})),

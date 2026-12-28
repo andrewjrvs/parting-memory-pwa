@@ -13,6 +13,7 @@ Where things are
 index.html          the page: the layout, the styles, and the list of scripts
 game/               the game itself, in the order it loads
   core.js             small helpers, sound effects, and the tables: origins, weapons, armor, enemies
+  turntable.js        what every screen with a person or a ship to look at shares: lights, deck, camera, dragging, zooming, switches
   models.js           people, weapons and objects as 3D models; animations, hair and cloth, stances
   world.js            what a floor looks like: walls, furniture, people, the view outside, the overhead map
   crew.js             the crew, their gear and their skills
@@ -25,7 +26,8 @@ game/               the game itself, in the order it loads
   join.js             joining in with a story's animations, with a camera that goes round (the step "join")
   saves.js            storage, the title screen, stories, saved games, settings
   frame.js            what happens in every frame, how much is drawn, the Back button, and the start of the game
-shared.js           what the game, the editor and the arcade games share: storage, sound, pinching, skeleton maths
+shared.js           what the game, the editor and the arcade games share: storage, sound, pinching, skeleton maths,
+                    and what every small game needs: clock, picture size, finger, mouse, keys and sound button (smallGame)
 data.js             places, enemies, arcade machines and ships, for the game and the editor
 skills.js, outfit.js, moves.js, waypoints.js, update.js
                     skills; hair and clothes colors; story animations; where to go next; moving a save to a newer story
@@ -35,7 +37,8 @@ blockade.js, arcade.js, poker.js, minigames.js, beachball.js     the games withi
 packs/              models: one folder for each origin, and foes, props, ships, weapons, anims (the shared animations)
 stories/            the story library. Add or remove one with tools/library.py
 pwa/                what the installable version adds: service worker, icons, three.js and fonts
-tools/              makes models, stories and the installable version, and checks the game. Each says at its top how to use it
+tools/              makes models, stories and the installable version, and checks the game. Each says at its top how to use it.
+                    glb.py reads and writes models for the others, and serve.js opens the game in a browser for them
 
 
 Rules that are easy to break

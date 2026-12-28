@@ -143,7 +143,7 @@ async function useAboard(p){
 $('leaveBtn').onclick=()=>{if(state!=='explore'||busy)return;if(aboard()){withBusy(takeControls);return;}if(site){const b=site;enterSpace();openPort(b);return;}const fl=map.data;if(!fl||!fl.on)return;withBusy(()=>gotoSpace(fl.on)).then(()=>{const b=BODIES.find(x=>x.id===fl.on);if(b&&state==='space')openPort(b);});};
 
 /* ---------- ship battles ---------- */
-const duel=new THREE.Scene();addSky(duel);duel.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,.9));{const l=new THREE.DirectionalLight(0xfff0d8,.9);l.position.set(-4,8,10);duel.add(l);}
+const duel=new THREE.Scene();addSky(duel);duel.add(softLight(.9));{const l=new THREE.DirectionalLight(0xfff0d8,.9);l.position.set(-4,8,10);duel.add(l);}
 const dCam=new THREE.PerspectiveCamera(45,1,.5,900),dYou=buildShip(),dBoom=glow(0xffb03a,1,0),beam=new THREE.Mesh(G.box,bas(0x4fe0ff,{transparent:true,opacity:0}));duel.add(dYou,dBoom,beam);
 let dFoe=null,dRange=1;
 // pref is the range she likes (0 close, 2 far). dodge is taken off your aim, handy off (or, below zero, added to) your piloting,
@@ -190,9 +190,11 @@ function shipChoice(h,f){
 }
 // tale: a story step that starts a battle from a floor. The crew ends up where they stood, and true comes back unless the Wren is lost.
 // Back to where the crew stood on a floor, or to space if they were not on one.
+// Where the crew stands on a floor, and back there again. Without a place they are back on the ship.
+const standing=()=>state==='explore'&&run.loc&&run.loc.type==='floor'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null;
 function backTo(from){if(from&&placeFloor(from.id)){Object.assign(pos,{x:from.x,z:from.z,dir:from.dir,px:from.x*CELL,pz:from.z*CELL,yaw:-from.dir*Math.PI/2});reveal();}else enterSpace();}
 async function shipFight(force,tale){
-  busy=true;const from=tale&&state==='explore'&&run.loc&&run.loc.type==='floor'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null,T=tale&&tale.title?Object.assign({},ENEMIES[force],{name:String(tale.title)}):ENEMIES[force!=null?force:pickEnemy()],tier=Math.floor(plevel/3),lower=tale&&tale.title?T.name.replace(/^The /,''):T.name.replace(/^(Army|Rust) /,w=>w.toLowerCase());
+  busy=true;const from=tale?standing():null,T=tale&&tale.title?Object.assign({},ENEMIES[force],{name:String(tale.title)}):ENEMIES[force!=null?force:pickEnemy()],tier=Math.floor(plevel/3),lower=tale&&tale.title?T.name.replace(/^The /,''):T.name.replace(/^(Army|Rust) /,w=>w.toLowerCase());
   if(tale&&tale.mend)ship.hull=ship.max;$('leaveBtn').hidden=true;
   const f={name:T.name,hull:T.hull+tier*8,max:T.hull+tier*8,guns:T.guns,dmg:T.dmg,pref:T.pref,dodge:T.dodge||0,handy:T.handy||0,ram:T.ram||0,reach:!!T.reach,weapons:100,engines:100};
   sfx.alarm();toast(T.name,'It turns to attack',1500);await wait(.6);await fade(true);

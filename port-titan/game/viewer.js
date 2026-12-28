@@ -8,7 +8,7 @@
 const VIEW_ACTS={wait:'Stand',walk:'Walk',ready_gun:'Aim',attack_shoot:'Shoot',attack_throw:'Throw',ready_swing:'Ready to strike',attack_swing:'Strike',attack_slash:'Sword cut',ready_rifle:'Rifle ready',attack_rifle:'Shoot rifle',attack_burst:'Fire a burst',attack_pump:'Fire and pump',ready_pistols:'Aim both',attack_pistols:'Shoot both',ready_knives:'Knives ready',attack_knives:'Knife cuts',ready_medkit:'Carry a medkit',use_medkit:'Use a medkit',ready_fists:'Fists up',attack_punch:'Punch',attack_kick:'Kick',hit:'Take a hit',down:'Fall',celebrate:'Celebrate'};
 const VIEW_AFTER={use_medkit:'ready_medkit',attack_shoot:'ready_gun',attack_swing:'ready_swing',attack_slash:'ready_swing',attack_rifle:'ready_rifle',attack_burst:'ready_rifle',attack_pump:'ready_rifle',attack_pistols:'ready_pistols',attack_knives:'ready_knives',attack_punch:'ready_fists',attack_kick:'ready_fists'};
 const VIEW_KEEP=4;
-const VW={list:[],i:0,arm:'pistol',move:'wait/',moves:[],b:null,mix:[],mine:[],ask:0,yaw:.5,pitch:.12,zoom:1,up:0,spin:false,slow:false,pause:false,turn:0,again:0,box:{y:.95,h:2.2,w:.9},scene:null,done:null};
+const VW={list:[],i:0,arm:'pistol',move:'wait/',moves:[],b:null,mix:[],mine:[],ask:0,yaw:.5,pitch:.12,far:1,up:0,spin:false,slow:false,pause:false,turn:0,again:0,box:{y:.95,h:2.2,w:.9},room:null,done:null,get scene(){return this.room&&this.room.scene;}};
 const vCam=new THREE.PerspectiveCamera(30,1,.02,900);
 const armed=e=>!!(e.h&&!e.h.foe);
 function viewList(){
@@ -22,15 +22,10 @@ function viewList(){
   for(const k in WEAPONS)put('Weapons',WEAPONS[k].name,{gun:k});put('Weapons','Grenade',{gun:'grenade'});
   return out;
 }
-function viewScene(){
-  const s=new THREE.Scene();addSky(s);s.add(new THREE.HemisphereLight(0xa8c0f0,0x20222e,1));const l=new THREE.DirectionalLight(0xfff0d8,.8);VW.sun=l;s.add(l);
-  const p=VW.lamp=new THREE.PointLight(0xfff4e6,.8,14,1.2);s.add(p);const t=deckT.clone();t.needsUpdate=true;t.repeat.set(6,6);
-  const f=new THREE.Mesh(new THREE.CircleGeometry(9,48),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;s.add(f);return s;
-}
 // only: the id of one of the player's uploads, to show that model alone, as the settings do.
 function openViewer(only){
   return new Promise(async res=>{
-    const back=state;state='viewer';document.body.classList.add('viewer');$('viewer').hidden=false;VW.scene=VW.scene||viewScene();$('vwName').textContent='Model viewer';$('vwCount').textContent='';viewMsg('Loading the list…');fitViewer();
+    const back=state;state='viewer';document.body.classList.add('viewer');$('viewer').hidden=false;VW.room=VW.room||showroom();$('vwName').textContent='Model viewer';$('vwCount').textContent='';viewMsg('Loading the list…');fitViewer();
     let shut=false;VW.done=()=>{shut=true;VW.done=null;VW.ask++;viewClear();while(VW.mine.length)viewFree(VW.mine.shift());$('viewer').hidden=true;document.body.classList.remove('viewer');state=back;resize();res();};
     await Promise.all([loadPacks(),OWN.open().catch(()=>{})]);if(shut)return;
     const at=VW.list[VW.i],same=e=>at&&e.group===at.group&&e.name===at.name;VW.list=only?viewList().filter(e=>e.h&&e.h.custom===only):viewList();VW.i=Math.max(0,VW.list.findIndex(same));
@@ -111,7 +106,7 @@ function viewPlay(){
   // one-off moves are played again after a short rest; a fall stays down a little first. once: how long the move takes, as play() in buildModel runs it
   const once=!STANCE[m.k]&&m.k!=='walk',len=once?Math.min(m.clip.duration,1.6):0;VW.up2=m.k==='down'?len+1.4:0;VW.again=once?len+(m.k==='down'?2.6:1):0;VW.t=0;
 }
-function fitViewer(){const r=$('vwStage').getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);VW.aspect=w/h;vCam.aspect=w/h;vCam.setViewOffset(w,h,-r.left,-r.top,innerWidth,innerHeight);}
+const fitViewer=()=>fitTo(vCam,$('vwStage'));
 function viewFrame(dt){
   const d=VW.pause?0:VW.slow?dt*.25:dt,b=VW.b;
   if(b){
@@ -119,15 +114,11 @@ function viewFrame(dt){
       if(VW.again){VW.t+=d;if(VW.up2&&VW.t>VW.up2){VW.up2=0;b.pose('wait');}if(VW.t>VW.again)viewPlay();}
       for(const x of VW.mix){x.mixer.update(d);if(x.after)x.after(d);}
       const e=VW.list[VW.i];if(e&&e.kind&&isDrone(e.kind))b.g.position.y=.1+Math.sin(time*3)*.1;}}
-  const B=VW.box,tan=Math.tan(vCam.fov*Math.PI/360),D=Math.max(B.h/2/tan,B.w/(tan*VW.aspect))*VW.zoom,y=B.y+VW.up*B.h/2;
-  vCam.position.set(Math.sin(VW.yaw)*Math.cos(VW.pitch)*D,Math.max(.05,y+Math.sin(VW.pitch)*D),Math.cos(VW.yaw)*Math.cos(VW.pitch)*D);vCam.lookAt(0,y,0);
-  // the lights go round with the camera, so the side you look at is always lit
-  VW.sun.position.set(Math.sin(VW.yaw+.35)*8,6,Math.cos(VW.yaw+.35)*8);VW.lamp.position.set(Math.sin(VW.yaw)*5,2.4,Math.cos(VW.yaw)*5);
+  const B=VW.box,tan=Math.tan(vCam.fov*Math.PI/360),D=Math.max(B.h/2/tan,B.w/(tan*vCam.aspect))*VW.far,y=B.y+VW.up*B.h/2;
+  aroundOf(vCam.position,VW).multiplyScalar(D).setY(Math.max(.05,y+vCam.position.y));vCam.lookAt(0,y,0);VW.room.light(VW.yaw);
   renderer.render(VW.scene,vCam);
 }
 $('vwPrev').onclick=()=>viewStep(-1);$('vwNext').onclick=()=>viewStep(1);$('vwList').onchange=e=>viewShow(+e.target.value);$('vwClose').onclick=()=>{if(VW.done)VW.done();};
 $('vwArm').onchange=e=>{VW.arm=e.target.value;const x=VW.list[VW.i];if(armed(x)&&VW.b&&VW.b.demo)viewPut(x);};
-for(const[id,k]of[['vwSpin','spin'],['vwSlow','slow'],['vwPause','pause']])$(id).onclick=()=>{VW[k]=!VW[k];$(id).setAttribute('aria-pressed',VW[k]);};
-// one finger turns the view; two pinch to zoom and slide up or down. With a mouse: drag, wheel, and right-drag to slide.
-{const box=$('vwStage'),zoom=k=>{VW.zoom=clamp(VW.zoom*k,.2,2);},slide=y=>{VW.up=clamp(VW.up+y*2*VW.zoom/box.clientHeight,-1,1);};
-  fingers(box,{on:e=>!e.target.closest('button'),turn(dx,dy,e){if(e.buttons&2)slide(dy);else{VW.yaw-=dx*.009;VW.pitch=clamp(VW.pitch+dy*.007,-.1,1.4);}},pinch(k,y){zoom(1/k);slide(y);},wheel:e=>zoom(Math.exp(e.deltaY*.001))});}
+switches({vwSpin:'spin',vwSlow:'slow',vwPause:'pause'},()=>VW);
+turntable($('vwStage'),{at:()=>VW,tilt:[-.1,1.4],far:[.2,2],up:[-1,1],rise:()=>2*VW.far/$('vwStage').clientHeight});

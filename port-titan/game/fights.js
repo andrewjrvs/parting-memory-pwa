@@ -3,12 +3,12 @@
 'use strict';
 /* ---------- combat arena ---------- */
 const arena=new THREE.Scene(),arenaSky=addSky(arena),arenaGround=[];
-arenaSky.hemi=new THREE.HemisphereLight(0xa8c0f0,0x20222e,.95);arena.add(arenaSky.hemi);{const l=arenaSky.sun=new THREE.DirectionalLight(0xfff0d8,.7);l.position.set(-6,14,8);arena.add(l);}
+arenaSky.hemi=softLight(.95);arena.add(arenaSky.hemi);{const l=arenaSky.sun=new THREE.DirectionalLight(0xfff0d8,.7);l.position.set(-6,14,8);arena.add(l);}
 const aCam=new THREE.PerspectiveCamera(38,1,.5,900);
 let arenaWall;const GS=32,TS=2,HALF=GS*TS/2,ak=(x,z)=>z*GS+x,wx=x=>(x-(GS-1)/2)*TS;
 {const t=canvasTex(64,64,g=>{g.fillStyle='#0a0d16';g.fillRect(0,0,64,64);g.fillStyle='#3a4560';g.fillRect(2,2,60,60);g.fillStyle='rgba(0,0,0,.3)';for(const[a,b]of[[6,6],[55,6],[6,55],[55,55]])g.fillRect(a,b,3,3);for(let i=0;i<90;i++){g.fillStyle=R()<.5?'rgba(0,0,0,.14)':'rgba(255,255,255,.05)';g.fillRect(R()*64,R()*64,2,2);}});
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(GS,GS);const f=new THREE.Mesh(new THREE.PlaneGeometry(GS*TS,GS*TS),lam(0xffffff,{map:t}));f.rotation.x=-Math.PI/2;arena.add(f);arenaGround.push([f.material,1]);
- const t2=deckT.clone();t2.needsUpdate=true;t2.repeat.set(30,30);const o=new THREE.Mesh(new THREE.PlaneGeometry(240,240),lam(0x8890a0,{map:t2}));o.rotation.x=-Math.PI/2;o.position.y=-.03;arena.add(o);arenaGround.push([o.material,.6]);
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(240,240),lam(0x8890a0,{map:deckTiles(30)}));o.rotation.x=-Math.PI/2;o.position.y=-.03;arena.add(o);arenaGround.push([o.material,.6]);
  for(const[x,z]of[[-HALF-1.6,-HALF-1.6],[HALF+1.6,-HALF-1.6],[-HALF-1.6,HALF+1.6],[HALF+1.6,HALF+1.6]]){add(arena,G.cyl,steelM,x,1.6,z,.4,3.2,.4);const s=glow(0x4fe0ff,4,.9);s.position.set(x,3.5,z);arena.add(s);add(arena,G.box,bas(0xc8f8ff),x,3.4,z,.3,.5,.3);}
  arenaWall=add(arena,G.box,wallM,0,1.5,-HALF-2.6,GS*TS+6,3,1.2);}
 const hl=[],hlM={move:bas(0x5aa0ff,{transparent:true,opacity:.42,depthWrite:false}),hit:bas(0xff4a3a,{transparent:true,opacity:.55,depthWrite:false}),aoe:bas(0xff9a3a,{transparent:true,opacity:.42,depthWrite:false}),heal:bas(0x4fe08a,{transparent:true,opacity:.5,depthWrite:false})};
@@ -32,6 +32,7 @@ const inGrid=(x,z)=>x>=0&&z>=0&&x<GS&&z<GS;
 const cheb=(a,b,x,z)=>Math.max(Math.abs(a-x),Math.abs(b-z));
 function los(ax,az,bx,bz){const n=cheb(ax,az,bx,bz)*2;for(let i=1;i<n;i++){const x=Math.round(ax+(bx-ax)*i/n),z=Math.round(az+(bz-az)*i/n);if(obs.has(ak(x,z)))return false;}return true;}
 const canHit=(ax,az,bx,bz,rng)=>{const d=cheb(ax,az,bx,bz);return d>0&&d<=rng&&(rng===1||los(ax,az,bx,bz));};
+const nearest=(u,l)=>l.reduce((m,e)=>m&&cheb(u.x,u.z,m.x,m.z)<=cheb(u.x,u.z,e.x,e.z)?m:e,undefined);
 // Walks out over the squares of a fight from some of them, a straight step at a time, onto the ones that ok allows: how far each is, and which it was reached from.
 function spread(from,ok,limit=99){const dist=new Map(from.map(a=>[a,0])),prev=new Map(from.map(a=>[a,-1])),q=[...from];
   for(let h=0;h<q.length;h++){const x=q[h]%GS,z=q[h]/GS|0,d=dist.get(q[h]);if(d>=limit)continue;for(let i=0;i<4;i++){const nx=x+DX[i],nz=z+DZ[i],a=ak(nx,nz);if(!inGrid(nx,nz)||dist.has(a)||!ok(a))continue;dist.set(a,d+1);prev.set(a,q[h]);q.push(a);}}
@@ -43,7 +44,7 @@ function face(u,x,z){u.g.rotation.y=Math.atan2(wx(x)-u.g.position.x,wx(z)-u.g.po
 function floatText(u,txt,cls){v3.set(u.g.position.x,u.height+.4,u.g.position.z).project(aCam);if(v3.z>1)return;const d=document.createElement('div');d.className='float '+(cls||'');d.textContent=txt;d.style.left=clamp((v3.x*.5+.5)*innerWidth,50,innerWidth-50)+'px';d.style.top=(-v3.y*.5+.5)*innerHeight+'px';$('labels').append(d);setTimeout(()=>d.remove(),cls==='say'?1500:950);}
 function clearHL(){for(const m of hl)m.visible=false;}
 function showHL(k,type){const m=hl[k];m.material=hlM[type];m.visible=true;}
-function blastTiles(u,rng,rad){rad=rad||1;const s=new Set();for(let z=0;z<GS;z++)for(let x=0;x<GS;x++){const k=ak(x,z);if(obs.has(k)||cheb(u.x,u.z,x,z)>rng||cheb(u.x,u.z,x,z)===0||!los(u.x,u.z,x,z))continue;if(units.some(e=>!e.dead&&e.hero!==u.hero&&cheb(e.x,e.z,x,z)<=rad))s.add(k);}return s;}
+function blastTiles(u,rng,rad){rad=rad||1;const s=new Set();for(let z=0;z<GS;z++)for(let x=0;x<GS;x++){const k=ak(x,z);if(obs.has(k)||!canHit(u.x,u.z,x,z,rng))continue;if(units.some(e=>!e.dead&&e.hero!==u.hero&&cheb(e.x,e.z,x,z)<=rad))s.add(k);}return s;}
 // A medkit in hand is for hurt friends on the next tile. Drones and mechs that fight for the crew cannot be healed with it.
 const healer=u=>!u.bare&&isKit(u.weapon),patients=u=>units.filter(e=>!e.dead&&e!==u&&e.hero===u.hero&&!isMachine(e.kind)&&e.hp<e.max);
 function basicTargets(u){if(acted)return new Set();if(healer(u))return tilesOf(patients(u).filter(e=>cheb(u.x,u.z,e.x,e.z)===1));if(u.aoe)return u.cd>0?new Set():blastTiles(u,u.rng,u.rad);const s=new Set();for(const e of units)if(!e.dead&&e.hero!==u.hero&&canHit(u.x,u.z,e.x,e.z,u.rng))s.add(ak(e.x,e.z));return s;}
@@ -168,8 +169,8 @@ async function revive(u,t){
 async function turnDrone(u,t){u.used.hack=true;t.hero=t.ally=true;t.bar.classList.remove('foe');sfx.pick();floatText(t,'Turned','heal');burst(t.g.position.x,1.2,t.g.position.z,0x4fe0ff,24,3,.7);await wait(.5);}
 // The masteries of crew who play their own turns (Holos) are used for them.
 async function autoPerks(u){
-  if(!u.sk)return;const by=l=>l.slice().sort((a,b)=>cheb(u.x,u.z,a.x,a.z)-cheb(u.x,u.z,b.x,b.z))[0],d=by(modeTargets.hack(u));if(d)await turnDrone(u,d);
-  const m=by(modeTargets.rally(u));if(m){u.used.rally=true;extraTurns.push(m);floatText(m,'Second turn','heal');await wait(.3);}}
+  if(!u.sk)return;const d=nearest(u,modeTargets.hack(u));if(d)await turnDrone(u,d);
+  const m=nearest(u,modeTargets.rally(u));if(m){u.used.rally=true;extraTurns.push(m);floatText(m,'Second turn','heal');await wait(.3);}}
 function useWeapon(u,i){
   if(u.wi===i||!u.weapons||!u.weapons[i])return;u.wi=i;u.weapon=u.weapons[i];derive(u);rebuild(u);sfx.pick();
 }
@@ -208,17 +209,17 @@ async function moveToward(u,x,z){const{prev,dist}=bfs(u,u.mov);let best=-1,bd=ch
 async function aiAct(u,pick,want){
   const foes=units.filter(e=>!e.dead&&e.hero!==u.hero);if(!foes.length)return;if(u.hero&&u.weapons)autoWeapon(u,foes,want);
   // nobody attacks with a medkit: someone who carries nothing else uses their fists
-  if(want==='fists'||healer(u))want='punch';const list=pick?[pick]:foes,hitFrom=(x,z)=>list.some(f=>u.aoe?cheb(x,z,f.x,f.z)<=u.rng&&cheb(x,z,f.x,f.z)>0&&los(x,z,f.x,f.z):canHit(x,z,f.x,f.z,u.rng));
+  if(want==='fists'||healer(u))want='punch';const list=pick?[pick]:foes,hitFrom=(x,z)=>list.some(f=>canHit(x,z,f.x,f.z,u.rng));
   // a program can ask for a punch or a kick
   if(u.sk&&MOVES[want]){if(await approach(u,(x,z)=>list.some(f=>cheb(x,z,f.x,f.z)===1))){const t=nextTo(u).find(f=>list.includes(f));if(t)return brawl(u,t,want==='kick'&&!kickReady(u)?'punch':want);}
     const n=list[0];return face(u,n.x,n.z);}
   const was=[u.x,u.z];let ok=await approach(u,hitFrom);
-  if(!ok&&u.x===was[0]&&u.z===was[1]){const n=list.slice().sort((a,b)=>cheb(u.x,u.z,a.x,a.z)-cheb(u.x,u.z,b.x,b.z))[0];await moveToward(u,n.x,n.z);ok=hitFrom(u.x,u.z);}
-  const can=list.filter(f=>u.aoe?cheb(u.x,u.z,f.x,f.z)<=u.rng&&cheb(u.x,u.z,f.x,f.z)>0&&los(u.x,u.z,f.x,f.z):canHit(u.x,u.z,f.x,f.z,u.rng)).sort((a,b)=>a.hp-b.hp);
+  if(!ok&&u.x===was[0]&&u.z===was[1]){const n=nearest(u,list);await moveToward(u,n.x,n.z);ok=hitFrom(u.x,u.z);}
+  const can=list.filter(f=>canHit(u.x,u.z,f.x,f.z,u.rng)).sort((a,b)=>a.hp-b.hp);
   // up close, crew who play their own turns kick when that beats the gun in their hand, or when a launcher is reloading
   if(u.sk&&!u.aoe||u.sk&&u.cd>0){const t=nextTo(u).find(f=>list.includes(f)),avg=u.aoe?0:(u.dmg[0]+u.dmg[1])/2+u.dbonus,mv=kickReady(u)?'kick':'punch';if(t&&(MOVES[mv].dmg[0]+MOVES[mv].dmg[1])/2+fistBonus(u)>avg)return brawl(u,t,mv);}
   if(can.length&&!(u.aoe&&u.cd>0))await fire(u,can[0].x,can[0].z);
-  else{const n=foes.slice().sort((a,b)=>cheb(u.x,u.z,a.x,a.z)-cheb(u.x,u.z,b.x,b.z))[0];face(u,n.x,n.z);}
+  else{const n=nearest(u,foes);face(u,n.x,n.z);}
 }
 // A Holo's program asks for its medkit: it goes to the one named, or to whoever is worst off. With no medkit or nobody hurt it fights on.
 async function aiHeal(u,pick){
@@ -260,7 +261,7 @@ async function holoTurn(u){
   if(r.say){floatText(u,String(r.say).slice(0,30),'say');await wait(.35);}
   const tg=r.target&&typeof r.target==='object'&&inGrid(r.target.x|0,r.target.z|0)?{x:r.target.x|0,z:r.target.z|0}:null;
   if(r.do==='attack'){const t=tg&&foes.find(e=>e.x===tg.x&&e.z===tg.z);await aiAct(u,t||null,typeof r.weapon==='string'?r.weapon:null);}
-  else if(r.do==='grenade'&&tg&&grenades>0&&!fistFight){const ok=await approach(u,(x,z)=>cheb(x,z,tg.x,tg.z)<=u.grng&&cheb(x,z,tg.x,tg.z)>0&&los(x,z,tg.x,tg.z));if(ok)await throwGrenade(u,tg.x,tg.z);}
+  else if(r.do==='grenade'&&tg&&grenades>0&&!fistFight){const ok=await approach(u,(x,z)=>canHit(x,z,tg.x,tg.z,u.grng));if(ok)await throwGrenade(u,tg.x,tg.z);}
   else if(r.do==='heal')await aiHeal(u,tg&&unitAt(tg.x,tg.z));
   else if(r.do==='potion'){const down=modeTargets.revive(u)[0];if(down)await revive(u,down);else if(potions>0&&u.hp<u.max)await drink(u);}
   else if(r.do==='move'&&isFinite(r.x)&&isFinite(r.z))await moveToward(u,clamp(r.x|0,0,GS-1),clamp(r.z|0,0,GS-1));
