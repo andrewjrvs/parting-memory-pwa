@@ -163,7 +163,7 @@ async function vList(){
       h('div',{class:'row'},btn('New story',()=>{S=newStory();save();go('story');}),
         btn('Copy the demo world to edit',()=>copyDemo(demo,()=>{save();go('story');}),'alt'),btn('Go straight to the floors',()=>go('floors'),'alt')),demo),
     sect('Bring in a story',h('p',{class:'hint'},'To add a story from a .zip, close the editor and choose Start a new story, then Add a story. It shows up here too, so you can change it.'),imp,h('div',{class:'row'},btn('Add this story',async()=>{let st=null;try{st=JSON.parse(imp.value);}catch(e){}
-      try{st=PTF.clean(st);}catch(e){msg.textContent=e.message;return;}st.id='s'+Date.now();delete st.version;delete st.library;await DB.put(st);vList();},'alt')),msg));
+      try{PTF.mustKnow(st);st=PTF.clean(st);}catch(e){msg.textContent=e.message;return;}st.id='s'+Date.now();delete st.version;delete st.library;await DB.put(st);vList();},'alt')),msg));
 }
 function vStory(){
   const out=h('textarea',{class:'out',readonly:true,hidden:true,'aria-label':'Story as text'}),cmsg=h('p',{class:'hint',role:'status'}),probs=h('div',{});

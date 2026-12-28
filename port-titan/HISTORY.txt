@@ -889,3 +889,8 @@ Change on 2026-12-27: nobody floats above their yoga mat, and the crew can join 
 - "wear" dresses them for it: WEAR says which yoga or swim look belongs to each look of the crew. Their hair and clothes colors stay, and an uploaded model keeps its own clothes.
 - tools/yoga.mjs puts a free mat in every studio.
 - The bars of the model viewer and of this screen share their styles, as classes (.vw, .vwStage, .vwBar and so on).
+
+Change on 2026-12-28: a story made for a newer version of the game is not added with parts missing.
+- clean() drops a step it does not know. The free yoga mat, added to a version from before the step "join", was there but did nothing.
+- mustKnow() in stories.js looks for steps and triggers this version does not have, in a story zip, a saved game zip and a story pasted into the editor. The story
+  is then turned away with a message that names them and says how to update, and the game looks for its own update.
