@@ -1,5 +1,6 @@
 # Shrinks a rigged .glb and writes it as one self-contained glTF JSON file. -size 2048 keeps a larger colour picture.
-import sys
+# -keep leaves the pictures as they are, for a model that was made this small before.
+import sys,base64
 import numpy as np
 from glb import Glb,Pack,small_pictures,write_json
 def convert(src,dst):
@@ -13,7 +14,7 @@ def convert(src,dst):
                 nr=read(A['NORMAL']).astype('f8');nr/=np.maximum(np.linalg.norm(nr,axis=1,keepdims=True),1e-9)
                 q=np.zeros((len(nr),4),'i1');q[:,:3]=np.round(nr*127).astype('i1');N['NORMAL']=put(q,'VEC3',34962,norm=True,stride=4);quant=True
             if 'TEXCOORD_0' in A:
-                uv=read(A['TEXCOORD_0']).astype('f8')
+                uv=g.rd(A['TEXCOORD_0'])
                 if uv.min()>=0 and uv.max()<=1:N['TEXCOORD_0']=put(np.round(uv*65535).astype('<u2'),'VEC2',34962,norm=True)
                 else:N['TEXCOORD_0']=put(uv.astype('<f4'),'VEC2',34962)
             if 'JOINTS_0' in A:
@@ -49,7 +50,8 @@ def convert(src,dst):
             sm2.append(ns);ch2.append({'sampler':len(sm2)-1,'target':c['target']})
         an['channels']=ch2;an['samplers']=sm2
     big=int(sys.argv[sys.argv.index('-size')+1]) if '-size' in sys.argv else 1024
-    if j.get('images'):j['images']=small_pictures(g,{'color':(big,86),'normal':(1024,84),'rough':(512,80)})
+    if '-keep' in sys.argv:j['images']=[{'uri':'data:'+im['mimeType']+';base64,'+base64.b64encode(g.bytes_of(im['bufferView'])).decode()} for im in j.get('images',[])]
+    elif j.get('images'):j['images']=small_pictures(g,{'color':(big,86),'normal':(1024,84),'rough':(512,80)})
     j['bufferViews']=P.views;j['accessors']=P.accs
     if quant:j['extensionsUsed']=sorted(set(j.get('extensionsUsed',[])+['KHR_mesh_quantization']));j['extensionsRequired']=sorted(set(j.get('extensionsRequired',[])+['KHR_mesh_quantization']))
     n=write_json(dst,j,P.buf)

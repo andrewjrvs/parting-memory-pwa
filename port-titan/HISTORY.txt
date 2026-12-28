@@ -930,3 +930,12 @@ Change on 2026-12-28: which parts of an outfit take a color is worked out ahead 
   the one of a model along with it. On the gala that took 4 seconds of work before, on a computer held to a quarter of its speed, and takes less than 0.1 now.
 - Run it again after changing a model, LOOKS or anything that study() in outfit.js calls. With --check it says which files no longer fit.
 - An uploaded model, or one whose file is missing or does not fit, is still worked out by the phone.
+
+Change on 2026-12-28: Dr. Kess, Old Marrow and Grandmother Brandt are part of the game.
+- They came with Brotherhood as custom models. Now they are figures 26 to 28, for any story, as Mia is: packs/mercurians/kess-f, packs/martians/marrow-m and
+  packs/jovians/brandt-f. ONE_LOOK in game/models.js gives the pack and the gender of whoever is one person, whatever origin and gender the story says.
+- Brotherhood names the figures and brings only the three looks of its leader. It is 14 MB less to add, and each of the three downloads when first met.
+- They have .far.json and .dye.json files now, as the other models of the game. A saved game keeps the story it was started with, custom models included, until
+  "Update the story".
+- Steps: the "glb" in the story's .glb.json written to a file, tools/glbpack.py -keep, then far.mjs and dyes.mjs. glbpack.py also read the texture places of a model
+  that had been through it before as if they were pixels, which is mended.
