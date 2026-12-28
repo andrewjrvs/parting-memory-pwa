@@ -68,6 +68,8 @@ const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&PACKS[h
 // Saves and stories hold the number of a look, so a new one goes at the end. Look 15 is the ninja. 16 to 25 are a swimsuit and a yoga outfit for each look of the crew,
 // in every pack, but nothing offers them to the player yet.
 const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','mia-gown','mia-brotherhood','mia-yoga','mia-jumpsuit','mia-judge','ninja','swim-colonist','swim-engineer','swim-scientist','swim-ninja','swim-soldier','yoga-colonist','yoga-engineer','yoga-scientist','yoga-ninja','yoga-soldier'],CREW_LOOKS=[[0,'Generic'],[1,'Engineer'],[2,'Scientist'],[14,'Ninja'],[3,'Soldier']],LAST_LOOK=MARS_LOOKS.length-1;
+// Venusians are made of slime: skin and hair are one, and take one glossy color. Not so a model that the player uploaded, nor Mia, who is always a Terran.
+const slimy=h=>h.race==='venusian'&&!h.custom&&!(MARS_LOOKS[h.look|0]||'').startsWith('mia-');
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.

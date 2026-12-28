@@ -369,9 +369,11 @@ function vSystem(){
 }
 function colorField(b){const i=h('input',{type:'color',style:'width:100%;height:40px;padding:0;border:1px solid var(--line);border-radius:4px;background:none'});i.value=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'#9aa4b8';i.oninput=()=>{b.color=i.value;dirty();};return h('label',{class:'f'},h('span',{},'Colour'),i);}
 const DIRS=[[0,'North (up the map)'],[1,'East'],[2,'South'],[3,'West']];
-// The colors of somebody's hair and clothes. A part without one keeps the color it has in the model.
+// The colors of somebody's hair (slime, for a Venusian) and clothes. A part without one keeps the color it has in the model.
 function fDyes(L){
-  return h('div',{class:'three'},[['hair','Hair'],['shirt','Shirt, jacket or gown'],['pants','Trousers'],['shoes','Shoes']].map(([k,name])=>{
+  // a Venusian is made of slime and has no hair. Mia (figures 10 to 14) is a Terran whatever the origin says
+  const slimy=L.race==='venusian'&&!(L.figure>9&&L.figure<15);
+  return h('div',{class:'three'},[slimy?['slime','Slime']:['hair','Hair'],['shirt','Shirt, jacket or gown'],['pants','Trousers'],['shoes','Shoes']].map(([k,name])=>{
     const on=/^#[0-9a-f]{6}$/i.test(L[k]||'');if(!on)return h('div',{class:'f'},h('span',{},name),btn('Pick a color',()=>{L[k]='#4488cc';dirty();render();},'alt sm'));
     const i=h('input',{type:'color','aria-label':name,style:'width:100%;height:40px;padding:0;border:1px solid var(--line);border-radius:4px;background:none'});i.value=L[k];i.oninput=()=>{L[k]=i.value;dirty();};
     return h('div',{class:'f'},h('span',{},name),i,btn('Original color',()=>{delete L[k];dirty();render();},'alt sm'));}));
