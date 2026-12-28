@@ -67,16 +67,16 @@ const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&PACKS[h
 // she is drawn whatever origin and gender the story gives. The crew screen offers only the ones in CREW_LOOKS.
 // Saves and stories hold the number of a look, so a new one goes at the end. Look 15 is the ninja. 16 to 25 are a swimsuit and a yoga outfit for each look of the crew,
 // in every pack, but nothing offers them to the player yet. 26 to 28 are Dr. Kess, Old Marrow and Grandmother Brandt from Brotherhood, for any story.
-// ONE_LOOK: whoever is one person, by the start of the look's name: the pack and the gender they are drawn from, whatever the story gives.
-const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','mia-gown','mia-brotherhood','mia-yoga','mia-jumpsuit','mia-judge','ninja','swim-colonist','swim-engineer','swim-scientist','swim-ninja','swim-soldier','yoga-colonist','yoga-engineer','yoga-scientist','yoga-ninja','yoga-soldier','kess','marrow','brandt'],CREW_LOOKS=[[0,'Generic'],[1,'Engineer'],[2,'Scientist'],[14,'Ninja'],[3,'Soldier']],LAST_LOOK=MARS_LOOKS.length-1,ONE_LOOK={mia:['terrans','f'],kess:['mercurians','f'],marrow:['martians','m'],brandt:['jovians','f']};
-// Venusians are made of slime: skin and hair are one, and take one glossy color. Not so a model that the player uploaded, nor whoever is in ONE_LOOK.
-const slimy=h=>h.race==='venusian'&&!h.custom&&!ONE_LOOK[(MARS_LOOKS[h.look|0]||'').split('-')[0]];
+// All of them are listed in data.js, and so is who is one person (onePerson()).
+const MARS_LOOKS=PT_DATA.LOOKS.map(l=>l[0]),CREW_LOOKS=[[0,'Generic'],[1,'Engineer'],[2,'Scientist'],[14,'Ninja'],[3,'Soldier']],LAST_LOOK=MARS_LOOKS.length-1;
+// Venusians are made of slime: skin and hair are one, and take one glossy color. Not so a model that the player uploaded, nor whoever is one person.
+const slimy=h=>h.race==='venusian'&&!h.custom&&!PT_DATA.onePerson(h.look|0);
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
 // Drones and mechs have models of their own, in packs/foes: char in FOES names the one in its pack.json.
 const isDrone=k=>!!FOES[k]&&FOES[k].model==='drone',isBeast=k=>!!FOES[k]&&FOES[k].model==='beast',isMachine=k=>!!FOES[k]&&FOES[k].model!=='soldier'&&!isBeast(k);
-function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}let id=d&&MODEL_PACK[d.race];if(!id)return;const look=MARS_LOOKS[clamp(d.look|0,0,LAST_LOOK)],one=ONE_LOOK[look.split('-')[0]],g=one?one[1]:d.gender==='m'?'m':'f';if(one)id=one[0];const P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
+function ensurePack(d){if(d&&d.foe){d.pack='foes';d.char=d.foe;return;}if(storyModel(d)){d.pack='tale';d.char=d.tale;return;}if(ownModel(d)){d.pack='own';d.char=d.custom;return;}let id=d&&MODEL_PACK[d.race];if(!id)return;const n=clamp(d.look|0,0,LAST_LOOK),look=MARS_LOOKS[n],one=PT_DATA.onePerson(n),g=one?one[1]:d.gender==='m'?'m':'f';if(one)id=one[0];const P=PACKS[id];d.pack=id;d.char=look+'-'+g;if(P&&!P.chars[d.char]&&P.chars[look+'-'+(g==='m'?'f':'m')])d.char=look+'-'+(g==='m'?'f':'m');}
 // A character of any origin can use a model the player uploaded instead: h.custom holds its id. PACKS.own lists the uploads,
 // each read from this browser's storage the first time it is drawn. If it is not there (a save moved to another device,
 // or a deleted upload), the character goes back to its origin and look.
@@ -288,7 +288,7 @@ function faceFront(gltf){
 const charLoads={};
 /* A person far away is drawn with fewer triangles: the ones listed in the model's .far.json file, made by tools/far.mjs. They use the points of the full
    shape, so nothing else about the figure changes. A model without a list is light enough, or is not one of the game's own. */
-const FAR={at:12,back:11,rest:24},THIN=new WeakMap(),FULL=new WeakMap();
+const FAR={at:12,back:11,rest:24,fight:.37},THIN=new WeakMap(),FULL=new WeakMap();
 async function farShapes(c,scene){
   let corners=0;const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.geometry.index){meshes.push(o.geometry);corners+=o.geometry.index.count;}});if(corners<=45000)return;
   try{const r=await fetch(c.url.replace('.gltf.json','.far.json'));if(!r.ok)return;
@@ -446,6 +446,8 @@ Object.assign(FIGHT,{
     [.62,{hips:[.02,.12,.18],yaw:[25,52],lean:12,head:[0,2],grip:[.38,-.12,.5],aim:[6,104],lf:[.15,0,.56,10,0],rf:[-.16,0,-.24,-28,36],out:.6}],
     [.88,{hips:[0,.07,.08],yaw:[-10,2],lean:9,head:[0,1],grip:[.08,-.42,.64],aim:[40,22],lf:[.15,.05,.4,8,0],rf:[-.16,0,-.24,-44,14],out:.4}],
     [1.15,GUARD]]}});
+// A wrist only bends so far: turns the hand hq, whose fingers point along f, toward the forearm fore until they are no more than max radians apart.
+function bendBack(hq,f,fore,max){const off=f.angleTo(fore);if(off>max)hq.premultiply(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(f,fore),1-max/off));}
 // Where a handle runs through a closed fist, [along the hand from the wrist, out of the palm], for a hand of length k and a handle r thick (radius).
 // It touches both the palm and the first bones of the bent fingers, half a finger's thickness (.13 of the hand) from each.
 const HANDLE=.016,fistful=(k,r)=>{const R=r+k*.13;return[k-R/Math.tan((180-GRIP.handle.other[0])*Math.PI/360),R];};
@@ -531,7 +533,7 @@ function fightClips(sc,clips,female){
         // both fists on the handle, the left one below. The palms face each other across it, turned a little to keep the wrists straight.
         at=grip.clone().addScaledVector(aim,s==='left'&&!pair?-H.wide*1.45:0);let fore=at.clone().sub(pos.get(ua)).normalize();
         for(let i=0;i<(pair?10:5);i++){hq=turn(bent('across',pair?KNIFE_RAKE:SABER_RAKE),H.fd,aim,pair?fore:fore.clone().multiplyScalar(.35).add(V().crossVectors(X,aim)));
-          if(pair){const fd=H.fd.clone().applyQuaternion(hq),off=fd.angleTo(fore),max=WRIST.bend*rad;if(off>max)hq.premultiply(Q().slerp(Q().setFromUnitVectors(fd,fore),1-max/off));
+          if(pair){bendBack(hq,H.fd.clone().applyQuaternion(hq),fore,WRIST.bend*rad);
             const flat=v=>v.addScaledVector(fore,-v.dot(fore)).normalize(),el=pos.get(B[s+'forearm']);
             if(i&&el){const u=flat(pos.get(ua).clone().sub(el)),a=flat(H.ac.clone().applyQuaternion(hq)),lim=WRIST.roll*rad;let t=-m*Math.atan2(V().crossVectors(u,a).dot(fore),u.dot(a));if(t<-1.75)t+=Math.PI*2; // far round is past palm down, not palm up
               hq.premultiply(Q().setFromAxisAngle(fore,-m*(clamp(t,-lim,lim)-t)));}}

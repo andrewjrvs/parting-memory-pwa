@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, readdirSync, rmSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
+import { besides } from './besides.mjs';
 const { MeshoptSimplifier: S } = createRequire(join(process.cwd(), 'x.js'))('meshoptimizer'); await S.ready;
 const packs = join(dirname(fileURLToPath(import.meta.url)), '../packs'), word = process.argv[2] || '', MANY = 15000, FEW = 6000;
 const NUM = { 5120: ['readInt8', 1, 127], 5121: ['readUInt8', 1, 255], 5122: ['readInt16LE', 2, 32767], 5123: ['readUInt16LE', 2, 65535], 5125: ['readUInt32LE', 4, 1], 5126: ['readFloatLE', 4, 1] }, SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
@@ -21,8 +22,7 @@ for (const pack of readdirSync(packs)) {
     const parts = j.meshes.flatMap(m => m.primitives), all = parts.reduce((n, p) => n + j.accessors[p.indices].count / 3, 0); if (all <= MANY) { rmSync(out, { force: true }); continue; }
     const far = [], log = [];
     for (const p of parts) {
-      const I = read(p.indices), P = read(p.attributes.POSITION), N = read(p.attributes.NORMAL), U = read(p.attributes.TEXCOORD_0), n = P.length / 3, A = new Float32Array(n * 5), most = Math.max(400, Math.floor(I.length / 3 / all * FEW)) * 3;
-      for (let i = 0; i < n; i++) { A.set(N.subarray(i * 3, i * 3 + 3), i * 5); A.set(U.subarray(i * 2, i * 2 + 2), i * 5 + 3); }
+      const I = read(p.indices), P = read(p.attributes.POSITION), N = read(p.attributes.NORMAL), U = read(p.attributes.TEXCOORD_0), n = P.length / 3, A = besides(N, U), most = Math.max(400, Math.floor(I.length / 3 / all * FEW)) * 3;
       let [J] = S.simplifyWithAttributes(I, P, 3, A, 5, [.2, .2, .2, .5, .5], null, Math.min(most, I.length), .1, []);
       if (J.length > most * 1.6) [J] = S.simplifyWithAttributes(I, P, 3, A, 5, [.05, .05, .05, .2, .2], null, Math.min(most, I.length), .3, ['Permissive']);
       const T = n > 65535 ? Uint32Array : Uint16Array; far.push({ points: n, corners: I.length, wide: T === Uint32Array, list: Buffer.from(new T(J).buffer).toString('base64') }); log.push(I.length / 3 + '>' + J.length / 3);

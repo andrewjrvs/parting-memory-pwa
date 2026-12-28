@@ -36,12 +36,14 @@ const PARTS={feet:['foot','toebase'],hands:['hand'],knees:['leg'],elbows:['forea
 
 /* ---------- reading ---------- */
 const readPose=p=>{const o={};for(const k of FIELDS)if(p[k]!=null)o[k]=p[k];return o;};
-const readPoses=raw=>{const seen=new Set();return(Array.isArray(raw)?raw:[]).filter(p=>obj(p)&&typeof p.id==='string'&&ID.test(p.id)&&!BAD.includes(p.id)&&!seen.has(p.id)&&seen.add(p.id)).slice(0,LIMITS.poses).map(p=>({id:p.id,name:String(p.name||p.id).slice(0,80),...readPose(p)}));};
+// What has an id of its own in a list, at most max of them.
+const listed=(raw,max)=>{const seen=new Set();return(Array.isArray(raw)?raw:[]).filter(p=>obj(p)&&typeof p.id==='string'&&ID.test(p.id)&&!BAD.includes(p.id)&&!seen.has(p.id)&&seen.add(p.id)).slice(0,max).map(p=>[p,{id:p.id,name:String(p.name||p.id).slice(0,80)}]);};
+const readPoses=raw=>listed(raw,LIMITS.poses).map(([p,o])=>({...o,...readPose(p)}));
 function readAnims(raw){
-  const seen=new Set();return(Array.isArray(raw)?raw:[]).filter(a=>obj(a)&&typeof a.id==='string'&&ID.test(a.id)&&!BAD.includes(a.id)&&!seen.has(a.id)&&seen.add(a.id)).slice(0,LIMITS.animations).map(a=>{
+  return listed(raw,LIMITS.animations).map(([a,o])=>{
     let end=-1;const keys=[];for(const k of Array.isArray(a.keys)?a.keys:[]){if(!Array.isArray(k)||!(typeof k[1]==='string'||obj(k[1])))continue;
       const t=Math.max(num(k[0],0,0,LIMITS.seconds),keys.length?end+.01:0),hold=num(k[2],0,0,LIMITS.seconds);if(t+hold>LIMITS.seconds||keys.length>=LIMITS.keys)break;keys.push(hold?[t,obj(k[1])?readPose(k[1]):k[1],hold]:[t,obj(k[1])?readPose(k[1]):k[1]]);end=t+hold;}
-    const o={id:a.id,name:String(a.name||a.id).slice(0,80),loop:!!a.loop,keys};if(a.breath!=null)o.breath=num(a.breath,1,0,4);if(a.rate!=null)o.rate=num(a.rate,15,5,60);return o;}).filter(a=>a.keys.length);
+    Object.assign(o,{loop:!!a.loop,keys});if(a.breath!=null)o.breath=num(a.breath,1,0,4);if(a.rate!=null)o.rate=num(a.rate,15,5,60);return o;}).filter(a=>a.keys.length);
 }
 // What is wrong with a story's poses and animations. named: a list of [where, animation id] for everything in the story that asks for one.
 function problems(st,named){

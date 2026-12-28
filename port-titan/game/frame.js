@@ -122,19 +122,20 @@ let last=performance.now(),time=0;
 /* ---------- people ----------
    Every figure with an animation is in mixers. The ones in a place that is not on screen, such as the floor behind a fight or an arcade game, stand still until
    the crew is back. Far away, people move at half the rate and then at a third, their hair and clothes hang as they are, and they are drawn lighter (setFar).
+   In a fight they keep the full rate, because every move there counts, and how far away they are depends on the zoom.
    slow: every how many frames a figure moves at the most. after: what is laid over the animation. farOff is true while after() is asked for less. */
 let farOff=false;
 function movePeople(dt){
   frameNo++;if(state==='viewer'||state==='create'&&!CREATE.moving||fp&&fp.paused&&!fp.roam||state==='minigame'&&(!GUEST||GUEST.paused))return;
-  const onView=state==='combat'?arena:['space','shipfight','blockade','arcade','title','create'].includes(state)?null:world,cx=wCam.position.x,cz=wCam.position.z;
+  const onView=state==='combat'?arena:['space','shipfight','blockade','arcade','title','create'].includes(state)?null:world,cx=wCam.position.x,cz=wCam.position.z,eye=aCam.position;
   for(let i=mixers.length-1;i>=0;i--){
     const x=mixers[i],g=x.g;let root=g;while(root.parent)root=root.parent;
     if((root===world||root===arena)&&root!==onView){x.idle=0;continue;}
     if(!g.parent){if(++x.idle>3)mixers.splice(i,1);continue;}
     x.idle=0;if(g.parent.visible===false)continue;
     // how far away, by where the figure was last drawn. A new one is near until its clothes have found their place
-    if(x.after&&root===world&&(x.age=(x.age||0)+1)>20&&(x.age+i)%8===0){const m=g.matrixWorld.elements;x.off=Math.hypot(m[12]-cx,m[14]-cz);const far=x.off>(x.far?FAR.back:FAR.at);if(far!==!!x.far){x.far=far;setFar(g,far);}}
-    x.owed=(x.owed||0)+dt;const every=Math.max(x.slow||1,x.far?x.off>FAR.rest?3:2:1);if((frameNo+i)%every)continue;
+    if(x.after&&(root===world||root===arena)&&(x.age=(x.age||0)+1)>20&&(x.age+i)%8===0){const m=g.matrixWorld.elements;x.off=root===arena?Math.hypot(m[12]-eye.x,m[13]-eye.y,m[14]-eye.z)*FAR.fight:Math.hypot(m[12]-cx,m[14]-cz);const far=x.off>(x.far?FAR.back:FAR.at);if(far!==!!x.far){x.far=far;setFar(g,far);}}
+    x.owed=(x.owed||0)+dt;const every=Math.max(x.slow||1,x.far&&root!==arena?x.off>FAR.rest?3:2:1);if((frameNo+i)%every)continue;
     const t=x.owed;x.owed=0;x.mixer.update(t);if(x.after){farOff=!!x.far;x.after(t);farOff=false;}
   }
 }

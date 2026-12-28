@@ -5,6 +5,8 @@
 // Everything is drawn on one 2D canvas. The ships are the game's own models, drawn from above once and saved in packs/blockade/.
 window.PT_BLOCKADE = (() => {
 'use strict';
+// whether two things are less than r apart
+const within = (a, b, r) => Math.hypot(a.x - b.x, a.y - b.y) < r;
 const TAU = Math.PI * 2, FILES = 'packs/blockade/';
 let root = null, cv, g, opt = {}, done = null;
 const $ = id => root.querySelector('#bk-' + id);
@@ -251,14 +253,14 @@ function moveHelper(h, dt) {
   h.t -= dt; const leave = h.t < 0, go = (x, y, v) => { const m = Math.min(1, dt * v); h.x += (x - h.x) * m; h.y += (y - h.y) * m; };
   if (h.k === 'mars') { if (leave) h.y -= 420 * dt; else { go(clamp(me.x + h.s * 46, 14, W - 14), me.y + 16, 7); if ((h.cool -= dt) < 0) { h.cool = .15; for (const s of [-5, 5]) hits.push({x: h.x + s, y: h.y - 18, vx: 0, n: .75}); } } }
   if (h.k === 'venus') {
-    h.y -= 330 * dt; clearShots(h.x, h.y, 58); for (const m of mines) if (!m.gone && Math.hypot(m.x - h.x, m.y - h.y) < 50) { m.gone = true; blast(m.x, m.y); } for (const e of foes) if (!h.hit.has(e) && Math.hypot(e.x - h.x, e.y - h.y) < 52) { h.hit.add(e); hurtFoe(e, 30); } for (const o of ice) if (Math.hypot(o.x - h.x, o.y - h.y) < 50) hurtIce(o, 9);
+    h.y -= 330 * dt; clearShots(h.x, h.y, 58); for (const m of mines) if (!m.gone && within(m, h, 50)) { m.gone = true; blast(m.x, m.y); } for (const e of foes) if (!h.hit.has(e) && within(e, h, 52)) { h.hit.add(e); hurtFoe(e, 30); } for (const o of ice) if (within(o, h, 50)) hurtIce(o, 9);
     if (boss && !boss.dead && !h.hit.has(boss) && Math.abs(h.y - boss.y) < 34) { h.hit.add(boss); shake = 8; blast(h.x, boss.y + 10, 1.6); boom(.5, .4); const q = boss.guns.filter(q => q.hp > 0 && Math.abs(q.x - h.x) < 70)[0]; if (q) hurtGun(q, 40); else if (boss.open) hurtBoss(30); }
   }
   if (h.k === 'jupiter') {
     if (leave) { h.here = false; h.y -= 260 * dt; }
     else { go(me.x, me.y - 60, 6); h.flash = (h.flash || 0) - dt; }
-    if (h.here) { shots = shots.filter(q => { if (Math.hypot(q.x - me.x, q.y - me.y) > SHIELD && Math.hypot(q.x - h.x, q.y - h.y) > 44) return true; h.flash = .12; spark(q, '#ffd0b0', 5); tone(180, 90, .06, 'square', .04); return false; }); }
-    for (const e of foes) if (Math.hypot(e.x - h.x, e.y - h.y) < 50) hurtFoe(e, 40 * dt); for (const m of mines) if (!m.gone && Math.hypot(m.x - h.x, m.y - h.y) < 50) { m.gone = true; blast(m.x, m.y); } for (const o of ice) if (Math.hypot(o.x - h.x, o.y - h.y) < 36 + o.r) hurtIce(o, 9);
+    if (h.here) { shots = shots.filter(q => { if (!within(q, me, SHIELD) && !within(q, h, 44)) return true; h.flash = .12; spark(q, '#ffd0b0', 5); tone(180, 90, .06, 'square', .04); return false; }); }
+    for (const e of foes) if (within(e, h, 50)) hurtFoe(e, 40 * dt); for (const m of mines) if (!m.gone && within(m, h, 50)) { m.gone = true; blast(m.x, m.y); } for (const o of ice) if (within(o, h, 36 + o.r)) hurtIce(o, 9);
   }
   if (h.k === 'mercury') {
     if (leave) { h.x += h.s * 260 * dt; if (h.x < -50 || h.x > W + 50) h.y = -99; }
@@ -294,18 +296,18 @@ function step(dt) {
   for (const s of script) if (!s.done && wt >= s.t) { s.done = true; s.f(); }
   foes = foes.filter(e => !e.gone && moveFoe(e, dt)); if ((wave === 0 || wave === 2 || wave === 5) && wt > 9) dives(dt);
   for (const o of ice) { o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; o.flash -= dt; } ice = ice.filter(o => !o.gone && o.y < H + 50);
-  for (const m of mines) { m.y += m.vy * dt; m.a += dt * .7; if (m.fuse < 0 && Math.hypot(m.x - me.x, m.y - me.y) < 62) { m.fuse = .55; tone(1200, 1200, .4, 'square', .04); } if (m.fuse >= 0 && (m.fuse -= dt) < 0) pop(m); } mines = mines.filter(m => !m.gone && m.y < H + 30);
+  for (const m of mines) { m.y += m.vy * dt; m.a += dt * .7; if (m.fuse < 0 && within(m, me, 62)) { m.fuse = .55; tone(1200, 1200, .4, 'square', .04); } if (m.fuse >= 0 && (m.fuse -= dt) < 0) pop(m); } mines = mines.filter(m => !m.gone && m.y < H + 30);
   nets = nets.filter(n => { n.y = n.ends[0].y; if (n.ends.some(e => e.gone || e.y > H + 30)) return false; if (Math.abs(me.y - n.y) < 12 && me.x > n.x1 && me.x < n.x2) hurtMe(CRASH); return true; });
   if (boss) moveBoss(boss, dt); if (mode !== 'play') return;
   helpers = helpers.filter(h => moveHelper(h, dt));
   // our shots
   for (const h of hits) {
     h.y -= 620 * dt; h.x += h.vx * dt; let hit = h.y < -10;
-    if (!hit) for (const e of foes) if (!e.gone && Math.hypot(e.x - h.x, e.y - h.y) < e.r + 4) { hurtFoe(e, h.n); hit = true; break; }
-    if (!hit) for (const m of mines) if (!m.gone && Math.hypot(m.x - h.x, m.y - h.y) < 16) { hurtMine(m, h.n); hit = true; break; }
-    if (!hit) for (const o of ice) if (!o.gone && Math.hypot(o.x - h.x, o.y - h.y) < o.r) { hurtIce(o, h.n); hit = true; break; }
+    if (!hit) for (const e of foes) if (!e.gone && within(e, h, e.r + 4)) { hurtFoe(e, h.n); hit = true; break; }
+    if (!hit) for (const m of mines) if (!m.gone && within(m, h, 16)) { hurtMine(m, h.n); hit = true; break; }
+    if (!hit) for (const o of ice) if (!o.gone && within(o, h, o.r)) { hurtIce(o, h.n); hit = true; break; }
     if (!hit && boss && !boss.dead && boss.t > 2.4) {
-      for (const q of boss.guns) if (q.hp > 0 && Math.hypot(q.x - h.x, q.y - h.y) < 20) { hurtGun(q, h.n); hit = true; break; }
+      for (const q of boss.guns) if (q.hp > 0 && within(q, h, 20)) { hurtGun(q, h.n); hit = true; break; }
       if (!hit && h.y < boss.y + 8 && Math.abs(h.x - boss.x) < boss.L * .47) { hit = true; if (boss.open && Math.abs(h.x - boss.x) < 34) hurtBoss(h.n); else bits.push({x: h.x, y: h.y, vx: rnd(-40, 40), vy: rnd(20, 70), t: .2, c: '#8fdcf5'}); }
     }
     if (hit) { h.dead = true; if (h.y > 0) bits.push({x: h.x, y: h.y, vx: rnd(-50, 50), vy: rnd(-20, 60), t: .16, c: '#d8f6ff'}); }
@@ -314,13 +316,13 @@ function step(dt) {
   // their shots
   shots = shots.filter(s => {
     s.x += s.vx * dt; s.y += s.vy * dt; if (s.y > H + 20 || s.y < -30 || s.x < -30 || s.x > W + 30) return false;
-    for (const o of ice) if (Math.hypot(o.x - s.x, o.y - s.y) < o.r) { o.flash = .05; return false; }
-    if (Math.hypot(s.x - me.x, s.y - me.y) < 12 && me.safe <= 0) { hurtMe(SHOT); return false; } return true;
+    for (const o of ice) if (within(o, s, o.r)) { o.flash = .05; return false; }
+    if (within(s, me, 12) && me.safe <= 0) { hurtMe(SHOT); return false; } return true;
   });
-  for (const e of foes) if (!e.gone && Math.hypot(e.x - me.x, e.y - me.y) < e.r + 11 && me.safe <= 0) { hurtMe(CRASH); hurtFoe(e, 6); }
-  for (const o of ice) if (!o.gone && Math.hypot(o.x - me.x, o.y - me.y) < o.r + 9 && me.safe <= 0) { hurtMe(CRASH - 4); hurtIce(o, 9); }
+  for (const e of foes) if (!e.gone && within(e, me, e.r + 11) && me.safe <= 0) { hurtMe(CRASH); hurtFoe(e, 6); }
+  for (const o of ice) if (!o.gone && within(o, me, o.r + 9) && me.safe <= 0) { hurtMe(CRASH - 4); hurtIce(o, 9); }
   drops = drops.filter(d => {
-    d.y += 95 * dt; if (Math.hypot(d.x - me.x, d.y - me.y) > 32) return d.y < H + 20;
+    d.y += 95 * dt; if (!within(d, me, 32)) return d.y < H + 20;
     if (d.k === 'gun') { gun = Math.min(3, gun + 1); tone(500, 1200, .2, 'triangle', .16); } else { me.hull = Math.min(HULL, me.hull + KETTLE); tone(1300, 1900, .5, 'sine', .09); hud(); } score += 50; pops.push({x: me.x, y: me.y - 34, t: -.5, text: d.k === 'gun' ? 'More guns' : 'Hull +' + KETTLE}); return false;
   });
   if (boss) { const f = $('foe'); f.querySelector('i').style.width = bossLife(boss) * 100 + '%'; $('foeT').textContent = boss.open ? bossName() + ': engine room' : bossName() + ': guns'; }

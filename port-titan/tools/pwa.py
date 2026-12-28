@@ -9,7 +9,7 @@ change to the game: players get an "Update and restart" button on the title scre
 import hashlib, json, re, shutil, subprocess, sys
 from pathlib import Path
 
-if len(sys.argv) != 2:
+if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
     sys.exit(__doc__)
 SRC, OUT = Path(__file__).resolve().parent.parent, Path(sys.argv[1]).resolve()
 if OUT.exists() and any(OUT.iterdir()) and not (OUT / 'sw.js').exists():

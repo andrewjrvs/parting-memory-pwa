@@ -3,6 +3,20 @@
 window.PT_DATA = {
   FOES: {drone: 'Security drone', sentry: 'Sentry drone', shock: 'Shock drone', trooper: 'Army trooper', marksman: 'Army marksman', enforcer: 'Army enforcer', brawler: 'Brawler (fists only)', dog: 'Wild dog', mole: 'Giant mole', rabbit: 'Horned rabbit', loader: 'Loader mech', breaker: 'Breaker mech', welder: 'Welder mech', captain: 'Saturnian captain (boss)', 'captain-mercurian': 'Mercurian captain (boss)', 'captain-venusian': 'Venusian captain (boss)', 'captain-terran': 'Terran captain (boss)', 'captain-martian': 'Martian captain (boss)', 'captain-jovian': 'Jovian captain (boss)', 'captain-uranian': 'Uranian captain (boss)', 'captain-neptunian': 'Neptunian captain (boss)', 'captain-holo': 'Holo captain (boss)'},
   ORIGINS: {mercurian: 'Mercurian', venusian: 'Venusian', terran: 'Terran', martian: 'Martian', jovian: 'Jovian', saturnian: 'Saturnian', uranian: 'Uranian', neptunian: 'Neptunian', holo: 'Holo'},
+  // The looks of a person: the name in the model packs and the one in the editor. Saves and stories hold the number of a look, so a new one goes at the end.
+  LOOKS: [
+    ['colonist', 'Generic'], ['engineer', 'Engineer'], ['scientist', 'Scientist'], ['soldier', 'Soldier'], ['clerk', 'Clerk'], ['clerk2', 'Clerk, second'],
+    ['noble', 'Noble, court dress'], ['noble2', 'Noble, second (woman in a ball gown)'], ['trooper', 'Soldier, common army'], ['mia-gown', 'Mia, ball gown'],
+    ['mia-brotherhood', 'Mia, Brotherhood uniform'], ['mia-yoga', 'Mia, yoga outfit'], ['mia-jumpsuit', 'Mia, jumpsuit'], ['mia-judge', 'Mia, judge'],
+    ['ninja', 'Ninja'], ['swim-colonist', 'Swimsuit, generic'], ['swim-engineer', 'Swimsuit, engineer'], ['swim-scientist', 'Swimsuit, scientist'],
+    ['swim-ninja', 'Swimsuit, ninja'], ['swim-soldier', 'Swimsuit, soldier'], ['yoga-colonist', 'Yoga outfit, generic'], ['yoga-engineer', 'Yoga outfit, engineer'],
+    ['yoga-scientist', 'Yoga outfit, scientist'], ['yoga-ninja', 'Yoga outfit, ninja'], ['yoga-soldier', 'Yoga outfit, soldier'], ['kess', 'Dr. Mira Kess'],
+    ['marrow', 'Old Marrow'], ['brandt', 'Grandmother Brandt']
+  ],
+  // Looks that are one person each, by the start of the look's name: the pack and the gender they are drawn from, whatever the story gives.
+  ONE_LOOK: {mia: ['terrans', 'f'], kess: ['mercurians', 'f'], marrow: ['martians', 'm'], brandt: ['jovians', 'f']},
+  // look counts from 0. In a story it is called figure, and counts from 1.
+  onePerson(look) { const l = this.LOOKS[look]; return l && this.ONE_LOOK[l[0].split('-')[0]]; },
   ITEMS: {pistol: 'Blaster pistol', rifle: 'Pulse rifle', machinegun: 'Machine gun', shotgun: 'Shotgun', launcher: 'Grenade launcher', plasma: 'Plasma launcher', medkit: 'Medkit', saber: 'Arc saber', sword: 'Longsword', pistols: 'Twin pistols', knives: 'Twin knives', suit: 'Space suit', weave: 'Scout weave', harness: 'Deflector harness', heavy: 'Heavy battle armor'},
   // What a story character can fight with when they join the crew in a battle.
   ALLYARMS: {pistol: 'Blaster pistol', rifle: 'Pulse rifle', machinegun: 'Machine gun', shotgun: 'Shotgun', saber: 'Arc saber', sword: 'Longsword', pistols: 'Twin pistols', knives: 'Twin knives', launcher: 'Grenade launcher', plasma: 'Plasma launcher', fists: 'Fists'},

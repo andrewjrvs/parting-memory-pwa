@@ -27,7 +27,8 @@ const wholeCrew=()=>[...party.map(pack),...((run&&run.away)||[]).map(a=>a.who)];
 // Every crew has one captain. Crews from before there were captains follow the first of them.
 function oneCaptain(list){const c=list.find(h=>h.cap)||list[0];for(const h of list)if(h===c)h.cap=true;else delete h.cap;}
 const teamRecord=(members,lv,x,name)=>({kind:'team',id:'t'+Date.now(),when:Date.now(),name:name||members[0].name+"'s crew",plevel:lv||1,xp:x||0,members});
-const whenText=t=>{try{return new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});}catch(e){return'';}};
+let whenFormat=null; // making one takes longer than using it, so it is kept
+const whenText=t=>{try{whenFormat=whenFormat||new Intl.DateTimeFormat([],{dateStyle:'medium',timeStyle:'short'});return whenFormat.format(new Date(t));}catch(e){return'';}};
 function card(box,title,sub,btns){
   const d=document.createElement('div');d.className='card';const t=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=title;sm.textContent=sub;t.append(b,sm);
   const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent='Really delete?';}}:fn;r.append(e);}

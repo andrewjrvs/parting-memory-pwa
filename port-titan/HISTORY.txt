@@ -951,3 +951,15 @@ Change on 2026-12-28: Venusians pick a slime color instead of a hair color.
   the gold of her skin smeared over the collar and the shoulders of the coat, and is painted over there.
 - akimbo in a pack.json entry moves the hands of one model that stands with its hands on its hips (handsOut() in game/models.js). 17 women of all origins have it, whose
   hands went into the hip or the coat. In the ball gowns and on the engineers of Mars and Uranus, where a pouch covers the hand, nothing showed, and they are as before.
+
+Change on 2026-12-28: a third clean-up, for lighter fights and less that is there twice.
+- With the camera far out, people in a fight are drawn with their .far.json triangles and their hair and clothes rest, as on floors. FAR.fight in game/models.js turns the distance
+  in a fight into one on a floor, where people are drawn larger. Zoomed in they are whole again. A fight of 8 went from 315,000 triangles to 86,000. They still move at the full rate.
+- The tiles that light up are made when they are first needed and used again (hl, hlSpare, showHL() in game/fights.js). There were 1,024. What stands still in a fight is settled.
+- reveal() answers with the spots that the story leads to, so that a step looks for them once and not twice, and byLetter() goes through what stands on a floor once per search.
+- The date format in the list of saves is made once.
+- LOOKS and onePerson() in data.js are the one list of looks: the game, the editor and stories.js all use it. A new look is a line there, the models and the pack.json lines.
+- Written once now: healed() in a fight, bendBack() for a wrist, chairOf(), fourLegs() and throb() for furniture, within() in the blockade game, listed() in moves.js,
+  listed() and filed() in stories.js, besides() in tools/besides.mjs.
+- tools/test_hands.mjs takes the place of test_hands.py and opens the game through serve.js. test_template.py is gone: it needed a file that was never here. pwa.py no longer
+  takes a mistyped option for a folder.
