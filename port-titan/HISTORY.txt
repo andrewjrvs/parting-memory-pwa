@@ -964,6 +964,11 @@ Change on 2026-12-28: a third clean-up, for lighter fights and less that is ther
 - tools/test_hands.mjs takes the place of test_hands.py and opens the game through serve.js. test_template.py is gone: it needed a file that was never here. pwa.py no longer
   takes a mistyped option for a folder.
 
+Change on 2026-12-28: colors on uploaded models whose body, clothes and hair are meshes of their own.
+- The body mesh kept all its colors, so hair and clothes on it could not be dyed. For a player's own model study() now finds them (under, dressless()), and leaves the skin,
+  the belt and the eyes alone. A mesh on hair bones is all hair, and a skirt on the bones of a coat is pants (skirts()), if its piece has nothing on the chest or arms.
+- Models without a bone at the top of the head can have their hair dyed too. The game's own looks are unchanged.
+
 Change on 2026-12-28: a lighter rose bush.
 - packs/props/rosebush has 1,962 triangles instead of 6,019, and one picture instead of three. The 48 on the terrace of Venus went from 289,000 to 94,000.
 - tools/thinprop.py (with thinprop.mjs) made it: fewer triangles, a dark core behind the leaves, and the picture painted again for the new shape. It takes any object of one part.

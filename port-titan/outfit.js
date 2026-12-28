@@ -79,6 +79,7 @@ const STEPS=2048,squeeze=zone=>{const n=zone.length,b=new Uint8Array(n*2);for(le
   loosen=b=>{const n=b.length/2,zone=new Float32Array(n);for(let i=0;i<n;i++)zone[i]=(b[i]*256+b[n+i])/STEPS-(i%4===2?1:0);return zone;};
 // Works out, once for each mesh, which corner belongs to what, how bright each part is, and the colors of skin, hair, shirt and pants.
 function study(o,map,solid,wear,known,name,slime,body){
+  const under=body&&known===NOTHING;
   const g=o.geometry;if(done.has(g))return done.get(g);const had=(ready.get(g)||{})[name];
   if(had){g.setAttribute('outfit',new THREE.BufferAttribute(loosen(had.zone),4));ready.delete(g);done.set(g,had.found);return had.found;}
   const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,U=g.attributes.uv;if(!S||!W)return null;
@@ -87,11 +88,16 @@ function study(o,map,solid,wear,known,name,slime,body){
   // 1 chest, 2 arm, 3 hips and thigh, 4 shin, 5 head, 6 hand, 7 foot, 8 hair with bones of its own
   const kind=o.skeleton.bones.map(b=>{let x=b;while(x&&x.isBone){const n=plain(x.name);if(/^(coat|jacket)/.test(n))return 2;if(/arm$/.test(n))return 2;if(SHIRT.test(n))return 1;if(/^(left|right)leg$/.test(n))return 4;if(PANTS.test(n))return 3;if(/^(hair|dangle)/.test(n))return 8;if(HEAD.test(n))return 5;if(/^(left|right)hand/.test(n))return 6;if(/^(left|right)(foot|toe)/.test(n))return 7;x=x.parent;}return 0;});
   if(!kind.includes(1)||!kind.includes(3)){done.set(g,null);return null;}
-  const zone=new Float32Array(P.count*4),px=map&&map.image&&U?read(map.image):null,at=i=>{let u=U.getX(i)/uS%1.0001,v=U.getY(i)/uS%1.0001;if(u<0)u++;if(v<0)v++;const k=(Math.min(px.n-1,v*px.n|0)*px.n+Math.min(px.n-1,u*px.n|0))*4;return[lin(px.d[k]/255),lin(px.d[k+1]/255),lin(px.d[k+2]/255)];};
+  const skirt=known===NOTHING?skirts(o,kind):null,zone=new Float32Array(P.count*4),px=map&&map.image&&U?read(map.image):null,at=i=>{let u=U.getX(i)/uS%1.0001,v=U.getY(i)/uS%1.0001;if(u<0)u++;if(v<0)v++;const k=(Math.min(px.n-1,v*px.n|0)*px.n+Math.min(px.n-1,u*px.n|0))*4;return[lin(px.d[k]/255),lin(px.d[k+1]/255),lin(px.d[k+2]/255)];};
   const get=['getX','getY','getZ','getW'],T=[[],[],[],[],[],[],[],[],[]],knee=[],part=new Uint8Array(P.count),light=new Float32Array(P.count),tones=[];let all=[];
   const cut=known===NOTHING||wear==='bib'&&known.waist==null?null:waist(o,known.waist);
-  for(let i=0;i<P.count;i++){const w=[0,0,0,0,0,0,0,0,0];for(const f of get)w[kind[S[f](i)]]+=W[f](i)/wS;if(cut&&w[1]+w[3]>Math.max(w[2],w[4])){const a=w[1]+w[3],y=cut(i);w[3]=a*y;w[1]=a-w[3];}zone[i*4]=w[1]+w[2];zone[i*4+1]=w[3]+w[4];zone[i*4+2]=w[7];const k=w.indexOf(Math.max(...w));part[i]=k;if(!px)continue;
+  for(let i=0;i<P.count;i++){const w=[0,0,0,0,0,0,0,0,0];for(const f of get)w[kind[S[f](i)]]+=W[f](i)/wS;if(cut&&w[1]+w[3]>Math.max(w[2],w[4])){const a=w[1]+w[3],y=cut(i);w[3]=a*y;w[1]=a-w[3];}if(skirt&&skirt[i]){w[3]+=w[2];w[2]=0;}zone[i*4]=w[1]+w[2];zone[i*4+1]=w[3]+w[4];zone[i*4+2]=w[7];const k=w.indexOf(Math.max(...w));part[i]=k;if(!px)continue;
     const c=at(i),t=tone(c);light[i]=lum(...c);tones.push(t);T[k].push(t);if(w[3]>.15&&w[4]>.15)knee.push(t);if(k>0&&k<5)all.push([k,t,lum(...c),i]);}
+  // a mesh that hangs from the bones of the hair, on a model of the player's own: all of it is hair
+  if(known===NOTHING&&px&&part.filter(k=>k===8).length>P.count*.5){
+    for(let i=0;i<P.count;i++)zone.set([0,0,0,1],i*4);g.setAttribute('outfit',new THREE.BufferAttribute(zone,4));
+    const r={skin:NONE,hair:NONE,cloth:NONE,top:NONE,low:NONE,feet:null,mane:{mean:Math.max(.004,mid([...light])),skin:NONE,lock:NONE},coat:false,court:0,bib:false,mean:[.2,.2]};done.set(g,r);return r;
+  }
   if(known!==NOTHING){for(let i=0;i<P.count;i++)if(zone[i*4+2]<.02&&(!known.legs&&(part[i]===3||part[i]===4)||known.chest&&part[i]===1||known.arms&&part[i]===2))zone[i*4+2]=-1;if(known.sleeve)sleeves(o,part,zone,known.sleeve);if(known.hem)hem(o,part,zone,known.hem);}
   g.setAttribute('outfit',new THREE.BufferAttribute(zone,4));
   const room=known.room||ROOM[wear]||0;let long=null,cloth=NONE,net=null,skin=NONE,hair=NONE,top=NONE,low=NONE;const legs=T[3].concat(T[4]);
@@ -99,8 +105,10 @@ function study(o,map,solid,wear,known,name,slime,body){
     // skin is on the face and, unless there are gloves, on the hands. Hair is on the head only. Neither is what the pants are made of.
     const head=common(T[5].concat(T[8])).filter(b=>b.share>.03&&!gray(b.t)&&b.t[2]>-.47&&!known.covered),onHand=b=>share(T[6],b.t,.05);
     const s=head.filter(b=>onHand(b)>.12&&share(legs,b.t,.05)<.3).sort((a,b)=>b.share*onHand(b)-a.share*onHand(a))[0]||head.find(b=>share(legs,b.t,.05)<.06);if(s)skin=s.t;
-    const h=head.find(b=>far(b.t,skin)>.06&&share(legs,b.t,.05)<.04&&share(T[2],b.t,.05)<.12);if(h&&wear!=='tied'&&(known===NOTHING||known.mixed))hair=h.t;
-    const S=net=surface(g),found={};let kept=all;for(const own of[long=wear!=='tied'&&strands(S,part.map(k=>k===8?5:k),tones,skin,known===NOTHING&&limbs(o),found),bareArms(S,part,tones,skin),known===NOTHING&&bareLegs(S,part,tones,skin,found)])if(own){for(let i=0;i<P.count;i++)if(own[i])zone[i*4]=zone[i*4+1]=0;kept=kept.filter(a=>!own[a[3]]);}
+    // a body under clothes that are a mesh of their own is bare for the most part, so the hands tell its skin
+    if(under){const h=common(T[6])[0];if(!h){done.set(g,null);return null;}skin=h.t;}
+    const h=head.find(b=>far(b.t,skin)>.06&&share(legs,b.t,.05)<.04&&share(T[2],b.t,.05)<.12);if(h&&!under&&wear!=='tied'&&(known===NOTHING||known.mixed))hair=h.t;
+    const S=net=surface(g),found={};let kept=all;for(const own of[long=wear!=='tied'&&strands(S,part.map(k=>k===8?5:k),tones,skin,known===NOTHING&&limbs(o),found),under?dressless(S,part,tones,skin,long,found,zone):bareArms(S,part,tones,skin),known===NOTHING&&!under&&bareLegs(S,part,tones,skin,found)])if(own){for(let i=0;i<P.count;i++)if(own[i])zone[i*4]=zone[i*4+1]=0;kept=kept.filter(a=>!own[a[3]]);}
     all=kept;for(const k of[1,2,3,4])T[k]=[];for(const[k,t]of all)T[k].push(t);
     // hair that was followed to its ends needs no color test, which would leave shaded cloth undyed
     if(found.sure)hair=NONE;
@@ -117,11 +125,11 @@ function study(o,map,solid,wear,known,name,slime,body){
     net.at.forEach((l,a)=>{const near=net.links[a].flatMap(b=>net.links[b]);if(near.filter(b=>own[b]).length>near.length*.8)for(const i of l)if(part[i]===1&&zone[i*4]+zone[i*4+1]>0){zone[i*4]=0;zone[i*4+1]=1;}});
   }
   const L=[[],[]];for(const[k,t,l]of all){if(far(t,skin)<.05||far(t,hair)<.05)continue;let leg=k>2;if(ROOM[wear]&&top!==NONE){if(leg&&far(top,low,1)>.11&&far(t,top,1)<far(t,low,1))leg=false;if(off(t,leg?low:top)>room)continue;}if(top!==NONE){const d=far(t,top,1)-far(t,low,1);if(wear==='coat'&&k===3&&d<-.03)leg=false;if(wear==='bib'&&k===1&&d>.03)leg=true;}L[+leg].push(l);}
-  const feet=px?shoes(o,part,tones,light,zone,skin,solid,known):null;if(px&&!feet)for(let i=0;i<P.count;i++)zone[i*4+2]=Math.min(0,zone[i*4+2]);
-  const mane=px&&known.hair!=='none'&&!body&&!(slime&&slime.hatted)?scalp(o,part,tones,light,zone,skin,long,known,solid,net):null,goo=px&&slime?ooze(o,part,tones,light,zone,net||surface(g),slime,mane,body):null;
-  if(body)for(let i=0;i<P.count;i++)zone[i*4]=zone[i*4+1]=zone[i*4+2]=0;
+  const feet=px&&!(under&&share(T[7],skin,.08)>.5)?shoes(o,part,tones,light,zone,skin,solid,known):null;if(px&&!feet)for(let i=0;i<P.count;i++)zone[i*4+2]=Math.min(0,zone[i*4+2]);
+  const mane=px&&known.hair!=='none'&&(!body||under)&&!(slime&&slime.hatted)?scalp(o,part,tones,light,zone,skin,long,known,solid,net,under):null,goo=px&&slime?ooze(o,part,tones,light,zone,net||surface(g),slime,mane,body):null;
+  if(body&&!under)for(let i=0;i<P.count;i++)zone[i*4]=zone[i*4+1]=zone[i*4+2]=0;
   if(px&&!solid&&known!==NOTHING&&known.collar!==false)collar(o,part,tones,zone,skin,known.collar);
-  const r={skin,hair,cloth,top,low,feet:body?null:feet,mane:slime?goo:mane,coat:top!==NONE&&(wear==='coat'||ROOM[wear]&&far(top,low,1)>.11),court:top!==NONE&&room||0,bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
+  const r={skin,hair,cloth,top,low,feet:body&&!under?null:feet,under:under||undefined,mane:slime?goo:mane,coat:top!==NONE&&(wear==='coat'||ROOM[wear]&&far(top,low,1)>.11),court:top!==NONE&&room||0,bib:top!==NONE&&wear==='bib',mean:L.map(a=>a.length?Math.max(.004,mid(a)):.2)};done.set(g,r);return r;
 }
 // Where the bones are in the resting pose, in the same measure as the corners: joint(o)('leftfoot').
 function joint(o){const back=new THREE.Matrix4().copy(o.bindMatrix).invert(),m=new THREE.Matrix4();
@@ -173,9 +181,10 @@ function shoes(o,part,tones,light,zone,skin,solid,L){
   return{mean:Math.max(.004,mid(lit)),skin:most?NONE:skin,top};
 }
 // Marks the hair in the fourth number of each corner, by where it is on the head and by its color, and all that hangs from it (long). L is the look's entry in LOOKS.
-function scalp(o,part,tones,light,zone,skin,long,L,solid,S){
-  const n=part.length,P=o.geometry.attributes.position,on=new Uint8Array(n),byPlace=L.hair==='place',find=joint(o),A=find('head'),B=find('headtopend'),F=find('leftfoot'),G=find('lefttoebase');
-  if(!A||!B||!F||!G)return null;const up=B.clone().sub(A);let h=up.length();up.divideScalar(h);const front=G.clone().sub(F);front.addScaledVector(up,-front.dot(up)).normalize();
+function scalp(o,part,tones,light,zone,skin,long,L,solid,S,under){
+  const n=part.length,P=o.geometry.attributes.position,on=new Uint8Array(n),byPlace=L.hair==='place',find=joint(o),A=find('head'),B=find('headtopend'),F=find('leftfoot'),G=find('lefttoebase'),H=find('hips');
+  // many models have no bone at the top of the head
+  if(!A||!B&&(L!==NOTHING||!H)||!F||!G)return null;const up=B?B.clone().sub(A):A.clone().sub(H).multiplyScalar(.3);let h=up.length();up.divideScalar(h);const front=G.clone().sub(F);front.addScaledVector(up,-front.dot(up)).normalize();
   // for each corner the distance to the front, the height above the head's joint and the distance to the side, as shares of the height of the head
   const side=new THREE.Vector3().crossVectors(up,front),p=new THREE.Vector3(),spot=i=>{p.fromBufferAttribute(P,i).sub(A);return[p.dot(front)/h,p.dot(up)/h,Math.abs(p.dot(side))/h];};
   let line=L.line;if(!line){const y=[];for(let i=0;i<n;i++)if(part[i]===5)y.push(spot(i)[1]);if(!y.length)return null;y.sort((a,b)=>a-b);h*=Math.max(.3,y[y.length*.96|0]);line=[[.7,.74],[.45,.66],[.25,.35],[.1,-.3]];}
@@ -199,6 +208,21 @@ function scalp(o,part,tones,light,zone,skin,long,L,solid,S){
   for(const i of ends){const a=near(tones[i],kinds);if(a<.03&&a<far(tones[i],skin,1)-.015&&a<near(tones[i],chest))on[i]=1;}
   if(L.tone&&L.long)for(let i=0;i<n;i++){if(part[i]<3&&near(tones[i],kinds)<.05)on[i]=1;}
   else if(!byPlace&&!L.tone&&long&&L.long!==false)for(let i=0;i<n;i++)if(long[i]&&part[i]!==5)on[i]=1;
+  // locks over the face, but not the eyes and brows, which may have the color of the hair too. Those are not joined to the locks.
+  // Eyes are halfway between the chin and the crown.
+  // The feet may point elsewhere than the face, so ahead is here where the skin of the head is.
+  let level=9;const ahead=new THREE.Vector3(),aside=new THREE.Vector3(),look=i=>{p.fromBufferAttribute(P,i).sub(A);return[p.dot(ahead)/h,p.dot(up)/h,Math.abs(p.dot(aside))/h];};
+  if(under){const m=[],bare=[];for(let i=0;i<n;i++)if(part[i]===5){const y=spot(i)[1];if(far(tones[i],skin)<.07&&y>0&&y<.8)bare.push(i);}
+    for(const i of bare)ahead.add(p.fromBufferAttribute(P,i).sub(A));ahead.addScaledVector(up,-ahead.dot(up)).normalize();aside.crossVectors(up,ahead);
+    for(let i=0;i<n;i++)if(part[i]===5&&far(tones[i],skin)<.07){const a=look(i);if(a[2]<.1&&a[1]<.8)m.push(a);}const tip=m.reduce((v,a)=>Math.max(v,a[0]),-9);level=(1.1+m.reduce((v,a)=>a[0]>tip-.25?Math.min(v,a[1]):v,1))/2;}
+  const eyes=([z,y,x])=>z>.25&&x<.4&&y>level-.28&&y<level+.22;
+  if(under&&S){
+    if(long){const seen=new Uint8Array(S.at.length),head=part.filter(k=>k===5).length;for(let a=0;a<seen.length;a++)if(!seen[a]&&long[S.at[a][0]]){const all=piece(S,a,seen,b=>long[S.at[b][0]]).flatMap(b=>S.at[b]).filter(i=>part[i]===5);if(all.length>head*.05)for(const i of all)on[i]=1;}}
+    const is=S.at.map(l=>l.some(i=>on[i]&&part[i]===5)),face=S.at.map(l=>eyes(look(l[0]))),seen=new Uint8Array(is.length),off=l=>{for(const a of l)if(face[a]){is[a]=false;for(const i of S.at[a])on[i]=0;}};
+    // an eye may touch a lock by a thin bridge, such as the lashes
+    for(let k=0;k<2;k++)off(S.at.map((l,a)=>a).filter(a=>is[a]&&face[a]&&S.links[a].filter(b=>is[b]).length<S.links[a].length*.7));
+    for(let a=0;a<is.length;a++)if(is[a]&&!seen[a]){const l=piece(S,a,seen,b=>is[b]);if(l.length<S.at.length*.02)off(l);}
+  }
   // single corners that were missed amid the hair
   if(!byPlace&&S)for(const l of S.at.map((l,a)=>!l.every(i=>on[i])&&hairy[l[0]]&&(l.some(i=>on[i])||far(tones[l[0]],skin,1)>.03)&&S.links[a].filter(b=>S.at[b].some(i=>on[i])).length>S.links[a].length*.5?l:[]))for(const i of l)on[i]=1;
   const lit=[],own=[];for(let i=0;i<n;i++){if(part[i]===8)on[i]=1;if(on[i]){zone[i*4+3]=byPlace&&part[i]===5?Math.min(1,.5+off(spot(i))*4):1;lit.push(light[i]);own.push(tones[i]);}}
@@ -210,7 +234,7 @@ function scalp(o,part,tones,light,zone,skin,long,L,solid,S){
   const f=common(face)[0],middle=[0,1,2].map(k=>mid(own.map(t=>t[k])));
   if(S&&!solid&&!byPlace&&!L.tone&&!L.plain&&f&&far(f.t,middle)>.1){
     let rim=S.at.map(l=>l.some(i=>on[i]));for(let k=0;k<3;k++)rim=rim.map((v,a)=>v||S.links[a].some(b=>rim[b]));
-    S.at.forEach((l,a)=>{if(rim[a]&&!never(spot(l[0])))for(const i of l)if(part[i]===5||part[i]===8||on[i]||L!==NOTHING&&L.long!==false&&far(tones[i],middle,1)<.07)zone[i*4+3]=1;});
+    S.at.forEach((l,a)=>{if(rim[a]&&!never(spot(l[0])))for(const i of l)if((on[i]||!eyes(look(i))||S.links[a].some(b=>S.at[b].some(i=>on[i])))&&(part[i]===5||part[i]===8||on[i]||L!==NOTHING&&L.long!==false&&far(tones[i],middle,1)<.07))zone[i*4+3]=1;});
     return{mean:Math.max(.004,mid(lit)),skin:f.t,lock:middle};
   }
   return{mean:Math.max(.004,mid(lit)),skin:L.hair||L.tone?NONE:skin,lock:NONE};
@@ -257,6 +281,30 @@ function bareArms(S,own,tones,skin){
   const cloth=common(chest.filter(t=>far(t,skin)>.06))[0],room=Math.min(.11,cloth?far(cloth.t,skin)*.5:.11);
   return walk(S,i=>own[i]===6&&far(tones[i],skin)<.05,i=>own[i]===2&&far(tones[i],skin)<room);
 }
+// The corners that hang from the bones of a coat but are a skirt, because their piece of the mesh has nothing on the chest or arms. null: there are none.
+function skirts(o,kind){
+  const coat=o.skeleton.bones.map(b=>{for(let x=b;x&&x.isBone;x=x.parent)if(/^coat/.test(plain(x.name)))return true;return false;});if(!coat.includes(true))return null;
+  const I=o.geometry.attributes.skinIndex,W=o.geometry.attributes.skinWeight,S=surface(o.geometry),get=['getX','getY','getZ','getW'],out=new Uint8Array(S.n),seen=new Uint8Array(S.at.length);let any=false;
+  const main=i=>{let most=0,k=0;for(const f of get){const w=W[f](i);if(w>most){most=w;k=I[f](i);}}return k;};
+  for(let a=0;a<seen.length;a++)if(!seen[a]){
+    const all=piece(S,a,seen).flatMap(b=>S.at[b]),bones=all.map(main);if(!bones.some(k=>coat[k])||bones.filter(k=>!coat[k]&&(kind[k]===1||kind[k]===2)).length>all.length*.02)continue;
+    any=true;for(const i of all)out[i]=1;
+  }
+  return any?out:null;
+}
+// All places joined to place a, through those that on() lets by.
+function piece(S,a,seen,on){const l=[a];seen[a]=1;for(let k=0;k<l.length;k++)for(const b of S.links[l[k]])if(!seen[b]&&(!on||on(b))){seen[b]=1;l.push(b);}return l;}
+// A body that has clothes of its own as well as those in other meshes: marks all corners but these clothes and what is next to them.
+// Clothes have another color than the skin, over a stretch that is too large for a shadow or a jewel.
+function dressless(S,own,tones,skin,long,found,zone){
+  const body=own.filter(k=>k>0&&k<5).length,out=new Uint8Array(S.n).fill(1),is=S.at.map(l=>l.some(i=>own[i]>0&&own[i]<5&&!(long&&long[i])&&far(tones[i],skin)>.09)),seen=new Uint8Array(is.length),worn=[];
+  for(let a=0;a<is.length;a++)if(is[a]&&!seen[a]){const l=piece(S,a,seen,b=>is[b]),all=l.flatMap(b=>S.at[b]);if(all.length<body*.03)continue;worn.push(...l);
+    // a garment that is not joined to another is all shirt or all pants, whatever bones move it
+    const low=all.filter(i=>own[i]===3||own[i]===4).length>all.length*.5;for(const b of l)for(const c of[b,...S.links[b]])for(const i of S.at[c]){const v=zone[i*4]+zone[i*4+1];zone[i*4]=low?0:v;zone[i*4+1]=low?v:0;}}
+  const cloth=common(worn.flatMap(a=>S.at[a].map(i=>tones[i])))[0];if(!cloth)return out;found.cloth=cloth.t;
+  for(const a of worn)for(const b of[a,...S.links[a]])for(const i of S.at[b])if(!(long&&long[i]))out[i]=0;
+  return out;
+}
 // Bare legs in the same way, up from the shins, so that a shadow between them is not taken for trousers.
 function bareLegs(S,own,tones,skin,found){
   const shin=[],hip=[];for(let i=0;i<S.n;i++)(own[i]===4?shin:own[i]===3?hip:[]).push(tones[i]);if(skin===NONE||share(shin,skin,.05)<.3)return null;
@@ -276,8 +324,7 @@ function limbs(o){
 function loose(S,on,own,tones,limb,like){
   const seen=new Uint8Array(S.at.length);
   for(let a=0;a<seen.length;a++)if(!seen[a]){
-    const piece=[a];seen[a]=1;for(let k=0;k<piece.length;k++)for(const b of S.links[piece[k]])if(!seen[b]){seen[b]=1;piece.push(b);}
-    const all=piece.flatMap(b=>S.at[b]);if(!all.some(i=>on[i]||limb[i]||own[i]>4)&&all.filter(i=>like(tones[i])).length>all.length*.5)for(const i of all)on[i]=1;
+    const all=piece(S,a,seen).flatMap(b=>S.at[b]);if(!all.some(i=>on[i]||limb[i]||own[i]>4)&&all.filter(i=>like(tones[i])).length>all.length*.5)for(const i of all)on[i]=1;
   }
   return on;
 }
@@ -309,6 +356,11 @@ function strands(S,own,tones,skin,limb,found={}){
   let got=0,all=0;for(let i=0;i<n;i++){if(own[i]===1||own[i]===2){all++;got+=out[i];}}
   return got>all*.9?null:out;
 }
+// A mesh without a picture may be more of the skin of that body, which then keeps its color.
+function skinny(o,m,body){
+  const C=o.geometry.attributes.color,Z=o.geometry.attributes.outfit,I=study(body,[].concat(body.material).pop().map,false,'',NOTHING,'',null,true);if(!I)return;
+  for(let i=0;i<Z.count;i++)if(far(tone(C?[C.getX(i)*m.color.r,C.getY(i)*m.color.g,C.getZ(i)*m.color.b]:m.color.toArray()),I.skin)<.09)Z.setXYZW(i,0,0,0,0);
+}
 // Prepares a figure. The answer's set({slime, hair, shirt, pants, shoes}) changes the colors at once; '' brings back the model's own, and has tells which of them
 // this model has. null: this model has no known body parts.
 // lift: how much the game brightens this figure afterwards (see brighten). The dye is made darker to match. solid: a model of one color, such as a Holo.
@@ -320,23 +372,24 @@ function strands(S,own,tones,skin,limb,found={}){
 function dress(root,{lift,solid,wear,look,slime}={}){
   const L=look?LOOKS[look]||{}:NOTHING,name=way({solid,wear,look,slime}),wet=slime?SLIME[look]||(/1[5-9]$|2\d$/.test(look)?BARE:{}):null;
   const U={shirt:{value:new THREE.Color()},pants:{value:new THREE.Color()},shoes:{value:new THREE.Color()},hair:{value:new THREE.Color()},use:{value:new THREE.Vector4()}},has={slime:false,hair:false,shirt:true,pants:true,shoes:false},used=new Map();let any=false;
-  // Where the clothes are a mesh of their own, the one with the head is the body under them, and all of it keeps its colors.
+  // Where the clothes are a mesh of their own, the one with the head is the body under them. It keeps its colors, but on a player's own model it may have the hair and more clothes.
   const parts=[];root.traverse(o=>{if(!o.isSkinnedMesh)return;const S=o.geometry.attributes.skinIndex,W=o.geometry.attributes.skinWeight,n=[0,0,0];if(!S||!W)return;const part=o.skeleton.bones.map(b=>{const k=plain(b.name);return HEAD.test(k)&&k!=='neck'?1:SHIRT.test(k)||PANTS.test(k)?2:0;});for(let i=0;i<S.count;i++)n[part[S.getX(i)]]++;parts.push({o,head:n[1],worn:n[2]});});
   const most=Math.max(0,...parts.map(p=>p.head)),under=parts.filter(p=>p.head===most&&most>200&&parts.some(q=>q!==p&&q.head<most*.1&&q.worn>p.worn*.4)).map(p=>p.o);
-  root.traverse(o=>{const body=under.includes(o);if(!o.isSkinnedMesh||body&&!wet)return;const mats=[].concat(o.material);let m=mats[mats.length-1];if(!m.isMeshStandardMaterial)return;const I=study(o,m.map,solid,wear,L,name,wet,body);if(!I)return;any=true;if(I.mane)has[wet?'slime':'hair']=true;if(I.feet)has.shoes=true;const feet=I.feet||{mean:.2,skin:NONE},mane=I.mane||{mean:.2,skin:NONE,lock:NONE};
+  root.traverse(o=>{const body=under.includes(o);if(!o.isSkinnedMesh||body&&!wet&&L!==NOTHING)return;const mats=[].concat(o.material);let m=mats[mats.length-1];if(!m.isMeshStandardMaterial)return;const I=study(o,m.map,solid,wear,L,name,wet,body);if(!I)return;if(!m.map&&L===NOTHING&&under.length&&!body)skinny(o,m,under[0]);any=true;if(I.mane)has[wet?'slime':'hair']=true;if(I.feet)has.shoes=true;const feet=I.feet||{mean:.2,skin:NONE},mane=I.mane||{mean:.2,skin:NONE,lock:NONE};
     // a material that two meshes share is copied for the second, because each mesh has its own colors to look for
     const was=used.get(m),base=was?was.base:m.onBeforeCompile,key=was?was.key:m.customProgramCacheKey();if(was){m=m.clone();if(Array.isArray(o.material))o.material=[...mats.slice(0,-1),m];else o.material=m;}else used.set(m,{base,key});
     m.customProgramCacheKey=()=>key+(wet?'slime':'outfit');
-    m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{ofShirt:U.shirt,ofPants:U.pants,ofShoes:U.shoes,ofMane:U.hair,ofToes:{value:new THREE.Vector3(...feet.skin)},ofBrow:{value:new THREE.Vector3(...mane.skin)},ofLock:{value:new THREE.Vector3(...mane.lock)},ofMean2:{value:new THREE.Vector2(feet.mean,mane.mean)},ofUse:U.use,ofSkin:{value:new THREE.Vector3(...I.skin)},ofHair:{value:new THREE.Vector3(...I.hair)},ofCloth:{value:new THREE.Vector3(...I.cloth)},ofTop:{value:new THREE.Vector3(...I.top)},ofLow:{value:new THREE.Vector3(...I.low)},ofRoom:{value:mane.room||1},ofBib:{value:I.bib?1:0},ofCourt:{value:I.court},ofCoat:{value:I.coat?1:0},ofMean:{value:new THREE.Vector2(...I.mean)}});
+    m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,{ofShirt:U.shirt,ofPants:U.pants,ofShoes:U.shoes,ofMane:U.hair,ofToes:{value:new THREE.Vector3(...feet.skin)},ofBrow:{value:new THREE.Vector3(...mane.skin)},ofLock:{value:new THREE.Vector3(...mane.lock)},ofMean2:{value:new THREE.Vector2(feet.mean,mane.mean)},ofUse:U.use,ofSkin:{value:new THREE.Vector3(...I.skin)},ofHair:{value:new THREE.Vector3(...I.hair)},ofCloth:{value:new THREE.Vector3(...I.cloth)},ofUnder:{value:I.under?1:0},ofTop:{value:new THREE.Vector3(...I.top)},ofLow:{value:new THREE.Vector3(...I.low)},ofRoom:{value:mane.room||1},ofBib:{value:I.bib?1:0},ofCourt:{value:I.court},ofCoat:{value:I.coat?1:0},ofMean:{value:new THREE.Vector2(...I.mean)}});
       if(wet)s.defines=Object.assign(s.defines||{},{OF_SLIME:''});
       s.vertexShader='attribute vec4 outfit;varying vec4 vOutfit;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvOutfit=outfit;');
-      s.fragmentShader='varying vec4 vOutfit;uniform vec3 ofShirt,ofPants,ofShoes,ofMane;uniform vec3 ofSkin,ofHair,ofCloth,ofTop,ofLow,ofToes,ofBrow,ofLock;uniform vec4 ofUse;uniform vec2 ofMean,ofMean2;uniform float ofRoom,ofBib,ofCoat,ofCourt;\nfloat ofWet=0.;\nvec3 ofDye(vec3 dye,float l,float mean){float k=l/mean;k=k<1.?pow(k,.75):1.+(1.-exp(-(k-1.)*.6))*1.1;vec3 c=dye*k;return c+max(0.,k-1.)*.05;}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      s.fragmentShader='varying vec4 vOutfit;uniform vec3 ofShirt,ofPants,ofShoes,ofMane;uniform vec3 ofSkin,ofHair,ofCloth,ofTop,ofLow,ofToes,ofBrow,ofLock;uniform vec4 ofUse;uniform vec2 ofMean,ofMean2;uniform float ofUnder,ofRoom,ofBib,ofCoat,ofCourt;\nfloat ofWet=0.;\nvec3 ofDye(vec3 dye,float l,float mean){float k=l/mean;k=k<1.?pow(k,.75):1.+(1.-exp(-(k-1.)*.6))*1.1;vec3 c=dye*k;return c+max(0.,k-1.)*.05;}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {float ofL=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),ofT=diffuseColor.r+diffuseColor.g+diffuseColor.b+.0001;
 vec3 ofC=vec3(diffuseColor.rg/ofT,log2(ofL+.002)*.055);
 float ofBare=max(1.-smoothstep(.04,.065,distance(ofC.xy,ofSkin.xy)),1.-smoothstep(.04,.065,distance(ofC.xy,ofHair.xy)));ofBare*=smoothstep(.0015,.005,ofL)*(1.-smoothstep(.1,.4,-vOutfit.z));
-if(ofCloth.x>-1.&&vOutfit.y>vOutfit.x){float d=distance(ofC.xy,ofSkin.xy);ofBare=max(ofBare,(1.-smoothstep(-.015,.015,d-distance(ofC.xy,ofCloth.xy)))*(1.-smoothstep(.1,.13,d)));}
+if(ofCloth.x>-1.&&(ofUnder>.5||vOutfit.y>vOutfit.x)){float d=distance(ofC.xy,ofSkin.xy);ofBare=max(ofBare,(1.-smoothstep(-.015,.015,d-distance(ofC.xy,ofCloth.xy)))*(1.-smoothstep(.1,.13,d)));}
 float ofA=vOutfit.x+vOutfit.y,ofOn=smoothstep(.45,.6,ofA)*(1.-ofBare),ofP=smoothstep(.485,.515,vOutfit.y/max(ofA,.001));
 if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,vOutfit.y))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));if(ofCourt>0.)ofOn*=1.-smoothstep(ofCourt,ofCourt+.05,length((ofC-mix(ofTop,ofLow,ofP))*vec3(1.,1.,.5)));}
+if(ofUnder>.5&&ofCloth.x>-1.)ofOn*=1.-smoothstep(.09,.115,length((ofC-ofCloth)*vec3(1.,1.,.5)));
 float ofS=smoothstep(.45,.55,vOutfit.z),ofM=smoothstep(.4,.6,vOutfit.w);
 #ifdef OF_SLIME
 float ofD=distance(ofC.xy,ofBrow.xy),ofE=distance(ofC.xy,ofLock.xy),ofDull=ofMean2.y;if(ofLock.x>-1.){ofDull=mix(ofDull,exp2(ofLock.z/.055),smoothstep(-.12,.12,ofD-ofE));ofD=min(ofD,ofE);}
