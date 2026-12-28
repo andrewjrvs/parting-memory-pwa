@@ -52,12 +52,16 @@ function fpSolids(top){
     const s={x:(b.min.x+b.max.x)/2,z:(b.min.z+b.max.z)/2,hx:Math.max(.2,(b.max.x-b.min.x)/2*.92),hz:Math.max(.2,(b.max.z-b.min.z)/2*.92),h:b.max.y*.95,p};done.set(p,s);out.push(s);}
   return out;
 }
-// How far a line gets before it meets something solid, up to max. d is a unit vector.
+// How far a line gets before it meets something solid, up to max. d is a unit vector. Every enemy asks this many times a second, so it makes nothing that
+// has to be thrown away again: LINE is the stretch of the line that can still be inside the box, and fpSlab cuts it down to what lies between two sides.
+const LINE=new Float64Array(2);
+function fpSlab(o,d,lo,hi){
+  if(Math.abs(d)<1e-6)return o>=lo&&o<=hi;const p=(lo-o)/d,q=(hi-o)/d;LINE[0]=Math.max(LINE[0],Math.min(p,q));LINE[1]=Math.min(LINE[1],Math.max(p,q));return LINE[0]<=LINE[1];
+}
 function fpCast(x,y,z,dx,dy,dz,max,skip){
   let best=max;if(dy<0)best=Math.min(best,-y/dy);else if(dy>0)best=Math.min(best,(fp.top-y)/dy);
-  for(const s of fp.solids){if(s===skip)continue;
-    let a=0,b=best;const slab=(o,d,lo,hi)=>{if(Math.abs(d)<1e-6)return o>=lo&&o<=hi;let p=(lo-o)/d,q=(hi-o)/d;if(p>q)[p,q]=[q,p];a=Math.max(a,p);b=Math.min(b,q);return a<=b;};
-    if(slab(x,dx,s.x-s.hx,s.x+s.hx)&&slab(z,dz,s.z-s.hz,s.z+s.hz)&&slab(y,dy,0,s.h))best=Math.min(best,a);}
+  for(const s of fp.solids){if(s===skip)continue;LINE[0]=0;LINE[1]=best;
+    if(fpSlab(x,dx,s.x-s.hx,s.x+s.hx)&&fpSlab(z,dz,s.z-s.hz,s.z+s.hz)&&fpSlab(y,dy,0,s.h))best=Math.min(best,LINE[0]);}
   return best;
 }
 function fpSees(x,y,z,tx,ty,tz,skip){const dx=tx-x,dy=ty-y,dz=tz-z,d=Math.hypot(dx,dy,dz)||1;return fpCast(x,y,z,dx/d,dy/d,dz/d,d,skip)>=d-.05;}

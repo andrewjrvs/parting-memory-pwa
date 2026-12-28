@@ -258,7 +258,7 @@ function pickTeam(t,most,old){
 }
 function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').value){
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
-  initAudio();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,PT_STORIES.crewMax(STORY)).map(m=>hydrate(m,true));oneCaptain(party);
+  initAudio();loadWeapons();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,PT_STORIES.crewMax(STORY)).map(m=>hydrate(m,true));oneCaptain(party);
   stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;setCraft('wren');ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
   run={chapter:null,goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -306,7 +306,7 @@ for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{if(ev===
 function applySave(g){
   try{
     if(!g||g.kind!=='game'||!g.story||!Array.isArray(g.story.chapters)||!Array.isArray(g.party)||!g.run)throw new Error('bad');
-    STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
+    loadWeapons();STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
     run.bodies=(run.bodies||[]).map(e=>e&&e.def?e:{sys:systemDef(run.system).id,def:e});if(!run.th)run.th={[systemDef(run.system).id]:g.th||{}};
     const ch=chapterNow();if(!ch)throw new Error('chapter');
     loadSystem(run.system);

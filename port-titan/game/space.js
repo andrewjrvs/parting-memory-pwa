@@ -199,7 +199,7 @@ async function shipFight(force,tale){
   const f={name:T.name,hull:T.hull+tier*8,max:T.hull+tier*8,guns:T.guns,dmg:T.dmg,pref:T.pref,dodge:T.dodge||0,handy:T.handy||0,ram:T.ram||0,reach:!!T.reach,weapons:100,engines:100};
   sfx.alarm();toast(T.name,'It turns to attack',1500);await wait(.6);await fade(true);
   // the first fight with a ship waits for her model, but not for long
-  if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([loadWeapons().then(()=>getShip&&getShip(T.ship)),wait(8)]);
+  if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([wantShip(T.ship),wait(8)]);
   state='shipfight';document.body.classList.add('shipfight');document.body.classList.remove('space');$('labels').textContent='';$('landBtn').hidden=true;$('sheet').hidden=true;
   if(dFoe)duel.remove(dFoe);{const i=shipHolders.indexOf(dFoe);if(i>=0)shipHolders.splice(i,1);}dFoe=buildShip(0x565c6c,0xb82a2a,T.ship||'plain');dPad=(T.ship&&SHIP_MODEL[T.ship]?Math.max(0,(T.len-9)/2+1):0)+(craft().len-9)/2;dFoe.rotation.y=Math.PI;duel.add(dFoe);dRange=1;dFoe.position.set(foeX(),0,0);dYou.position.set(0,0,0);dYou.scale.setScalar(1);
   $('shipUI').hidden=false;sLines=[];slog('The '+lower+' opens fire.');shipBars(f);$('sWho').textContent='';$('sActs').textContent='';drawParty();fitDuel();await fade(false);

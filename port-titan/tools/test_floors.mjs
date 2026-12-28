@@ -45,7 +45,9 @@ async function floorsOf(id, act, floors) {
         n.shapes = 0; const calls = []; let lights = 0; G.world.traverse(o => { if (o.isLight) lights++; else if (o.isMesh && !o.isSkinnedMesh) n.shapes++; }); n.lights = lights;
         if (!G.fp) for (let i = 0; i < 4; i++) { await G.step(0, 0).catch(() => {}); G.pos.yaw = -i * Math.PI / 2; await T.sleep(60); calls.push(G.renderer.info.render.calls); }
         else await T.sleep(300);
-        return { n, calls, bad: G.state !== 'explore' ? 'the floor did not open: ' + G.state : G.map.data.fps && !G.fp ? 'first person did not start' : '' };
+        // what settle() has called still must not have moved since
+        let moved = ''; const m = new THREE.Matrix4(); G.world.traverse(o => { if (o.matrixAutoUpdate || moved) return; m.compose(o.position, o.quaternion, o.scale); if (m.elements.some((v, i) => Math.abs(v - o.matrix.elements[i]) > 1e-4)) { const own = []; for (let q = o; q && q !== G.world; q = q.parent) for (const p of G.map.props.values()) if (p.mesh === q) own.push(p.place || p.type); moved = own.join() || o.type; } });
+        return { n, calls, bad: moved ? 'something moves that is settled: ' + moved : G.state !== 'explore' ? 'the floor did not open: ' + G.state : G.map.data.fps && !G.fp ? 'first person did not start' : '' };
       }, f).catch(e => ({ bad: String(e.message).slice(0, 300) }));
       counts[id + ':' + act + ':' + f] = r.n; if (r.bad) problems.push(name + ' ' + f + ': ' + r.bad); console.log((r.bad ? 'BAD ' : 'ok  ') + id + ' ' + act + ' ' + f + '  draw calls ' + (r.calls || []).join(' '));
     }

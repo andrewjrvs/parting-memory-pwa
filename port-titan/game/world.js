@@ -2,7 +2,7 @@
 // One of the files that make up the game. They share their names and load in the order that index.html lists them.
 'use strict';
 /* ---------- exploration world ---------- */
-const world=new THREE.Scene();world.fog=new THREE.Fog(0x0a1024,6,62);const worldSky=addSky(world);
+const world=new THREE.Scene();world.matrixAutoUpdate=false;world.fog=new THREE.Fog(0x0a1024,6,62);const worldSky=addSky(world);
 worldSky.hemi=new THREE.HemisphereLight(0x9ab0e0,0x1a1c2a,.75);world.add(worldSky.hemi);{const l=worldSky.sun=new THREE.DirectionalLight(0xffe8c0,.45);l.position.set(40,60,-70);world.add(l);}
 const groundM=lam(0xffffff),roofM=lam(0x8a8a90,{emissive:0x15161c});
 const torchL=new THREE.PointLight(0xc0e0ff,1,18);world.add(torchL);
@@ -169,6 +169,15 @@ function setDark(on){
 }
 let floorG=null,map=null,lamps=[],markers=[],turners=[];
 const kk=(x,z)=>z*map.W+x;
+/* three.js works out in every frame where each object is. Nearly everything on a floor stays where it was put, so settle() works that out once, for an object and all that
+   is in it. What moves by itself has userData.moves, and is left alone with everything in it. To move something else later on, set its matrixAutoUpdate to true first.
+   unlessHidden(o): someone or something out of sight is not worked out at all, until it is back. */
+const still=o=>{o.updateMatrix();o.matrixAutoUpdate=false;return o;};
+function settle(o){if(o.userData.moves||o.userData.face||markers.includes(o))return;still(o);o.children.forEach(settle);}
+function whenSeen(force){if(this.visible||force)THREE.Object3D.prototype.updateMatrixWorld.call(this,force);}
+const unlessHidden=o=>{o.updateMatrixWorld=whenSeen;return o;};
+// Furniture whose parts turn, float or flicker adds to turners.
+function furnish(g,...what){const n=turners.length;placeSet(g,...what);if(turners.length>n)g.userData.moves=true;}
 const inWay=k=>{const p=map.props.get(k);return!!p&&p.back==null;}; // an object that nobody can walk past: see PAST in data.js
 // The tile, of k and the next one in direction d, whose shelves or the like stand between the two, or -1.
 const between=(k,d)=>{const n=k+DX[d]+DZ[d]*map.W,at=(t,b)=>{const p=map.props.get(t);return!!p&&p.back===b;};return at(k,d)?k:at(n,(d+2)%4)?n:-1;};
@@ -548,19 +557,26 @@ function danceRig(root){
     keep();};
   return{pose,keep};
 }
-// A place made of many little boxes is drawn as one shape for each colour, which is much quicker when a room is full of them.
+// A place made of many little boxes is drawn as one shape with its colours painted on, which is much quicker when a room is full of them. shine is the colour of
+// what glows by itself, whatever the light. Only a colour is painted on: a part with a picture, or that can be seen through, stays as it is.
 const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider','shelves','chandelier','rail','queue','shop','carpet','flags','cones','racks','ringmat','bench','press'];
+const paintM=side=>{const m=lam(0xffffff,{vertexColors:true,side});m.customProgramCacheKey=()=>'paint';m.onBeforeCompile=s=>{
+  s.vertexShader='attribute vec3 shine;varying vec3 vShine;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvShine=shine;');
+  s.fragmentShader='varying vec3 vShine;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vShine;');};return m;};
+const PAINT=[THREE.FrontSide,THREE.BackSide,THREE.DoubleSide].map(paintM),NIGHT=new THREE.Color(0);
 function bake(g,key){
-  g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=new Map(),gone=[];
+  g.updateMatrixWorld(true);const inv=g.matrixWorld.clone().invert(),by=[[],[],[]];let look=key;
   // whatever modelOr put there stays apart, since its simple shapes go when the model has loaded
-  const walk=o=>{if(o.userData.own)return;if(o.isMesh&&!o.isSkinnedMesh&&o.material&&!o.material.map&&!o.material.transparent){if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(o);gone.push(o);}o.children.forEach(walk);};g.children.forEach(walk);
-  const shapes=BAKED[key]||(BAKED[key]=[...by.values()].map(list=>{const P=[],Q=[];for(const o of list){const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld));P.push(...q.attributes.position.array);Q.push(...q.attributes.normal.array);}
-    const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(P,3));b.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));return b;}));
-  const mats=[...by.keys()];for(const o of gone)o.parent.remove(o);mats.forEach((m,i)=>g.add(new THREE.Mesh(shapes[i],m)));
+  const walk=o=>{if(o.userData.own)return;const m=o.material;if(o.isMesh&&!o.isSkinnedMesh&&m&&!m.map&&!m.transparent&&m.fog&&(m.isMeshLambertMaterial||m.isMeshBasicMaterial)){const c=m.isMeshBasicMaterial?[NIGHT,m.color]:[m.color,m.emissive];by[m.side].push([o,c]);look+=','+c[0].getHex()+'.'+c[1].getHex();}o.children.forEach(walk);};g.children.forEach(walk);
+  const shapes=BAKED[look]||(BAKED[look]=by.map(list=>{if(!list.length)return null;
+    const parts=list.map(([o])=>(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld))),n=parts.reduce((n,q)=>n+q.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Uint8Array(n*3),S=new Uint8Array(n*3);let at=0;
+    parts.forEach((q,i)=>{P.set(q.attributes.position.array,at);N.set(q.attributes.normal.array,at);const[c,e]=list[i][1].map(c=>c.toArray().map(v=>Math.round(v*255)));for(const end=at+q.attributes.position.array.length;at<end;at+=3){C.set(c,at);S.set(e,at);}});
+    const b=new THREE.BufferGeometry();for(const[name,a,whole]of[['position',P],['normal',N],['color',C,true],['shine',S,true]])b.setAttribute(name,new THREE.BufferAttribute(a,3,!!whole));return b;}));
+  for(const l of by)for(const[o]of l)o.parent.remove(o);shapes.forEach((b,i)=>{if(b)g.add(new THREE.Mesh(b,PAINT[i]));});
 }
 // Several of one model on a tile, such as the chairs round a table, become one shape as well, once the model has loaded. JOIN names the objects and which
 // of their models; each stands the same way on every tile. The shapes leave the memory with the model (freeProps).
-const JOIN={crates:'crate',cafe:'cafechair',banquet:'galachair'},JOINED={};
+const JOIN={crates:'crate',cafe:'cafechair',foodtable:'cafechair',banquet:'galachair'},JOINED={};
 function join(g,place){
   const kind=JOIN[place],all=g.children.filter(h=>h.userData.own===kind);
   const put=()=>{
@@ -570,7 +586,7 @@ function join(g,place){
       if(!geo){geo=new THREE.BufferGeometry();const parts=lists.map(l=>l[i].geometry.clone().applyMatrix4(inv.clone().multiply(l[i].matrixWorld))),n=parts[0].attributes.position.count,ids=[];
         for(const name in parts[0].attributes){const a=parts[0].attributes[name],all=new Float32Array(a.array.length*parts.length);parts.forEach((p,j)=>all.set(p.attributes[name].array,j*a.array.length));geo.setAttribute(name,new THREE.BufferAttribute(all,a.itemSize));}
         parts.forEach((p,j)=>{for(const k of p.index.array)ids.push(k+j*n);});geo.setIndex(ids);sets.set(first.geometry,geo);}
-      const m=new THREE.Mesh(geo,first.material);g.add(m);});
+      g.add(still(new THREE.Mesh(geo,first.material)));});
     for(const h of all)g.remove(h);
   };
   if(PROP_MODEL[kind])put();else wantProp(kind).then(put);
@@ -580,7 +596,7 @@ function placeMesh(c,p){
   const set=new THREE.Group(),d=p.dir==null?2:p.dir&3,dir=facing(d);set.rotation.y=dir;c.add(set);
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
-  else placeSet(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
+  else furnish(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
   if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
@@ -589,10 +605,10 @@ function placeMesh(c,p){
     turners.push(()=>{for(let i=0;i<crowd.length;i++){const g=crowd[i],n=c.id*3+(i>>1)*5,t=time+100+(c.id%7)*BEAT*3+(c.id%3)*.05,p=ways[i](t);g.position.set(p[0],0,p[1]);g.rotation.y=p[2];if(g.visible&&g.userData.rig)g.userData.rig.pose(ways[i],t,i%2,.85+(n%4)*.12);}});}
   if(p.place==='spar'){let t=0,n=0;turners.push(dt=>{t-=dt;const off=Math.sin(time*.35)*.9;crowd.forEach((g,i)=>{const s=i?-1:1,a=off;g.position.x=Math.sin(a)*.85*s;g.position.z=Math.cos(a)*.85*s;g.rotation.y=a+(i?0:Math.PI);});if(t>0)return;t=1.25+.5*R();const f=crowd[n++%2];if(f&&f.userData.pose&&f.visible)f.userData.pose(R()<.3?'attack_kick':'attack_punch');});}
   // people far away or behind the crew are neither drawn nor moved, so that a busy floor stays quick on a phone
-  if(p.place==='beachvolley')turners.push(BEACHBALL.rally(set,crowd));
+  if(p.place==='beachvolley'){turners.push(BEACHBALL.rally(set,crowd));set.userData.moves=true;}
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=c.userData.out||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
-  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=new THREE.Group(),rest=a*Math.PI/180;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
+  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
     const as=()=>personLook(who,{calm:true});
     const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
@@ -619,7 +635,7 @@ const PROP_LIT={
 };
 // Shows an object's model, or draw() until it has loaded. The scale is optional.
 function modelOr(parent,kind,draw,sx=1,sy=sx,sz=sx){
-  propsHere.add(kind);const h=new THREE.Group();h.userData.own=kind;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(h.userData.tint!=null)tint(h,h.userData.tint);if(h.userData.art)dressArcade(h,h.userData.art,kind);if(kind==='drillframe'){const o=m.clone(true);m.rotation.y=Math.PI/4;o.rotation.y=-Math.PI/4;h.add(o);}if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}};
+  propsHere.add(kind);const h=new THREE.Group();h.userData.own=kind;parent.add(h);const put=()=>{h.clear();const m=PROP_MODEL[kind].clone(true);m.scale.set(sx,sy,sz);if(PROP_AT[kind])m.position.set(...PROP_AT[kind]);h.add(m);if(h.userData.tint!=null)tint(h,h.userData.tint);if(h.userData.art)dressArcade(h,h.userData.art,kind);if(kind==='drillframe'){const o=m.clone(true);m.rotation.y=Math.PI/4;o.rotation.y=-Math.PI/4;h.add(o);}if(PROP_LIT[kind]){PROP_LIT[kind](h);bake(h,kind);}h.children.forEach(settle);};
   if(PROP_MODEL[kind]){put();return h;}draw(h);wantProp(kind).then(()=>{if(PROP_MODEL[kind])put();});return h;
 }
 // Colours a model that modelOr shows, now or once it has loaded: what is white in its picture takes the colour and shines in it.
@@ -644,7 +660,7 @@ function propMesh(p){
     modelOr(c,'celldoor',c=>{for(let i=0;i<11;i++)add(c,G.cyl,steelM,-1.6+i*.32,1.58,0,.045,3.1,.045);for(const y of[.2,1.4,3.05])add(c,G.box,darkM,0,y,0,3.6,y<1?.4:.18,.16);});
     // a lamp on the lock, on both sides: red while it is locked
     const col=bas(doorShut(p)?0xff4a3a:0x4fe0ff);for(const z of CELL_LAMP.z)add(c,G.box,col,CELL_LAMP.x,CELL_LAMP.y,z,.12,.06,.02);}
-  else if(p.type==='door'){const col=bas(doorShut(p)?0xff4a3a:0x4fe0ff);add(c,G.box,darkM,0,1.6,0,3.6,3.2,.24);add(c,G.box,steelM,0,1.6,0,.08,3.2,.28);add(c,G.box,col,0,1.7,.13,2.4,.14,.02);add(c,G.box,col,0,1.7,-.13,2.4,.14,.02);}
+  else if(p.type==='door'){const col=bas(doorShut(p)?0xff4a3a:0x4fe0ff);add(c,G.box,darkM,0,1.6,0,3.6,3.2,.24);add(c,G.box,steelM,0,1.6,0,.08,3.2,.28);add(c,G.box,col,0,1.7,.13,2.4,.14,.02);add(c,G.box,col,0,1.7,-.13,2.4,.14,.02);bake(c,'door');}
   else if(p.type==='lift'){add(c,G.box,darkM,0,.06,0,2.8,.12,2.8);add(c,G.box,steelM,-1.3,1.4,0,.2,2.8,.2);add(c,G.box,steelM,1.3,1.4,0,.2,2.8,.2);add(c,G.box,steelM,0,2.8,0,2.8,.2,.2);const s=glow(0xb07aff,5,.7);s.position.y=1.2;c.add(s);}
   else if(p.type==='scenery'||p.type==='person'&&p.place)placeMesh(c,p);
   else if(p.type==='sci'||p.type==='person'){
@@ -658,13 +674,13 @@ function propMesh(p){
   return c;
 }
 let floorShips=[];
-const wantShip=k=>{shipUsed[k]=placeNo;return loadWeapons().then(()=>getShip&&getShip(k)).catch(()=>{});};
+const wantShip=k=>{shipUsed[k]=placeNo;return objectLoader().then(()=>getShip&&getShip(k)).catch(()=>{});};
 /* Other ships around a port: two moored just outside the walls by the crew's own ship, and a few on their way in or out overhead.
    "traffic": false on a floor turns them off. They are drawn without fog, so that they show against the sky. */
 /* "adrift" on a floor: a dead ship outside, with no lights, that hardly moves. {"model": "corvette", "at": [44, 9], "up": 6, "size": 5, "turn": 70, "roll": 35}
    at: tiles, and they can be outside the map. up: how high its middle is, in units. size: against the usual. turn and roll: degrees. */
 function shipAdrift(){
-  const a=map.data&&!site&&map.data.adrift;if(!a||!PT_DATA.SHIPS[a.model]||!Array.isArray(a.at))return;const G0=floorG,n=(v,d)=>Number.isFinite(+v)?+v:d,h=new THREE.Group(),q=n(a.roll,30)*Math.PI/180;h.position.set(n(a.at[0],0)*CELL,n(a.up,6),n(a.at[1],0)*CELL);h.rotation.set(q,n(a.turn,60)*Math.PI/180,0);G0.add(h);
+  const a=map.data&&!site&&map.data.adrift;if(!a||!PT_DATA.SHIPS[a.model]||!Array.isArray(a.at))return;const G0=floorG,n=(v,d)=>Number.isFinite(+v)?+v:d,h=new THREE.Group(),q=n(a.roll,30)*Math.PI/180;h.userData.moves=true;h.position.set(n(a.at[0],0)*CELL,n(a.up,6),n(a.at[1],0)*CELL);h.rotation.set(q,n(a.turn,60)*Math.PI/180,0);G0.add(h);
   wantShip(a.model).then(()=>{if(floorG!==G0||!SHIP_MODEL[a.model])return;const m=SHIP_MODEL[a.model].clone(true);m.traverse(o=>{if(!o.isMesh)return;
     // the pictures on a ship are of lit windows, so she is drawn without them
     const dead=()=>new THREE.MeshLambertMaterial({color:0x6c7a8c,emissive:0x141a24,fog:false});o.material=Array.isArray(o.material)?o.material.map(dead):dead(o.material);});m.scale.multiplyScalar(n(a.size,4));h.add(m);});
@@ -673,7 +689,7 @@ function shipAdrift(){
 function shipTraffic(){
   const f=map.data;if(!f||f.traffic===false||site)return;const G0=floorG,home='raider-'+({mercury:'mercurian',venus:'venusian',earth:'terran',mars:'martian',jupiter:'jovian',uranus:'uranian',neptune:'neptunian'}[VIEWS[viewSet].home||viewSet]||'saturnian'),W=(map.W-1)*CELL,H=(map.H-1)*CELL,wet=viewSet==='neptune';
   const all=wet?[home,'corvette',home]:[home,'corvette','raider-jovian','raider-venusian',home,'raider-uranian'];let dockZ=H*.4;for(const p of map.props.values())if(p.type==='ship')dockZ=p.cells[0][1]*CELL;
-  const put=(kind,size,fn)=>{const h=new THREE.Group();h.visible=false;G0.add(h);wantShip(kind).then(()=>{if(floorG!==G0||!SHIP_MODEL[kind])return;const m=SHIP_MODEL[kind].clone(true);m.traverse(o=>{if(o.isMesh){const c=x=>{const y=x.clone();y.fog=false;if(y.emissiveMap)y.emissiveIntensity=.95;return y;};o.material=Array.isArray(o.material)?o.material.map(c):c(o.material);}});m.scale.multiplyScalar(size);h.add(m);
+  const put=(kind,size,fn)=>{const h=new THREE.Group();h.visible=false;h.userData.moves=true;G0.add(h);wantShip(kind).then(()=>{if(floorG!==G0||!SHIP_MODEL[kind])return;const m=SHIP_MODEL[kind].clone(true);m.traverse(o=>{if(o.isMesh){const c=x=>{const y=x.clone();y.fog=false;if(y.emissiveMap)y.emissiveIntensity=.95;return y;};o.material=Array.isArray(o.material)?o.material.map(c):c(o.material);}});m.scale.multiplyScalar(size);h.add(m);
     for(const z of[-.5,.5]){const s=glow(wet?0x7ffcff:0x8fd8ff,size*1.5,.8);s.material.fog=false;s.position.set(-4*size,1.4*size,z*size);h.add(s);}h.visible=true;});turners.push(dt=>{if(h.visible)fn(h,dt);});};
   [[-15,dockZ-9,3.5,1.5,1.2],[-30,dockZ+16,7,2.3,-1.25]].forEach(([x,z,y,size,a],i)=>put(all[i],size,h=>{h.position.set(x,y+Math.sin(time*.5+i*2)*.35,z);h.rotation.y=a+Math.sin(time*.2+i)*.03;}));
   all.slice(1).forEach((k,i)=>{const far=26+i*17,y=15+i*7.5,way=i%2?-1:1,sp=(wet?3:6.5)+i*1.8,L=240,side=i%4<2,start=i*97;put(k,1.7+i*.35,h=>{const u=((time*sp+start)%L)-L/2;if(side)h.position.set(W/2+u*way,y,i%3?-far:H+far);else h.position.set(i%3?W+far:-far,y,H/2+u*way);h.rotation.set(0,side?(way>0?0:Math.PI):(way>0?-Math.PI/2:Math.PI/2),0);});});
@@ -693,7 +709,7 @@ function coastline(W,H,open,wall){
   const all=(n,f)=>{for(let i=0;i<n;i++)if(!open[f(i)])return false;return true;},far=300;
   for(let s=0;s<4;s++){const ns=s%2===0,n=ns?W:H,depth=ns?H:W;let d=0;while(d<depth&&all(n,i=>ns?(s?H-1-d:d)*W+i:i*W+(s===1?W-1-d:d)))d++;if(!d)continue;
     // g: x runs along the water's edge, and -z out to sea
-    const g=new THREE.Group(),mid=(ns?W-1:H-1)/2*CELL,edge=(d-.5)*CELL;g.position.set(ns?mid:s===1?(W-1)*CELL-edge:edge,0,ns?s?(H-1)*CELL-edge:edge:mid);g.rotation.y=[0,-Math.PI/2,Math.PI,Math.PI/2][s];floorG.add(g);
+    const g=new THREE.Group(),mid=(ns?W-1:H-1)/2*CELL,edge=(d-.5)*CELL;g.userData.moves=true;g.position.set(ns?mid:s===1?(W-1)*CELL-edge:edge,0,ns?s?(H-1)*CELL-edge:edge:mid);g.rotation.y=[0,-Math.PI/2,Math.PI,Math.PI/2][s];floorG.add(g);
     const flat=(z,deep,y,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(far*2,deep),m);o.rotation.x=-Math.PI/2;o.position.set(0,y,z);g.add(o);return o;};
     flat(.4,3.4,.012,bas(0xb08a58,{transparent:true,opacity:.42,depthWrite:false}));const sea=flat(-far/2-.6,far,.03,bas(0xffffff,{map:tex}));
     const wash=[0,1,2].map(i=>[flat(0,1.9,.04+i*.004,bas(0x9fe0e4,{transparent:true,opacity:.4,depthWrite:false})),flat(0,.28,.05+i*.004,bas(0xffffff,{transparent:true,opacity:.9,depthWrite:false})),i]);
@@ -710,6 +726,7 @@ function walkways(a){
     b(pm(0x5c6880),0,y+.07,.7,len,.14,1.4);b(pm(0xe07c34),0,y+.07,1.41,len,.1,.03);b(pm(0x9ff2ff,'bas'),0,y-.02,1.3,len,.03,.08);b(steelM,0,y+1.1,1.36,len,.08,.1);b(steelM,0,y+.62,1.36,len,.04,.05);
     const n=Math.round(len/2);for(let i=0;i<=n;i++)b(steelM,-len/2+.05+i*(len-.1)/n,y+.62,1.36,.07,1,.07);floorG.add(g);bake(g,'walkway'+len);}
 }
+const lampM=bas(0xffffff),{geometry:poolGeo,material:poolM}=disc(0xffffff,1,.16);
 // Empties a group for good: what moves in it stops, and what was made for it alone leaves the graphics memory.
 function sweep(root){
   const inside=o=>{while(o&&o!==root)o=o.parent;return!!o;};for(let i=mixers.length-1;i>=0;i--)if(inside(mixers[i].g))mixers.splice(i,1);
@@ -787,12 +804,15 @@ function buildWorld(){
   if(map.roof){const ks=[];map.roof.forEach((v,k)=>{if(v)ks.push(k);});if(ks.length){
     const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||darkOn||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;if(!!roofM.map===!!VIEWS[viewSet].plain)roofM.needsUpdate=true;roofM.map=VIEWS[viewSet].plain?null:wallM.map;
     ks.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
-  let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;const hung=map.props.get(z*W+x);for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])&&!(hung&&hung.back===i&&PT_DATA.PICTURES.includes(hung.place))){ // no lamp in front of a picture
-    const col=darkOn?0xc02a20:(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;add(floorG,G.box,bas(col),tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);floorG.add(s);
-    const dd=disc(col,3.4,.16);dd.position.set(x*CELL+DX[i]*.6,.03,z*CELL+DZ[i]*.6);floorG.add(dd);lamps.push({s,p:R()*9});tc++;break;}}
+  const tubes=[],pools=[];let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;const hung=map.props.get(z*W+x);for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])&&!(hung&&hung.back===i&&PT_DATA.PICTURES.includes(hung.place))){ // no lamp in front of a picture
+    const col=darkOn?0xc02a20:(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;tubes.push([col,tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9]);pools.push([col,x*CELL+DX[i]*.6,.03,z*CELL+DZ[i]*.6,3.4,3.4,1]);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);s.userData.moves=true;floorG.add(s);
+    lamps.push({s,p:R()*9});tc++;break;}}
+  // the lamps, and the light each throws on the floor
+  const many=(list,geo,m,flat)=>{if(!list.length)return;const im=new THREE.InstancedMesh(geo,m,list.length),c=new THREE.Color();d.rotation.set(flat?-Math.PI/2:0,0,0);list.forEach(([col,x,y,z,...size],i)=>{d.position.set(x,y,z);d.scale.set(...size);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,c.setHex(col));});floorG.add(im);};
+  many(tubes,G.box,lampM);many(pools,poolGeo,poolM,true);
   for(const[k,e]of map.enc)placeEnc(k,e);doorFrames();
   // a marked tile can have something on the ground or overhead that nobody bumps into
-  for(const c in map.marks||{}){const L=((map.data||{}).legend||{})[c];if(L&&L.kind==='mark'&&PT_DATA.OVER.includes(L.place))for(const k of map.marks[c]){const g=new THREE.Group();g.position.set(k%W*CELL,0,(k/W|0)*CELL);g.rotation.y=facing(L.dir==null?2:L.dir);floorG.add(g);if(L.place==='light')turners.push(()=>{const on=cond(L)&&isLit(L);if(on!==g.visible)g.visible=on;});placeSet(g,L.place,String(L.sign||'').slice(0,40));}}
+  for(const c in map.marks||{}){const L=((map.data||{}).legend||{})[c];if(L&&L.kind==='mark'&&PT_DATA.OVER.includes(L.place))for(const k of map.marks[c]){const g=new THREE.Group();g.position.set(k%W*CELL,0,(k/W|0)*CELL);g.rotation.y=facing(L.dir==null?2:L.dir);floorG.add(g);if(L.place==='light')turners.push(()=>{const on=cond(L)&&isLit(L);if(on!==g.visible)g.visible=on;});furnish(g,L.place,String(L.sign||'').slice(0,40));}}
   const done=new Set();
   for(const[k,p]of map.props){if(done.has(p))continue;done.add(p);
     if(p.type==='ship'||p.type==='parked'){p.mesh=buildShip(0x8a90a0,0xa0522d,p.model);floorShips.push(p.mesh);if(p.model)wantShip(p.model);const cs=p.cells||[[1,1],[2,1]],ax=cs.reduce((a,c)=>a+c[0],0)/cs.length,az=cs.reduce((a,c)=>a+c[1],0)/cs.length;p.mesh.position.set(ax*CELL,0,az*CELL);if(cs.length>1&&cs[0][0]===cs[1][0])p.mesh.rotation.y=Math.PI/2;if((p.dir|0)>1)p.mesh.rotation.y+=Math.PI;p.mesh.scale.setScalar(cs.length===1?.5:p.model?.75:1);floorG.add(p.mesh);continue;}
@@ -801,22 +821,22 @@ function buildWorld(){
       const x=k%W,z=k/W|0,g=new THREE.Group(),n=run&&STORY?unread():0;p.screens=[];
       for(let i=0;i<4;i++){const ax=x+DX[i],az=z+DZ[i];if(ax<0||az<0||ax>=W||az>=H||map.g[az][ax]===1)continue;
         const f=new THREE.Group(),sm=bas(n?0xffb03a:0x4fe0ff,{transparent:true,opacity:.85});p.screens.push(sm);f.position.set(DX[i]*(CELL/2+.04),0,DZ[i]*(CELL/2+.04));f.rotation.y=Math.atan2(DX[i],DZ[i]);
-        add(f,G.box,darkM,0,1.75,0,1.9,1.4,.1);add(f,G.box,sm,0,1.82,.06,1.6,1,.02);add(f,G.box,steelM,0,1.0,.14,1.5,.08,.34);add(f,G.box,bas(0x0a1020),0,2.05,.075,1.2,.06,.01);add(f,G.box,bas(0x0a1020),0,1.85,.075,.9,.06,.01);add(f,G.box,bas(0x0a1020),0,1.65,.075,1.1,.06,.01);
+        add(f,G.box,darkM,0,1.75,0,1.9,1.4,.1);add(f,G.box,sm,0,1.82,.06,1.6,1,.02);add(f,G.box,steelM,0,1.0,.14,1.5,.08,.34);add(f,G.box,bas(0x0a1020),0,2.05,.075,1.2,.06,.01);add(f,G.box,bas(0x0a1020),0,1.85,.075,.9,.06,.01);add(f,G.box,bas(0x0a1020),0,1.65,.075,1.1,.06,.01);bake(f,'wallterm');
         const s=glow(0x4fe0ff,3,.45);s.position.set(0,1.8,.5);f.add(s);g.add(f);}
       p.mesh=g;g.position.set(x*CELL,0,z*CELL);floorG.add(g);continue;}
-    placeK=k;p.mesh=propMesh(p);placeK=-1;p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
-  if(isRoam()&&fp.map===map)roamHang(true);freeProps();freeModels();
+    placeK=k;p.mesh=unlessHidden(propMesh(p));placeK=-1;p.mesh.position.set((k%W)*CELL,0,(k/W|0)*CELL);if(p.type==='door'&&!doorAcrossX(k))p.mesh.rotation.y=Math.PI/2;if(PROP_TYPES.includes(p.type)||p.type==='term')p.mesh.rotation.y=propFacing(k);floorG.add(p.mesh);if(p.mesh.userData.face)markers.push(p.mesh);}
+  settle(floorG);if(isRoam()&&fp.map===map)roamHang(true);freeProps();freeModels();
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
 function doorFrames(){
   if(!map.data||!map.marks)return;const lg=map.data.legend||{};
-  for(const c in map.marks)if(lg[c]&&lg[c].kind==='door')for(const k of map.marks[c]){const f=new THREE.Group();add(f,G.box,steelM,-1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,0,3.3,0,4,.25,.5);const top=+(map.data.height)||0;if(top>3.6)add(f,G.box,wallM,0,(top+3.4)/2,0,4,top-3.4,.5);
+  for(const c in map.marks)if(lg[c]&&lg[c].kind==='door')for(const k of map.marks[c]){const f=new THREE.Group();add(f,G.box,steelM,-1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,0,3.3,0,4,.25,.5);bake(f,'frame');const top=+(map.data.height)||0;if(top>3.6)add(f,G.box,wallM,0,(top+3.4)/2,0,4,top-3.4,.5);
     f.position.set((k%map.W)*CELL,0,(k/map.W|0)*CELL);if(!doorAcrossX(k))f.rotation.y=Math.PI/2;floorG.add(f);}
 }
 async function openDoor(k){const p=map.props.get(k);if(!p)return;const m=p.mesh,cell=doorLook(p)==='cell';map.props.delete(k);if(isRoam())fp.stale=true;
   // a barred door slides sideways into the wall, and any other goes up
   if(cell){tone('square',180,90,.08,.12);noise(.6,.12,1400);}else{tone('sawtooth',70,160,.3,.14);noise(.25,.15,900);}
-  if(m){const x=m.position.x,z=m.position.z,r=m.rotation.y;await tween(cell?.7:.3,t=>{const s=3.6*ease(t);if(cell)m.position.set(x-Math.cos(r)*s,0,z+Math.sin(r)*s);else m.position.y=3.3*ease(t);});floorG.remove(m);if(cell)tone('square',90,50,.12,.16);}reveal();}
+  if(m){m.matrixAutoUpdate=true;const x=m.position.x,z=m.position.z,r=m.rotation.y;await tween(cell?.7:.3,t=>{const s=3.6*ease(t);if(cell)m.position.set(x-Math.cos(r)*s,0,z+Math.sin(r)*s);else m.position.y=3.3*ease(t);});floorG.remove(m);if(cell)tone('square',90,50,.12,.16);}reveal();}
 function refreshDoors(){if(state==='explore'&&map&&map.data&&floorG&&[...map.props.values()].some(p=>p.type==='door'))buildWorld();}
 function placeEnc(k,e){
   if(roamFloor())return roamSpawn(e);
@@ -870,19 +890,28 @@ function walkFrom(x,z){
     layer=later;}
   return out;
 }
+// PT_WAYPOINTS.find(w) goes through every event of the act, which is too much for each step. All it knows it asks w, so what it asked last time is asked again, and
+// only when an answer has changed does it look anew. n: the place to remember it in, one for each way of asking.
+const WAYS=[];
+function wayOn(w,n){
+  const old=WAYS[n],flags=JSON.stringify(w.flags),same=(a,b)=>a===b||Array.isArray(a)&&Array.isArray(b)&&a.join()===b.join();
+  if(old&&old.flags===flags&&['chapter','goal','task','at'].every(k=>old[k]===w[k])&&old.asked.every(([k,args,was])=>same(was,w[k](...args))))return old.out;
+  const asked=[],ask=Object.assign({},w);for(const k of['fired','fits','allows','has','doors','lands','ship']){const met=new Map();ask[k]=(...args)=>{const id=args.length>1?args.join(' '):args[0];if(!met.has(id)){const a=w[k](...args);met.set(id,a);asked.push([k,args,a]);}return met.get(id);};}
+  WAYS[n]={chapter:w.chapter,goal:w.goal,task:w.task,at:w.at,flags,asked,out:PT_WAYPOINTS.find(ask)};return WAYS[n].out;
+}
 // Tiles to circle on this floor, each a list of neighbours, or in space the worlds to land on.
 function spots(){
   const ch=run&&!site&&chapterNow(),loc=ch&&run.loc,here=loc&&loc.type==='floor'?loc.id:'';if(!ch||!loc||(here?!map||map.id!==here:state!=='space'))return[];
-  const way=here?walkFrom(pos.x,pos.z):null,cells=(when,key)=>spotCells(map,when,key).filter(k=>way.has(k)).sort((a,b)=>way.get(a).doors.length-way.get(b).doors.length||way.get(a).steps-way.get(b).steps);
+  const way=here?walkFrom(pos.x,pos.z):null,known=new Map(),cells=(when,key)=>{const id=when+' '+key;let l=known.get(id);if(!l)known.set(id,l=near(when,key));return l;},near=(when,key)=>spotCells(map,when,key).filter(k=>way.has(k)).sort((a,b)=>way.get(a).doors.length-way.get(b).doors.length||way.get(a).steps-way.get(b).steps);
   const w={chapter:ch,goal:run.goal,task:here?taskNow():null,at:here,flags:run.flags,fired:i=>!!run.fired[run.chapter+':'+i],fits:valuesFit,
     allows:o=>cond({ifCrew:o.ifCrew,ifNoCrew:o.ifNoCrew,ifDrawn:o.ifDrawn}),has:(f,when,key)=>{const m=f===here?map:peekFloor(f);return!!m&&(f===here?cells(when,key):spotCells(m,when,key)).length>0;},
     // the door itself is not in the way of somebody who goes to it
     doors:(when,key)=>{const o=way.get(cells(when,key)[0]);return o.shut?o.doors.slice(0,-1):o.doors;},
     lands:id=>BODIES.some(b=>b.id===id)&&!run.sealed[id],ship:f=>{const m=peekFloor(f);if(!m||m.data.locked)return'';const p=[...m.props.values()].find(p=>p.type==='ship');return p&&(f!==here||cells('ship',p.letter).length)?p.letter:'';}};
-  let l=PT_WAYPOINTS.find(w);if(!l.length&&w.task)l=PT_WAYPOINTS.find(Object.assign(w,{task:null}));if(!l.length&&here)l=PT_WAYPOINTS.find(Object.assign(w,{doors:()=>[]}));
+  let l=wayOn(w,0);if(!l.length&&w.task)l=wayOn(Object.assign(w,{task:null}),1);if(!l.length&&here)l=wayOn(Object.assign(w,{doors:()=>[]}),2);
   if(!here)return l.filter(s=>s.body).map(s=>bodyById(s.body));
   // several tiles in a row with one letter are one spot; if there are more such groups, the nearest one will do
-  return l.filter(s=>s.key).map(s=>{const all=cells(s.when,s.key),grp=all.splice(0,1),W=map.W;for(let i=0;i<grp.length;i++)for(let j=all.length;j--;)if(Math.abs(all[j]%W-grp[i]%W)<2&&Math.abs((all[j]/W|0)-(grp[i]/W|0))<2)grp.push(...all.splice(j,1));return grp;});
+  return l.filter(s=>s.key).map(s=>{const all=cells(s.when,s.key).slice(),grp=all.splice(0,1),W=map.W;for(let i=0;i<grp.length;i++)for(let j=all.length;j--;)if(Math.abs(all[j]%W-grp[i]%W)<2&&Math.abs((all[j]/W|0)-(grp[i]/W|0))<2)grp.push(...all.splice(j,1));return grp;});
 }
 // round a group of tiles, on a map whose tiles are u wide and begin at ox, oz
 // The small map of this floor, empty, 112 pixels wide. wide: how many tiles it shows across. A larger floor scrolls, with x and z in the middle. Places are in tiles.

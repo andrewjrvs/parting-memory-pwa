@@ -7,13 +7,14 @@ function limb(g,m,x,y,z,sx,sy,sz){const p=new THREE.Group();p.position.set(x,y,z
 // Weapon models shared by every origin and by enemies. Each file is already in hand space:
 // origin at the grip, barrel or blade along -Y, top of the weapon along +Z. A weapon with no file keeps its simple shape.
 // hilt is the arc saber without its blade, which is light and drawn here. knife is one of a pair, and grenade is the thrown one.
-const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'rifle.gltf.json',machinegun:'machinegun.gltf.json',shotgun:'shotgun.gltf.json',launcher:'launcher.gltf.json',hilt:'hilt.gltf.json',sword:'sword.gltf.json',knife:'knife.gltf.json',grenade:'grenade.gltf.json'},WEAPON_MODEL={},WEAPON_REV=1;let weaponsReady=null,getShip=null;
+const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'rifle.gltf.json',machinegun:'machinegun.gltf.json',shotgun:'shotgun.gltf.json',launcher:'launcher.gltf.json',hilt:'hilt.gltf.json',sword:'sword.gltf.json',knife:'knife.gltf.json',grenade:'grenade.gltf.json'},WEAPON_MODEL={},WEAPON_REV=1;let loaderReady=null,armsReady=null,weaponsReady=null,getShip=null;
 // Models of objects. Each file is packs/props/<kind>.gltf.json, standing on the ground at the middle of its tile with the front along +Z. An object keeps its
-// simple shape until its model has loaded, or for good if there is none. Those in PROP_TYPES are types of object and load with the game; the furniture that
+// simple shape until its model has loaded, or for good if there is none. Those in PROP_TYPES are types of object and load when a story starts; the furniture that
 // placeSet() asks for with modelOr() is fetched the first time a floor has it.
-const PROP_TYPES=['crate','med','terminal'],PROP_AT={arcade:[0,0,-1.2],arcadeduo:[0,0,-1.15],arcaderacer:[0,0,-1.2],piano:[0,0,-.52],controldesk:[0,0,-.87],stall:[0,0,.15],minecart:[0,.1,0],picsaturn:[0,1.36,-1.9],picvenus:[0,1.2,-1.9],picadmiral:[0,1.15,-1.9],piccomet:[0,1.25,-1.9],picroses:[0,1.35,-1.9]},PROP_MODEL={},propJobs={};let getProp=null;const wantProp=k=>loadWeapons().then(()=>getProp&&getProp(k)).catch(()=>{});
-function loadWeapons(){
-  return weaponsReady||(weaponsReady=(async()=>{try{await needGLTF();}catch(e){return;}
+const PROP_TYPES=['crate','med','terminal'],PROP_AT={arcade:[0,0,-1.2],arcadeduo:[0,0,-1.15],arcaderacer:[0,0,-1.2],piano:[0,0,-.52],controldesk:[0,0,-.87],stall:[0,0,.15],minecart:[0,.1,0],picsaturn:[0,1.36,-1.9],picvenus:[0,1.2,-1.9],picadmiral:[0,1.15,-1.9],piccomet:[0,1.25,-1.9],picroses:[0,1.35,-1.9]},PROP_MODEL={},propJobs={};let getProp=null,getArms=null;const wantProp=k=>objectLoader().then(()=>getProp&&getProp(k)).catch(()=>{});
+// Gets getProp() and getShip() ready, which each load one model.
+function objectLoader(){
+  return loaderReady||(loaderReady=(async()=>{try{await needGLTF();}catch(e){return;}
     const one=async(dir,file,into,name)=>{try{const key=dir+'-'+WEAPON_REV+'-'+file;let text=await modelStore.get(key),g=null;
       if(text)try{g=await parseModel(text,file);}catch(e){g=null;}
       if(!g){const r=await fetch('packs/'+dir+'/'+file);if(!r.ok)return;text=await r.text();g=await parseModel(text,file);modelStore.put(key,text);}
@@ -21,12 +22,17 @@ function loadWeapons(){
         // ships are seen in dim docks and in open space, so they carry a little of their own light
         if(dir==='ships'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=SHIP_FILES[name]?.4:.75;m.needsUpdate=true;}
         // objects are used in dark rooms, so they are never quite black, and pictures on a wall can be made out
-        if(dir==='props'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=PT_DATA.PICTURES.includes(name)?.6:.3;m.needsUpdate=true;}});into[name]=g.scene;}catch(e){}};
+        if(dir==='props'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=PT_DATA.PICTURES.includes(name)?.6:.3;m.needsUpdate=true;}});if(dir!=='weapons')AHEAD.look(g.scene);into[name]=g.scene;}catch(e){}};
     getProp=k=>propJobs[k]||(propJobs[k]=one('props',k+'.gltf.json',PROP_MODEL,k).then(()=>{if(!PROP_MODEL[k])delete propJobs[k];}));
-    await Promise.all([...Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)),...PROP_TYPES.map(getProp)]);
-    getShip=async k=>{shipUsed[k]=placeNo;if(SHIP_MODEL[k])return;await one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k);for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
-    for(const k in SHIP_FILES)await getShip(k);
+    getArms=()=>Promise.all(Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)));
+    const jobs={};getShip=async k=>{shipUsed[k]=placeNo;if(SHIP_MODEL[k])return;await(jobs[k]||(jobs[k]=one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k).finally(()=>{delete jobs[k];})));for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
     })());
+}
+// What every story needs: the weapons, the usual objects and the usual ships. The title screen does without them, so they load when a story starts.
+// loadArms() is for the weapons alone, which have to be there before somebody is drawn who may hold one.
+const loadArms=()=>armsReady||(armsReady=objectLoader().then(()=>getArms&&getArms()));
+function loadWeapons(){
+  return weaponsReady||(weaponsReady=objectLoader().then(async()=>{if(!getProp)return;await Promise.all([loadArms(),...PROP_TYPES.map(getProp)]);for(const k in SHIP_FILES)wantShip(k);}));
 }
 const kitM=lam(0xe8eef0),kitX=bas(0x2fbf78);
 const bladeGlow=(color,opacity)=>new THREE.MeshBasicMaterial({color,opacity,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -106,8 +112,11 @@ const b64bytes=uri=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(uri.s
 // so the mesh data is repacked into a binary .glb in memory and the textures are loaded as plain images.
 // An uploaded .glb goes the same way, because the loader would otherwise fetch its textures from blob: links.
 // A model's picture, unpacked away from the game's own work, so that walking stays smooth while people load. The older way is for browsers without it.
-async function pictureOf(uri){
-  if(window.createImageBitmap)try{return await createImageBitmap(new Blob([b64bytes(uri)],{type:uri.slice(5,uri.indexOf(';'))}),{premultiplyAlpha:'none',colorSpaceConversion:'none'});}catch(e){}
+// half: at half the size, but no smaller than 512, which takes a quarter of the graphics memory. That is for relief, where it does not show.
+async function pictureOf(uri,half){
+  const as={premultiplyAlpha:'none',colorSpaceConversion:'none'};
+  if(window.createImageBitmap)try{const im=await createImageBitmap(new Blob([b64bytes(uri)],{type:uri.slice(5,uri.indexOf(';'))}),as);if(!half||Math.min(im.width,im.height)<1024)return im;
+    try{const small=await createImageBitmap(im,{...as,resizeWidth:im.width>>1,resizeHeight:im.height>>1,resizeQuality:'medium'});im.close();return small;}catch(e){return im;}}catch(e){}
   return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=uri;});
 }
 async function parseModel(data,file){
@@ -130,9 +139,9 @@ async function parseModel(data,file){
     }catch(e){throw bad();}}
   const gltf=await new Promise((res,rej)=>new THREE.GLTFLoader().parse(data,'',res,()=>rej(bad())));
   if(texJobs.length){
-    const cache={},tex=uri=>uri?(cache[uri]||(cache[uri]=pictureOf(uri).then(im=>{if(!im)return null;const t=new THREE.Texture(im);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;}))):Promise.resolve(null);
+    const cache={},tex=(uri,half)=>uri?(cache[uri]||(cache[uri]=pictureOf(uri,half).then(im=>{if(!im)return null;const t=new THREE.Texture(im);t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;}))):Promise.resolve(null);
     const mats=new Set();gltf.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>mats.add(m));});
-    for(const job of texJobs){const[map,mr,normal,emissive,ao]=await Promise.all([tex(job.map),tex(job.mr),tex(job.normal),tex(job.emissive),tex(job.ao)]);
+    for(const job of texJobs){const[map,mr,normal,emissive,ao]=await Promise.all([tex(job.map),tex(job.mr),tex(job.normal,true),tex(job.emissive),tex(job.ao)]);
       for(const m of mats)if(m.name===job.name){if(map){map.encoding=THREE.sRGBEncoding;m.map=map;}if(mr){m.metalnessMap=mr;m.roughnessMap=mr;}if(normal){m.normalMap=normal;const k=job.nscale==null?1:job.nscale;m.normalScale=new THREE.Vector2(k,-k);}if(emissive){emissive.encoding=THREE.sRGBEncoding;m.emissiveMap=emissive;}if(ao)m.aoMap=ao;m.needsUpdate=true;}}
   }
   await fitAnims(gltf);return gltf;
@@ -193,6 +202,8 @@ async function fitAnims(gltf){
     return new THREE.AnimationClip(c.name,undefined,tracks);});
   delete gltf.userData.portTitanAnim;
 }
+// A clip whose movement is worked out the first time it is played. Every person can do some 25 things, and most of them only ever stand, sit or dance.
+function laterClip(name,seconds,make){const c=new THREE.AnimationClip(name,seconds,[]);let l=null;Object.defineProperty(c,'tracks',{get:()=>l||(l=make()),set:v=>{l=v;}});return c;}
 // An uploaded model with no clip for an action borrows the game's, if its bones carry the usual names (Hips, Spine, LeftArm, ...,
 // with or without mixamorig). packs/anims/lend.json, made by tools/animlend.py, turns the shared motions into turns away from a
 // rest pose; here each is laid on the new model's own rest pose, after its arms and legs are lined up with the original's.
@@ -222,7 +233,7 @@ async function lendAnims(gltf,acts,pick=LEND){
     return poseOf[k]={A,scale:own/tall};};
   const eye=Q(),toHip=hips.parent.matrixWorld.clone().invert();
   for(const act of acts)for(const name of pick[act]){
-    const M=S.clips[name],L=D.clips[name];if(!M||!L||gltf.animations.some(a=>a.name===name))continue;const n=M.keys,times=new Float32Array(S.buf,M.times,n).slice(),{A,scale}=lined(L.pose),N=names.length;
+    const M=S.clips[name],L=D.clips[name];if(!M||!L||gltf.animations.some(a=>a.name===name))continue;const n=M.keys,times=new Float32Array(S.buf,M.times,n).slice(),make=()=>{const{A,scale}=lined(L.pose),N=names.length;
     const qa=(buf,at,c)=>{const v=new Int16Array(buf,at,c*4),out=[];for(let i=0;i<c;i++)out.push(Q().set(v[i*4],v[i*4+1],v[i*4+2],v[i*4+3]).normalize());return out;};
     const a=qa(D.buf,L.a,N),b=qa(D.buf,L.b,N),fixed=new Set(L.fixed),src=names.map((_,i)=>fixed.has(i)||M.rot[i]<0?null:qa(S.buf,M.rot[i],n)),par=S.bones.map((_,i)=>LEND_PAR(names,i));
     const out=new Map();for(const[o]of idx)out.set(o,new Float32Array(n*4));const T=names.map(Q),pw=Q(),w=Q(),prev=Q();
@@ -233,7 +244,8 @@ async function lendAnims(gltf,acts,pick=LEND){
         pw.invert().multiply(w).normalize();const v=out.get(o);if(f&&prev.fromArray(v,f*4-4).dot(pw)<0)pw.set(-pw.x,-pw.y,-pw.z,-pw.w);pw.toArray(v,f*4);}}
     const H=new Float32Array(D.buf,L.hip,L.hips*3),pos=new Float32Array(n*3),p=V();for(let f=0;f<n;f++)p.fromArray(H,Math.min(f,L.hips-1)*3).multiplyScalar(scale).add(rp.get(hips)).applyMatrix4(toHip).toArray(pos,f*3);
     const tracks=[new THREE.VectorKeyframeTrack(hips.name+'.position',times,pos)];for(const[o,v]of out)tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',times,v));
-    gltf.animations.push(new THREE.AnimationClip(name,undefined,tracks));}
+    return tracks;};
+    gltf.animations.push(laterClip(name,times[n-1],make));}
   return true;
 }
 // The parent of each bone in the game's own skeleton, by name.
@@ -290,12 +302,12 @@ const breathe=()=>new Promise(r=>setTimeout(r));
 function needChar(h,retry){
   ensurePack(h);const P=rigged(h)&&PACKS[h.pack],c=P&&P.chars[h.char];if(c)c.used=placeNo;if(!c||!c.lazy||c.gltf)return null;if(c.failed&&!retry)return null;const key=P.id+'/'+c.id;
   if(c.own)return(charLoads[key]||(charLoads[key]=(c.tale?loadTale(c):OWN.load(c)).finally(()=>{delete charLoads[key];}))).then(ok=>ok||needChar(h,retry)||true);
-  return charLoads[key]||(charLoads[key]=(async()=>{try{c.failed='';await needGLTF();let text=await modelStore.get(c.key),g=null;c.from=text?'stored':'download';
+  return charLoads[key]||(charLoads[key]=(async()=>{try{c.failed='';const arms=loadArms();await needGLTF();let text=await modelStore.get(c.key),g=null;c.from=text?'stored':'download';
     if(text)try{g=await parseModel(text,c.file);}catch(e){g=null;}
     if(!g){c.from='download';const r=await fetch(c.url);if(!r.ok)throw new Error('The model for '+c.name+' could not be downloaded.');text=await r.text();g=await parseModel(text,c.file);modelStore.put(c.key,text);for(let r=c.rev-1;r>0;r--)modelStore.drop(P.id+'-'+r+'-'+c.file);}
     // a bundled model made without animations borrows the ones its pack.json lists under anims
     await breathe();if(!g.animations.length&&c.def.anims)await lendAnims(g,Object.keys(c.def.anims),c.def.anims);
-    await breathe();Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
+    await breathe();await arms;Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);AHEAD.look(g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
 }
 const ACTS={wait:['fold_arms','stretch','wait','warmup','warm_up','scratch'],ready_gun:['fire'],ready_swing:['ready_swing','holding_a_sword_at_the_ready'],walk:['walk','run'],attack_shoot:['attack_shoot','fire_a_gun'],attack_throw:['pitch_baseball'],attack_swing:['attack_swing','swing_a_two_handed_sword'],hit:['hit_to_stomach'],down:['fall'],celebrate:['cheer','bow','clap','dance_04','dance_06']};
 const ACT_OLD={wait:['idle','stand'],ready_gun:['ready'],attack_shoot:['attack_shoot_far','attack'],attack_throw:['attach_throw'],hit:['hurt']};
@@ -438,7 +450,7 @@ function palmOf(hand,side,at){
   const reach=mid.length(),fd=mid.normalize(),ac=F[0].clone().sub(F[3]),wide=ac.length();ac.addScaledVector(fd,-ac.dot(fd)).normalize();
   return{fd,ac,pn:side==='right'?new THREE.Vector3().crossVectors(ac,fd):new THREE.Vector3().crossVectors(fd,ac),reach,wide};
 }
-// Builds the FIGHT clips on a model's own skeleton and puts them in place of the recorded ones. Models whose bones have other names, that
+// Builds the FIGHT clips on a model's own skeleton, each when it is first used, and puts them in place of the recorded ones. Models whose bones have other names, that
 // stand in another pose in the file than in their skin, or that bring attacks under other names, keep what they have.
 function fightClips(sc,clips,female){
   const todo=Object.keys(FIGHT).filter(k=>FISTS[k]||MEDIC[k]||PAIRS[k]||LONG.clips[k]||k==='attack_slash'||clips[k]&&clips[k].every(c=>FIGHT_CLIPS.test(c.name)));if(!female&&clips.wait&&clips.wait.some(HIP_WAIT))todo.unshift('stand');if(!todo.length)return;
@@ -519,12 +531,12 @@ function fightClips(sc,clips,female){
       set(fb,Q().setFromAxisAngle(ax,t*.5).multiply(fq));by(hand,hq.multiply(R.get(hand).clone().invert()));}
     return{W,hips:pos.get(B.hips)};};
   const used=['hips','spine','spine1','spine2','neck','head'].concat(...['left','right'].map(s=>['shoulder','arm','forearm','hand','upleg','leg','foot','toebase'].map(n=>s+n))).map(n=>B[n]).filter(Boolean),fingers=bones.filter(o=>/hand.?(thumb|index|middle|ring|pinky).?\d$/i.test(o.name)),toHips=B.hips.parent.matrixWorld.clone().invert();
-  for(const name of todo){const F=FIGHT[name],pair=!!PAIRS[name],gun=pair?PAIRS[name]==='gun':!!LONG.clips[name]||!!MEDIC[name]||/gun|shoot/.test(name),fist=!!FISTS[name],at=sampler(F,F.keys[0][1]),n=Math.round(F.len*30)+1,times=new Float32Array(n),hip=new Float32Array(n*3),rot=used.map(()=>new Float32Array(n*4)),prev=used.map(()=>null);
+  const make=name=>{const F=FIGHT[name],pair=!!PAIRS[name],gun=pair?PAIRS[name]==='gun':!!LONG.clips[name]||!!MEDIC[name]||/gun|shoot/.test(name),fist=!!FISTS[name],at=sampler(F,F.keys[0][1]),n=Math.round(F.len*30)+1,times=new Float32Array(n),hip=new Float32Array(n*3),rot=used.map(()=>new Float32Array(n*4)),prev=used.map(()=>null);
     for(let f=0;f<n;f++){const t=times[f]=F.len*f/(n-1),{W,hips}=solve(at(t),gun,name==='stand',fist,!!F.follow,pair,!!LONG.clips[name]);hips.applyMatrix4(toHips).toArray(hip,f*3);
       used.forEach((o,i)=>{const q=(W.get(o.parent)||R.get(o.parent)||o.parent.getWorldQuaternion(Q())).clone().invert().multiply(W.get(o)).normalize();if(prev[i]&&prev[i].dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);prev[i]=q;q.toArray(rot[i],f*4);});}
     const tracks=[new THREE.VectorKeyframeTrack(B.hips.name+'.position',times,hip)];used.forEach((o,i)=>tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',times,rot[i])));
-    for(const o of fingers)tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',[0,F.len],o.quaternion.toArray().concat(o.quaternion.toArray())));
-    const c=new THREE.AnimationClip(name,F.len,tracks);c.built=true;clips[name==='stand'?'wait':name]=name==='stand'?clips.wait.filter(k=>!HIP_WAIT(k)).concat(c):[c];}
+    for(const o of fingers)tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',[0,F.len],o.quaternion.toArray().concat(o.quaternion.toArray())));return tracks;};
+  for(const name of todo){const c=laterClip(name,FIGHT[name].len,()=>make(name));c.built=true;clips[name==='stand'?'wait':name]=name==='stand'?clips.wait.filter(k=>!HIP_WAIT(k)).concat(c):[c];}
 }
 function modelInfo(gltf,def){
   const sc=gltf.scene;sc.updateMatrixWorld(true);let skinned=false;sc.traverse(o=>{if(o.isSkinnedMesh)skinned=true;});
@@ -544,8 +556,8 @@ function modelInfo(gltf,def){
     if(list.length)clips[k]=list;}
   // Walk and run lose their travel: the hips stay over the spot where the model stands at rest. The run clips begin
   // about a metre ahead of it, so holding their first frame's place would draw a runner ahead of its tile.
-  if(clips.walk)clips.walk=clips.walk.map(c=>{const w=c.clone();for(const t of w.tracks)if(/\.position$/.test(t.name)&&/hips|root|pelvis/i.test(t.name)){const v=t.values,b=sc.getObjectByName(t.name.replace(/\.position$/,'')),at=b?b.position.toArray():[v[0],v[1],v[2]];let up=1;if(own&&b){const u=new THREE.Vector3(0,1,0).applyQuaternion(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert()).toArray().map(Math.abs);up=u.indexOf(Math.max(...u));}
-    for(let i=0;i<v.length;i+=3)for(let k=0;k<3;k++)if(k!==up)v[i+k]=at[k];}return w;});
+  if(clips.walk)clips.walk=clips.walk.map(c=>laterClip(c.name,c.duration,()=>{const w=c.clone();for(const t of w.tracks)if(/\.position$/.test(t.name)&&/hips|root|pelvis/i.test(t.name)){const v=t.values,b=sc.getObjectByName(t.name.replace(/\.position$/,'')),at=b?b.position.toArray():[v[0],v[1],v[2]];let up=1;if(own&&b){const u=new THREE.Vector3(0,1,0).applyQuaternion(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert()).toArray().map(Math.abs);up=u.indexOf(Math.max(...u));}
+    for(let i=0;i<v.length;i+=3)for(let k=0;k<3;k++)if(k!==up)v[i+k]=at[k];}return w.tracks;}));
   const r=clips.wait||clips.ready_gun||clips.ready_swing?null:(clips.attack_shoot||clips.hit||null),rest=r?r[0]:null;
   if(skinned)fightClips(sc,clips,!!def&&def.gender==='f');
   return{skinned,fit,clips,held,rest};
@@ -927,7 +939,7 @@ function buildFoe(kind,fists=fistFight){
   g.scale.setScalar(F.scale);return{g,mats,arms};
 }
 // Ship models. Each file is already in ship space: nose along +X, top along +Y, centred, resting just above the ground.
-// The two in SHIP_FILES load with the game. The other enemy ships are packs/ships/<kind>.gltf.json, fetched by getShip() the first time each
+// The two in SHIP_FILES load when a story starts, and the Wren already for the title screen. The other enemy ships are packs/ships/<kind>.gltf.json, fetched by getShip() the first time each
 // one attacks. A ship kind with no file keeps the simple shape. Ships built before a model has loaded are refilled when it arrives.
 let myShip='wren';const craft=()=>PT_DATA.CRAFT[myShip]||PT_DATA.CRAFT.wren;
 // Every story is written for the Wren. Once the crew flies another ship, her name is put in as the words are shown.
