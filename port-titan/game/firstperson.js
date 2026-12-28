@@ -246,7 +246,7 @@ function fpGrip(A,w,p,q,pole){
   const k=fpPalm(A,w),hold=q.clone().multiply(k.q.clone().invert()),hq=hold.clone(),reach=()=>fpReach(A,p.clone().sub(k.at.clone().applyQuaternion(hq)),hq,pole);if(!isBlade(w)){reach();return q;}
   // where the forearm runs depends on how the hand is turned, so the two are brought together in a few rounds
   const f=A.palm.fd.clone().applyQuaternion(hold),fore=p.clone().sub(fpAt(A.up)).normalize();
-  for(let i=0;i<8;i++){const off=f.angleTo(fore);hq.copy(hold);if(off>FPWRIST)hq.premultiply(fpQ().slerp(fpQ().setFromUnitVectors(f,fore),1-FPWRIST/off));reach();fore.lerp(fpAt(A.hand).sub(fpAt(A.fore)).normalize(),.6).normalize();}
+  for(let i=0;i<8;i++){hq.copy(hold);bendBack(hq,f,fore,FPWRIST);reach();fore.lerp(fpAt(A.hand).sub(fpAt(A.fore)).normalize(),.6).normalize();}
   return hq.multiply(k.q);
 }
 // How a blade is held in the view, at rest and at the far end of a blow. m: 1 for the right hand. e: 1 for a blow from the right, -1 from the left. k: how far the blow has come, 0 to 1.
@@ -275,8 +275,8 @@ function fpCutAt(e,u){
 function fpClasp(A,w,p,tip,from,pole){
   const k=fpPalm(A,w),y=tip.clone().negate(),fore=p.clone().sub(from||fpAt(A.up)).normalize();let q,hq,at;
   for(let i=0;i<6;i++){
-    q=fpHold(y.clone(),fore.clone());hq=q.clone().multiply(k.q.clone().invert());const f=A.palm.fd.clone().applyQuaternion(hq),off=f.angleTo(fore);
-    if(off>FPCLASP)hq.premultiply(fpQ().slerp(fpQ().setFromUnitVectors(f,fore),1-FPCLASP/off));at=p.clone().sub(k.at.clone().applyQuaternion(hq));
+    q=fpHold(y.clone(),fore.clone());hq=q.clone().multiply(k.q.clone().invert());
+    bendBack(hq,A.palm.fd.clone().applyQuaternion(hq),fore,FPCLASP);at=p.clone().sub(k.at.clone().applyQuaternion(hq));
     if(from)fore.copy(at).sub(from).normalize();else{fpReach(A,at,hq,pole);fore.lerp(fpAt(A.hand).sub(fpAt(A.fore)).normalize(),.6).normalize();}}
   if(from){A.up.position.copy(A.up.parent.worldToLocal(at.clone().addScaledVector(fore,-(A.l1+A.l2)*.995)));A.up.updateMatrixWorld(true);fpReach(A,at,hq,pole);}
   return q;
@@ -923,7 +923,7 @@ function roamFoeStep(f,dt,dp){
 function roamTile(){
   const F=fp,[x,z]=fpTile(F),k=kk(x,z);F.tile=k;F.goal=objective();
   if(isOpen(x,z)&&!inWay(k)){const moved=pos.x!==x||pos.z!==z;Object.assign(pos,{x,z,px:x*CELL,pz:z*CELL});F.at=[x,z];if(moved)run.beat=((run.beat|0)+1)%5040;}
-  roamFacing();reveal();F.spots=spots();F.needs=roamNeeds(F.spots);fpMap();
+  roamFacing();F.spots=reveal();F.needs=roamNeeds(F.spots);fpMap();
   // a marked tile counts when somebody walks onto it, not when the floor is built again around them
   if(k!==F.trod){F.trod=k;for(const c in map.marks){const L=(map.data.legend||{})[c];if(L&&L.kind==='mark'&&map.marks[c].includes(k)&&(L.place!=='light'||litNow(k))){if(findEvent('step',c))F.events.push(()=>trigger('step',c));break;}}}
 }

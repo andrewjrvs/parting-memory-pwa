@@ -107,11 +107,12 @@ function scrub(v,save){
   return go(v,0);
 }
 const withId=l=>{const seen=new Set();return list(l).filter(x=>{if(!obj(x)||typeof x.id!=='string'||!x.id||seen.has(x.id))return false;seen.add(x.id);return true;});};
-const readModels=raw=>withId(raw).filter(m=>ID.test(m.id)).slice(0,LIMITS.models).map(m=>{const o={id:m.id,name:txt(m.name,40)||m.id,file:txt(m.file,300)},h=+m.height;
-  if(h>0)o.height=Math.max(.4,Math.min(4,h));if(m.gender==='m'||m.gender==='f')o.gender=m.gender;if(KEY.test(m.key||''))o.key=m.key;return o;});
-const readPictures=raw=>withId(raw).filter(m=>ID.test(m.id)).slice(0,LIMITS.pictures).map(m=>{const o={id:m.id,file:txt(m.file,300),alt:txt(m.alt,300)};if(KEY.test(m.key||''))o.key=m.key;return o;});
-const readMinigames=raw=>withId(raw).filter(m=>ID.test(m.id)).slice(0,LIMITS.minigames).map(m=>{const o={id:m.id,name:txt(m.name,60)||m.id,file:txt(m.file,300)};if(KEY.test(m.key||''))o.key=m.key;return o;});
-const readCast=raw=>withId(raw).filter(c=>ID.test(c.id)).slice(0,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(28,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
+// The same for a list whose ids are also file names, at most max of them. filed: the ones that come with a file, which is under key in this browser.
+const listed=(raw,max)=>withId(raw).filter(m=>ID.test(m.id)).slice(0,max),filed=(raw,max,read)=>listed(raw,max).map(m=>{const o={id:m.id,...read(m)};if(KEY.test(m.key||''))o.key=m.key;return o;});
+const readModels=raw=>filed(raw,LIMITS.models,m=>{const o={name:txt(m.name,40)||m.id,file:txt(m.file,300)},h=+m.height;if(h>0)o.height=Math.max(.4,Math.min(4,h));if(m.gender==='m'||m.gender==='f')o.gender=m.gender;return o;});
+const readPictures=raw=>filed(raw,LIMITS.pictures,m=>({file:txt(m.file,300),alt:txt(m.alt,300)}));
+const readMinigames=raw=>filed(raw,LIMITS.minigames,m=>({name:txt(m.name,60)||m.id,file:txt(m.file,300)}));
+const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
 // How a character fights when they join the crew, with every field filled in. damage is added to what the weapon does.
 const readCombat=raw=>{const c=obj(raw)?raw:{},n=(v,d,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;
   return{weapon:typeof c.weapon==='string'&&has(D.ALLYARMS,c.weapon)?c.weapon:'pistol',health:n(c.health,22,1,200),armor:n(c.armor,1,0,10),move:n(c.move,3,1,8),damage:n(c.damage,0,0,20)};};
@@ -274,9 +275,9 @@ async function writeZip(st,get){return zip(await storyOut(st,get));}
 // lost: as in storyIn, for files that are not in this browser. Such a model or picture keeps its key and has no file.
 async function storyOut(st,get,lost){
   const s=JSON.parse(JSON.stringify(st)),out=[];s.id=s.from||s.id;delete s.from;delete s.when;delete s.version;delete s.library;
-  for(const m of s.models||[]){const data=m.key&&await get(m.key);if(!data&&lost){lost.push(m.name||m.id);m.file='';continue;}if(!data)oops('The file for the custom model "'+(m.name||m.id)+'" is not in this browser. Pick its .glb again first.');delete m.key;m.file='models/'+m.id+'.glb';out.push([m.file,new Uint8Array(data)]);}
-  for(const m of s.pictures||[]){const data=m.key&&await get(m.key);if(!data&&lost){lost.push(m.name||m.id);m.file='';continue;}if(!data)oops('The file for the picture "'+m.id+'" is not in this browser.');delete m.key;const u=new Uint8Array(data);m.file='pictures/'+m.id+(u[0]===0xff?'.jpg':u[0]===0x89?'.png':'.webp');out.push([m.file,u]);}
-  for(const m of s.minigames||[]){const data=m.key&&await get(m.key);if(!data&&lost){lost.push(m.name||m.id);m.file='';continue;}if(!data)oops('The file for the mini-game "'+(m.name||m.id)+'" is not in this browser.');delete m.key;m.file='minigames/'+m.id+'.js';out.push([m.file,new Uint8Array(data)]);}
+  for(const[list,what,end,hint='']of[['models','custom model',()=>'.glb',' Pick its .glb again first.'],['pictures','picture',u=>u[0]===0xff?'.jpg':u[0]===0x89?'.png':'.webp'],['minigames','mini-game',()=>'.js']])for(const m of s[list]||[]){
+    const data=m.key&&await get(m.key),name=m.name||m.id;if(!data&&lost){lost.push(name);m.file='';continue;}if(!data)oops('The file for the '+what+' "'+name+'" is not in this browser.'+hint);
+    const u=new Uint8Array(data);delete m.key;m.file=list+'/'+m.id+end(u);out.push([m.file,u]);}
   return[['story.json',new TextEncoder().encode(JSON.stringify(s,null,1))],...out];
 }
 

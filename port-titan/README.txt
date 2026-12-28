@@ -48,7 +48,8 @@ Rules that are easy to break
 - A new script goes in the list in index.html. pwa.py finds it there. The files in game/ stay together in that list.
 - pwa.py changes a few exact lines of the game (look for swap) and stops with a message when one of them has changed.
 - The game also runs as a Claude artifact, which does not serve .glb or .zip files. That is why models are .gltf.json.
-- A look, a place or an enemy has a number or a name that saves and stories hold. New ones go at the end, and old ones keep theirs.
+- A look, a place or an enemy has a number or a name that saves and stories hold. New ones go at the end, and old ones keep theirs. The looks are in LOOKS
+  in data.js, for the game, the editor and the check of a story alike.
 - When a model's file changes, raise the revision in its pack.json (WEAPON_REV or ANIM_REV in game/ for objects and animations) and run tools/far.mjs and
   tools/dyes.mjs for it. dyes.mjs is also needed after a change to how outfit.js finds hair and clothes (LOOKS, SLIME, study()).
 - Furniture that is the same on every tile belongs in BAKE, or in JOIN if it is several copies of one model, so that it is drawn in one go.
@@ -57,6 +58,7 @@ Rules that are easy to break
 Speed
 -----
 - People more than 12 units away use their .far.json triangles and move at half the rate; hair and cloth stop there (FAR, movePeople()).
+  In a fight the zoom decides (FAR.fight), and people keep the full rate.
 - People on a floor that is not on screen do not move at all.
 - What stands still on a floor is settled: its place is worked out once (settle() in game/world.js). Furniture whose parts move has to add to turners, or set
   userData.moves, and something that is moved later on needs matrixAutoUpdate = true first. test_floors.mjs finds what was forgotten.

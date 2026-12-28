@@ -11,8 +11,11 @@ let arenaWall;const GS=32,TS=2,HALF=GS*TS/2,ak=(x,z)=>z*GS+x,wx=x=>(x-(GS-1)/2)*
  const o=new THREE.Mesh(new THREE.PlaneGeometry(240,240),lam(0x8890a0,{map:deckTiles(30)}));o.rotation.x=-Math.PI/2;o.position.y=-.03;arena.add(o);arenaGround.push([o.material,.6]);
  for(const[x,z]of[[-HALF-1.6,-HALF-1.6],[HALF+1.6,-HALF-1.6],[-HALF-1.6,HALF+1.6],[HALF+1.6,HALF+1.6]]){add(arena,G.cyl,steelM,x,1.6,z,.4,3.2,.4);const s=glow(0x4fe0ff,4,.9);s.position.set(x,3.5,z);arena.add(s);add(arena,G.box,bas(0xc8f8ff),x,3.4,z,.3,.5,.3);}
  arenaWall=add(arena,G.box,wallM,0,1.5,-HALF-2.6,GS*TS+6,3,1.2);}
-const hl=[],hlM={move:bas(0x5aa0ff,{transparent:true,opacity:.42,depthWrite:false}),hit:bas(0xff4a3a,{transparent:true,opacity:.55,depthWrite:false}),aoe:bas(0xff9a3a,{transparent:true,opacity:.42,depthWrite:false}),heal:bas(0x4fe08a,{transparent:true,opacity:.5,depthWrite:false})};
-for(let z=0;z<GS;z++)for(let x=0;x<GS;x++){const m=new THREE.Mesh(G.tile,hlM.move);m.rotation.x=-Math.PI/2;m.position.set(wx(x),.03,wx(z));m.visible=false;arena.add(m);hl.push(m);}
+arena.children.forEach(o=>o.isLight||still(o));
+// The tiles that light up: hl holds the ones that are lit, by tile, and hlSpare the ones that wait to be used again.
+const hl=new Map(),hlSpare=[],hlM={move:bas(0x5aa0ff,{transparent:true,opacity:.42,depthWrite:false}),hit:bas(0xff4a3a,{transparent:true,opacity:.55,depthWrite:false}),aoe:bas(0xff9a3a,{transparent:true,opacity:.42,depthWrite:false}),heal:bas(0x4fe08a,{transparent:true,opacity:.5,depthWrite:false})};
+function hlTile(){const m=new THREE.Mesh(G.tile,hlM.move);m.rotation.x=-Math.PI/2;m.visible=false;arena.add(m);return m;}
+hlSpare.push(hlTile());
 const ring=new THREE.Mesh(new THREE.RingGeometry(.72,.9,24),bas(0xffd070,{transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;ring.visible=false;arena.add(ring);
 const flashL=new THREE.PointLight(0xff8a3a,0,14);arena.add(flashL);
 const PN=400,pPos=new Float32Array(PN*3),pCol=new Float32Array(PN*3),pVel=new Float32Array(PN*3),pBase=new Float32Array(PN*3),pLife=new Float32Array(PN),pMax=new Float32Array(PN);let pNext=0;
@@ -42,8 +45,8 @@ function pathTo(prev,k){const p=[];while(prev.get(k)!==-1&&prev.get(k)!==undefin
 function place(u){u.g.position.set(wx(u.x),0,wx(u.z));}
 function face(u,x,z){u.g.rotation.y=Math.atan2(wx(x)-u.g.position.x,wx(z)-u.g.position.z);}
 function floatText(u,txt,cls){v3.set(u.g.position.x,u.height+.4,u.g.position.z).project(aCam);if(v3.z>1)return;const d=document.createElement('div');d.className='float '+(cls||'');d.textContent=txt;d.style.left=clamp((v3.x*.5+.5)*innerWidth,50,innerWidth-50)+'px';d.style.top=(-v3.y*.5+.5)*innerHeight+'px';$('labels').append(d);setTimeout(()=>d.remove(),cls==='say'?1500:950);}
-function clearHL(){for(const m of hl)m.visible=false;}
-function showHL(k,type){const m=hl[k];m.material=hlM[type];m.visible=true;}
+function clearHL(){for(const m of hl.values()){m.visible=false;hlSpare.push(m);}hl.clear();}
+function showHL(k,type){let m=hl.get(k);if(!m){m=hlSpare.pop()||hlTile();m.position.set(wx(k%GS),.03,wx(k/GS|0));still(m);m.visible=true;hl.set(k,m);}m.material=hlM[type];}
 function blastTiles(u,rng,rad){rad=rad||1;const s=new Set();for(let z=0;z<GS;z++)for(let x=0;x<GS;x++){const k=ak(x,z);if(obs.has(k)||!canHit(u.x,u.z,x,z,rng))continue;if(units.some(e=>!e.dead&&e.hero!==u.hero&&cheb(e.x,e.z,x,z)<=rad))s.add(k);}return s;}
 // A medkit in hand is for hurt friends on the next tile. Drones and mechs that fight for the crew cannot be healed with it.
 const healer=u=>!u.bare&&isKit(u.weapon),patients=u=>units.filter(e=>!e.dead&&e!==u&&e.hero===u.hero&&!isMachine(e.kind)&&e.hp<e.max);
@@ -145,11 +148,13 @@ async function blast(u,x,z,dmg,bonus,kind,rad,color,src){
   const b=lr(u),up=u.sk?extra(u,'dmg:'+src,b):0,pierce=u.sk?tot(u,'pierce',b):0,lead=leadOf(u);if(up)floatText(u,'Lucky','say');
   await Promise.all(fs.map(e=>hurtUnit(e,Math.max(1,ri(dmg[0],dmg[1])+bonus+up+lead+(u.sk&&isBot(e)?tot(u,'robot',b):0)-Math.max(0,e.armor-pierce)-guard(e).cut),false)));
 }
+// What the player sees and hears when somebody gets health back. n, life: how many green sparks and for how long.
+async function healed(t,words,pause,n=20,life=.6){sfx.heal();floatText(t,words,'heal');burst(t.g.position.x,1,t.g.position.z,0x5fe08a,n,3,life);drawParty();await wait(pause);}
 // Uses the medkit on someone on the next tile. Medicine adds to it as it does to a potion, and so does a lucky roll.
 async function mend(u,t){
   face(u,t.x,t.z);strike(u,'use_medkit');if(u.pose)await wait(FIGHT.use_medkit.hit);
   const up=extra(u,'heal',lr(u)),n=Math.min(t.max-t.hp,ri(u.dmg[0],u.dmg[1])+u.dbonus+up);if(up)floatText(u,'Lucky','say');
-  t.hp+=n;sfx.heal();floatText(t,'+'+n,'heal');burst(t.g.position.x,1,t.g.position.z,0x5fe08a,20,3,.6);drawParty();await wait(.45);
+  t.hp+=n;await healed(t,'+'+n,.45);
 }
 async function fire(u,x,z){
   if(healer(u))return mend(u,unitAt(x,z));
@@ -160,11 +165,11 @@ async function fire(u,x,z){
   else if(kinOf(u.weapon)==='saber'&&has(u,'cleave'))for(let last=t,n;last.dead&&(n=near());last=n){await wait(.15);await attack(u,n);}
 }
 async function throwGrenade(u,x,z){const free=u.used&&!u.used.free&&has(u,'freegren');if(free)u.used.free=true;else grenades--;floatText(u,free?'Grenade kept':'Grenade','say');await blast(u,x,z,[6,10],u.gbonus||0,'attack_throw',u.grad,0,'grenade');}
-async function drink(u){potions--;const n=(u.pot||15)+extra(u,'heal',lr(u));u.hp=Math.min(u.max,u.hp+n);sfx.heal();floatText(u,'+'+n,'heal');burst(u.g.position.x,1,u.g.position.z,0x5fe08a,20,3,.6);drawParty();await wait(.35);}
+async function drink(u){potions--;const n=(u.pot||15)+extra(u,'heal',lr(u));u.hp=Math.min(u.max,u.hp+n);await healed(u,'+'+n,.35);}
 // Bring a fallen crew member back with a potion.
 async function revive(u,t){
   potions--;let at=[t.x,t.z];for(let r=1;unitAt(at[0],at[1])&&r<6;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=t.x+dx,z=t.z+dz;if(unitAt(at[0],at[1])&&inGrid(x,z)&&!obs.has(ak(x,z))&&!unitAt(x,z))at=[x,z];}
-  t.dead=false;t.hp=Math.min(t.max,(u.pot||15)+extra(u,'heal',lr(u)));[t.x,t.z]=at;t.g.rotation.set(0,t.g.rotation.y,0);rebuild(t);place(t);sfx.heal();floatText(t,'Back up, +'+t.hp,'heal');burst(t.g.position.x,1,t.g.position.z,0x5fe08a,24,3,.7);drawParty();await wait(.5);}
+  t.dead=false;t.hp=Math.min(t.max,(u.pot||15)+extra(u,'heal',lr(u)));[t.x,t.z]=at;t.g.rotation.set(0,t.g.rotation.y,0);rebuild(t);place(t);await healed(t,'Back up, +'+t.hp,.5,24,.7);}
 // A turned drone fights for the crew but is not one of them.
 async function turnDrone(u,t){u.used.hack=true;t.hero=t.ally=true;t.bar.classList.remove('foe');sfx.pick();floatText(t,'Turned','heal');burst(t.g.position.x,1.2,t.g.position.z,0x4fe0ff,24,3,.7);await wait(.5);}
 // The masteries of crew who play their own turns (Holos) are used for them.
@@ -391,6 +396,7 @@ async function battle(group,title,ek,fists,allies){
     ws.forEach(([a],i)=>{dm.position.set(wx(a%GS),.55,wx(a/GS|0));dm.scale.set(2,1.1,2);dm.updateMatrix();im.setMatrixAt(i,dm.matrix);});arena.add(im);obsMeshes.push(im);
     for(const[a,what]of lay.blocked){obs.add(a);if(what!=='wall')obsMeshes.push(add(arena,G.box,steelM,wx(a%GS),.45,wx(a/GS|0),1.5,.9,1.5));}}
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
+  obsMeshes.forEach(still);
   const keepsBack=h=>WEAPONS[h.weapon].rng>1||isKit(h.weapon),cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>keepsBack(party[a])-keepsBack(party[b])).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
   party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1||healer(h)?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
   const s=1+.2*(deep-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}

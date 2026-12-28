@@ -301,10 +301,13 @@ const menuBoards=()=>menuTex||(menuTex=canvasTex(1024,224,(g,W,H)=>{
 function placeSet(g,place,name,art){
   const b=(c,x,y,z,w,h,d,k)=>add(g,G.box,pm(c,k),x,y,z,w,h,d),y=(c,x,yy,z,r,h,k)=>add(g,G.cyl,pm(c,k),x,yy,z,r,h,r);
   const sign=(x,yy,z,w,bg,fg)=>{if(!name)return;const s=signMesh(name,w,bg,fg);s.position.set(x,yy,z);g.add(s);};
-  const chair=(x,z,a)=>{const h=modelOr(g,'cafechair',c=>{add(c,G.box,pm(0x394760),0,.62,0,.62,.08,.6);add(c,G.box,pm(0x394760),0,1.05,-.28,.62,.75,.07);for(const[i,j]of[[-.25,-.24],[.25,-.24],[-.25,.24],[.25,.24]])add(c,G.box,pm(0x8a94a8),i,.3,j,.06,.6,.06);});h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;};
+  // a chair that can stand anywhere, turned a degrees. draw is its stand-in, and fourLegs what that stands on
+  const chairOf=(model,draw)=>(x,z,a)=>{const h=modelOr(g,model,draw);h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;},fourLegs=(c,col,x,z,t)=>{for(const[i,j]of[[-x,-z],[x,-z],[-x,z],[x,z]])add(c,G.box,pm(col),i,.3,j,t,.6,t);};
+  const chair=chairOf('cafechair',c=>{add(c,G.box,pm(0x394760),0,.62,0,.62,.08,.6);add(c,G.box,pm(0x394760),0,1.05,-.28,.62,.75,.07);fourLegs(c,0x8a94a8,.25,.24,.06);});
+  const throb=(s,mid,by,speed,at=0)=>turners.push(()=>{s.material.opacity=mid+by*Math.sin(time*speed+at);});
   // simple(draw) is the stand-in for a model: b and y put their shapes in its group instead for as long as draw runs
   const simple=draw=>h=>{const was=g;g=h;draw();g=was;};
-  const galaChair=(x,z,a)=>{const h=modelOr(g,'galachair',c=>{add(c,G.box,pm(0xa01f3e),0,.62,0,.56,.08,.54);add(c,G.box,pm(0xd9a441),0,1.05,-.27,.56,.74,.06);add(c,G.box,pm(0xa01f3e),0,1.06,-.235,.42,.54,.03);for(const[i,j]of[[-.23,-.22],[.23,-.22],[-.23,.22],[.23,.22]])add(c,G.box,pm(0xd9a441),i,.3,j,.05,.6,.05);});h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;};
+  const galaChair=chairOf('galachair',c=>{add(c,G.box,pm(0xa01f3e),0,.62,0,.56,.08,.54);add(c,G.box,pm(0xd9a441),0,1.05,-.27,.56,.74,.06);add(c,G.box,pm(0xa01f3e),0,1.06,-.235,.42,.54,.03);fourLegs(c,0xd9a441,.23,.22,.05);});
   const cone=(x,z)=>{add(g,G.box,pm(0x20242e),x,.04,z,.5,.08,.5);add(g,G.cone,pm(0xff6a1a),x,.45,z,.2,.78,.2);y(0xf4f4f4,x,.48,z,.135,.13);};
   const crate=(x,yy,z,s,a,c)=>{const h=modelOr(g,'crate',h=>{add(h,G.box,pm(c),0,s/2,0,s,s,s);add(h,G.box,pm(0x20283a),0,s/2,0,s*1.02,s*.1,s*1.02);},s*.8,s*.91,s*.9);h.position.set(x,yy,z);h.rotation.y=a;};
   if(PT_DATA.ARCADES[place]){
@@ -368,7 +371,7 @@ function placeSet(g,place,name,art){
     const car=new THREE.Group();add(car,G.box,pm(0x39445e),0,.12,0,2.8,.16,2.8);add(car,G.box,pm(0x39445e),0,2.7,0,2.8,.16,2.8);add(car,G.box,pm(0xffe2a0,'bas'),0,2.58,0,1.6,.06,1.6);for(const x of[-1.3,1.3])for(const z of[-1.3,1.3])add(car,G.box,pm(0xd9a441),x,1.4,z,.1,2.6,.1);const gl=glow(0xffd890,4.5,.5);gl.position.y=1.6;car.add(gl);g.add(car);
     for(const x of[-.5,.5])b(0x10141e,x,6,-1.5,.05,12,.05);turners.push(()=>{const u=(time*.09)%1,k=u<.2?0:u<.5?(u-.2)/.3:u<.7?1:1-(u-.7)/.3;car.position.y=8.4*ease(clamp(k,0,1));});sign(0,3.1,1.72,2.6,'#0c1830','#ffe2a0');}
   else if(place==='engine'){b(0x2a2420,0,.15,0,3.6,.3,3.6);y(0x6a4a38,0,2.1,-.2,1.2,3.7);for(const yy of[.8,2.1,3.4])y(0xa87a4c,0,yy,-.2,1.27,.16);y(0x4a3830,0,4.6,-.2,.42,1.5);for(const x of[-1.45,1.45]){y(0x8a94a8,x,1.4,.5,.2,2.6);const p=add(g,G.cyl,pm(0xc8d0e0),x,2.9,.5,.11,1.2,.11),h=add(g,G.box,pm(0xffb03a),x,3.5,.5,.42,.2,.42);turners.push(()=>{const k=Math.sin(time*2.6+(x>0?Math.PI:0))*.42;p.position.y=2.9+k;h.position.y=3.5+k;});}
-    add(g,G.sc,pm(0xff7a2a,'bas'),0,1.45,.98,.36,.12,.36).rotation.x=Math.PI/2;add(g,G.box,pm(0x20242e),0,1.45,1.06,.1,.8,.05);const s=glow(0xff8a3a,3.6,.7);s.position.set(0,1.45,1.3);g.add(s);turners.push(()=>{s.material.opacity=.5+.25*Math.sin(time*5.2);});sign(0,.5,1.1,1.9,'#1a1008','#ffb45a');}
+    add(g,G.sc,pm(0xff7a2a,'bas'),0,1.45,.98,.36,.12,.36).rotation.x=Math.PI/2;add(g,G.box,pm(0x20242e),0,1.45,1.06,.1,.8,.05);const s=glow(0xff8a3a,3.6,.7);s.position.set(0,1.45,1.3);g.add(s);throb(s,.5,.25,5.2);sign(0,.5,1.1,1.9,'#1a1008','#ffb45a');}
   else if(place==='tank'){y(0x39505a,0,.3,0,1.6,.6);y(0x39505a,0,5,0,1.6,.3);add(g,G.sc,lam(0x2fc8d8,{transparent:true,opacity:.32,depthWrite:false,emissive:0x0c5866}),0,2.7,0,1.45,4.4,1.45);for(let i=0;i<4;i++){const a=i/4*TAU+.78;b(0x8aa0a4,Math.cos(a)*1.5,2.7,Math.sin(a)*1.5,.12,4.4,.12);}
     const fish=[];for(let i=0;i<7;i++){const f=new THREE.Group(),c=pm([0xffa04a,0xfff0a0,0xff6a8a][i%3]);add(f,G.oct,c,0,0,0,.24,.13,.07);add(f,G.cone,c,-.26,0,0,.1,.18,.04).rotation.z=-Math.PI/2;g.add(f);fish.push(f);}turners.push(()=>fish.forEach((f,i)=>{const a=time*(.35+i*.05)*(i%2?1:-1)+i*1.7,q=.6+.12*(i%4);f.position.set(Math.cos(a)*q,1.2+i*.5+Math.sin(time+i)*.15,Math.sin(a)*q);f.rotation.y=-a+(i%2?-1:1)*Math.PI/2;}));const s=glow(0x3fe8f0,5,.35);s.position.y=2.6;g.add(s);}
   else if(place==='pool'){y(0x8aa0a4,0,.22,0,1.9,.44);const w=add(g,G.sc,pm(0x0a4a58),0,.42,0,1.65,.06,1.65);w.material=lam(0x0e6a7c,{emissive:0x0a4a58});for(const r of[.6,1.1]){const o=new THREE.Mesh(new THREE.TorusGeometry(r,.025,6,36),pm(0x8ff4ff,'bas'));o.rotation.x=Math.PI/2;o.position.y=.47;g.add(o);turners.push(()=>{const k=((time*.25+r)%1);o.scale.setScalar(.35+k*.85);});}for(const x of[-.3,.3])b(0xe0702a,x,.85,-1.75,.07,1.3,.07);b(0xe0702a,0,1.45,-1.75,.67,.07,.07);const s=glow(0x3fe8f0,5,.5);s.position.y=.9;g.add(s);}
@@ -379,7 +382,7 @@ function placeSet(g,place,name,art){
   else if(place==='chandelier'){const Y=(map&&map.data&&map.data.height||3.6)-.1;y(0xd9a441,0,Y-.6,0,.03,1.2);for(const[r,yy,n]of[[1.5,Y-1.7,14],[.9,Y-1.15,9]]){const o=new THREE.Mesh(new THREE.TorusGeometry(r,.05,6,28),pm(0xd9a441));o.rotation.x=Math.PI/2;o.position.y=yy;g.add(o);for(let i=0;i<n;i++){const a=i/n*TAU;y(0xfff6e0,Math.cos(a)*r,yy+.12,Math.sin(a)*r,.035,.2);add(g,G.ball,pm(0xffd890,'bas'),Math.cos(a)*r,yy+.28,Math.sin(a)*r,.05,.09,.05);if(i%2)add(g,G.oct,pm(0xdff4ff),Math.cos(a)*r,yy-.2,Math.sin(a)*r,.05,.14,.05);}}const s=glow(0xffdca0,6.5,.55);s.position.y=Y-1.5;g.add(s);}
   else if(place==='carpet'){b(0x5e1424,0,.02,0,3,.03,4);for(const x of[-1.4,1.4])b(0x8a6426,x,.025,0,.12,.03,4);}
   else if(place==='cart'){for(const x of[-.55,.55])b(0x8a94a8,x,.06,0,.09,.08,4);for(let i=0;i<5;i++)b(0x4a3424,0,.03,-1.6+i*.8,1.7,.05,.26);modelOr(g,'minecart',simple(()=>{b(0x5a4638,0,.86,0,1.5,.86,2.1);b(0x2a2420,0,1.28,0,1.36,.06,1.96);for(const x of[-.62,.62])for(const z of[-.6,.6]){const w=y(0x2c3038,x,.3,z,.27,.1);w.rotation.z=Math.PI/2;}for(let i=0;i<9;i++){const m=add(g,G.oct,pm([0x7a6a5c,0xc87a3a,0x5a5048][i%3]),-.4+(i%3)*.4,1.36+(i%2)*.1,-.65+(i/3|0)*.6,.32,.26,.32);m.rotation.set(i,i*2,i*3);}}));}
-  else if(place==='crystals'){const cold=viewSet==='comet',C=cold?[0x7fe0ff,0xc8f6ff,0x4aa8d8]:[0xff8a3a,0xffb45a,0xe85a2a];tint(modelOr(g,'crystals',simple(()=>{for(let i=0;i<9;i++){const a=i*2.4,r=.25+i*.13,h=.6+((i*7)%5)*.32,m=add(g,G.cone,pm(C[i%3],'bas'),Math.cos(a)*r,h/2,Math.sin(a)*r,.2,h,.2);m.rotation.set(Math.sin(a)*.35,a,-Math.cos(a)*.35);}for(let i=0;i<6;i++){const a=i*1.05;add(g,G.oct,pm(cold?0x4a7488:0x4a3a32),Math.cos(a)*1.3,.15,Math.sin(a)*1.3,.45,.35,.42).rotation.set(i,i*2,0);}})),C[cold?0:2]);const s=glow(C[0],5,.6);s.position.y=.9;g.add(s);turners.push(()=>{s.material.opacity=.5+.14*Math.sin(time*1.7+g.id);});}
+  else if(place==='crystals'){const cold=viewSet==='comet',C=cold?[0x7fe0ff,0xc8f6ff,0x4aa8d8]:[0xff8a3a,0xffb45a,0xe85a2a];tint(modelOr(g,'crystals',simple(()=>{for(let i=0;i<9;i++){const a=i*2.4,r=.25+i*.13,h=.6+((i*7)%5)*.32,m=add(g,G.cone,pm(C[i%3],'bas'),Math.cos(a)*r,h/2,Math.sin(a)*r,.2,h,.2);m.rotation.set(Math.sin(a)*.35,a,-Math.cos(a)*.35);}for(let i=0;i<6;i++){const a=i*1.05;add(g,G.oct,pm(cold?0x4a7488:0x4a3a32),Math.cos(a)*1.3,.15,Math.sin(a)*1.3,.45,.35,.42).rotation.set(i,i*2,0);}})),C[cold?0:2]);const s=glow(C[0],5,.6);s.position.y=.9;g.add(s);throb(s,.5,.14,1.7,g.id);}
   // a dark rock split open, with cut stones in it that catch the light. A colour in the name of the object is the colour of all of them
   else if(place==='gems'){const C=/violet|purple/i.test(name)?[0xb45cff,0xd09aff,0x8a3ae0]:/green/i.test(name)?[0x3fe0a8,0x9affc8,0x18b070]:/blue/i.test(name)?[0x4aa0ff,0xa8d8ff,0x2468e8]:/red/i.test(name)?[0xff4a5a,0xff9a98,0xd01838]:[0xb45cff,0x3fe0a8,0x4aa0ff];const one=/violet|purple|green|blue|red/i.test(name);
     const stones=c=>{for(let i=0;i<7;i++){const a=i*.9;add(g,G.oct,pm(0x3a3038),Math.cos(a)*1.05,.3,Math.sin(a)*1.05,.62,.6,.55).rotation.set(i,i*2,0);}
@@ -390,7 +393,7 @@ function placeSet(g,place,name,art){
     modelOr(g,'drillframe',simple(()=>{for(let i=0;i<4;i++){const a=i*TAU/4+.785,x=Math.cos(a)*1.75,z=Math.sin(a)*1.75;b(0x4a4e58,x,4,z,.34,8,.34);b(0xffc020,x,1.2,z,.4,.5,.4);b(0x2a2e38,x,.12,z,.9,.24,.9);}
     for(const yy of[3.1,5.4,7.9]){y(0x5a606c,0,yy,0,1.75,.34);y(0xc87a2a,0,yy+.2,0,1.8,.08);}y(0x7a808c,0,5.6,0,1.2,4.8);for(let i=0;i<6;i++){const a=i*TAU/6;y(0x8a3a1a,Math.cos(a)*1.3,5.6,Math.sin(a)*1.3,.13,4.6);}}));
     const bit=new THREE.Group();g.add(bit);modelOr(bit,'drillbit',bit=>{const c=add(bit,G.cone,pm(0xb8c0cc),0,1.55,0,1.15,2.9,1.15);c.rotation.x=Math.PI;for(let i=0;i<14;i++){const u=i/14,a=u*TAU*2.4,r=.12+u*1.05;add(bit,G.box,pm(0xe08a3a),Math.cos(a)*r,.2+u*2.7,Math.sin(a)*r,.3,.16,.3).rotation.y=-a;}});turners.push(()=>{bit.rotation.y=time*2.4;});
-    sign(0,4.3,1,2.4,'#1a1008','#ffb45a');const s=glow(0xff7a2a,8,.7);s.position.y=.9;g.add(s);turners.push(()=>{s.material.opacity=.6+.2*Math.sin(time*7);});for(const x of[-1.75,1.75]){const l=glow(0xff3020,1.6,.8);l.position.set(x,7.7,1.75);g.add(l);}}
+    sign(0,4.3,1,2.4,'#1a1008','#ffb45a');const s=glow(0xff7a2a,8,.7);s.position.y=.9;g.add(s);throb(s,.6,.2,7);for(const x of[-1.75,1.75]){const l=glow(0xff3020,1.6,.8);l.position.set(x,7.7,1.75);g.add(l);}}
   // The front of the ship: a window over a desk of instruments. The helm has two seats and the yokes as well, and "bow" is the same without them.
   else if(place==='helm'||place==='bow'){
     const K=viewSet==='kestrel',f1=K?0x7c889e:0x4a3626,f2=K?0xe07c34:0xa87a4c;b(f1,0,.55,-1.72,4,1.1,.3);b(f1,0,3.2,-1.72,4,.6,.3);b(f2,0,1.12,-1.62,4,.07,.16);b(f2,0,2.88,-1.62,4,.07,.16);for(const x of[-1.93,0,1.93])b(K?0x9aa6ba:0x6a4a34,x,2,-1.7,x?.16:.09,1.8,.2);
@@ -398,7 +401,7 @@ function placeSet(g,place,name,art){
     modelOr(g,'controldesk',simple(()=>{b(0x2a2e38,0,.42,-1.12,3.9,.84,.95);const top=b(0x3a4150,0,.93,-1.1,3.9,.08,1.05);top.rotation.x=.24;
     for(const[x,w,c]of[[-1.35,.8,0x1c5a78],[0,1.1,0x1c5a78],[1.35,.8,0x6a4312]]){const e=b(0x101218,x,1.3,-1.4,w+.1,.52,.06),f=b(c,x,1.3,-1.36,w,.42,.02,'bas');e.rotation.x=f.rotation.x=-.2;for(let i=0;i<4;i++){const l=b(c===0x1c5a78?0x7fe4ff:0xffc870,x-w*.1+(i%2)*.06,1.17+i*.085,-1.325+i*-.017,w*(.75-.13*((i*3+(x>0?1:0))%4)),.03,.01,'bas');l.rotation.x=-.2;}}
     for(let i=0;i<22;i++){const r=i%2,x=-1.8+(i>>1)*.36,o=b([0xffb03a,0x5fe08a,0x4fe0ff,0xff5a3a,0xe8e0d0][(i*7)%5],x,r?.9:1.0,r?-.75:-1.08,.13,.06,.1,'bas');o.rotation.x=.24;}}));
-    const s=glow(0x5fc8ff,2.6,.22);s.position.set(0,1.35,-1.1);g.add(s);turners.push(()=>{s.material.opacity=.2+.05*Math.sin(time*2.3+g.id);});
+    const s=glow(0x5fc8ff,2.6,.22);s.position.set(0,1.35,-1.1);g.add(s);throb(s,.2,.05,2.3,g.id);
     if(place==='helm')for(const x of[-.95,.95]){modelOr(g,'pilotseat',simple(()=>{y(0x6a7484,0,.25,0,.1,.5);y(0x20283a,0,.04,0,.42,.08);b(0x7a4a2c,0,.58,0,.82,.18,.8);b(0x8a5834,0,1.2,-.43,.8,1.15,.16);b(0x8a5834,0,1.92,-.45,.46,.3,.14);for(const i of[-.47,.47])b(0x3a4150,i,.86,-.05,.1,.08,.6);}),.95).position.set(x,0,.62);g.children[g.children.length-1].rotation.y=Math.PI-x*.12;
       const k=y(0x5a5e66,x,1.08,-.4,.035,.36);k.rotation.x=.5;y(0x2a2624,x,.96,-.46,.09,.08);const c=y(0x2a2624,x,1.24,-.31,.03,.46);c.rotation.z=Math.PI/2;const m=y(0xa8673c,x,1.24,-.31,.075,.1);m.rotation.x=Math.PI/2;for(const i of[-.23,.23]){y(0x8a4a2c,x+i,1.3,-.31,.04,.2);y(0x2a2624,x+i,1.41,-.31,.03,.04);}}
   }
@@ -412,7 +415,7 @@ function placeSet(g,place,name,art){
     const h=modelOr(g,'controldesk',simple(()=>{b(0x2a2e38,0,.42,-.87,3.6,.84,.95);const o=b(0x3a4150,0,.93,-.85,3.6,.08,1.05);o.rotation.x=.24;for(let i=0;i<12;i++)b([0xffb03a,0x5fe08a,0x4fe0ff,0xff5a3a][(i*7)%4],-1.5+i*.27,.98,-.75,.13,.06,.1,'bas');}));h.position.z=-.55;
     b(0x2a3042,0,2.5,-1.93,3.3,1.5,.12);b(0xe07c34,0,1.72,-1.92,3.3,.05,.16);b(0x0a1e30,0,2.5,-1.86,3.12,1.34,.02,'bas');
     b(0x2a5a74,0,2.5,-1.845,.34,1.2,.01,'bas');for(let i=0;i<4;i++){b(0x6fe4f4,0,2.72+i*.11,-1.835,.22,.07,.01,'bas');b(0xff9a4a,0,2.28-i*.11,-1.835,.22,.07,.01,'bas');}b(0xf4fbff,0,2.5,-1.83,.46,.2,.01,'bas');for(const x of[-1,1]){b(0xd8c8ff,x*.5,2.5,-1.835,.5,.05,.01,'bas');for(let i=0;i<5;i++)b(i%2?0x3aa0b8:0x6fe4f4,x*1.12,2.94-i*.21,-1.835,.75-.14*((i*3+(x>0?1:0))%4),.05,.01,'bas');}
-    const s=glow(0x5fc8ff,3,.2);s.position.set(0,2.4,-1.5);g.add(s);turners.push(()=>{s.material.opacity=.17+.05*Math.sin(time*2.1+g.id);});
+    const s=glow(0x5fc8ff,3,.2);s.position.set(0,2.4,-1.5);g.add(s);throb(s,.17,.05,2.1,g.id);
   }
   // Flasks of antimatter. Magnets hold it in the middle of each one, away from the glass.
   else if(place==='pods'){
@@ -862,6 +865,7 @@ function removeProp(k){const p=map.props.get(k);if(!p)return;floorG.remove(p.mes
 const isLit=L=>!Array.isArray(L.beat)||!(L.beat[0]>0)||L.beat.slice(1).includes(((run&&run.beat)|0)%L.beat[0]);
 const lightAt=k=>{const lg=map.data&&!site&&map.data.legend;if(lg)for(const c in map.marks)if(lg[c]&&lg[c].kind==='mark'&&lg[c].place==='light'&&map.marks[c].includes(k))return lg[c];return null;};
 const litNow=k=>{const L=lightAt(k);return!!L&&cond(L)&&isLit(L);};
+// Marks what the crew sees from here and draws the small map. Answers with the spots that the story leads to (spots()), for whoever needs them too.
 function reveal(){
   const s=map.seen,W=map.W,H=map.H,mark=(x,z)=>{if(x>=0&&z>=0&&x<W&&z<H)s[kk(x,z)]=1;};
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)mark(pos.x+dx,pos.z+dz);
@@ -871,8 +875,8 @@ function reveal(){
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=kk(x,z);if(!s[k])continue;M.tile(x,z,map.open&&map.open[k]?'#0a0d18':map.g[z][x]===1?'#5a6884':'#141a2e');
     const dot=col=>M.box(x,z,1-3/M.u,1-3/M.u,col);
     const p=map.props.get(k);if(p&&p.back==null)dot(COL[p.type]);if(map.enc.has(k))dot('#ff4a4a');else if(litNow(k))dot('#f0e0a0');}
-  for(const l of spots())M.ring(l);
-  M.arrow(pos.x,pos.z,pos.dir*Math.PI/2,M.u*.6,M.u*.5,M.u*.5);farParts();
+  const next=spots();for(const l of next)M.ring(l);
+  M.arrow(pos.x,pos.z,pos.dir*Math.PI/2,M.u*.6,M.u*.5,M.u*.5);farParts();return next;
 }
 
 /* ---------- where to go next: circles on the overhead map (waypoints.js works out which spots) ---------- */
@@ -883,11 +887,13 @@ function peekFloor(fid){
   if(!blankFloors.has(fl))blankFloors.set(fl,makeFloor(fl));return blankFloors.get(fl);
 }
 // The tiles that an event of this kind answers to. A searchlight is something to stay out of, never a place to go.
-function spotCells(m,when,key){
+// props: byLetter() of the floor, so that not every spot has to go through all that stands on it
+function spotCells(m,when,key,props){
   if(when==='step'){const L=((m.data||{}).legend||{})[key];return L&&L.kind==='mark'&&L.place!=='light'&&m.marks[key]||[];}
   if(when==='meet'||when==='win')return[...m.enc].filter(([,e])=>e.letter===key).map(([k])=>k);
-  return[...m.props].filter(([,p])=>p.letter===key&&(when!=='terminal'||p.type==='wallterm')&&(when!=='ship'||p.type==='ship')).map(([k])=>k);
+  return(props.get(key)||[]).filter(([,p])=>(when!=='terminal'||p.type==='wallterm')&&(when!=='ship'||p.type==='ship')).map(([k])=>k);
 }
+const byLetter=m=>{const out=new Map();for(const e of m.props){const l=out.get(e[1].letter);if(l)l.push(e);else out.set(e[1].letter,[e]);}return out;};
 // How the crew can get to every tile of this floor: {steps, doors}, doors being the locked ones on the way. A door with a rating can be hacked, so it does not count.
 function walkFrom(x,z){
   const W=map.W,out=new Map([[kk(x,z),{steps:0,doors:[]}]]);
@@ -912,9 +918,9 @@ function wayOn(w,n){
 // Tiles to circle on this floor, each a list of neighbours, or in space the worlds to land on.
 function spots(){
   const ch=run&&!site&&chapterNow(),loc=ch&&run.loc,here=loc&&loc.type==='floor'?loc.id:'';if(!ch||!loc||(here?!map||map.id!==here:state!=='space'))return[];
-  const way=here?walkFrom(pos.x,pos.z):null,known=new Map(),cells=(when,key)=>{const id=when+' '+key;let l=known.get(id);if(!l)known.set(id,l=near(when,key));return l;},near=(when,key)=>spotCells(map,when,key).filter(k=>way.has(k)).sort((a,b)=>way.get(a).doors.length-way.get(b).doors.length||way.get(a).steps-way.get(b).steps);
+  const way=here?walkFrom(pos.x,pos.z):null,known=new Map(),cells=(when,key)=>{const id=when+' '+key;let l=known.get(id);if(!l)known.set(id,l=near(when,key));return l;},letters=new Map(),on=(m,when,key)=>{if(!letters.has(m))letters.set(m,byLetter(m));return spotCells(m,when,key,letters.get(m));},near=(when,key)=>on(map,when,key).filter(k=>way.has(k)).sort((a,b)=>way.get(a).doors.length-way.get(b).doors.length||way.get(a).steps-way.get(b).steps);
   const w={chapter:ch,goal:run.goal,task:here?taskNow():null,at:here,flags:run.flags,fired:i=>!!run.fired[run.chapter+':'+i],fits:valuesFit,
-    allows:o=>cond({ifCrew:o.ifCrew,ifNoCrew:o.ifNoCrew,ifDrawn:o.ifDrawn}),has:(f,when,key)=>{const m=f===here?map:peekFloor(f);return!!m&&(f===here?cells(when,key):spotCells(m,when,key)).length>0;},
+    allows:o=>cond({ifCrew:o.ifCrew,ifNoCrew:o.ifNoCrew,ifDrawn:o.ifDrawn}),has:(f,when,key)=>{const m=f===here?map:peekFloor(f);return!!m&&(f===here?cells(when,key):on(m,when,key)).length>0;},
     // the door itself is not in the way of somebody who goes to it
     doors:(when,key)=>{const o=way.get(cells(when,key)[0]);return o.shut?o.doors.slice(0,-1):o.doors;},
     lands:id=>BODIES.some(b=>b.id===id)&&!run.sealed[id],ship:f=>{const m=peekFloor(f);if(!m||m.data.locked)return'';const p=[...m.props.values()].find(p=>p.type==='ship');return p&&(f!==here||cells('ship',p.letter).length)?p.letter:'';}};

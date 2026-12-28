@@ -153,7 +153,8 @@ if __name__ == '__main__':
     src, tmp, want = a[0], a[1], a[2:]
     os.makedirs(tmp, exist_ok=True)
     if 'NODE_DIR' in os.environ:
-        shutil.copy(f'{HERE}/simplify.mjs', os.environ['NODE_DIR'])
+        for f in ('simplify.mjs', 'besides.mjs'):
+            shutil.copy(f'{HERE}/{f}', os.environ['NODE_DIR'])
     todo = [(o, k, l, g) for o in ORIGINS for k in ('swim', 'yoga') for l in LOOKS for g in 'mf'
             if not want or any(w in f'{o}-{k}-{l}-{g}' for w in want)]
     todo += [(o, 'ninja', '', g) for o in ORIGINS for g in 'mf' if not want or any(w in f'{o}-ninja-{g}' for w in want)]
