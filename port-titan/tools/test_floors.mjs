@@ -40,7 +40,9 @@ async function floorsOf(id, act, floors) {
     for (const f of floors) {
       const r = await page.evaluate(async f => {
         const G = __game; G.auto = true; if (G.map && G.map.data && G.map.data.id !== f || !G.map || G.state !== 'explore') await G.gotoFloor(f);
-        G.auto = !G.map.data.fps; if (G.map.data.fps) await G.gotoFloor(f); await T.settled(); await T.sleep(150);
+        G.auto = !G.map.data.fps; if (G.map.data.fps) await G.gotoFloor(f); await T.settled();
+        // furniture loads by itself, and is counted once nothing more comes
+        for (let was = -1, now = 0, k = 0; was !== now && k < 20; k++) { was = now; await T.sleep(150); now = 0; G.world.traverse(o => { now += o.isMesh ? 1 : 0; }); }
         const n = {}, count = k => { n[k] = (n[k] || 0) + 1; }; for (const p of G.map.props.values()) count(p.place || p.type); n.enemies = G.map.enc.size;
         n.shapes = 0; const calls = []; let lights = 0; G.world.traverse(o => { if (o.isLight) lights++; else if (o.isMesh && !o.isSkinnedMesh) n.shapes++; }); n.lights = lights;
         if (!G.fp) for (let i = 0; i < 4; i++) { await G.step(0, 0).catch(() => {}); G.pos.yaw = -i * Math.PI / 2; await T.sleep(60); calls.push(G.renderer.info.render.calls); }

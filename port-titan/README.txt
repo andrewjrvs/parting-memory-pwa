@@ -49,7 +49,8 @@ Rules that are easy to break
 - pwa.py changes a few exact lines of the game (look for swap) and stops with a message when one of them has changed.
 - The game also runs as a Claude artifact, which does not serve .glb or .zip files. That is why models are .gltf.json.
 - A look, a place or an enemy has a number or a name that saves and stories hold. New ones go at the end, and old ones keep theirs.
-- When a model's file changes, raise the revision in its pack.json (WEAPON_REV or ANIM_REV in game/ for objects and animations) and run tools/far.mjs for it.
+- When a model's file changes, raise the revision in its pack.json (WEAPON_REV or ANIM_REV in game/ for objects and animations) and run tools/far.mjs and
+  tools/dyes.mjs for it. dyes.mjs is also needed after a change to how outfit.js finds hair and clothes (LOOKS, study()).
 - Furniture that is the same on every tile belongs in BAKE, or in JOIN if it is several copies of one model, so that it is drawn in one go.
 
 
@@ -60,6 +61,7 @@ Speed
 - What stands still on a floor is settled: its place is worked out once (settle() in game/world.js). Furniture whose parts move has to add to turners, or set
   userData.moves, and something that is moved later on needs matrixAutoUpdate = true first. test_floors.mjs finds what was forgotten.
 - Pictures go to the graphics chip while the screen is dark, or one in each frame (AHEAD in game/frame.js).
+- Which parts of a model take the colors of an outfit is read from its .dye.json (tools/dyes.mjs). Without a fitting file the phone works it out, which is slow.
 - What a person can do is worked out when they first do it (laterClip() in game/models.js).
 - The picture is drawn 30 times a second behind menus, on the title screen and when the game is left alone, and gets less sharp on a phone that cannot keep up
   (PACE in game/frame.js).
@@ -70,6 +72,7 @@ Checks
 ------
 Run these after a change. The ones that open the game need playwright.
     node tools/test_floors.mjs                  opens every floor and starts one fight of each kind. About 3 minutes; --only WORD runs a part
+    node tools/dyes.mjs --check                 whether the .dye.json files still fit. Half a minute
     node tools/test_poker.mjs                   the rules of poker
     node tools/test_saves.mjs                   moving a save to a newer story
     node tools/test_back.mjs URL                the Back button, on the installable version

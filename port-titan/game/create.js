@@ -12,7 +12,7 @@ function brighten(g,race){const lift=liftOf(race);g.traverse(o=>{if(!o.isMesh)re
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'lift';
   m.onBeforeCompile=s=>{base(s);s.uniforms.crewLift={value:1/lift};s.fragmentShader='uniform float crewLift;\n'+s.fragmentShader.replace('#include <encodings_fragment>','#include <encodings_fragment>\ngl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(crewLift));');};m.needsUpdate=true;}});}
 // The hair, shirt, pants and shoe colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
-const dressUp=(g,h)=>PT_OUTFIT.dress(g,{lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.look===7&&h.gender!=='m'?'gown':h.look===6||h.look===7?'court':h.race==='martian'&&h.look===1?'bib':''});
+const dyeOf=h=>({lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.look===7&&h.gender!=='m'?'gown':h.look===6||h.look===7?'court':h.race==='martian'&&h.look===1?'bib':''}),dressUp=(g,h)=>PT_OUTFIT.dress(g,dyeOf(h));
 stage.add(roundDeck());{const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
 const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=false;stage.add(sRing);
 let poseCur=null;

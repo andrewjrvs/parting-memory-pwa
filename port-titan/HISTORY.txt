@@ -924,3 +924,9 @@ Change on 2026-12-28: the crew are busy when the captain walks round the ship.
 - People in stories can be at ship furniture as well (SPOTS in game/world.js), and "doing" can be read or sleep.
 - test_floors.mjs --only aboard goes through both ships with crews of one to six.
 - Taps in a fight only count on the player's own turn: myTurn() in game/fights.js. A quick tap while a holo or an ally moved could make them act twice and stop the fight.
+
+Change on 2026-12-28: which parts of an outfit take a color is worked out ahead of time.
+- tools/dyes.mjs lets the game do the work once, for every model and look, and keeps it in packs/<origin>/<model>.dye.json (365 files, 6 MB together). The phone reads
+  the one of a model along with it. On the gala that took 4 seconds of work before, on a computer held to a quarter of its speed, and takes less than 0.1 now.
+- Run it again after changing a model, LOOKS or anything that study() in outfit.js calls. With --check it says which files no longer fit.
+- An uploaded model, or one whose file is missing or does not fit, is still worked out by the phone.
