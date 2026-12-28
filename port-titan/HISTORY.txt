@@ -916,3 +916,11 @@ Change on 2026-12-28: less work for the phone.
 - The line of sight in first person makes nothing that has to be thrown away again.
 - The title screen loads only the Wren. Weapons, crates and the corvette load when a story starts, and nobody is drawn before the weapons are there.
 - Relief pictures of 1024 and more are halved when they are read. The files are the same.
+
+Change on 2026-12-28: the crew are busy when the captain walks round the ship.
+- crewAboard() in game/space.js gives everyone but the captain one of the "jobs" of the deck (WREN and KESTREL in data.js), anew on every visit: the engine, the
+  stove, the charts, a book, the second seat at the controls, the table, a friendly fight. What suits their look comes sooner. Whoever is badly hurt is in a bunk.
+- They stand at furniture or in a corner that leads nowhere, so every tile can still be walked to. Nothing about them is saved. Bump into them for a word.
+- People in stories can be at ship furniture as well (SPOTS in game/world.js), and "doing" can be read or sleep.
+- test_floors.mjs --only aboard goes through both ships with crews of one to six.
+- Taps in a fight only count on the player's own turn: myTurn() in game/fights.js. A quick tap while a holo or an ally moved could make them act twice and stop the fight.

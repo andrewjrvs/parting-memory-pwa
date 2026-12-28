@@ -91,8 +91,8 @@ async function loadTale(c){
   catch(e){c.missing=true;c.failed=e.message||'The file for this story model is not in this browser.';return false;}}
 // Everyone in a story is written the same way: an origin, a gender and a figure, which is the number of a look from 1.
 const figureOf=w=>({race:MODEL_PACK[w.race]?w.race:'terran',gender:w.gender==='m'?'m':'f',look:clamp((w.figure|0)-1,0,LAST_LOOK)});
-// Whoever stands on a floor, as buildHero draws them: one of the story's characters (who), or a figure in colors of its own.
-const personLook=(w,more)=>Object.assign(castOf(w.who)||{...figureOf(w),...PT_OUTFIT.colors(w)},{unarmed:true},more);
+// Whoever stands on a floor, as buildHero draws them: one of the story's characters (who), one of the crew (crew), or a figure in colors of its own.
+const personLook=(w,more)=>Object.assign(castOf(w.who)||(w.crew?{...w.crew}:null)||{...figureOf(w),...PT_OUTFIT.colors(w)},{unarmed:true},more);
 // One of the story's characters (story.characters), as buildHero draws them. run.looks holds the models that "look" steps have changed.
 function castOf(id){
   const c=id&&STORY&&Array.isArray(STORY.characters)&&STORY.characters.find(x=>x&&x.id===id);if(!c)return null;

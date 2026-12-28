@@ -258,7 +258,10 @@ const SPOTS={mat:[[0,0,0,'stand']],talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'
   cones:[[-.35,-.1,20,'work'],[.95,-.55,-60,'stand'],[-1.2,-1.1,60,'carry']],queue:[[-1.3,0,90,'stand'],[-.2,.08,90,'stand'],[.85,-.05,90,'stand'],[1.5,-1.4,-120,'stand']],crates:[[.45,.75,15,'carry'],[-1.1,.9,60,'stand']],press:[[0,-.75,0,'work'],[1.25,-.55,-30,'stand']],plant:[[.9,.8,0,'stand']],flags:[[.6,.4,0,'stand']],exhibit:[[1.35,.9,-140,'stand'],[-1.3,.95,140,'stand']],
   racks:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],stands:[[-1.15,-.05,0,'sit',.05],[.2,-.85,0,'sit',.6],[1.2,-.05,0,'sit',.05],[-.75,-1.5,0,'sit',1.15]],rail:[[-.8,-.75,180,'stand'],[.7,-.8,165,'stand'],[1.6,-.2,-120,'stand']],
   towel:[[-.95,0,0,'stand'],[.95,0,0,'stand']],parasol:[[-.95,.1,0,'sit'],[.95,.1,0,'sit']],beachvolley:[[-1.5,2.4,180,'stand'],[1.6,5.2,180,'stand'],[1.5,-2.4,0,'stand'],[-1.6,-5.2,0,'stand']],surfboards:[[1.4,.9,-20,'stand'],[-1.3,1.1,30,'stand']],
-  dance:[[0,.45,180,'dance'],[0,-.45,0,'follow'],[0,.45,180,'dance'],[0,-.45,0,'follow']],banquet:[[-1.3,0,90,'dine'],[1.3,0,-90,'dine'],[0,-1.3,0,'dine'],[0,1.3,180,'dine']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']]};
+  dance:[[0,.45,180,'dance'],[0,-.45,0,'follow'],[0,.45,180,'dance'],[0,-.45,0,'follow']],banquet:[[-1.3,0,90,'dine'],[1.3,0,-90,'dine'],[0,-1.3,0,'dine'],[0,1.3,180,'dine']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']],
+  // aboard a ship
+  helm:[[.95,.62,240,'sit'],[-.95,.62,120,'sit']],bow:[[.3,-.1,180,'stand'],[-1,.1,165,'stand']],glass:[[-.75,-1.02,0,'sit'],[.75,-1.02,0,'sit']],bunks:[[1,.28,0,'sleep',.84],[-1,.28,0,'sleep',.84]],stove:[[.1,.05,180,'work'],[-1.3,.1,160,'stand']],
+  globe:[[0,1.85,180,'work'],[-1.85,0,90,'stand']],shelves:[[.5,-.45,15,'read'],[-1,-.4,40,'read']],drive:[[.1,1.9,180,'work'],[1.5,1.75,205,'work']],fuel:[[.8,1.7,205,'work']],station:[[0,.3,180,'work'],[1.3,.3,190,'stand']],pods:[[.4,.05,180,'work']]};
 // Someone in a story with "anim" does one of its animations, or a list of them in turn, instead of what the place asks for. The step anim changes it for everyone with a
 // letter, and run.anims remembers that: {"floor:letter": {id, at}}, at being the moment it began, so that they all move together. Returns false if there is nothing to do.
 const animOf=(p,who)=>{const o=run&&run.anims&&map&&run.anims[(map.id||'')+':'+p.letter];return o&&o.id?o:who.anim?{id:who.anim}:null;};
@@ -500,7 +503,9 @@ const LIMB={ra:/right.?arm$/i,rf:/right.?fore.?arm$/i,la:/left.?arm$/i,lf:/left.
 const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24,1.2,.56],[-1,-.35,-.1]]]},follow:{dance:true,reach:[['ra',[-.56,1.38,.33],[-.5,-1,-.1]],['la',[.27,1.44,.46],[1,-.5,-.1]]]},yield:{kneel:true,b:[['rl',[-.16,-1,.12]],['rk',[-.02,-.1,-1]],['ll',[.16,-1,.12]],['lk',[.02,-.1,-1]],['ra',[-.95,.35,.05]],['rf',[.75,.7,-.15]],['la',[.95,.35,.05]],['lf',[-.75,.7,-.15]]]},sit:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['ra',[-.18,-.9,.35]],['rf',[.18,-.12,1]],['la',[.18,-.9,.35]],['lf',[-.18,-.12,1]]]},
   // at a laid table: well back in the chair, with both wrists on the edge of the cloth. Here the places are measured from the middle of the seat
   dine:{sit:true,back:-.03,table:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]]],reach:[['ra',[-.13,1.1,.4],[-1,-.8,-.5]],['la',[.12,1.1,.36],[1,-.8,-.5]]],hands:[['rh',[.5,-.1,1]],['lh',[-1,-.1,.7]]]},
-  work:{b:[['ra',[-.22,-.85,.4]],['rf',[.2,-.12,1]],['la',[.22,-.85,.4]],['lf',[-.2,-.05,1]]]},carry:{box:true,b:[['ra',[-.2,-.8,.55]],['rf',[.1,.02,1]],['la',[.2,-.8,.55]],['lf',[-.1,.02,1]]]},point:{b:[['ra',[-.3,.75,.6]],['rf',[-.1,.85,.5]]]}};
+  work:{b:[['ra',[-.22,-.85,.4]],['rf',[.2,-.12,1]],['la',[.22,-.85,.4]],['lf',[-.2,-.05,1]]]},read:{book:true,b:[['ra',[-.2,-.8,.42]],['rf',[.28,.3,1]],['la',[.2,-.8,.42]],['lf',[-.28,.3,1]]]},
+  // flat on the back, under a blanket. They lie with their feet at the spot, and placeMesh() turns them over
+  sleep:{lie:true,b:[['rl',[-.05,-1,.03]],['rk',[0,-1,-.02]],['ll',[.05,-1,.03]],['lk',[0,-1,-.02]],['ra',[-.3,-1,.05]],['rf',[.45,-.75,.4]],['la',[.3,-1,.05]],['lf',[-.45,-.75,.4]]]},carry:{box:true,b:[['ra',[-.2,-.8,.55]],['rf',[.1,.02,1]],['la',[.2,-.8,.55]],['lf',[-.1,.02,1]]]},point:{b:[['ra',[-.3,.75,.6]],['rf',[-.1,.85,.5]]]}};
 function holdPose(b,doing,inner,seat){
   const D=DO[doing],m=D&&mixers.find(x=>x.g===b.g);if(!m)return;m.mixer.update(0);const fix=[];b.g.updateWorldMatrix(true,true);const W=b.g.getWorldQuaternion(new THREE.Quaternion()),up=o=>o.getWorldPosition(new THREE.Vector3());let bones=(D.b||[]).slice(),rise=0,ahead=0;
   // the seat is one height and people are many: put everybody's hips on it, whatever their legs, let short legs hang and stretch long ones forward
@@ -518,6 +523,9 @@ function holdPose(b,doing,inner,seat){
   for(const[k,d]of bones){const bone=findBone(b.g,LIMB[k]),kid=bone&&bone.children.find(x=>x.isBone);if(!kid)continue;const a=kid.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize(),t=new THREE.Vector3(...d).normalize().applyQuaternion(W),r=new THREE.Quaternion().setFromUnitVectors(a,t),p=bone.parent.getWorldQuaternion(new THREE.Quaternion());
     bone.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p));bone.updateWorldMatrix(false,true);fix.push([bone,bone.quaternion.clone()]);}
   b.g.position.y+=rise;b.g.position.z+=ahead;if(D.box){const o=add(inner,G.box,pm(0x7a6a54),0,1.32,.62,.62,.5,.5);o.rotation.y=.06;}
+  if(D.book){const at=['rf','lf'].map(k=>{const E=findBone(b.g,LIMB[k]),H=E&&E.children.find(x=>x.isBone);return H&&inner.worldToLocal(up(H));});if(at[0]&&at[1]){const o=new THREE.Group();o.position.copy(at[0]).add(at[1]).multiplyScalar(.5);o.position.y+=.08;o.position.z+=.12;o.rotation.x=-.75;inner.add(o);
+    for(const s of[-1,1]){const h=new THREE.Group();h.rotation.z=s*.16;o.add(h);add(h,G.box,pm(0x8c3a2a),s*.13,0,0,.27,.02,.36);add(h,G.box,pm(0xf0ece0),s*.125,.02,0,.24,.03,.32);}}}
+  if(D.lie){const S=findBone(b.g,LIMB.la),top=(S?S.getWorldPosition(new THREE.Vector3()).applyMatrix4(inner.matrixWorld.clone().invert()).y:1.4)-.3;add(inner,G.cyl,pm(0x7a3240),0,top/2+.07,-.02,.39,top-.14,.21);}
   const rig=D.dance&&danceRig(b.g);if(rig){m.slow=3;inner.userData.rig=rig;}const was=m.after;// legs first when they sit, so that the clothes fall over them as they are
   m.after=dt=>{if(D.sit)for(const[o,r]of fix)o.quaternion.copy(r);if(was)was(dt);for(const[o,r]of fix)o.quaternion.copy(r);if(rig)rig.keep();};
 }
@@ -597,6 +605,8 @@ function placeMesh(c,p){
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
   else furnish(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
+  // a chair at the controls turns with whoever sits in it, or its back would hide them
+  if(p.type==='person'&&p.place==='helm')set.children.filter(h=>h.userData.own==='pilotseat').reverse().slice(0,1+p.with.length).forEach((h,i)=>{h.rotation.y=SPOTS.helm[i][2]*Math.PI/180;});
   if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
@@ -608,7 +618,7 @@ function placeMesh(c,p){
   if(p.place==='beachvolley'){turners.push(BEACHBALL.rally(set,crowd));set.userData.moves=true;}
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=c.userData.out||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
-  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;set.add(g);crowd.push(g);
+  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;if(DO[doing]&&DO[doing].lie)g.rotation.x=-Math.PI/2;set.add(g);crowd.push(g);
     const as=()=>personLook(who,{calm:true});
     const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
