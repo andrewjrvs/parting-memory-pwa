@@ -46,14 +46,15 @@ const NOTHING={},NO={hair:'none'},HELMET={hair:'none',collar:false},RING='#cdb9a
 // Venusians are made of slime, so their skin and hair take one color together. The hair is found by LOOKS, the skin by its color. For a look that needs help with that:
 // is: the colors of the skin, in light and shade. not: colors near them that are not slime, such as pale cloth. face: all of the head between these two heights is
 // slime, whatever its color, measured from the head's joint in heights of the head. hatted: a beret or a bare head, so there is no hair to look for. tilt: how much lower the beret is on one side. neck: skin shows below a mask.
-// bare: the feet or shins show, as they do in every swimsuit and yoga outfit.
+// guard: no slime from here to there along the arm, 1 being the elbow and 2 the wrist, and all bare above it up to the third number. bare: the feet or shins show, as they do in every swimsuit and yoga outfit.
 const hexes=s=>s.split(' ').map(c=>'#'+c),BARE={bare:true},SLIME={
   'venusian-f0':{face:[-.12,9],is:hexes('7f856f 807f61 899079 7d7d6d 7f7b65 88876c'),not:hexes('a69a90 7c7467 7a7262 aba599 a09c90 524b41 484544')},
   'venusian-m0':{is:hexes('71785d 797756 7c7258 80714f 86825e 968f69 888065'),not:hexes('84786f a69a92 7d7265 544334 554b40 7e6651')},
   'venusian-f3':{is:hexes('8d5056 85444c 67413f'),not:hexes('3c3329 4a3d2f 5d433c')},
   'venusian-m3':{is:hexes('8f484b 804144 5c1821'),not:hexes('363028 4f4233 362b22')},
-  'venusian-f14':{neck:true,is:hexes('dfaa57 d69843 a46b32 9c5c1e 7d3808 fccf64 823709 f3b85e ffdf90'),not:hexes('c09e77 be9e7a c7b398 956f48 8f6c48 8c7252 f6e5c0 311508 3f291f 716532 301103')},
-  'venusian-m14':{face:[.25,9],is:hexes('dea519 e6b72b 9e5f0c efc221 793904 a1691c'),not:hexes('514827 322a19 54472c b8a88e 2a160a 412a1f 5b4835 80684d c2b299 b99f79 573b2c')},
+  'venusian-f14':{guard:[1.2,2.12,.78],neck:true,is:hexes('dfaa57 d69843 a46b32 9c5c1e 7d3808 fccf64 823709 f3b85e ffdf90'),not:hexes('c09e77 be9e7a c7b398 956f48 8f6c48 8c7252 f6e5c0 311508 3f291f 716532 301103')},
+  'venusian-m14':{guard:[1.12,2.3,.85],face:[.25,9],is:hexes('dea519 e6b72b 9e5f0c efc221 793904 a1691c'),not:hexes('514827 322a19 54472c b8a88e 2a160a 412a1f 5b4835 80684d c2b299 b99f79 573b2c')},
+  'venusian-f2':{is:hexes('b58950 aa7f45 b59368 ab7a3b a77739 c99a48 8a6428'),not:hexes('d6c1ae cfbcac cab7a5 947859')},
   'venusian-m2':{is:hexes('b58950 aa7f45 b59368 ab7a3b a77739 bfa079'),not:hexes('d6c1ae cfbcac cab7a5 947859')},
   'venusian-m4':{is:hexes('9daf81 607247 425330 6f7e5a 8da36d 354821 d4e9ae d9ecb1 a6b885'),not:hexes('e1e1d3 aeada7 73716e 334a22 1d310d 374b24 40522f')},
   'venusian-f4':BARE,'venusian-f5':{bare:true,hatted:true,is:hexes('f1887e ee9b91 763d3b 7d2b25 b7544b 611411 ef7369 f9a195 f7c0b8')},
@@ -223,11 +224,15 @@ function ooze(o,part,tones,light,zone,S,L,mane,whole){
   const room=Math.min(1,Math.hypot(main[0]-.333,main[1]-.333)/.17),is=L.is?L.is.map(ref):kinds.map(b=>b.t).filter(t=>far(t,main)<.13),not=(L.not||[]).map(ref);
   const near=(t,l)=>l.reduce((m,b)=>Math.min(m,Math.hypot(t[0]-b[0],t[1]-b[1],(t[2]-b[2])*.5)),9),like=i=>whole?!gray(tones[i])||room<1:is.some(b=>far(tones[i],b)<.075*room)&&near(tones[i],is)<=near(tones[i],not);
   const A=joint(o)('head'),B=joint(o)('headtopend'),p=new THREE.Vector3(),up=A&&B?B.clone().sub(A):null,high=i=>p.fromBufferAttribute(o.geometry.attributes.position,i).sub(A).dot(up)/up.lengthSq();
-  const face=i=>L.face&&up&&part[i]===5&&high(i)>L.face[0]&&high(i)+(L.tilt?p.x/up.length()*-L.tilt:0)<L.face[1],skinny=i=>part[i]===5&&L.face&&L.hatted?face(i):face(i)||like(i);
+  // under an arm guard or a glove there is no slime: guarded() tells how much of a corner is outside of it, along the arm as in sleeves()
+  const cover=L.guard?['left','right'].map(s=>{const[a,b,c]=['arm','forearm','hand'].map(k=>joint(o)(s+k));return{a,b,ab:b.clone().sub(a),bc:c.clone().sub(b)};}):[],down=i=>{
+    p.fromBufferAttribute(o.geometry.attributes.position,i);const k=(p.x-cover[0].a.x)**2<(p.x-cover[1].a.x)**2?cover[0]:cover[1],u=p.clone().sub(k.b).dot(k.bc)/k.bc.lengthSq(),t=u>0?1+u:Math.min(1,p.clone().sub(k.a).dot(k.ab)/k.ab.lengthSq());return t;},
+    guarded=i=>{if(!cover.length||part[i]!==2&&part[i]!==6)return 1;const t=down(i);return Math.min(1,Math.max(0,.5+(L.guard[0]-t)*14)+Math.max(0,.5+(t-L.guard[1])*8));};
+  const face=i=>L.face&&up&&part[i]===5&&high(i)>L.face[0]&&high(i)+(L.tilt?p.x/up.length()*-L.tilt:0)<L.face[1],skinny=i=>part[i]===5&&L.face&&L.hatted?face(i):face(i)||like(i)||cover.length>0&&(part[i]===2||part[i]===6)&&down(i)>L.guard[2]&&down(i)<L.guard[0];
   const hairy=new Uint8Array(n);if(mane)for(let i=0;i<n;i++)if(zone[i*4+3]>.5){hairy[i]=1;hair.push(tones[i]);}
-  const on=walk(S,i=>skinny(i)&&(L.neck&&part[i]===1||whole||part[i]===5||part[i]===6||part[i]===8||limb[i]===2||L.bare&&(part[i]===7||part[i]===4)),skinny);
+  const on=walk(S,i=>skinny(i)&&(L.neck&&part[i]===1&&high(i)>-1||whole||part[i]===5||part[i]===6||part[i]===8||limb[i]===2||L.bare&&(part[i]===7||part[i]===4)),skinny);
   // One corner further: a triangle at the edge of a sleeve is part skin, and there each point of the picture is told by its color.
-  S.at.forEach((l,a)=>{const k=on[l[0]]?1:S.links[a].some(b=>on[S.at[b][0]])?.7:0;for(const i of l)zone[i*4+3]=Math.max(zone[i*4+3],k);});
+  S.at.forEach((l,a)=>{const k=on[l[0]]?1:S.links[a].some(b=>on[S.at[b][0]])?.7:0;for(const i of l)zone[i*4+3]=Math.min(Math.max(zone[i*4+3],k),guarded(i));});
   for(let i=0;i<n;i++)if(on[i]&&!hairy[i])lit.push(light[i]);if(lit.length<n*.004)return null;
   const middle=[0,1,2].map(k=>hair.length?mid(hair.map(t=>t[k])):-9);
   return{mean:Math.max(.004,mid(lit)),skin:main,lock:hair.length?middle:NONE,room};
@@ -334,7 +339,7 @@ float ofA=vOutfit.x+vOutfit.y,ofOn=smoothstep(.45,.6,ofA)*(1.-ofBare),ofP=smooth
 if(ofTop.x>-1.){float d=distance(ofC,ofTop)-distance(ofC,ofLow);ofP=mix(ofP,0.,ofCoat*(1.-smoothstep(1.2,1.7,vOutfit.y))*(1.-smoothstep(-.05,-.01,d)));ofP=mix(ofP,1.,ofBib*smoothstep(.01,.05,d));if(ofCourt>0.)ofOn*=1.-smoothstep(ofCourt,ofCourt+.05,length((ofC-mix(ofTop,ofLow,ofP))*vec3(1.,1.,.5)));}
 float ofS=smoothstep(.45,.55,vOutfit.z),ofM=smoothstep(.4,.6,vOutfit.w);
 #ifdef OF_SLIME
-float ofD=distance(ofC.xy,ofBrow.xy),ofE=distance(ofC.xy,ofLock.xy),ofDull=ofMean2.y;if(ofE<ofD){ofD=ofE;ofDull=exp2(ofLock.z/.055);}
+float ofD=distance(ofC.xy,ofBrow.xy),ofE=distance(ofC.xy,ofLock.xy),ofDull=ofMean2.y;if(ofLock.x>-1.){ofDull=mix(ofDull,exp2(ofLock.z/.055),smoothstep(-.12,.12,ofD-ofE));ofD=min(ofD,ofE);}
 ofM*=max(1.-smoothstep(.09*ofRoom,.13*ofRoom,ofD),smoothstep(.8,.95,vOutfit.w));ofWet=ofM*ofUse.w;
 #else
 if(ofLock.x>-1.)ofM*=smoothstep(-.012,.012,distance(ofC,ofBrow)-distance(ofC,ofLock));else ofM*=smoothstep(.015,.03,distance(ofC,ofBrow));

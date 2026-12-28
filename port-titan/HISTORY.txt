@@ -947,3 +947,7 @@ Change on 2026-12-28: Venusians pick a slime color instead of a hair color.
   of the looks whose clothes come close to them. The swimsuits and yoga outfits have the head as a mesh of its own, which takes the color too (body in study()).
 - The sheen is in the shader (OF_SLIME): slime is smooth, brighter at its edges, and mirrors a soft light from above, all in proportion to the light that falls on it. It comes with a
   picked color. "Original" keeps the look of the model.
+- guard in SLIME says where an arm guard begins and ends along the arm, because the leather of the ninjas has the color of slime in the shade. The picture of the scientist, female, had
+  the gold of her skin smeared over the collar and the shoulders of the coat, and is painted over there.
+- akimbo in a pack.json entry moves the hands of one model that stands with its hands on its hips (handsOut() in game/models.js). The scientist and the generic woman of Venus have it:
+  their right hands went through the hip.
