@@ -297,17 +297,24 @@ function thinOf(g){
 }
 // Draws a figure with its light shape, or with its full one again.
 function setFar(root,far){root.traverse(o=>{if(!o.isSkinnedMesh)return;if(far){if(o.geometry.userData.far){FULL.set(o,o.geometry);o.geometry=thinOf(o.geometry);}}else if(FULL.has(o)){o.geometry=FULL.get(o);FULL.delete(o);}});}
+/* Which parts of the model take the colors of an outfit, worked out by tools/dyes.mjs and squeezed. PT_OUTFIT finds out by itself where this file is missing, does not
+   fit, or this browser cannot open it. Answers with a function that hands it to the model, since both load at the same time. */
+async function dyeAnswers(c){
+  try{const r=await fetch(c.url.replace('.gltf.json','.dye.json'));if(!r.ok)return null;const list=await r.json();
+    for(const a of list)for(const k in a.ways)a.ways[k].zone=new Uint8Array(await new Response(new Blob([b64bytes(','+a.ways[k].zone)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return scene=>{let i=0;scene.traverse(o=>{if(o.isSkinnedMesh&&list[i])PT_OUTFIT.lay(o.geometry,list[i]);if(o.isSkinnedMesh)i++;});};}catch(e){return null;}
+}
 // Lets the game draw a frame between the parts of a long job.
 const breathe=()=>new Promise(r=>setTimeout(r));
 function needChar(h,retry){
   ensurePack(h);const P=rigged(h)&&PACKS[h.pack],c=P&&P.chars[h.char];if(c)c.used=placeNo;if(!c||!c.lazy||c.gltf)return null;if(c.failed&&!retry)return null;const key=P.id+'/'+c.id;
   if(c.own)return(charLoads[key]||(charLoads[key]=(c.tale?loadTale(c):OWN.load(c)).finally(()=>{delete charLoads[key];}))).then(ok=>ok||needChar(h,retry)||true);
-  return charLoads[key]||(charLoads[key]=(async()=>{try{c.failed='';const arms=loadArms();await needGLTF();let text=await modelStore.get(c.key),g=null;c.from=text?'stored':'download';
+  return charLoads[key]||(charLoads[key]=(async()=>{try{c.failed='';const arms=loadArms();await needGLTF();const dyes=P.id==='foes'?null:dyeAnswers(c);let text=await modelStore.get(c.key),g=null;c.from=text?'stored':'download';
     if(text)try{g=await parseModel(text,c.file);}catch(e){g=null;}
     if(!g){c.from='download';const r=await fetch(c.url);if(!r.ok)throw new Error('The model for '+c.name+' could not be downloaded.');text=await r.text();g=await parseModel(text,c.file);modelStore.put(c.key,text);for(let r=c.rev-1;r>0;r--)modelStore.drop(P.id+'-'+r+'-'+c.file);}
     // a bundled model made without animations borrows the ones its pack.json lists under anims
     await breathe();if(!g.animations.length&&c.def.anims)await lendAnims(g,Object.keys(c.def.anims),c.def.anims);
-    await breathe();await arms;Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);AHEAD.look(g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
+    await breathe();await arms;const lay=await Promise.race([dyes,new Promise(r=>setTimeout(r,3000))]);if(lay)lay(g.scene);Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);AHEAD.look(g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
 }
 const ACTS={wait:['fold_arms','stretch','wait','warmup','warm_up','scratch'],ready_gun:['fire'],ready_swing:['ready_swing','holding_a_sword_at_the_ready'],walk:['walk','run'],attack_shoot:['attack_shoot','fire_a_gun'],attack_throw:['pitch_baseball'],attack_swing:['attack_swing','swing_a_two_handed_sword'],hit:['hit_to_stomach'],down:['fall'],celebrate:['cheer','bow','clap','dance_04','dance_06']};
 const ACT_OLD={wait:['idle','stand'],ready_gun:['ready'],attack_shoot:['attack_shoot_far','attack'],attack_throw:['attach_throw'],hit:['hurt']};

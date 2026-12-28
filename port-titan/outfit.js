@@ -54,9 +54,17 @@ function common(list){const m=new Map();for(const t of list){const k=Math.round(
 const share=(list,t,d)=>list.length?list.filter(x=>far(x,t)<d).length/list.length:0,NONE=[-9,-9,0],
 // how far a color may be from the main one of a noble's clothes and still be the same cloth, with light and shade counting half: a gown has less on it that is not cloth
   ROOM={court:.14,gown:.22},off=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],(a[2]-b[2])*.5);
+// All of this takes a phone a while, so for the game's own models it is worked out ahead of time: tools/dyes.mjs keeps what study() finds in packs/<origin>/<model>.dye.json.
+// way() names what the answer depends on besides the model. lay() hands a mesh its answers when the model loads: {points, ways: {way: {zone, found}}}, with zone
+// in steps of 1/2048 (fewer would move the edge of a sleeve by a part of a pixel): first the high bytes of all, then the low ones, as squeeze() makes them. Without a fitting answer, as for an uploaded model, study() does the work here.
+const way=({solid,wear,look})=>[look?LOOKS[look]?look:'game':'own',wear||'plain',solid?'solid':'colors'].join(' '),ready=new WeakMap(),lay=(g,a)=>{if(g.attributes.position.count===a.points)ready.set(g,a.ways);};
+const STEPS=2048,squeeze=zone=>{const n=zone.length,b=new Uint8Array(n*2);for(let i=0;i<n;i++){const v=Math.round((i%4===2?zone[i]+1:zone[i])*STEPS);b[i]=v>>8;b[n+i]=v&255;}return b;},
+  loosen=b=>{const n=b.length/2,zone=new Float32Array(n);for(let i=0;i<n;i++)zone[i]=(b[i]*256+b[n+i])/STEPS-(i%4===2?1:0);return zone;};
 // Works out, once for each mesh, which corner belongs to what, how bright each part is, and the colors of skin, hair, shirt and pants.
-function study(o,map,solid,wear,known){
-  const g=o.geometry;if(done.has(g))return done.get(g);const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,U=g.attributes.uv;if(!S||!W)return null;
+function study(o,map,solid,wear,known,name){
+  const g=o.geometry;if(done.has(g))return done.get(g);const had=(ready.get(g)||{})[name];
+  if(had){g.setAttribute('outfit',new THREE.BufferAttribute(loosen(had.zone),4));ready.delete(g);done.set(g,had.found);return had.found;}
+  const P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,U=g.attributes.uv;if(!S||!W)return null;
   // packed files hold these as whole numbers
   const full=a=>!a||!a.normalized?1:({Uint8Array:255,Uint16Array:65535,Int16Array:32767,Int8Array:127})[(a.array||a.data.array).constructor.name]||1,uS=full(U),wS=full(W);
   // 1 chest, 2 arm, 3 hips and thigh, 4 shin, 5 head, 6 hand, 7 foot, 8 hair with bones of its own
@@ -269,12 +277,12 @@ function strands(S,own,tones,skin,limb,found={}){
 // 'tied' for hair that never hangs over the clothes, so that clothes in the color of the hair are dyed too.
 // look: the name in LOOKS of a figure that comes with the game.
 function dress(root,{lift,solid,wear,look}={}){
-  const L=look?LOOKS[look]||{}:NOTHING;
+  const L=look?LOOKS[look]||{}:NOTHING,name=way({solid,wear,look});
   const U={shirt:{value:new THREE.Color()},pants:{value:new THREE.Color()},shoes:{value:new THREE.Color()},hair:{value:new THREE.Color()},use:{value:new THREE.Vector4()}},has={hair:false,shirt:true,pants:true,shoes:false},used=new Map();let any=false;
   // Where the clothes are a mesh of their own, the one with the head is the body under them, and all of it keeps its colors.
   const parts=[];root.traverse(o=>{if(!o.isSkinnedMesh)return;const S=o.geometry.attributes.skinIndex,W=o.geometry.attributes.skinWeight,n=[0,0,0];if(!S||!W)return;const part=o.skeleton.bones.map(b=>{const k=plain(b.name);return HEAD.test(k)&&k!=='neck'?1:SHIRT.test(k)||PANTS.test(k)?2:0;});for(let i=0;i<S.count;i++)n[part[S.getX(i)]]++;parts.push({o,head:n[1],worn:n[2]});});
   const most=Math.max(0,...parts.map(p=>p.head)),under=parts.filter(p=>p.head===most&&most>200&&parts.some(q=>q!==p&&q.head<most*.1&&q.worn>p.worn*.4)).map(p=>p.o);
-  root.traverse(o=>{if(!o.isSkinnedMesh||under.includes(o))return;const mats=[].concat(o.material);let m=mats[mats.length-1];if(!m.isMeshStandardMaterial)return;const I=study(o,m.map,solid,wear,L);if(!I)return;any=true;if(I.mane)has.hair=true;if(I.feet)has.shoes=true;const feet=I.feet||{mean:.2,skin:NONE},mane=I.mane||{mean:.2,skin:NONE,lock:NONE};
+  root.traverse(o=>{if(!o.isSkinnedMesh||under.includes(o))return;const mats=[].concat(o.material);let m=mats[mats.length-1];if(!m.isMeshStandardMaterial)return;const I=study(o,m.map,solid,wear,L,name);if(!I)return;any=true;if(I.mane)has.hair=true;if(I.feet)has.shoes=true;const feet=I.feet||{mean:.2,skin:NONE},mane=I.mane||{mean:.2,skin:NONE,lock:NONE};
     // a material that two meshes share is copied for the second, because each mesh has its own colors to look for
     const was=used.get(m),base=was?was.base:m.onBeforeCompile,key=was?was.key:m.customProgramCacheKey();if(was){m=m.clone();if(Array.isArray(o.material))o.material=[...mats.slice(0,-1),m];else o.material=m;}else used.set(m,{base,key});
     m.customProgramCacheKey=()=>key+'outfit';
@@ -297,5 +305,5 @@ diffuseColor.rgb=mix(diffuseColor.rgb,ofDye(ofMane,ofL,ofMean2.y),ofM*ofUse.w);}
 }
 // The parts that take a color, and the colors that a person (h) has for them.
 const PARTS=['hair','shirt','pants','shoes'],colors=h=>Object.fromEntries(PARTS.map(k=>[k,h[k]]));
-return{dress,PARTS,colors};
+return{dress,PARTS,colors,way,lay,squeeze,found:g=>done.get(g)};
 })();
