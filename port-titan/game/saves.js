@@ -353,7 +353,7 @@ function hold(id,fn){const b=$(id);let iv=null;const stop=()=>{clearInterval(iv)
   b.addEventListener('pointerdown',e=>{e.preventDefault();fn();stop();iv=setInterval(fn,120);});b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop);
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}});}
 hold('bF',()=>state==='space'?spaceMove(0,-1):step(1,0));hold('bB',()=>state==='space'?spaceMove(0,1):step(-1,0));hold('bSL',()=>state==='space'?spaceMove(-1,0):step(0,-1));hold('bSR',()=>state==='space'?spaceMove(1,0):step(0,1));hold('bTL',()=>turnBtn(-1));hold('bTR',()=>turnBtn(1));
-$('swapBtn').onclick=()=>{if(!cur||acting||acted||!cur.hero||cur.auto||!cur.weapons[1-cur.wi])return;useWeapon(cur,1-cur.wi);mode='basic';refreshUI();};
+$('swapBtn').onclick=()=>{if(!myTurn()||acted||!cur.weapons[1-cur.wi])return;useWeapon(cur,1-cur.wi);mode='basic';refreshUI();};
 /* a tap zooms one step; holding keeps going */
 for(const[id,n]of[['zoomOut',-1],['zoomIn',1]]){const b=$(id);let tm=null;const stop=()=>{clearTimeout(tm);tm=null;},go=()=>{nudgeZoom(n*3);tm=setTimeout(go,60);};holdStops.push(stop);
   b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();stop();nudgeZoom(n*10);tm=setTimeout(go,350);});
@@ -361,10 +361,10 @@ for(const[id,n]of[['zoomOut',-1],['zoomIn',1]]){const b=$(id);let tm=null;const 
   b.addEventListener('click',e=>{if(e.detail===0)nudgeZoom(n*10);});}
 $('zoom').oninput=()=>{if(state==='combat')setZoom(+$('zoom').value);};
 $('rotL').onclick=()=>turnView(-1);$('rotR').onclick=()=>turnView(1);$('angBtn').onclick=nextAngle;
-$('grenBtn').onclick=()=>{if(!cur||acting||!cur.hero||cur.auto)return;mode=mode==='grenade'?'basic':'grenade';refreshUI();};
-for(const[id,m]of[['punchBtn','punch'],['kickBtn','kick'],['hackBtn','hack'],['rallyBtn','rally'],['revBtn','revive']])$(id).onclick=()=>{if(!cur||acting||!cur.hero||cur.auto)return;mode=mode===m?'basic':m;refreshUI();};
-$('potBtn').onclick=async()=>{if(!cur||acting||!cur.hero||cur.auto||potions<1||cur.hp>=cur.max)return;const u=cur;acting=true;clearHL();await drink(u);finish();};
-$('endBtn').onclick=()=>{if(cur&&!acting&&cur.hero&&!cur.auto)finish();};
+$('grenBtn').onclick=()=>{if(!myTurn())return;mode=mode==='grenade'?'basic':'grenade';refreshUI();};
+for(const[id,m]of[['punchBtn','punch'],['kickBtn','kick'],['hackBtn','hack'],['rallyBtn','rally'],['revBtn','revive']])$(id).onclick=()=>{if(!myTurn())return;mode=mode===m?'basic':m;refreshUI();};
+$('potBtn').onclick=async()=>{if(!myTurn()||potions<1||cur.hp>=cur.max)return;const u=cur;acting=true;clearHL();await drink(u);finish();};
+$('endBtn').onclick=()=>{if(myTurn())finish();};
 addEventListener('keydown',e=>{
   const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
   if(fpLive())return fpKey(e);if(state==='minigame')return GUEST&&GUEST.key(e);
