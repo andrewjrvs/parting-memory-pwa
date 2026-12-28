@@ -4,18 +4,14 @@
 #   size: the longer side, in game units (a tile is 4).   frame: how wide the frame is, as a share of the picture's width.
 # Run tools/foe_prep.mjs on the .glb first, with yaw 0: it makes plain floats, and leaves the front along +X as Tripo has it.
 # The front of the result is along +Z, the bottom at 0 and the back at z 0. PROP_AT in game/models.js says how high it hangs.
-import sys,json,struct,io,base64
+import sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
-CT={5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'};NC={'SCALAR':1,'VEC2':2,'VEC3':3}
+from glb import Glb,Pack,jpeg,jpeg_uri,write_glb,write_json
 src,dst=sys.argv[1:3];size,frame=map(float,sys.argv[3:5]);big=int(sys.argv[5]) if len(sys.argv)>5 else 1024
-raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=raw[28+n:];bvs=j['bufferViews']
-def read(i):
-    a=j['accessors'][i];v=bvs[a['bufferView']];return np.frombuffer(B,CT[a['componentType']],a['count']*NC[a['type']],v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(a['count'],-1)
-p=j['meshes'][0]['primitives'][0];pos=read(p['attributes']['POSITION']).astype('f8');uv=read(p['attributes']['TEXCOORD_0']).astype('f8');idx=read(p['indices']).reshape(-1,3)
-v=bvs[j['images'][j['textures'][j['materials'][p['material']]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]['bufferView']];o=v.get('byteOffset',0)
-tex=np.asarray(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB')).astype('f4');th,tw=tex.shape[:2]
+g=Glb(src);p=g.j['meshes'][0]['primitives'][0];pos=g.raw(p['attributes']['POSITION']).astype('f8');uv=g.raw(p['attributes']['TEXCOORD_0']).astype('f8');idx=g.raw(p['indices']).reshape(-1,3)
+tex=np.asarray(g.picture(g.color(p['material']))).astype('f4');th,tw=tex.shape[:2]
 # the view from the front: x runs along -Z, and what is further along +X is nearer
 lo,hi=pos.min(0),pos.max(0);S=2048/max(hi[1]-lo[1],hi[2]-lo[2]);W,H=int((hi[2]-lo[2])*S),int((hi[1]-lo[1])*S)
 P=np.stack([(hi[2]-pos[:,2])*S,(hi[1]-pos[:,1])*S],1);near=np.full((H,W),-np.inf);at=np.zeros((H,W,2))
@@ -40,16 +36,10 @@ R=[ring(0,0),ring(0,.055),ring(f*.4,.095),ring(f,.065),ring(f,.04)] # back edge,
 for a,b in zip(R,R[1:]):
     for i in range(4):k=(i+1)%4;face([a[i],a[k],b[k],b[i]])
 face(R[-1])
-pos,nrm,tc=(np.array(q,'<f4') for q in(V,N,T));o=io.BytesIO();img.save(o,'JPEG',quality=88);jpg=o.getvalue()
-buf=pos.tobytes()+nrm.tobytes()+tc.tobytes();glb=dst.endswith('.glb');c=len(pos);views=[{'buffer':0,'byteOffset':a,'byteLength':b,'target':34962} for a,b in((0,c*12),(c*12,c*12),(c*24,c*8))]
-image={'uri':'data:image/jpeg;base64,'+base64.b64encode(jpg).decode()}
-if glb:views.append({'buffer':0,'byteOffset':len(buf),'byteLength':len(jpg)});buf+=jpg;buf+=b'\0'*(-len(buf)%4);image={'bufferView':3,'mimeType':'image/jpeg'}
-out={'asset':{'version':'2.0','generator':'port-titan wall picture'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'name':'prop','mesh':0}],'meshes':[{'primitives':[{'attributes':{'POSITION':0,'NORMAL':1,'TEXCOORD_0':2},'material':0}]}],
+pos,nrm,tc=(np.array(q,'<f4') for q in(V,N,T));K=Pack();glb=dst.endswith('.glb');at={'POSITION':K.put(pos,'VEC3',34962,minmax=True),'NORMAL':K.put(nrm,'VEC3',34962),'TEXCOORD_0':K.put(tc,'VEC2',34962)}
+image={'bufferView':K.add(jpeg(img,88)),'mimeType':'image/jpeg'} if glb else jpeg_uri(img,88)
+out={'asset':{'version':'2.0','generator':'port-titan wall picture'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'name':'prop','mesh':0}],'meshes':[{'primitives':[{'attributes':at,'material':0}]}],
     'materials':[{'name':'prop','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicFactor':0,'roughnessFactor':.7}}],'textures':[{'source':0,'sampler':0}],'samplers':[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}],'images':[image],
-    'accessors':[{'bufferView':0,'componentType':5126,'count':c,'type':'VEC3','min':pos.min(0).tolist(),'max':pos.max(0).tolist()},{'bufferView':1,'componentType':5126,'count':c,'type':'VEC3'},{'bufferView':2,'componentType':5126,'count':c,'type':'VEC2'}],
-    'bufferViews':views,'buffers':[{'byteLength':len(buf)}]}
-if glb:
-    t=json.dumps(out,separators=(',',':')).encode();t+=b' '*(-len(t)%4);open(dst,'wb').write(struct.pack('<4sIIII',b'glTF',2,28+len(t)+len(buf),len(t),0x4E4F534A)+t+struct.pack('<II',len(buf),0x004E4942)+buf)
-else:
-    out['buffers'][0]['uri']='data:application/octet-stream;base64,'+base64.b64encode(buf).decode();open(dst,'w').write(json.dumps(out,separators=(',',':')))
-print(dst.split('/')[-1],'%.2f x %.2f'%(w,h),c//3,'triangles')
+    'accessors':K.accs,'bufferViews':K.views}
+(write_glb if glb else write_json)(dst,out,K.buf)
+print(dst.split('/')[-1],'%.2f x %.2f'%(w,h),len(pos)//3,'triangles')

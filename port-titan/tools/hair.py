@@ -9,29 +9,18 @@
 # Add -split for hair over a gown: where the maker joined the hair to the skirt or the back, the surface is cut there, or a bow would pull
 # the skirt up with the hair.
 # with -clear, -low .60 is the height of the tips, for clothes close to the hair in colour.
-import sys,json,struct,io,numpy as np
-from PIL import Image
+import sys,numpy as np
+from glb import Glb,four,weld as welded
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra,connected_components
 COLS=6;ROWS=6
-CT={5121:('u1',1),5123:('<u2',2),5125:('<u4',4),5126:('<f4',4)};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
-src,dst=sys.argv[1:3];raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=bytearray(raw[20+n+8:])
-def loc(i):
-    a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];dt,sz=CT[a['componentType']];nc=NC[a['type']];assert not v.get('byteStride') or v['byteStride']==sz*nc
-    return a,dt,nc,v.get('byteOffset',0)+a.get('byteOffset',0)
-def rd(i):
-    a,dt,nc,off=loc(i);x=np.frombuffer(bytes(B),dt,a['count']*nc,off).reshape(-1,nc).astype('f8')
-    return x/(255 if dt=='u1' else 65535) if a.get('normalized') else x
-def wr(i,x):
-    a,dt,nc,off=loc(i);b=(np.round(x*(255 if dt=='u1' else 65535)) if a.get('normalized') else x).astype(dt).tobytes();B[off:off+len(b)]=b
-sk=j['skins'][0];names=[j['nodes'][k]['name'].split(':')[-1] for k in sk['joints']];ix={k:i for i,k in enumerate(names)}
-IBM=rd(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1);jp=np.array([np.linalg.inv(m)[:3,3] for m in IBM])
+src,dst=sys.argv[1:3];g=Glb(src);j,rd,wr=g.j,g.rd,g.wr;sk,names,ix,IBM,jp=g.bones()
 assert len(j['meshes'])==1 and len(j['meshes'][0]['primitives'])==1
 prim=j['meshes'][0]['primitives'][0];at=prim['attributes'];P=rd(at['POSITION']);J=rd(at['JOINTS_0']).astype(int);W=rd(at['WEIGHTS_0']);W/=W.sum(1,keepdims=True)
 if 'neutral_bone' in ix:J[J==ix['neutral_bone']]=ix['Spine2']   # a leftover bone no animation moves
 F=rd(prim['indices']).reshape(-1,3).astype(int)
-_,weld=np.unique(np.round(P*20000).astype(int),axis=0,return_inverse=True);weld=weld.ravel();nw=weld.max()+1;Q=np.zeros((nw,3));Q[weld]=P
-im=j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['source']];bv=j['bufferViews'][im['bufferView']];o=bv.get('byteOffset',0);T=np.asarray(Image.open(io.BytesIO(bytes(B[o:o+bv['byteLength']]))).convert('RGB'))
+weld=welded(P);nw=weld.max()+1;Q=np.zeros((nw,3));Q[weld]=P
+T=np.asarray(g.picture(g.color()))
 uv=rd(at['TEXCOORD_0'])%1;px=T[(uv[:,1]*(T.shape[0]-1)).astype(int),(uv[:,0]*(T.shape[1]-1)).astype(int)].astype(float);col=np.zeros((nw,3));np.add.at(col,weld,px);col/=np.bincount(weld)[:,None]
 # --- hair or not: sure examples by colour and place, the rest by which is nearest along the surface
 tint=lambda c:c/np.maximum(c.sum(-1,keepdims=True),1);x,y,z=Q[:,0]-jp[ix['Hips'],0],Q[:,1],Q[:,2]
@@ -65,15 +54,7 @@ TOP=jp[ix['LeftArm'],1]+.005;V=Q[hair&(y<TOP+.03)];tip=np.percentile(V[:,1],.5);
 for a in range(COLS):
     for r in range(ROWS):
         d=((V[:,0]-cx[a])/.02)**2+((V[:,1]-ry[r])/.02)**2;w=np.exp(-(d-d.min()));C[a,r]=(cx[a],ry[r],(w*V[:,2]).sum()/w.sum())
-up=ix['Spine2'];HW=np.linalg.inv(IBM[up]);first=len(names);ibms=[]
-for a in range(COLS):
-    prev,pw=sk['joints'][up],HW
-    for r in range(ROWS):
-        j['nodes'].append({'name':'Hair_%d_%d'%(a,r),'translation':[float(v) for v in (np.linalg.inv(pw)@np.r_[C[a,r],1])[:3]]});k=len(j['nodes'])-1
-        j['nodes'][prev].setdefault('children',[]).append(k);pw=HW.copy();pw[:3,3]=C[a,r];ibms.append(np.linalg.inv(pw));sk['joints'].append(k);prev=k
-while len(B)%4:B.append(0)
-b=np.concatenate([IBM,ibms]).transpose(0,2,1).astype('<f4').tobytes();j['bufferViews'].append({'buffer':0,'byteOffset':len(B),'byteLength':len(b)});B.extend(b)
-j['accessors'].append({'bufferView':len(j['bufferViews'])-1,'componentType':5126,'count':len(sk['joints']),'type':'MAT4'});sk['inverseBindMatrices']=len(j['accessors'])-1
+up=ix['Spine2'];first,_=g.hang(up,C,lambda a,r:'Hair_%d_%d'%(a,r))
 # --- weights
 full=np.zeros((len(P),len(sk['joints'])));np.add.at(full,(np.arange(len(P))[:,None],J),W);vs=np.nonzero(hair[weld]&(P[:,1]<.95))[0];base=full.copy()
 keep=[ix[k] for k in('Spine2','Neck','Head')];old=np.zeros((len(vs),full.shape[1]));old[:,keep]=full[vs][:,keep];old[:,up]+=1-old.sum(1)
@@ -83,21 +64,16 @@ for r in range(ROWS-1):
     h=np.maximum(0,1-np.abs(u-r-.5));new[q,first+c0*ROWS+r]+=h*(1-ft);new[q,first+(c0+1)*ROWS+r]+=h*ft
 # hair that grows into the collar or shoulder stays with it, and loosens with distance from the join and from the shoulder line
 s=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1));t=(s(edge[weld][vs]/.04)*s((TOP+.03-P[vs,1])/.06))[:,None];full[vs]=new*t+old*(1-t)
-def put(i,x):   # like wr, for an accessor that has grown
-    a,dt,nc,_=loc(i);x=np.round(x*(255 if dt=='u1' else 65535)) if a.get('normalized') and dt[-2]=='u' else x
-    while len(B)%4:B.append(0)
-    b=x.astype(dt).tobytes();j['bufferViews'].append({'buffer':0,'byteOffset':len(B),'byteLength':len(b)});B.extend(b);a['bufferView']=len(j['bufferViews'])-1;a.pop('byteOffset',None);a['count']=len(x)//(nc if x.ndim==1 else 1)
+put=lambda i,x:g.regrow(i,g.stored(i,x))   # like wr, for an accessor that has grown
 if SPLIT:
     for q in j['materials']:q['doubleSided']=True   # where the maker made no back under the hair, the inside of the gown shows and not the room behind
     # a triangle between hair and cloth stays with the cloth, on copies of its corners, below the shoulders; one that would hang on an arm is left out
     h=hair[weld]&(P[:,1]<.95);m=h[F].any(1)&~h[F].all(1)&(P[F][:,:,1].max(1)<TOP-.05);torn=m&(limb[weld[F]].max(1)>.3);F=F[~torn];m=m[~torn];old_=np.unique(F[m][h[F[m]]]);new_=np.full(len(P),-1);new_[old_]=len(P)+np.arange(len(old_));F[m]=np.where(h[F[m]],new_[F[m]],F[m]);print('cut',int(m.sum()),'triangles')
     for k in list(at):
         if k not in('JOINTS_0','WEIGHTS_0'):x=rd(at[k]);put(at[k],np.r_[x,x[old_]])
-    full=np.r_[full,base[old_]];put(prim['indices'],F.reshape(-1,1))
-J2=np.argsort(-full,1)[:,:4];W2=np.take_along_axis(full,J2,1);W2/=W2.sum(1,keepdims=True);J2[W2<=0]=0
+    full=np.r_[full,base[old_]];put(prim['indices'],F.reshape(-1))
+J2,W2=four(full)
 if SPLIT:put(at['JOINTS_0'],J2);put(at['WEIGHTS_0'],W2)
 else:wr(at['JOINTS_0'],J2);wr(at['WEIGHTS_0'],W2)
-j['buffers'][0]['byteLength']=len(B);js=json.dumps(j,separators=(',',':')).encode();js+=b' '*((4-len(js)%4)%4)
-while len(B)%4:B.append(0)
-open(dst,'wb').write(struct.pack('<III',0x46546C67,2,20+len(js)+8+len(B))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(B),0x004E4942)+bytes(B))
+g.save(dst)
 print('hair points',len(vs),'loose',int((t>.5).sum()),'bones',COLS*ROWS,'shoulder',round(float(TOP),3),'tip',round(float(tip),3),'width',round(float(lo),3),round(float(hi),3))

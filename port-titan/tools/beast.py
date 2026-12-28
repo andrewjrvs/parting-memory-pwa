@@ -7,10 +7,11 @@
 # A pose says where the body is and where the four feet stand; the legs are bent to reach. Lengths are shares of the shoulder height, angles are degrees.
 #   at [forward, up]   pitch nose up   roll onto its right side   yaw to its left   neck, head [pitch, yaw]   tail [pitch, yaw]   ears pitch
 #   feet: fl fr hl hr, each [forward, up] from where the foot stands at rest.   loose 0 to 1: how far the feet go with the body and not the floor
-import sys,json,struct
+import sys
 import numpy as np
+from glb import Glb
 src,dst,kind=sys.argv[1:4];FACE=float(sys.argv[4]) if len(sys.argv)>4 else 0;FIX=sys.argv[5].split(':') if len(sys.argv)>5 else None;FPS=24
-raw=open(src,'rb').read();n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);B=bytearray(raw[20+n+8:])
+g=Glb(src);j,B=g.j,g.B
 nodes=j['nodes'];up={c:i for i,x in enumerate(nodes) for c in x.get('children',[])}
 def qm(a,b):
     x,y,z,w=a;X,Y,Z,W=b;return np.array([w*X+x*W+y*Z-z*Y,w*Y-x*Z+y*W+z*X,w*Z+x*Y-y*X+z*W,w*W-x*X-y*Y-z*Z])
@@ -179,10 +180,9 @@ else:
     CLIPS['down']=(.8,fall(.14,.42))
 j['animations']=[];FRONT=qa(Y,-90)  # the turn that turn.py gives the top bone
 def put(arr,typ,mm=False):
-    while len(B)%4:B.append(0)
-    a=np.asarray(arr,'<f4');j['bufferViews'].append({'buffer':0,'byteOffset':len(B),'byteLength':a.nbytes});B.extend(a.tobytes());o={'bufferView':len(j['bufferViews'])-1,'componentType':5126,'count':len(a),'type':typ}
+    a=np.asarray(arr,'<f4');i=g.accessor(a,typ);o=j['accessors'][i]
     if mm:o['min']=[float(a.min())];o['max']=[float(a.max())]
-    j['accessors'].append(o);return len(j['accessors'])-1
+    return i
 for nm,(length,keys) in CLIPS.items():
     ts,fr=sample(length,keys);an={'name':nm,'channels':[],'samplers':[]};ti=put(ts,'SCALAR',True)
     def track(node,p,arr,typ):an['samplers'].append({'input':ti,'output':put(arr,typ),'interpolation':'LINEAR'});an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':node,'path':p}})
@@ -195,5 +195,4 @@ for nm,(length,keys) in CLIPS.items():
     j['animations'].append(an)
 # plain bone names: the loader strips colons, and none of these may look like a person's bones
 for k,b in enumerate(order):nodes[b]['name']='Root' if b==root else 'b%02d_%s'%(k,'leg' if b in legs else 'tail' if b in tail else 'back')
-j['buffers']=[{'byteLength':len(B)}];h=json.dumps(j).encode();h+=b' '*(-len(h)%4);B+=b'\0'*(-len(B)%4)
-open(dst,'wb').write(b'glTF'+struct.pack('<II',2,28+len(h)+len(B))+struct.pack('<I',len(h))+b'JSON'+h+struct.pack('<I',len(B))+b'BIN\0'+bytes(B))
+g.save(dst)

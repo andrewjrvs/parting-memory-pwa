@@ -894,3 +894,14 @@ Change on 2026-12-28: a story made for a newer version of the game is not added 
 - clean() drops a step it does not know. The free yoga mat, added to a version from before the step "join", was there but did nothing.
 - mustKnow() in stories.js looks for steps and triggers this version does not have, in a story zip, a saved game zip and a story pasted into the editor. The story
   is then turned away with a message that names them and says how to update, and the game looks for its own update.
+
+Change on 2026-12-28: code that was there twice is there once.
+- game/turntable.js holds what the model viewer, the crew screen, the ship and the step "join" each had for themselves: the lights, the deck, the camera that
+  goes round, dragging, pinching, the wheel and the switches. The wheel on the crew screen now zooms as fast as in the viewer.
+- smallGame() in shared.js runs the clock, the size of the picture, the finger, the mouse, the keys and the sound button of the arcade and the blockade.
+- Duels and defenses share fpTries() (go again, or stop) and fpLeave(). The small maps of explore and first person share smallMap().
+- restOf() in shared.js measures a skeleton at rest for the animations of fights and of stories.
+- In the editor, the lists of models, pictures and mini-games are one list with three settings: fileSect().
+- tools/glb.py reads and writes models for the Python tools, and tools/serve.js opens the game for the tools that need a browser. portraits.js no longer needs
+  three from npm.
+- test_floors.mjs leaves the poker table the way a person does. It used to fail whenever the player had already bet.

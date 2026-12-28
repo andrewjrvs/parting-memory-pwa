@@ -1,27 +1,13 @@
 # Moves skin weight off the arm bones for vertices that lie away from the arm (a coat skirt or panel caught by the arm),
 # giving it to the torso bone at that height. usage: unarm.py in.glb out.glb [near] [far]
-import sys,json,struct,numpy as np
-CT={5121:('u1',1),5123:('<u2',2),5126:('<f4',4)};NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
+import sys,numpy as np
+from glb import Glb
 src,dst=sys.argv[1],sys.argv[2];near=float(sys.argv[3]) if len(sys.argv)>3 else .035;far=float(sys.argv[4]) if len(sys.argv)>4 else .06
-raw=bytearray(open(src,'rb').read());n=struct.unpack('<I',raw[12:16])[0];j=json.loads(raw[20:20+n]);base=20+n+8
-def loc(i):
-    a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];dt,sz=CT[a['componentType']];nc=NC[a['type']];off=base+v.get('byteOffset',0)+a.get('byteOffset',0)
-    assert not v.get('byteStride') or v['byteStride']==sz*nc
-    return a,dt,nc,off
-def rd(i):
-    a,dt,nc,off=loc(i);x=np.frombuffer(bytes(raw),dt,a['count']*nc,off).reshape(-1,nc).astype('f8')
-    if a.get('normalized'):x/=(255 if dt=='u1' else 65535)
-    return x
-def wr(i,x):
-    a,dt,nc,off=loc(i)
-    if a.get('normalized'):x=np.round(x*(255 if dt=='u1' else 65535))
-    b=x.astype(dt).tobytes();raw[off:off+len(b)]=b
+g=Glb(src);j,rd,wr=g.j,g.rd,g.wr;_,names,ix,_,jp=g.bones()
 total=0
 for mesh in j['meshes']:
   for prim in mesh['primitives']:
     at=prim['attributes'];P=rd(at['POSITION']);J=rd(at['JOINTS_0']).astype(int);W=rd(at['WEIGHTS_0'])
-    sk=j['skins'][0];names=[j['nodes'][k]['name'].split(':')[-1] for k in sk['joints']];IBM=rd(sk['inverseBindMatrices']).reshape(-1,4,4)
-    jp=np.array([np.linalg.inv(m.T)[:3,3] for m in IBM]);ix={nm:i for i,nm in enumerate(names)}
     def segd(p,a,b):
         ab=b-a;t=np.clip(((p-a)@ab)/(ab@ab),0,1);return np.linalg.norm(p-(a+t[:,None]*ab),axis=1)
     d=np.full(len(P),9.)
@@ -49,4 +35,4 @@ for mesh in j['meshes']:
             J[v,k]=tgt[v];W[v,k]=moved[v]
     W/=W.sum(1,keepdims=True);wr(at['JOINTS_0'],J.astype('f8'));wr(at['WEIGHTS_0'],W)
     total+=int((moved>.05).sum())
-open(dst,'wb').write(raw);print('vertices moved off the arms:',total)
+g.save(dst);print('vertices moved off the arms:',total)

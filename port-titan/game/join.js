@@ -42,20 +42,19 @@ const TOGETHER=(()=>{
     if(J.now.follow){const p=lead(),o=p&&animOf(p,p);if((o?JSON.stringify([o.id,o.at]):'')!==J.led)play();}
     // the middle of the body, which the camera glides after
     if(J.hips)J.hips.getWorldPosition(want);else want.copy(J.g.position).setY(.9);want.y=clamp(want.y+.1+J.up,.15,3);if(J.fresh){look.copy(want);J.fresh=!J.hips;}else look.lerp(want,1-Math.exp(-dt*3));
-    way.set(Math.sin(J.yaw)*Math.cos(J.pitch),Math.sin(J.pitch),Math.cos(J.yaw)*Math.cos(J.pitch));wCam.position.copy(look).addScaledVector(way,room(J.far));wCam.position.y=Math.max(.12,wCam.position.y);wCam.lookAt(look);
+    aroundOf(way,J);wCam.position.copy(look).addScaledVector(way,room(J.far));wCam.position.y=Math.max(.12,wCam.position.y);wCam.lookAt(look);
     torchL.position.copy(wCam.position);for(const f of turners)f(dt);renderer.render(world,wCam);
   }
-  const zoom=k=>{J.far=clamp(J.far*k,.6,12);},slide=y=>{J.up=clamp(J.up+y*J.far/innerHeight,-1,1.4);},seen=()=>{$('joMsg').textContent='';};
   // upright phones see less to the sides, so the camera starts further away. A mat is 3 long
   // The picture is centered on what the buttons leave free
-  const fit=()=>{const r=$('joStage').getBoundingClientRect(),w=Math.max(1,r.width),h=Math.max(1,r.height);wCam.fov=w<h?50:42;wCam.aspect=w/h;wCam.setViewOffset(w,h,-r.left,-r.top,innerWidth,innerHeight);};
+  const fit=()=>{wCam.fov=fitTo(wCam,$('joStage'))<1?50:42;wCam.updateProjectionMatrix();};
   async function run(s){
     if(autoPlay||state!=='explore')return;const p=[...map.props.values()].find(p=>p.letter===s.at&&p.mesh);if(!p){toast('Story error','There is nothing lettered '+(s.at||'')+' to join in at on this floor');return;}
     if(!(STORY.animations||[]).length){toast('Story error','This story has no animations to join in with');return;}
     const was=state;busy=true;initAudio();await fade(true);state='join';document.body.classList.add('joined');
     const face=facing(p.dir==null?2:p.dir),g=new THREE.Group();g.position.copy(p.mesh.position);g.rotation.y=face;floorG.add(g);
     J={s,g,i:0,ask:0,yaw:face+.6,pitch:.22,far:innerWidth<innerHeight?5.2:4.4,up:0,slow:false,pause:false,again:0,fresh:true,led:''};
-    for(const k of['joSlow','joPause'])$(k).setAttribute('aria-pressed',false);
+    buttons.show();
     $('joTitle').textContent=s.title||'Join in';$('joMsg').textContent='Drag to look around. Pinch to zoom.';$('joWho').hidden=party.length<2;
     $('join').hidden=false;moves();fit();const ready=who(0);await Promise.race([ready,wait(6)]);
     const over=new Promise(r=>{J.done=r;});await fade(false);await over;await fade(true);
@@ -63,10 +62,11 @@ const TOGETHER=(()=>{
   }
   const step=d=>{if(J)who((J.i+d+party.length)%party.length);};
   $('joWho').onclick=()=>step(1);$('joClose').onclick=()=>{if(J&&J.done)J.done();};
-  for(const[id,k]of[['joSlow','slow'],['joPause','pause']])$(id).onclick=()=>{J[k]=!J[k];$(id).setAttribute('aria-pressed',J[k]);speed();};
-  fingers($('joStage'),{on:e=>!!J&&!e.target.closest('button'),turn(dx,dy,e){seen();if(e.buttons&2)slide(dy);else{J.yaw-=dx*.009;J.pitch=clamp(J.pitch+dy*.007,-.5,1.5);}},pinch(k,y){seen();zoom(1/k);slide(y);},wheel:e=>{seen();zoom(Math.exp(e.deltaY*.001));}});
-  $('joStage').addEventListener('contextmenu',e=>e.preventDefault());
+  const buttons=switches({joSlow:'slow',joPause:'pause'},()=>J,speed);
+  const view=turntable($('joStage'),{at:()=>J,tilt:[-.5,1.5],far:[.6,12],up:[-1,1.4],rise:()=>J.far/innerHeight,used(){$('joMsg').textContent='';}});
   // true if the key was for this
-  function key(c){if(c==='ArrowLeft')J.yaw-=.15;else if(c==='ArrowRight')J.yaw+=.15;else if(c==='ArrowUp')J.pitch=clamp(J.pitch+.1,-.5,1.5);else if(c==='ArrowDown')J.pitch=clamp(J.pitch-.1,-.5,1.5);else if(c==='Equal'||c==='NumpadAdd')zoom(.88);else if(c==='Minus'||c==='NumpadSubtract')zoom(1.14);else if(c==='Escape')$('joClose').click();else return false;return true;}
+  function key(c){
+    const k={ArrowLeft:()=>view.turn(-.15,0),ArrowRight:()=>view.turn(.15,0),ArrowUp:()=>view.turn(0,.1),ArrowDown:()=>view.turn(0,-.1),Equal:()=>view.zoom(.88),NumpadAdd:()=>view.zoom(.88),Minus:()=>view.zoom(1.14),NumpadSubtract:()=>view.zoom(1.14),Escape:()=>$('joClose').click()}[c];
+    if(k)k();return!!k;}
   return{run,frame,fit,key,get at(){return J;}};
 })();

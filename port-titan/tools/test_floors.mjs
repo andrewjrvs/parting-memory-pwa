@@ -6,29 +6,19 @@
 // from fewer shapes than before, but not from many more.
 // --only runs the parts with WORD in their name, such as gala, nine-decks or fights.
 import { createRequire } from 'module';
-import { createServer } from 'http';
 import { readFile, writeFile } from 'fs/promises';
-import { join, normalize, extname, dirname } from 'path';
-import { fileURLToPath } from 'url';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { join } from 'path';
+const { GAME, serve, browse3d, atHome } = createRequire(import.meta.url)('./serve.js');
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf('--' + n); return i < 0 ? '' : args.splice(i, 2)[1]; };
-const out = opt('out'), same = opt('same'), only = opt('only'), root = args[0] || join(dirname(fileURLToPath(import.meta.url)), '..');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const server = createServer(async (q, a) => {
-  let p = normalize(decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html';
-  try { const b = await readFile(join(root, p)); a.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' }); a.end(b); } catch { a.writeHead(404); a.end(); }
-}).listen(0);
-await new Promise(r => server.once('listening', r)); const home = 'http://localhost:' + server.address().port + '/';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const out = opt('out'), same = opt('same'), only = opt('only'), root = args[0] || GAME;
+const site = await serve(root), home = site.url, browser = await browse3d();
 const problems = [], counts = {};
 
 async function open(name) {
   const cx = await browser.newContext({ viewport: { width: 412, height: 800 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await cx.newPage();
   page.on('pageerror', e => { if (!/serviceWorker/.test(e.message)) problems.push(name + ': ' + String(e.stack || e).slice(0, 400)); });
   page.on('console', m => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) problems.push(name + ': ' + m.text().slice(0, 400)); });
-  // the page from the game's own folder loads three.js and the fonts from other sites
-  await page.route(/cdnjs|jsdelivr/, async r => { const f = new URL(r.request().url()).pathname.split('/').pop(); r.fulfill({ contentType: 'text/javascript', body: await readFile(join(root, 'pwa/lib', f)) }); });
-  await page.route(/fonts\.g/, r => r.fulfill({ contentType: 'text/css', body: '' }));
+  await atHome(page, root);
   await page.goto(home); await page.waitForFunction(() => window.__game && __game.state === 'title');
   await page.evaluate(async () => {
     const G = __game, gl = G.renderer.getContext(); await G.loadPacks();
@@ -81,7 +71,7 @@ const CHECKS = {
     const hidden = async what => { let n = 0; for (const x of G.mixers) { if (x.t) continue; const u = x.mixer.update; x.t = 1; x.mixer.update = function (t) { n++; return u.call(this, t); }; } await T.sleep(400); if (n) throw new Error(n + ' updates of people behind ' + what); };
     await T.begin('brotherhood', 'act2'); G.auto = true; await G.gotoFloor('arcade'); await T.settled(); G.auto = false;
     const at = [...G.map.props].find(([, p]) => p.type === 'scenery' && /^arcade/.test(p.place || '')); let done = false; G.interact(at[1], at[0]).then(() => { done = true; }); await click('#story button', /^Play/); await T.until(() => G.state === 'arcade', 9000, 'the arcade'); await T.sleep(500); await hidden('the arcade'); PT_ARCADE.leave(); await T.until(() => done, 9000, 'the way out of the arcade'); G.busy = false;
-    G.auto = true; await G.gotoFloor('promenade'); await T.settled(); G.auto = false; G.credits = 500; done = false; G.runPoker({ at: 'L', title: 'Poker', names: ['X'], stakes: ['50'] }).then(() => { done = true; }); await click('#story button', /^Sit down/); await T.until(() => G.state === 'arcade', 9000, 'poker'); await T.sleep(1500); await T.until(() => { PT_POKER.back(); const b = [...document.querySelectorAll('#pk-btns button')].find(x => /^Fold/.test(x.textContent)); if (b) b.click(); return done; }, 15000, 'the way out of poker');
+    G.auto = true; await G.gotoFloor('promenade'); await T.settled(); G.auto = false; G.credits = 500; done = false; G.runPoker({ at: 'L', title: 'Poker', names: ['X'], stakes: ['50'] }).then(() => { done = true; }); await click('#story button', /^Sit down/); await T.until(() => G.state === 'arcade', 9000, 'poker'); await T.sleep(1500); await T.until(() => { const p = document.querySelector('#pk-pop'), b = p && !p.hidden && [...document.querySelectorAll('#pk-btns button')].find(x => /^Fold/.test(x.textContent)); if (b) b.click(); else PT_POKER.back(); return done; }, 15000, 'the way out of poker');
     G.busy = false; done = false; G.runBlockade({ title: 'Flagship' }).then(() => { done = true; }); await T.until(() => G.state === 'blockade', 15000, 'the blockade'); await T.sleep(400); PT_BLOCKADE.test.step(.03); PT_BLOCKADE.close(); },
   'first person defense and duel': async () => { const G = __game, st = await T.begin('brotherhood'); const ev = await (await fetch('stories/brotherhood/story.json')).json(); let d = null, u = null, act = null; for (const c of ev.chapters) for (const e of c.events) for (const s of e.do || []) { if (s.t === 'defend' && !d) { d = s; act = c.id; } if (s.t === 'duel' && !u) u = [s, c.id, e.floor]; }
     for (const [s, a, run] of [[d, act, x => G.defend(x)], [u[0], u[1], x => G.fpDuel(x)]]) { await T.begin('brotherhood', a); const f = s.floor || u[2]; if (f) await G.gotoFloor(f); await T.settled(); G.auto = false; let over = false; run(Object.assign({}, s, { waves: [['trooper', 'drone']] })).then(() => { over = true; });
@@ -100,7 +90,7 @@ for (const s of JSON.parse(await readFile(join(root, 'stories/library.json'), 'u
   const l = (c.floors || []).map(f => f.id).filter(f => !only || (s.id + ' ' + c.id + ' ' + f).includes(only)); for (let i = 0; i < l.length; i += 7) jobs.push(() => floorsOf(s.id, c.id, l.slice(i, i + 7))); }
 for (const n of Object.keys(CHECKS)) if (!only || n.includes(only)) jobs.push(() => check(n));
 await Promise.all([1, 2, 3].map(async () => { while (jobs.length) await jobs.shift()(); }));
-await browser.close(); server.close();
+await browser.close(); site.close();
 if (out) await writeFile(out, JSON.stringify(counts, null, 1));
 if (same) { const was = JSON.parse(await readFile(same, 'utf8')); for (const f in counts) if (was[f]) for (const k of new Set([...Object.keys(was[f]), ...Object.keys(counts[f] || {})])) if (k === 'shapes' ? counts[f] && counts[f][k] > was[f][k] + 20 : (was[f][k] || 0) !== ((counts[f] || {})[k] || 0)) problems.push(f + ': ' + k + ' was ' + (was[f][k] || 0) + ' and is ' + ((counts[f] || {})[k] || 0)); }
 console.log(problems.length ? '\n' + problems.length + ' problems:\n' + [...new Set(problems)].join('\n') : '\nEverything opened without an error.');

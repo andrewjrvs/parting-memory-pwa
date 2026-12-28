@@ -442,11 +442,8 @@ function palmOf(hand,side,at){
 // stand in another pose in the file than in their skin, or that bring attacks under other names, keep what they have.
 function fightClips(sc,clips,female){
   const todo=Object.keys(FIGHT).filter(k=>FISTS[k]||MEDIC[k]||PAIRS[k]||LONG.clips[k]||k==='attack_slash'||clips[k]&&clips[k].every(c=>FIGHT_CLIPS.test(c.name)));if(!female&&clips.wait&&clips.wait.some(HIP_WAIT))todo.unshift('stand');if(!todo.length)return;
-  const V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),B={},R=new Map(),P=new Map(),bones=[];let skel=null;
-  sc.updateMatrixWorld(true);sc.traverse(o=>{if(o.isSkinnedMesh)skel=skel||o.skeleton;if(o.isBone){bones.push(o);R.set(o,o.getWorldQuaternion(Q()));P.set(o,o.getWorldPosition(V()));const n=plainBone(o.name);if(!B[n])B[n]=o;}});
-  if(!skel||LEND_CORE.concat('neck').some(n=>!B[n]))return;
-  const inv=o=>skel.boneInverses[skel.bones.indexOf(o)];
-  for(const n of LEND_CORE){const o=B[n],p=o.parent;if(!inv(o)||!inv(p))continue;const q=Q();inv(p).clone().multiply(inv(o).clone().invert()).decompose(V(),q,V());if(q.angleTo(o.quaternion)>.05)return;}
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z),Q=()=>new THREE.Quaternion(),{B,R,P,bones,skins,moved}=restOf(sc);
+  if(!skins.length||LEND_CORE.concat('neck').some(n=>!B[n])||moved(LEND_CORE))return;
   const palm={};for(const s of['left','right']){const h=B[s+'hand'],iq=R.get(h).clone().invert();palm[s]=palmOf(h,s,b=>b?P.get(b).clone().sub(P.get(h)).applyQuaternion(iq):null);}
   if(!palm.left||!palm.right)todo.splice(todo[0]==='stand'?1:0);
   const rad=Math.PI/180,UP=V(0,1,0),X=V(1,0,0),Z=V(0,0,1),len=(a,b)=>P.get(B[a]).distanceTo(P.get(B[b])),hipY=P.get(B.hips).y,arm=len('rightarm','rightforearm')+len('rightforearm','righthand'),mid=(P.get(B.leftupleg).x+P.get(B.rightupleg).x)/2,midZ=P.get(B.hips).z;

@@ -11,10 +11,10 @@
 window.PT_ARCADE = (() => {
 'use strict';
 const TAU = Math.PI * 2, W = 360, H = 520, FILES = 'packs/arcade/', BEST = 'portTitanArcade';
-const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0], mix = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer: fine)').matches;
-let root, cv, g, id = '', game = null, G = null, mode = 'closed', done = null, K = 1, OX = 0, OY = 0, dpr = 1, raf = 0, last = 0, held = false, bin = null, shown = 0, result = null, T = 0;
-const $ = n => root.querySelector('#arc-' + n), keys = {};
+const {sound, rnd, clamp, pick, calm, smallGame} = window.PT_SHARED, mix = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+const fine = matchMedia('(pointer: fine)').matches;
+let root, cv, g, id = '', game = null, G = null, mode = 'closed', done = null, K = 1, OX = 0, OY = 0, shown = 0, result = null, T = 0;
+const $ = n => root.querySelector('#arc-' + n);
 
 /* ---------- pictures ---------- */
 const IMG = {};
@@ -33,7 +33,7 @@ const SKY = Array.from({length: 70}, () => [Math.random() * W, Math.random() * H
 function stars(v) { for (const [x, y, z] of SKY) { g.fillStyle = `rgba(210,225,255,${z * .8})`; const s = z * 2; g.fillRect(x, (y + T * v * z) % H, s, s + v * z * .02); } }
 
 /* ---------- sound: made here, no files ---------- */
-const {sound} = window.PT_SHARED, voice = sound.voice({gain: .4, attack: .005, floor: 0});
+const voice = sound.voice({gain: .4, attack: .005, floor: 0});
 const tone = (f, to, len, type = 'square', vol = .1, late = 0) => voice.tone(type, f, to, len, vol, late), boom = (len = .3, vol = .35, cut = 900) => voice.noise(len, vol, cut);
 const tune = l => l.forEach((f, i) => tone(f, f, .16, 'square', .09, i * .11));
 
@@ -204,10 +204,10 @@ const HTML = `<style>
 const bests = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch (e) { return {}; } };
 const num = n => Math.round(n).toLocaleString('en');
 function panel(h, p, go, score) { $('h').textContent = h; $('h').hidden = !h; $('p').textContent = p; $('score').textContent = score || ''; $('score').hidden = !score; $('go').textContent = go; $('end').hidden = false; $('pau').hidden = true; shown = performance.now(); if (fine) $('go').focus({preventScroll: true}); }
-function resize() { const w = innerWidth, h = innerHeight, top = w < h ? 60 : 0; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); K = Math.min(w / W, (h - top) / H); OX = (w - W * K) / 2; OY = top + (h - top - H * K) / (top ? 3 : 2); }
+function resize(w, h) { const top = w < h ? 60 : 0; K = Math.min(w / W, (h - top) / H); OX = (w - W * K) / 2; OY = top + (h - top - H * K) / (top ? 3 : 2); }
 function ready() { G = {t: 0, score: 0, shake: 0, safe: 0, x: W / 2, vx: 0, lo: 22, hi: W - 22, pops: [], bits: [], over: 0}; G.want = G.x; game.start(); }
-function go() { sound.wake(); if (mode === 'paused') mode = 'play'; else { ready(); mode = 'play'; tune([392, 523]); } $('end').hidden = true; $('pau').hidden = false; hold = null; if (document.activeElement) document.activeElement.blur(); }
-function pause() { if (mode !== 'play' || G.over) return; mode = 'paused'; for (const k in keys) keys[k] = false; panel('Paused', game.how[fine ? 1 : 0], 'Carry on'); }
+function go() { sound.wake(); if (mode === 'paused') mode = 'play'; else { ready(); mode = 'play'; tune([392, 523]); } $('end').hidden = true; $('pau').hidden = false; if (document.activeElement) document.activeElement.blur(); }
+function pause() { if (mode !== 'play' || G.over) return; mode = 'paused'; page.loose(); panel('Paused', game.how[fine ? 1 : 0], 'Carry on'); }
 function end() {
   mode = 'end'; const b = bests(), old = b[id] || 0, s = Math.round(G.score), top = s > old; result = {game: id, won: G.won || !!(result && result.won), score: Math.max(s, result ? result.score : 0)};
   if (top) { b[id] = s; try { localStorage.setItem(BEST, JSON.stringify(b)); } catch (e) {} } panel(G.won ? 'You win' : 'Game over', G.line, 'Play again', top && s ? `Score ${num(s)}, your best` : `Score ${num(s)}. Best ${num(old)}`);
@@ -216,40 +216,35 @@ function step(dt) {
   T += dt; if (mode !== 'play') return; G.shake = Math.max(0, G.shake - dt * 24); for (const b of G.bits) { b.age += dt; b.x += b.vx * dt; b.y += b.vy * dt; } G.bits = G.bits.filter(b => b.age < .5); for (const p of G.pops) p.age += dt; G.pops = G.pops.filter(p => p.age < .8);
   if (G.over) { if ((G.over -= dt) <= 0) { G.over = 0; end(); } return; }
   G.t += dt; G.safe = Math.max(0, G.safe - dt);
-  if (game.drag) { const d = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), was = G.x; if (d) G.want = G.x + d * 330 * dt; G.want = clamp(G.want, G.lo, G.hi); G.x = d ? G.want : G.x + clamp(G.want - G.x, -900 * dt, 900 * dt); G.vx += ((G.x - was) / Math.max(dt, .001) - G.vx) * Math.min(1, dt * 12); const mid = G.x; game.step(dt); G.want += G.x - mid; }
+  if (game.drag) { const d = page.push()[0], was = G.x; if (d) G.want = G.x + d * 330 * dt; G.want = clamp(G.want, G.lo, G.hi); G.x = d ? G.want : G.x + clamp(G.want - G.x, -900 * dt, 900 * dt); G.vx += ((G.x - was) / Math.max(dt, .001) - G.vx) * Math.min(1, dt * 12); const mid = G.x; game.step(dt); G.want += G.x - mid; }
   else game.step(dt);
 }
 function draw() {
-  const edge = PT_DATA.ARCADE[id].edge; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#07040f'; g.fillRect(0, 0, innerWidth, innerHeight); if (!G) return; g.save(); g.translate(OX, OY); g.scale(K, K); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); if (G.shake > 0) g.translate(rnd(-1, 1) * G.shake, rnd(-1, 1) * G.shake); game.draw();
+  const edge = PT_DATA.ARCADE[id].edge; g.setTransform(page.dpr, 0, 0, page.dpr, 0, 0); g.fillStyle = '#07040f'; g.fillRect(0, 0, innerWidth, innerHeight); if (!G) return; g.save(); g.translate(OX, OY); g.scale(K, K); g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip(); if (G.shake > 0) g.translate(rnd(-1, 1) * G.shake, rnd(-1, 1) * G.shake); game.draw();
   for (const b of G.bits) { g.globalAlpha = 1 - b.age * 2; g.fillStyle = b.c; g.fillRect(b.x - b.s / 2, b.y - b.s / 2, b.s, b.s); } g.globalAlpha = 1; for (const p of G.pops) { g.globalAlpha = Math.min(1, 3 - p.age * 3.6); text(p.t, p.x, p.y - p.age * 40, 20, p.c); } g.globalAlpha = 1; text(num(G.score), W - 12, 21, 20, '#fff', 'right'); g.restore();
   g.strokeStyle = edge; g.lineWidth = 3; g.strokeRect(-1, -1, W + 2, H + 2); g.restore();
 }
-function frame(t) { raf = requestAnimationFrame(frame); if (held) return; const dt = Math.min(.034, Math.max(0, t - last) / 1000); last = t; step(dt); if (root) draw(); }
-
 /* ---------- opening and closing ---------- */
-let hold = null;
+// what the mouse or a finger moves goes along with it
+const to = x => { if (mode === 'play' && game.drag) G.want = clamp(x, G.lo, G.hi); };
+const page = smallGame({$, step, draw, pause, resize,
+  down(e) { if (mode !== 'play' || G.over) return false; if (!game.drag) game.tap((e.clientX - OX) / K, (e.clientY - OY) / K); return game.drag; },
+  drag(dx) { if (G) to(G.want + dx / K * 1.4); }, point(x) { to((x - OX) / K); },
+  key(e) { if (mode !== 'play') { if (e.code === 'Escape' && !e.repeat) leave(); return false; } if (e.repeat) return true; if (e.code === 'KeyP' || e.code === 'Escape') { pause(); return false; } if (game.key && !G.over) game.key(e.code); return true; }
+});
 function open() {
-  root = document.getElementById('arc'); root.innerHTML = HTML; root.style.setProperty('--edge', PT_DATA.ARCADE[id].edge); root.hidden = false; cv = $('c'); g = cv.getContext('2d'); cv.setAttribute('aria-label', PT_DATA.ARCADE[id].name); result = null; hold = null; for (const k in keys) keys[k] = false;
-  bin = new AbortController(); const on = (o, n, f, c) => o.addEventListener(n, f, {signal: bin.signal, capture: !!c}), X = e => (e.clientX - OX) / K, Y = e => (e.clientY - OY) / K;
+  root = document.getElementById('arc'); root.innerHTML = HTML; root.style.setProperty('--edge', PT_DATA.ARCADE[id].edge); root.hidden = false; cv = $('c'); g = cv.getContext('2d'); cv.setAttribute('aria-label', PT_DATA.ARCADE[id].name); result = null; page.open();
   $('sign').src = FILES + id + '-sign.webp';
   // the last tap of a game, or the one that opened it, must not press a button that appears under the finger
-  const tap = (n, f) => { let armed = false; on($(n), 'pointerdown', () => { armed = performance.now() - shown > 400; }); on($(n), 'click', e => { if (armed || e.detail === 0 && performance.now() - shown > 400) f(); armed = false; }); };
-  tap('go', go); tap('off', leave); on($('pau'), 'click', pause); const waves = () => { $('wav').style.opacity = sound.on ? 1 : 0; }; on($('snd'), 'click', () => { sound.set(!sound.on); waves(); $('snd').blur(); }); waves();
-  on(document, 'visibilitychange', () => document.hidden && pause()); on(window, 'blur', pause); on(window, 'resize', resize);
-  // a finger moves the player from wherever it lands, so that it never covers the ship. A mouse is simply followed
-  on(cv, 'pointerdown', e => { sound.wake(); if (mode !== 'play' || G.over) return; if (game.drag) { if (e.pointerType !== 'mouse') hold = {id: e.pointerId, x: e.clientX}; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } else game.tap(X(e), Y(e)); });
-  on(cv, 'pointermove', e => { if (mode !== 'play' || !game.drag) return; if (e.pointerType === 'mouse') G.want = clamp(X(e), G.lo, G.hi); else if (hold && hold.id === e.pointerId) { G.want = clamp(G.want + (e.clientX - hold.x) / K * 1.4, G.lo, G.hi); hold.x = e.clientX; } });
-  for (const n of ['pointerup', 'pointercancel']) on(cv, n, e => { if (hold && hold.id === e.pointerId) hold = null; });
-  // keys go to the game that is open and not to the page behind it
-  on(window, 'keydown', e => { e.stopPropagation(); if (mode !== 'play') { if (e.code === 'Escape' && !e.repeat) leave(); return; } if (/^Arrow|^Space$/.test(e.code)) e.preventDefault(); keys[e.code] = true; if (e.repeat) return; if (e.code === 'KeyP' || e.code === 'Escape') pause(); else if (game.key && !G.over) game.key(e.code); }, true); on(window, 'keyup', e => { keys[e.code] = false; }, true);
-  resize(); last = performance.now(); raf = requestAnimationFrame(frame);
+  const tap = (n, f) => { let armed = false; page.on($(n), 'pointerdown', () => { armed = performance.now() - shown > 400; }); page.on($(n), 'click', e => { if (armed || e.detail === 0 && performance.now() - shown > 400) f(); armed = false; }); };
+  tap('go', go); tap('off', leave); page.on($('pau'), 'click', pause);
 }
-function leave() { if (mode === 'closed') return; const f = done, r = result || {game: id, won: false, score: 0}; cancelAnimationFrame(raf); bin.abort(); root.hidden = true; root.textContent = ''; root = null; G = null; mode = 'closed'; done = null; if (f) f(r); }
+function leave() { if (mode === 'closed') return; const f = done, r = result || {game: id, won: false, score: 0}; page.close(); root.hidden = true; root.textContent = ''; root = null; G = null; mode = 'closed'; done = null; if (f) f(r); }
 async function play(o) {
   if (mode !== 'closed' || !GAMES[o.game]) return null; id = o.game; game = GAMES[id]; mode = 'wait'; const over = new Promise(res => { done = res; }); open(); sound.wake(); $('end').hidden = true; $('pau').hidden = true;
   await Promise.race([load(game.pics), new Promise(r => setTimeout(r, 6000))]); if (mode === 'wait') { ready(); mode = 'title'; const b = bests()[id]; panel('', game.how[fine ? 1 : 0], 'Start', b ? 'Best ' + num(b) : ''); } return over;
 }
 
 // test is for tests: stop the clock, step it by hand, look inside
-return {play, leave, has: k => Object.prototype.hasOwnProperty.call(GAMES, k), GAMES, test: {hold: v => { held = v; }, step, draw, get G() { return G; }, get mode() { return mode; }}};
+return {play, leave, has: k => Object.prototype.hasOwnProperty.call(GAMES, k), GAMES, test: {hold: page.hold, step, draw, get G() { return G; }, get mode() { return mode; }}};
 })();
