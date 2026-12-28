@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. And then somebody has to stand up in front of the Council and say it out loud. And then there are eight days left, and a hole at the bottom of an ocean. The whole story, in five acts.",
    "folder": "brotherhood",
-   "version": "b0412a6ce875a75ff8c3e25eaecdae98c1c00b86",
-   "bytes": 914165,
+   "version": "1cf1d47d67bb51f99c662c91cce51e5c43909178",
+   "bytes": 913676,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -23,21 +23,6 @@
      "file": "models/leader-cyber.glb",
      "key": "b9ddceb02860e72bdac4102601faa92ab413ea60",
      "bytes": 4625951
-    },
-    {
-     "file": "models/scientist.glb",
-     "key": "be3545f4833bd232f21df2d7dbd4cff1c8b3176b",
-     "bytes": 10570231
-    },
-    {
-     "file": "models/old-marrow.glb",
-     "key": "ff56ee38e89d36fa0f795423921a926bc279b9ce",
-     "bytes": 1874796
-    },
-    {
-     "file": "models/grandmother-brandt.glb",
-     "key": "c483abcde524c639fdbff4f26865682d71d65123",
-     "bytes": 1760420
     },
     {
      "file": "pictures/hallway.jpg",
