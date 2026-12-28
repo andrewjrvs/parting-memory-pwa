@@ -40,6 +40,7 @@
     },
     {
       "id": "scientist-f",
+      "akimbo": {"right": [11, 0, 8]},
       "name": "Scientist, female",
       "gender": "f",
       "model": "scientist-f.gltf.json"
