@@ -69,6 +69,8 @@ const packChar=h=>h&&h.pack&&PACKS[h.pack]&&PACKS[h.pack].chars[h.char]&&PACKS[h
 // in every pack, but nothing offers them to the player yet. 26 to 28 are Dr. Kess, Old Marrow and Grandmother Brandt from Brotherhood, for any story.
 // ONE_LOOK: whoever is one person, by the start of the look's name: the pack and the gender they are drawn from, whatever the story gives.
 const MARS_LOOKS=['colonist','engineer','scientist','soldier','clerk','clerk2','noble','noble2','trooper','mia-gown','mia-brotherhood','mia-yoga','mia-jumpsuit','mia-judge','ninja','swim-colonist','swim-engineer','swim-scientist','swim-ninja','swim-soldier','yoga-colonist','yoga-engineer','yoga-scientist','yoga-ninja','yoga-soldier','kess','marrow','brandt'],CREW_LOOKS=[[0,'Generic'],[1,'Engineer'],[2,'Scientist'],[14,'Ninja'],[3,'Soldier']],LAST_LOOK=MARS_LOOKS.length-1,ONE_LOOK={mia:['terrans','f'],kess:['mercurians','f'],marrow:['martians','m'],brandt:['jovians','f']};
+// Venusians are made of slime: skin and hair are one, and take one glossy color. Not so a model that the player uploaded, nor whoever is in ONE_LOOK.
+const slimy=h=>h.race==='venusian'&&!h.custom&&!ONE_LOOK[(MARS_LOOKS[h.look|0]||'').split('-')[0]];
 const MODEL_PACK={martian:'martians',saturnian:'saturnians',holo:'holos',venusian:'venusians',terran:'terrans',mercurian:'mercurians',jovian:'jovians',uranian:'uranians',neptunian:'neptunians'};
 // Origins drawn from a bundled model pack: the look number picks the model, the gender picks its male or female version.
 // Where a pack has no model for one gender of a look, the other gender's model is used.
@@ -546,6 +548,15 @@ function fightClips(sc,clips,female){
     for(const o of fingers)tracks.push(new THREE.QuaternionKeyframeTrack(o.name+'.quaternion',[0,F.len],o.quaternion.toArray().concat(o.quaternion.toArray())));return tracks;};
   for(const name of todo){const c=laterClip(name,FIGHT[name].len,()=>make(name));c.built=true;clips[name==='stand'?'wait':name]=name==='stand'?clips.wait.filter(k=>!HIP_WAIT(k)).concat(c):[c];}
 }
+// Everybody stands with their hands on their hips in the same way, but not all hips are as wide. akimbo in a pack.json entry moves the hands of one model:
+// {left: [out, ahead, turn], right: [...]} in degrees. out and ahead swing the arm from the shoulder, turn points the fingers away from the belly.
+function handsOut(sc,clip,akimbo){
+  const Q=()=>new THREE.Quaternion(),of=o=>clip.tracks.find(t=>t.name===o.name+'.quaternion'),first=o=>{const t=of(o);return t?Q().fromArray(t.values,0):o.quaternion.clone();},stands=o=>{const q=Q();for(;o;o=o.parent)q.premultiply(first(o));return q;};
+  const turn=(o,q)=>{const t=of(o);if(!t)return;const p=stands(o.parent),r=p.clone().invert().multiply(q).multiply(p),k=Q();for(let i=0;i<t.values.length;i+=4)k.fromArray(t.values,i).premultiply(r).toArray(t.values,i);};
+  for(const s of['left','right']){const[out=0,ahead=0,away=0]=akimbo[s]||[],m=(s==='left'?1:-1)*Math.PI/180,arm=findBone(sc,new RegExp(s+'.?arm$','i')),hand=findBone(sc,new RegExp(s+'.?hand$','i'));if(!arm||!hand)continue;
+    turn(hand,Q().setFromAxisAngle(new THREE.Vector3(0,1,0),away*m));turn(arm,Q().setFromEuler(new THREE.Euler(-ahead*Math.PI/180,0,out*m)));}
+  return clip.tracks;
+}
 function modelInfo(gltf,def){
   const sc=gltf.scene;sc.updateMatrixWorld(true);let skinned=false;sc.traverse(o=>{if(o.isSkinnedMesh)skinned=true;});
   const own=!!(def&&def.custom),box=own?skinBox(sc):new THREE.Box3().setFromObject(sc),hgt=box.max.y-box.min.y;let fit=null;
@@ -566,6 +577,7 @@ function modelInfo(gltf,def){
   // about a metre ahead of it, so holding their first frame's place would draw a runner ahead of its tile.
   if(clips.walk)clips.walk=clips.walk.map(c=>laterClip(c.name,c.duration,()=>{const w=c.clone();for(const t of w.tracks)if(/\.position$/.test(t.name)&&/hips|root|pelvis/i.test(t.name)){const v=t.values,b=sc.getObjectByName(t.name.replace(/\.position$/,'')),at=b?b.position.toArray():[v[0],v[1],v[2]];let up=1;if(own&&b){const u=new THREE.Vector3(0,1,0).applyQuaternion(b.parent.getWorldQuaternion(new THREE.Quaternion()).invert()).toArray().map(Math.abs);up=u.indexOf(Math.max(...u));}
     for(let i=0;i<v.length;i+=3)for(let k=0;k<3;k++)if(k!==up)v[i+k]=at[k];}return w.tracks;}));
+  if(def&&def.akimbo&&clips.wait)clips.wait=clips.wait.map(c=>HIP_WAIT(c)?laterClip(c.name,c.duration,()=>handsOut(sc,c.clone(),def.akimbo)):c);
   const r=clips.wait||clips.ready_gun||clips.ready_swing?null:(clips.attack_shoot||clips.hit||null),rest=r?r[0]:null;
   if(skinned)fightClips(sc,clips,!!def&&def.gender==='f');
   return{skinned,fit,clips,held,rest};

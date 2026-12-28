@@ -1,6 +1,6 @@
 // Works out ahead of time which parts of the game's own models are hair, shirt, pants and shoes: packs/<origin>/<model>.dye.json.
 //   node tools/dyes.mjs [--check] [WORD]        (needs playwright; WORD: only models with it in their path)
-// The game itself does the work (study() in outfit.js), in a browser, for every look that uses a model. Run this again when a model, LOOKS or anything
+// The game itself does the work (study() in outfit.js), in a browser, for every look that uses a model. Run this again when a model, LOOKS, SLIME or anything
 // that study() calls changes. --check writes nothing and says which files no longer fit.
 import { createRequire } from 'module';
 import { readFileSync, writeFileSync, existsSync } from 'fs';

@@ -11,8 +11,8 @@ const liftOf=race=>race==='holo'?HOLO_LIFT:race==='mech'?MECH_LIFT:CREW_LIFT;
 function brighten(g,race){const lift=liftOf(race);g.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(!m.isMeshStandardMaterial||m.userData.lift)continue;m.userData.lift=true;
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'lift';
   m.onBeforeCompile=s=>{base(s);s.uniforms.crewLift={value:1/lift};s.fragmentShader='uniform float crewLift;\n'+s.fragmentShader.replace('#include <encodings_fragment>','#include <encodings_fragment>\ngl_FragColor.rgb=pow(clamp(gl_FragColor.rgb,0.,1.),vec3(crewLift));');};m.needsUpdate=true;}});}
-// The hair, shirt, pants and shoe colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
-const dyeOf=h=>({lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.look===7&&h.gender!=='m'?'gown':h.look===6||h.look===7?'court':h.race==='martian'&&h.look===1?'bib':''}),dressUp=(g,h)=>PT_OUTFIT.dress(g,dyeOf(h));
+// The slime or hair, shirt, pants and shoe colors of a figure (outfit.js). Some looks have a coat over the legs or overalls up the chest, which are told apart by color as well.
+const dyeOf=h=>({lift:liftOf(h.race),solid:h.race==='holo'&&!h.custom,slime:slimy(h),look:h.custom?'':h.race+'-'+h.gender+h.look,wear:h.custom||h.race==='holo'?'':h.look===2?'coat':h.look===14?'tied':h.look===7&&h.gender!=='m'?'gown':h.look===6||h.look===7?'court':h.race==='martian'&&h.look===1?'bib':''}),dressUp=(g,h)=>PT_OUTFIT.dress(g,dyeOf(h));
 stage.add(roundDeck());{const s=buildShip();s.position.set(0,0,-6);s.scale.setScalar(1.3);stage.add(s);}
 const sCam=new THREE.PerspectiveCamera(32,1,.2,900),sRing=ring.clone();sRing.material=ring.material.clone();sRing.visible=false;stage.add(sRing);
 let poseCur=null;
@@ -30,8 +30,9 @@ const CREATE=(()=>{
 const STEPS=['Origin','Look','Stats','Skills','Name'],STATD={mig:'blades and fists',aim:'guns',agi:'moves and turn order',vig:'health',wit:'grenades and potions'};
 const DYES=[['#e8e8ea','White'],['#24262c','Black'],['#7d8590','Gray'],['#b3262a','Red'],['#dd7a24','Orange'],['#e0c040','Yellow'],['#2f8a48','Green'],['#1f9aa0','Teal'],['#2d5fc4','Blue'],['#6b3fa8','Purple'],['#c98a5a','Tan'],['#6a4228','Brown']],
   HAIRS=[['#17151a','Black'],['#3b2618','Dark brown'],['#6b4427','Brown'],['#8a3820','Auburn'],['#c4602a','Ginger'],['#d9b36a','Blond'],['#efe3c4','Platinum'],['#8c9096','Gray'],['#f0f0f2','White'],['#c22a34','Red'],['#e066a8','Pink'],['#7a45b8','Purple'],['#2f62c8','Blue'],['#1f9aa0','Teal'],['#3a9a48','Green']];
+const SLIMES=[['#4fc24a','Green'],['#b4d62e','Lime'],['#1fb58f','Mint'],['#22b8cf','Aqua'],['#2f6fe0','Blue'],['#5a45d6','Indigo'],['#9440cf','Purple'],['#e04fa6','Pink'],['#d8324a','Red'],['#ee7a26','Orange'],['#eebb2a','Amber'],['#dfe6ea','Pearl'],['#7d8794','Silver'],['#2a2d38','Tar']];
 // What can be colored: name, what it is called when a look has none, and the colors on offer.
-const PARTS={hair:['Hair','no hair that shows',HAIRS],shirt:['Shirt','no shirt of its own',DYES],pants:['Pants','no pants of their own',DYES],shoes:['Shoes','no shoes',DYES]};
+const PARTS={slime:['Slime','no slime that shows',SLIMES],hair:['Hair','no hair that shows',HAIRS],shirt:['Shirt','no shirt of its own',DYES],pants:['Pants','no pants of their own',DYES],shoes:['Shoes','no shoes',DYES]},partsOf=h=>Object.keys(PARTS).filter(k=>k!==(slimy(h)?'hair':'slime'));
 // name, action, weapon in hand, and whether it is played over and over
 const POSES=[['Stand','wait',''],['Walk','walk',''],['Run','run',''],['Aim','ready_gun','pistol'],['Shoot','attack_shoot','pistol',1],['Rifle','ready_gun','rifle'],['Sword','ready_swing','sword'],['Strike','attack_swing','sword',1],['Punch','attack_punch','',1],['Kick','attack_kick','',1],['Throw','attack_throw','pistol',1],['Take a hit','hit','',1],['Fall','down',''],['Celebrate','celebrate','']];
 // d is the person being made, at their place in the crew or -1 for a new one. seen is the furthest step reached.
@@ -61,8 +62,8 @@ function origin(h){
 }
 // One color picker with a tab for each part. dyes tells which parts the figure in view has: null while it loads, false for a model whose parts can't be told apart.
 function dye(h){
-  const k=part,[n,none,list]=PARTS[k],c=h[k]||'',own=c&&!list.some(x=>x[0]===c),off=dyes===false||!!dyes&&!dyes[k];
-  return'<div class="dye'+(off?' off':'')+'"><h3>Colors</h3><div class="parts">'+Object.entries(PARTS).map(([p,[l]])=>B('part',p,'<i'+(h[p]?' style="--c:'+h[p]+'"':'')+'></i>'+l,{on:p===k})).join('')+'</div>'+
+  const parts=partsOf(h),k=parts.includes(part)?part:parts[0],[n,none,list]=PARTS[k],c=h[k]||'',own=c&&!list.some(x=>x[0]===c),off=dyes===false||!!dyes&&!dyes[k];
+  return'<div class="dye'+(off?' off':'')+(k==='slime'?' slime':'')+'"><h3>Colors</h3><div class="parts">'+parts.map(p=>B('part',p,'<i'+(h[p]?' style="--c:'+h[p]+'"':'')+'></i>'+PARTS[p][0],{on:p===k})).join('')+'</div>'+
     B('dye',k+'|','Original',{on:!c,off})+list.map(([v,l])=>B('dye',k+'|'+v,'',{c:'sw',on:c===v,off,x:' style="--c:'+v+'" aria-label="'+n+', '+l.toLowerCase()+'"'})).join('')+
     '<label'+(own?' class="on" style="--c:'+c+'"':'')+' title="Any color"><input type="color" data-dye="'+k+'" aria-label="'+n+', any color" value="'+(c||'#4488cc')+'"'+(off?' disabled':'')+'></label></div>'+
     (off?'<p><small>'+(dyes===false?'The parts of this model can\'t be told apart, so it keeps its own colors.':'This look has '+none+'.')+'</small></p>':'');

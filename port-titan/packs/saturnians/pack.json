@@ -16,6 +16,7 @@
   },
   {
    "id": "colonist-f",
+   "akimbo": {"right": [14, 0, 10]},
    "name": "Generic, female",
    "gender": "f",
    "model": "colonist-f.gltf.json"
@@ -28,6 +29,7 @@
   },
   {
    "id": "engineer-f",
+   "akimbo": {"right": [14, 0, 10]},
    "name": "Engineer, female",
    "gender": "f",
    "model": "engineer-f.gltf.json"
@@ -40,6 +42,7 @@
   },
   {
    "id": "scientist-f",
+   "akimbo": {"right": [14, 0, 10]},
    "name": "Scientist, female",
    "gender": "f",
    "model": "scientist-f.gltf.json"

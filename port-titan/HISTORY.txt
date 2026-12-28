@@ -939,3 +939,15 @@ Change on 2026-12-28: Dr. Kess, Old Marrow and Grandmother Brandt are part of th
   "Update the story".
 - Steps: the "glb" in the story's .glb.json written to a file, tools/glbpack.py -keep, then far.mjs and dyes.mjs. glbpack.py also read the texture places of a model
   that had been through it before as if they were pixels, which is mended.
+
+Change on 2026-12-28: Venusians pick a slime color instead of a hair color.
+- Venusians are slime people. In the Look step they have a Slime tab where others have Hair (SLIMES and partsOf() in game/create.js), and so has the story editor. It is h.slime,
+  #rrggbb like the rest. A hair color that a Venusian had from before is kept but not shown. slimy() in game/models.js says who is one: not an uploaded model, and nobody in ONE_LOOK, such as Mia.
+- It colors the whole body: face, hair, neck, hands and all bare skin. ooze() in outfit.js marks it in the number that is the hair for everyone else. SLIME there lists the skin colors
+  of the looks whose clothes come close to them. The swimsuits and yoga outfits have the head as a mesh of its own, which takes the color too (body in study()).
+- The sheen is in the shader (OF_SLIME): slime is smooth, brighter at its edges, and mirrors a soft light from above, all in proportion to the light that falls on it. It comes with a
+  picked color. "Original" keeps the look of the model.
+- guard in SLIME says where an arm guard begins and ends along the arm, because the leather of the ninjas has the color of slime in the shade. The picture of the scientist, female, had
+  the gold of her skin smeared over the collar and the shoulders of the coat, and is painted over there.
+- akimbo in a pack.json entry moves the hands of one model that stands with its hands on its hips (handsOut() in game/models.js). 17 women of all origins have it, whose
+  hands went into the hip or the coat. In the ball gowns and on the engineers of Mars and Uranus, where a pouch covers the hand, nothing showed, and they are as before.

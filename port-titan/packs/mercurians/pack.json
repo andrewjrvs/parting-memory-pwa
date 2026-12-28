@@ -124,6 +124,7 @@
   },
   {
    "id": "engineer-f",
+   "akimbo": {"right": [14, 0, 10]},
    "name": "Engineer, female",
    "gender": "f",
    "model": "engineer-f.gltf.json",
@@ -200,6 +201,7 @@
   },
   {
    "id": "scientist-f",
+   "akimbo": {"right": [14, 0, 10]},
    "name": "Scientist, female",
    "gender": "f",
    "model": "scientist-f.gltf.json",
@@ -1530,6 +1532,7 @@
   },
   {
    "id": "kess-f",
+   "akimbo": {"left": [16, 0, 20], "right": [20, 0, 20]},
    "name": "Dr. Mira Kess",
    "gender": "f",
    "model": "kess-f.gltf.json",
