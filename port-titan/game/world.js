@@ -769,7 +769,9 @@ function freeModels(among){
 const PART={back:17,gone:19};let partAt='',partOf=null,partBack=Promise.resolve();
 const leaves=(c,g,who,put)=>(c.userData.leaves||(c.userData.leaves=[])).push({g,who,put});
 // The model for someone on a new floor. Whoever turns out to stand far away can wait, unless this browser has yet to store their model.
-const needNear=async(c,who)=>{await null;const w=who(),m=charOf(w);if(c.userData.out&&m&&modelStore.has.has(m.key))return null;const ok=await needChar(w);if(ok&&map&&c.userData.out)freeModels(new Set([charOf(w)]));return ok;};
+const needNear=async(c,who)=>{await null;const w=who(),m=charOf(w);if(c.userData.out&&m&&modelStore.has.has(m.key))return null;const ok=await needChar(w);if(ok&&map&&c.userData.out)freeSoon([w]);return ok;};
+// Lets go of the models of people who are out of sight. A moment later, because someone near who waited for the same model has yet to be drawn with it.
+const freeSoon=l=>setTimeout(()=>{if(map)freeModels(new Set(l.map(charOf)));});
 const charOf=w=>{w=Object.assign({},w);ensurePack(w);return packPick(w);};
 function stepsFrom(x,z){
   const W=map.W,H=map.H,far=new Uint16Array(W*H).fill(65535),list=[z*W+x],shore=!!VIEWS[viewSet].shore;far[list[0]]=0;
@@ -789,7 +791,7 @@ function farParts(){
 }
 async function comeBack(c){
   const U=c.userData,here=()=>U.out&&!U.away&&c.parent;if(!here())return;await Promise.all(U.leaves.map(f=>needChar(f.who())));
-  if(!here()){if(U.out)freeModels(new Set(U.leaves.map(f=>charOf(f.who()))));return;}
+  if(!here()){if(U.out)freeSoon(U.leaves.map(f=>f.who()));return;}
   U.out=false;for(const f of U.leaves){f.put();const ld=needChar(f.who());if(ld)ld.then(ok=>{if(ok&&c.parent)f.put();});}
   await new Promise(r=>setTimeout(r,20));
 }

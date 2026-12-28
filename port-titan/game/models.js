@@ -7,7 +7,7 @@ function limb(g,m,x,y,z,sx,sy,sz){const p=new THREE.Group();p.position.set(x,y,z
 // Weapon models shared by every origin and by enemies. Each file is already in hand space:
 // origin at the grip, barrel or blade along -Y, top of the weapon along +Z. A weapon with no file keeps its simple shape.
 // hilt is the arc saber without its blade, which is light and drawn here. knife is one of a pair, and grenade is the thrown one.
-const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'rifle.gltf.json',machinegun:'machinegun.gltf.json',shotgun:'shotgun.gltf.json',launcher:'launcher.gltf.json',hilt:'hilt.gltf.json',sword:'sword.gltf.json',knife:'knife.gltf.json',grenade:'grenade.gltf.json'},WEAPON_MODEL={},WEAPON_REV=1;let loaderReady=null,armsReady=null,weaponsReady=null,getShip=null;
+const WEAPON_FILES={pistol:'pistol.gltf.json',plasma:'plasma.gltf.json',rifle:'rifle.gltf.json',machinegun:'machinegun.gltf.json',shotgun:'shotgun.gltf.json',launcher:'launcher.gltf.json',hilt:'hilt.gltf.json',sword:'sword.gltf.json',knife:'knife.gltf.json',grenade:'grenade.gltf.json'},WEAPON_MODEL={},WEAPON_REV=2;let loaderReady=null,armsReady=null,weaponsReady=null,getShip=null;
 // Models of objects. Each file is packs/props/<kind>.gltf.json, standing on the ground at the middle of its tile with the front along +Z. An object keeps its
 // simple shape until its model has loaded, or for good if there is none. Those in PROP_TYPES are types of object and load when a story starts; the furniture that
 // placeSet() asks for with modelOr() is fetched the first time a floor has it.
@@ -17,7 +17,7 @@ function objectLoader(){
   return loaderReady||(loaderReady=(async()=>{try{await needGLTF();}catch(e){return;}
     const one=async(dir,file,into,name)=>{try{const key=dir+'-'+WEAPON_REV+'-'+file;let text=await modelStore.get(key),g=null;
       if(text)try{g=await parseModel(text,file);}catch(e){g=null;}
-      if(!g){const r=await fetch('packs/'+dir+'/'+file);if(!r.ok)return;text=await r.text();g=await parseModel(text,file);modelStore.put(key,text);}
+      if(!g){const r=await fetch('packs/'+dir+'/'+file);if(!r.ok)return;text=await r.text();g=await parseModel(text,file);modelStore.put(key,text);for(let r=WEAPON_REV-1;r>0;r--)modelStore.drop(dir+'-'+r+'-'+file);}
       g.scene.traverse(o=>{const m=o.material;if(!m)return;if(m.metalnessMap&&m.metalness>.3)m.metalness=.3;
         // ships are seen in dim docks and in open space, so they carry a little of their own light
         if(dir==='ships'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=SHIP_FILES[name]?.4:.75;m.needsUpdate=true;}
