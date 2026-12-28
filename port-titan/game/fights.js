@@ -186,8 +186,10 @@ function autoWeapon(u,foes,want){
 function swapReach(u){const w=!u.bare&&u.weapons&&u.weapons[1-u.wi];if(!w||acted)return false;const o=Object.create(u);o.wi=1-u.wi;o.weapon=w;derive(o);return basicTargets(o).size>0;}
 const swapName=u=>'the '+WEAPONS[u.weapons[1-u.wi]].name.toLowerCase();
 function heroCanAct(u){return swapReach(u)||moveTargets(u,'punch').length||modeTargets.hack(u).length||modeTargets.rally(u).length||modeTargets.revive(u).length||basicTargets(u).size||grenadeTargets(u).size||(potions>0&&u.hp<u.max);}
+// Whether the player is to move now. A holo with a program, an ally and the enemies take their turns by themselves, and taps must not do anything then.
+const myTurn=()=>!!cur&&!acting&&!!turnResolve;
 async function tapCell(x,z){
-  if(!cur||acting||!cur.hero||cur.auto)return;const k=ak(x,z),u=cur;
+  if(!myTurn())return;const k=ak(x,z),u=cur;
   // After an attack the turn is over, unless this one may move again.
   const after=()=>{if(!has(u,'hitrun')||u.dead||!units.some(e=>!e.dead&&!e.hero))return finish();acted=true;moved=false;mode='basic';acting=false;refreshUI();};
   if(modeTargets[mode]){if(!targets.has(k)){mode='basic';return refreshUI();}const t=modeTargets[mode](u).find(e=>e.x===x&&e.z===z);if(!t)return;acting=true;clearHL();

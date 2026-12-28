@@ -21,6 +21,23 @@ const PACE={
     return(state==='explore'||state==='space')&&!tweens.length&&now-this.touched>10000&&!(fp&&fp.foes.length);
   }
 };
+/* A picture goes to the graphics chip the first time it is drawn, and that takes long enough to feel as a stutter when somebody comes into view. So AHEAD sends
+   them before: everything on a floor while the screen is still dark, and after that one picture a frame, for whoever loads later. */
+const AHEAD=(()=>{
+  const seen=new WeakSet(),list=[],drop=e=>{const i=list.indexOf(e.target);if(i>=0)list.splice(i,1);seen.delete(e.target);e.target.removeEventListener('dispose',drop);};
+  const each=(root,fn)=>root.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]&&m[k].isTexture)fn(m[k]);});
+  return{
+    list,
+    look(root){each(root,t=>{if(!t.image||seen.has(t))return;seen.add(t);t.addEventListener('dispose',drop);list.push(t);});},
+    next(){if(list.length)renderer.initTexture(list.shift());},
+    // Goes through the motions of drawing the whole scene, with every shape cut down to nothing: that sends the pictures, the shapes and the shaders.
+    all(scene,cam){
+      const cut=new Map(),had=[];this.look(scene);while(list.length)this.next();
+      scene.traverse(o=>{if(!o.geometry)return;if(o.frustumCulled){o.frustumCulled=false;had.push(o);}const r=o.geometry.drawRange;if(!cut.has(r)){cut.set(r,r.count);r.count=0;}});
+      try{renderer.render(scene,cam);}finally{for(const[r,n]of cut)r.count=n;for(const o of had)o.frustumCulled=true;}
+    }
+  };
+})();
 for(const n of['pointerdown','pointermove','keydown','wheel'])addEventListener(n,()=>{PACE.touched=performance.now();},{capture:true,passive:true});
 function resize(){
   const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PACE.sharp());renderer.setSize(w,h,false);
@@ -84,7 +101,7 @@ const BACK=(()=>{
   return{sync,layers};
 })();
 if(KIT){DB.ok=false;DB.get=async(n,id)=>n==='packs'&&String(id).startsWith(PTF.FILE)?{data:await KIT.ask('model',id.slice(PTF.FILE.length))}:undefined;Object.assign(modelStore,{get:key=>KIT.ask('kept',key),put:async()=>true,drop:async()=>{}});}
-const wasPlaying=KIT?null:readLive(),loadingPacks=loadPacks();resize();if(!KIT){showTitle();loadWeapons();}if(wasPlaying)resumeLive(wasPlaying);
+const wasPlaying=KIT?null:readLive(),loadingPacks=loadPacks();resize();if(!KIT){showTitle();wantShip('wren');}if(wasPlaying)resumeLive(wasPlaying);
 const GUEST=KIT&&PT_MINIGAMES.guest({
   async open(d){
     document.body.classList.add('kit');KIT.near=new Set(d.near);if(d.own){OWN.list=[{id:d.own.id,name:d.own.name}];OWN.files[d.own.id]={data:d.own.data};}await loadingPacks;applySave(d.save);$('toast').classList.remove('show');if(state!=='explore')throw new Error('The floor could not be built.');
@@ -123,7 +140,7 @@ function movePeople(dt){
 }
 function frame(now){
   requestAnimationFrame(frame);const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
-  movePeople(dt);
+  AHEAD.next();movePeople(dt);
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   roamTick();
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
@@ -156,4 +173,4 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={PACE,renderer,mixers,world,arena,charLoads,defend,fpDuel,runPoker,runArcade,runBlockade,runMinigame,BACK,TOGETHER,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={PACE,AHEAD,renderer,mixers,world,arena,charLoads,defend,fpDuel,runPoker,runArcade,runBlockade,runMinigame,BACK,TOGETHER,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};

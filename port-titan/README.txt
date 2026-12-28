@@ -57,6 +57,10 @@ Speed
 -----
 - People more than 12 units away use their .far.json triangles and move at half the rate; hair and cloth stop there (FAR, movePeople()).
 - People on a floor that is not on screen do not move at all.
+- What stands still on a floor is settled: its place is worked out once (settle() in game/world.js). Furniture whose parts move has to add to turners, or set
+  userData.moves, and something that is moved later on needs matrixAutoUpdate = true first. test_floors.mjs finds what was forgotten.
+- Pictures go to the graphics chip while the screen is dark, or one in each frame (AHEAD in game/frame.js).
+- What a person can do is worked out when they first do it (laterClip() in game/models.js).
 - The picture is drawn 30 times a second behind menus, on the title screen and when the game is left alone, and gets less sharp on a phone that cannot keep up
   (PACE in game/frame.js).
 - Models leave the memory when neither this floor nor the one before used them (freeModels(), freeProps()), and parts of a floor empty when the crew is far off.

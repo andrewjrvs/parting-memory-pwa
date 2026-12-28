@@ -123,14 +123,28 @@ function enterSite(b){
 /* Inside the crew's ship. From open space they can walk round her, a floor of the game's own (WREN or KESTREL in data.js: deck in CRAFT says which) and no part of the story:
    its letters never set off a story's events. run.loc stays on open space, so a save or a refresh made in here goes back to the controls. */
 const deck=()=>PT_DATA[craft().deck]||PT_DATA.WREN,aboard=()=>!!map&&(map.data===PT_DATA.WREN||map.data===deck())&&state!=='space';
+/* The crew at work on the ship: everyone but the captain, who is the player, gets one of the deck's "jobs" (data.js). They stand or sit on a tile that something fills already,
+   or in a corner that leads nowhere, so nobody is in the way. Whoever is badly hurt gets a bunk first. It is all made anew on every visit, and never saved. */
+function crewAboard(m){
+  const me=party.find(h=>h.cap)||party[0],left=party.filter(h=>h!==me),mix=l=>l.map(o=>[R(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]),suits=(j,h)=>(j.fit||[]).includes(MARS_LOOKS[h.look|0]);
+  const jobs=(m.data.jobs||[]).flatMap(j=>Array.isArray(j.at)?[{j,k:j.at[1]*m.W+j.at[0]}]:mix(m.marks[j.at]||[]).slice(0,j.sleep?9:1).map(k=>({j,k})));
+  const take=({j,k},who)=>{for(const h of who)left.splice(left.indexOf(h),1);const p=m.props.get(k)||{letter:'',name:'',dir:2,place:''};delete p.back;m.props.set(k,Object.assign(p,{type:'person',place:j.place||p.place,crew:who[0],with:who.slice(1).map(crew=>({crew})),says:mix(j.says),asleep:!!j.sleep}));};
+  const beds=mix(jobs.filter(o=>o.j.sleep));for(const h of left.filter(h=>h.hp<h.max*.35))if(beds.length){const o=beds.pop();take(o,[h]);jobs.splice(jobs.indexOf(o),1);}
+  // a job that suits someone comes sooner, and no more than one of the crew sleeps while the others work
+  let slept=false;for(const o of jobs.map(o=>[R()+(left.some(h=>suits(o.j,h))?.3:0),o]).sort((a,b)=>b[0]-a[0]).map(o=>o[1])){const[lo,hi]=o.j.crew||[1,1];if(left.length<lo||o.j.sleep&&slept)continue;if(o.j.sleep)slept=true;
+    const all=mix(left);take(o,all.filter(h=>suits(o.j,h)).concat(all.filter(h=>!suits(o.j,h))).slice(0,ri(lo,hi)));}
+}
 function goAboard(){
-  state='explore';site=null;document.body.classList.remove('space');$('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='To the controls';$('leaveBtn').hidden=false;const m=makeFloor(deck());m.seen.fill(1);enterLevel(m);
+  state='explore';site=null;document.body.classList.remove('space');$('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='To the controls';$('leaveBtn').hidden=false;const m=makeFloor(deck());m.seen.fill(1);crewAboard(m);enterLevel(m);
 }
 const takeControls=async()=>{await fade(true);enterSpace();await fade(false);};
 $('shipBtn').onclick=()=>{if(state!=='space'||busy||!$('port').hidden||!$('shop').hidden||!$('story').hidden)return;initAudio();sfx.pick();withBusy(async()=>{await fade(true);goAboard();await fade(false);});};
 const hullText=()=>{const k=ship.hull/ship.max;return'Hull '+ship.hull+' / '+ship.max+(k>=1?'. She is in good shape':k>.5?'. A few dents, nothing serious':'. She needs a dock, and soon');};
 // Things on the ship that say something when the crew bumps into them. Returns false for the rest.
 async function useAboard(p){
+  if(p.crew){const line=p.says[0],who=[p,...p.with].map(w=>w.crew.name);p.says.push(p.says.shift());
+    if(p.place!=='helm'){if(p.asleep)sfx.bump();else sfx.pick();toast(who.length>1?who.slice(0,-1).join(', ')+' and '+who[who.length-1]:who[0],line+(p.place==='drive'?'. '+hullText():''),2800);return true;}
+    if(await say(who[0],[line+'.',hullText()+'.'],['Fly the ship','Look around some more'])===0)await takeControls();return true;}
   if(p.place==='helm'){if(await say('The controls',[hullText()+'.'],['Fly the ship','Look around some more'])===0)await takeControls();}
   else if(p.place==='drive'){sfx.bump();toast(p.name,hullText(),2800);}
   else if(p.place==='warpcore'){sfx.pick();await say('The warp core',['Matter comes down from above, the blue light. Antimatter comes up from below, the amber light. Rings of magnets keep both of them off the glass, and they meet in the chamber in the middle, about once every two seconds.','What comes out of that goes along the two conduits to the engines on her wings. '+hullText()+'.'],['Leave it running']);}
@@ -199,7 +213,7 @@ async function shipFight(force,tale){
   const f={name:T.name,hull:T.hull+tier*8,max:T.hull+tier*8,guns:T.guns,dmg:T.dmg,pref:T.pref,dodge:T.dodge||0,handy:T.handy||0,ram:T.ram||0,reach:!!T.reach,weapons:100,engines:100};
   sfx.alarm();toast(T.name,'It turns to attack',1500);await wait(.6);await fade(true);
   // the first fight with a ship waits for her model, but not for long
-  if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([loadWeapons().then(()=>getShip&&getShip(T.ship)),wait(8)]);
+  if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([wantShip(T.ship),wait(8)]);
   state='shipfight';document.body.classList.add('shipfight');document.body.classList.remove('space');$('labels').textContent='';$('landBtn').hidden=true;$('sheet').hidden=true;
   if(dFoe)duel.remove(dFoe);{const i=shipHolders.indexOf(dFoe);if(i>=0)shipHolders.splice(i,1);}dFoe=buildShip(0x565c6c,0xb82a2a,T.ship||'plain');dPad=(T.ship&&SHIP_MODEL[T.ship]?Math.max(0,(T.len-9)/2+1):0)+(craft().len-9)/2;dFoe.rotation.y=Math.PI;duel.add(dFoe);dRange=1;dFoe.position.set(foeX(),0,0);dYou.position.set(0,0,0);dYou.scale.setScalar(1);
   $('shipUI').hidden=false;sLines=[];slog('The '+lower+' opens fire.');shipBars(f);$('sWho').textContent='';$('sActs').textContent='';drawParty();fitDuel();await fade(false);

@@ -68,7 +68,7 @@ function drawParty(){
   
 }
 function setHint(t){$('hint').textContent=t;}
-async function fade(on){$('fade').classList.toggle('on',on);await wait(.3);}
+async function fade(on){if(!on&&(state==='explore'&&floorG||state==='combat'))AHEAD.all(...state==='combat'?[arena,aCam]:[world,wCam]);$('fade').classList.toggle('on',on);await wait(.3);}
 let sheetI=0;
 function openSheet(i){
   if((state!=='explore'&&state!=='space')||busy)return;sheetI=i;const h=party[i],T=RACES[h.race];derive(h);
