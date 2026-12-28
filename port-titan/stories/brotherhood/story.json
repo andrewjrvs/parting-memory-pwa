@@ -136,27 +136,6 @@
    "file": "models/leader-cyber.glb",
    "height": 1.95,
    "gender": "m"
-  },
-  {
-   "id": "scientist",
-   "name": "Scientist",
-   "file": "models/scientist.glb",
-   "height": 1.8,
-   "gender": "f"
-  },
-  {
-   "id": "old-marrow",
-   "name": "Old Marrow",
-   "file": "models/old-marrow.glb",
-   "height": 1.85,
-   "gender": "m"
-  },
-  {
-   "id": "grandmother-brandt",
-   "name": "Grandmother Brandt",
-   "file": "models/grandmother-brandt.glb",
-   "height": 1.45,
-   "gender": "f"
   }
  ],
  "characters": [
@@ -173,12 +152,11 @@
    "name": "Dr. Mira Kess",
    "race": "mercurian",
    "gender": "f",
-   "figure": 3,
+   "figure": 26,
    "combat": {
     "weapon": "pistol",
     "health": 22
-   },
-   "model": "scientist"
+   }
   },
   {
    "id": "clerk",
@@ -405,8 +383,7 @@
    "name": "Old Marrow",
    "race": "martian",
    "gender": "m",
-   "figure": 2,
-   "model": "old-marrow",
+   "figure": 27,
    "combat": {
     "weapon": "fists",
     "health": 44,
@@ -433,8 +410,7 @@
    "name": "Grandmother Brandt",
    "race": "jovian",
    "gender": "f",
-   "figure": 3,
-   "model": "grandmother-brandt"
+   "figure": 28
   },
   {
    "id": "gatekeeper",

@@ -1527,6 +1527,50 @@
      "bow"
     ]
    }
+  },
+  {
+   "id": "kess-f",
+   "name": "Dr. Mira Kess",
+   "gender": "f",
+   "model": "kess-f.gltf.json",
+   "height": 1.8,
+   "anims": {
+    "wait": [
+     "fold_arms",
+     "wait",
+     "scratch"
+    ],
+    "ready_gun": [
+     "fire"
+    ],
+    "ready_swing": [
+     "holding a sword at the ready"
+    ],
+    "walk": [
+     "walk",
+     "run"
+    ],
+    "attack_shoot": [
+     "fire a gun"
+    ],
+    "attack_throw": [
+     "pitch_baseball"
+    ],
+    "attack_swing": [
+     "swing a two handed sword"
+    ],
+    "hit": [
+     "hit_to_stomach"
+    ],
+    "down": [
+     "fall"
+    ],
+    "celebrate": [
+     "cheer",
+     "bow",
+     "clap"
+    ]
+   }
   }
  ]
 }
