@@ -138,7 +138,7 @@ const treeNote=st=>{const t=PTS.build(st.skillTrees).trees.filter(x=>x.skills.le
 /* The list of stories, the library and the upload are one block (#storyBox). It is on Pick a story, where each story has a Play button, and in the settings. */
 const inSettings=()=>!$('settings').hidden;
 async function showStories(say){show('stories');$('storyBack').before($('storyBox'));await drawStories(say);}
-async function showSettings(){show('settings');$('setStories').append($('storyBox'));if(!working)tellModel('');await Promise.all([drawStories(),drawModels()]);}
+async function showSettings(){show('settings');$('setStories').append($('storyBox'));if(!working)tellModel('');await Promise.all([drawStories(),drawModels(),drawMind()]);}
 async function drawStories(say){
   // a download that is still running goes on telling how far it is
   if(!adding||say!=null){$('storyMsg').textContent=typeof say==='string'?say:'';$('storyAsk').hidden=true;}
@@ -207,6 +207,25 @@ async function addStory(file,entry,over){
 }
 $('storyAdd').onclick=()=>$('storyFile').click();
 $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addStory(f);};
+/* Replies by a language model, in the settings (llm.js). Turning them on asks first, because of the download. */
+let fetching=null;
+async function drawMind(note=''){
+  const L=PT_LLM,here=await L.ready();if(fetching&&!note)return;const box=$('llmBox'),name=L.model().name,mb=Math.round(L.size()/1e6)+' MB',h=document.createElement('h3'),p=document.createElement('p'),m=document.createElement('p');
+  h.textContent='Character replies (experimental)';p.className=m.className='note';m.setAttribute('role','status');m.textContent=note;
+  p.textContent='In some scenes a character can answer what your crew says and does in words of their own. A small language model, '+name+', writes them on this device, and nothing is sent anywhere. It often says odd things. Without it you read the line the story has.';
+  box.replaceChildren(h,p);const again=t=>drawMind(t);
+  if(here)card(box,L.on()?'On':'Off',name+' is on this device ('+mb+').',[[L.on()?'Turn off':'Turn on',()=>{L.turn(!L.on());again();}],['Delete the model',async()=>{await L.remove();again('Deleted. The characters are back to the lines of the story.');},true]]);
+  else card(box,'Off',L.on()?'The model is no longer in this browser. Download it again to go on.':'Needs a download of '+mb+', once.',[['Turn on',()=>{
+    const c=card(box,'Download '+name+'?','It is '+mb+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',getMind],['Cancel',()=>again()]]);c.classList.add('ask');box.children[2].remove();c.querySelector('button').focus();}]]);
+  box.append(m);
+}
+async function getMind(){
+  if(fetching)return;fetching=new AbortController();const box=$('llmBox'),old=box.querySelector('.card'),c=card(box,'Downloading '+PT_LLM.model().name,'Starting…',[['Cancel',()=>fetching&&fetching.abort()]]),bar=document.createElement('progress');
+  old.replaceWith(c);box.querySelectorAll('[role=status]').forEach(e=>{e.textContent='';});bar.max=1;bar.value=0;bar.setAttribute('aria-label','Download');c.classList.add('ask');c.querySelector('small').after(bar);let shown=0,say='';
+  try{await PT_LLM.download((n,all)=>{const now=performance.now();if(now-shown<150&&n<all)return;shown=now;bar.value=n/all;c.querySelector('small').textContent=Math.round(n/1e6)+' of '+Math.round(all/1e6)+' MB. Keep the game open until it is done.';},fetching.signal);PT_LLM.turn(true);say='Ready. It is used from now on.';}
+  catch(e){say=fetching.signal.aborted?'The download was cancelled.':e&&e.message||'It could not be downloaded.';}
+  fetching=null;await drawMind(say);
+}
 /* The player's own character models, in the settings. A crew member picks one while it is made (see CREATE). */
 let working=false;const tellModel=t=>{const m=$('modelMsg');m.textContent=t;if(t)m.scrollIntoView({block:'nearest'});};
 const GONE=' This browser would not store all of it, so it will be gone when you leave the page.';
@@ -274,7 +293,7 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,said:run.said||[],talk:run.talk||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}

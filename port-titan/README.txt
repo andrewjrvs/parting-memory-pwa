@@ -31,6 +31,8 @@ shared.js           what the game, the editor and the arcade games share: storag
 data.js             places, enemies, arcade machines and ships, for the game and the editor
 skills.js, outfit.js, moves.js, waypoints.js, update.js
                     skills; hair and clothes colors; story animations; where to go next; moving a save to a newer story
+llm.js              replies that a small language model writes for a character, on the player's device: the list of models, the download, the prompt.
+                    llm/ holds the library it runs on
 stories.js          the layout of a story, described at the top, and reading, checking and writing its zip
 editor.html, floors.js     the story editor and its floor editor
 blockade.js, arcade.js, poker.js, minigames.js, beachball.js     the games within the game
@@ -77,5 +79,6 @@ Run these after a change. The ones that open the game need playwright.
     node tools/dyes.mjs --check                 whether the .dye.json files still fit. Half a minute
     node tools/test_poker.mjs                   the rules of poker
     node tools/test_saves.mjs                   moving a save to a newer story
+    node tools/test_llm.mjs [FOLDER]            character replies, and with the model's files in FOLDER also the download and real replies
     node tools/test_back.mjs URL                the Back button, on the installable version
     node tools/test_update.mjs OUT_FOLDER       looking for updates, on the installable version

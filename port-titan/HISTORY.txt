@@ -992,3 +992,13 @@ Change on 2026-12-29: brass knuckles.
 Fix on 2026-12-29: Holos were invisible from far away.
 - A hologram has two materials, one for each group of its shape (seeThrough() in game/models.js), and the lighter shape was made without groups, so nothing was drawn
   but the weapon. thinOf() copies them now. "holos far away in a fight" in tools/test_floors.mjs checks it.
+
+Change on 2026-12-29: characters can answer in their own words.
+- Settings > Character replies turns it on, after a download of 155 MB: SmolLM2 135M (Q8, from Hugging Face) and the engine that runs it (wllama 4.1.0, llama.cpp for the
+  browser, from jsDelivr; Safari gets another build, 162 MB in all). They are kept in the Cache "port-titan-llm", apart from the game's own files, and everything runs on
+  the device. To offer another model, add it to MODELS in llm.js.
+- A story gives a character "context", "knows" and "examples", and a step "say" gets "reply": the character's id (top of stories.js; the editor has them too). speak() in
+  game/story.js shows the reply in place of the step's text. run.said holds the crew's last choices and run.talk what was said with whom; both are saved.
+- The model is tiny and often misses the point. What helped: examples put to it as earlier talk, only its first sentence, and a check that throws out what is cut off or out of
+  character (tidy() in llm.js). After four tries or 12 seconds the story's own line is shown.
+- In Brotherhood the leader has it in six places: on the concourse in Act One (three answers), in the cell (two) and in the launch hall (one). Lines that give a clue stay as they are.

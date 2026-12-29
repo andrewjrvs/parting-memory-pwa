@@ -145,7 +145,31 @@
    "race": "uranian",
    "gender": "m",
    "figure": 1,
-   "model": "leader-before"
+   "model": "leader-before",
+   "context": "You are a stranger in a fine black coat, a rich and powerful man on a space station. You are polite and cold. You look down on crews who come from different worlds. You do not say who you are.",
+   "examples": [
+    [
+     "Who are you?",
+     "Nobody you need to remember."
+    ],
+    [
+     "Nice coat.",
+     "Thank you. It was made by people who know their place."
+    ],
+    [
+     "Are you lost?",
+     "I am never lost. Other people are in the way."
+    ],
+    [
+     "We help people.",
+     "How generous. I am sure it passes."
+    ]
+   ],
+   "knows": [
+    {
+     "text": "You have never met this crew before."
+    }
+   ]
   },
   {
    "id": "scientist",
@@ -450,7 +474,57 @@
    "race": "uranian",
    "gender": "m",
    "figure": 4,
-   "model": "leader-after"
+   "model": "leader-after",
+   "context": "You are Councillor Rhyne, leader of the Brotherhood. You are polite, cold and sad. You believe people stay together only when they share an enemy. You talk to the crew of a small ship, who came to stop you.",
+   "examples": [
+    [
+     "Your brothers are afraid of you.",
+     "Of course they are. That is why they hold on to each other."
+    ],
+    [
+     "We help people. That's all.",
+     "How generous. And who will help you?"
+    ],
+    [
+     "You could still stop this.",
+     "I could. Nobody has ever given me a reason."
+    ],
+    [
+     "What do you want?",
+     "A wall, with a fire on this side of it."
+    ]
+   ],
+   "knows": [
+    {
+     "text": "The crew pulled you off a live wire and saved your life, and you do not know why.",
+     "ifFlag": "pulledHimClear"
+    },
+    {
+     "text": "The crew took your card and left you on a live wire.",
+     "ifFlag": "tookCard"
+    },
+    {
+     "text": "The crew is locked in your cell.",
+     "ifFlag": "jailed",
+     "ifNot": "visited"
+    },
+    {
+     "text": "The crew knelt with your brothers and lied to you.",
+     "ifFlag": "lateJoin"
+    },
+    {
+     "text": "The crew is known for being kind.",
+     "ifValue": {
+      "reputation": "high"
+     }
+    },
+    {
+     "text": "The crew is known for being selfish.",
+     "ifValue": {
+      "reputation": "low"
+     }
+    }
+   ]
   },
   {
    "id": "lysk",
@@ -2685,19 +2759,22 @@
        "t": "say",
        "title": "The stranger",
        "text": "\"{Each other|People},\" he repeats, politely, like a man handed something he has no pocket for. \"How generous.\"",
-       "ifFlag": "answeredWarmly"
+       "ifFlag": "answeredWarmly",
+       "reply": "stranger"
       },
       {
        "t": "say",
        "title": "The stranger",
        "text": "\"I am sure it does,\" he says. \"People get used to almost anything.\"",
-       "ifFlag": "answeredProudly"
+       "ifFlag": "answeredProudly",
+       "reply": "stranger"
       },
       {
        "t": "say",
        "title": "The stranger",
        "text": "\"Of course. It is a day for hurrying.\"",
-       "ifFlag": "answeredCoolly"
+       "ifFlag": "answeredCoolly",
+       "reply": "stranger"
       },
       {
        "t": "say",
@@ -18673,13 +18750,15 @@
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "\"Dinner,\" he repeats. For a moment he looks quite lost. Then he laughs, on one side only, and gets up. \"Ten minutes in here with nobody to hate, and you're making jokes. You frighten me. You really do.\"",
-       "ifFlag": "saidDinner"
+       "ifFlag": "saidDinner",
+       "reply": "leader"
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "He opens his mouth to answer, and he doesn't have one. It's the first time that you have seen him without a sentence ready. \"Then you're not a {family|cause},\" he says at last. \"You're an accident.\" He gets up. \"Accidents happen to people.\"",
-       "ifFlag": "saidDifferent"
+       "ifFlag": "saidDifferent",
+       "reply": "leader"
       },
       {
        "t": "say",
@@ -19552,7 +19631,8 @@
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "\"Peace,\" he says at once. \"You've never seen anything so peaceful as people who've just lost the same thing.\" He believes it. That's the most frightening part.",
-       "ifFlag": "saidHole"
+       "ifFlag": "saidHole",
+       "reply": "leader"
       },
       {
        "t": "say",
