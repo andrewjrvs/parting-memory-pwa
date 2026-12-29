@@ -1011,3 +1011,9 @@ Change on 2026-12-28: an empty first weapon, in place of the bare-hands mode.
 - With something in the second slot they start with their fists up and can swap to it and back (otherArm() in game/fights.js). Grenades are allowed as for everybody.
 - A save with the old mode (fists on a crew member) goes on with brass knuckles in hand, or with what was in the first slot moved to the second. Nothing is lost. See hydrate().
 - New crews all start with a blaster pistol and no brass knuckles. Those are bought or found.
+
+Change on 2026-12-29: the crew's answers fit what was just said.
+- With character replies on, a step "choice" with "reword" has the crew's spoken answers said in other words, as an answer to the line before (rephrase() in game/story.js, reword()
+  in llm.js). What an answer does comes from the story, as before. keeps() lets a new wording through only if it has the same people in the same order, is a question or a denial if the
+  first was, and shares half of its main words. Otherwise, or after 4 seconds, the story's wording shows. Without keeps() most new wordings meant something else.
+- "ifReply" on a step needs a reply that the model wrote earlier in the event. In the cell in Brotherhood it adds one more round of talk, which changes nothing in the story.

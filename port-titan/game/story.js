@@ -125,7 +125,7 @@ const chapterNow=()=>STORY&&run?STORY.chapters.find(c=>c.id===run.chapter):null;
 const paras=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
 // Is anyone in the crew from one of these origins? One origin, or a list. A knocked-out crew member still counts.
 const hasCrew=w=>PT_STORIES.wants(w).some(r=>party.some(h=>h.race===r));
-const cond=o=>{const f=run.flags;return(!o.ifFlag||!!f[o.ifFlag])&&(!o.ifNot||!f[o.ifNot])&&(!o.ifGoal||run.goal===o.ifGoal)&&(!o.ifCrew||hasCrew(o.ifCrew))&&(!o.ifNoCrew||!hasCrew(o.ifNoCrew))&&(!o.ifDrawn||run.drawn===o.ifDrawn)&&valuesFit(o.ifValue);};
+const cond=o=>{const f=run.flags;return(!o.ifFlag||!!f[o.ifFlag])&&(!o.ifNot||!f[o.ifNot])&&(!o.ifGoal||run.goal===o.ifGoal)&&(!o.ifCrew||hasCrew(o.ifCrew))&&(!o.ifNoCrew||!hasCrew(o.ifNoCrew))&&(!o.ifReply||!!run.replied)&&(!o.ifDrawn||run.drawn===o.ifDrawn)&&valuesFit(o.ifValue);};
 async function withBusy(fn){keepLive();busy=true;try{await fn();}finally{if(state==='explore'||state==='space'){busy=false;drawParty();if(state==='explore')reveal();else drawSpace();}}}
 function floorMap(fid){const ch=chapterNow(),fl=ch&&(ch.floors||[]).find(f=>f.id===fid);if(!fl)return null;return run.floors[fid]||(run.floors[fid]=makeFloor(fl));}
 function placeFloor(fid){
@@ -170,27 +170,35 @@ function mindFor(c,s){
   if(s&&s.situation)knows.push(s.situation);
   return{context:named(c.context),knows:knows.map(named),examples:(c.examples||[]).map(e=>e.map(named)),past:(run.talk||{})[c.id]||[],cue:(run.said||[]).slice(-1)[0]||'Hello.'};
 }
-async function speak(s){
+async function speak(s,heard){
   const c=mindOf(s.reply),lines=paras(s.text),btns=[s.button||'Continue'];if(!c)return say(s.title||'',lines,btns,s.picture);
   thinking(s.title||'',s.picture);const o=mindFor(c,s),t=await PT_LLM.reply(o);
   if(!t)return say(s.title||'',lines,btns,s.picture);
-  const all=run.talk||(run.talk={});all[c.id]=[...(all[c.id]||[]),[o.cue,t]].slice(-2);
+  run.replied=t;if(heard)heard();const all=run.talk||(run.talk={});all[c.id]=[...(all[c.id]||[]),[o.cue,t]].slice(-2);
   const p=say(s.title||'',['"'+t+'"'],btns,s.picture),by=document.createElement('p');by.className='by';by.textContent='Written on this device by '+PT_LLM.model().name;$('stText').append(by);return p;
 }
+// A choice with "reword" has the crew's spoken answers put in other words, to fit what was just said to them. What an answer does stays the same.
+const spoken=o=>/^["“]/.test(named(o.label)),heardIn=t=>{const l=named(String(t||'')).match(/["“][^"”]+["”]/g);return l?l[l.length-1]:'';};
+function rephrase(s,heard){const os=(s.options||[]).filter(o=>o&&o.label&&spoken(o)),h=heard||heardIn(s.text);return h&&os.length?{os,...PT_LLM.reword(h,os.map(o=>named(o.label)))}:null;}
 async function runSteps(steps){
+  run.replied='';const ahead=new Map(),wants=s=>s.t==='choice'&&s.reword&&PT_LLM.on()&&!autoPlay;
   if(steps.some(s=>s.t==='say'&&mindOf(s.reply)))PT_LLM.load().catch(()=>{}); // it takes a moment, and the crew reads a while before anybody has to answer
+  {const s=steps.find(wants);if(s&&!s.ifReply&&cond(s))ahead.set(s,rephrase(s));}
   for(const s of steps){
     if(state==='over'||state==='won'||state==='title')return;if(!cond(s))continue;
     // these take over the whole screen, so a first person floor waits until they are done
     roamOff=['defend','duel','minigame','blockade','shipfight','poker','join'].includes(s.t);if(roamOff&&isRoam())fpClose();
-    if(s.t==='say')await speak(s);
+    if(s.t==='say')await speak(s,()=>{const n=steps.slice(steps.indexOf(s)+1).find(x=>x.t==='choice');if(n&&wants(n))ahead.set(n,rephrase(n,run.replied));});
     else if(s.t==='choice'){const every=(s.options||[]).filter(o=>o&&o.label),fit=every.filter(cond),os=fit.length?fit:every.slice(0,1);if(os.length){const cs=os.map(x=>{const n=clamp(x.rating|0,0,PTS.MAX),id=SK.by.has(x.skill)?x.skill:'persuasion';if(!n)return x.label;
         const c=checkSkill(id==='persuasion'?'talk':id,n,'say:'+run.chapter+':'+(s.title||'')+':'+x.label,true),nm=SK.by.get(id).name+' '+n;
         return{label:x.label,note:c.ok?nm+', '+c.who.name+(c.lucky?' gets lucky':''):'Needs '+nm,off:!c.ok};});
       // A choice with nothing the crew can pick would trap them, so the first answer opens.
       if(cs.every(c=>c.off))cs[0]=os[0].label;
+      const re=wants(s)?ahead.get(s)||rephrase(s):null;let shown=os.map(x=>x.label);
+      if(re){if(re.out.some(t=>!t)){thinking(s.title||'',s.picture);await Promise.race([re.done,new Promise(r=>setTimeout(r,4000))]);}re.stop();
+        shown=os.map(x=>{const t=re.out[re.os.indexOf(x)];return t?'"'+t+'"':x.label;});cs.forEach((c,i)=>{if(typeof c==='string')cs[i]=shown[i];else c.label=shown[i];});}
       const next=steps.slice(steps.indexOf(s)+1).find(x=>x.t==='say'&&mindOf(x.reply));if(next)PT_LLM.warm(mindFor(mindOf(next.reply),next));
-      const o=os[await say(s.title||'',paras(s.text),cs,s.picture)];run.said=[...(run.said||[]),named(o.label)].slice(-6);if(o.flag){run.flags[o.flag]=true;refreshDoors();}
+      const at=await say(s.title||'',paras(s.text),cs,s.picture),o=os[at];run.said=[...(run.said||[]),named(shown[at])].slice(-6);if(o.flag){run.flags[o.flag]=true;refreshDoors();}
       if(o.add&&typeof o.add==='object')for(const k of Object.keys(o.add))changeValue(k,o.add[k]);}}
     else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&isRoam()){if(!await roamFight(g,s))return;}else if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}
     else if(s.t==='shipfight'){const i=ENEMIES.findIndex(e=>e.ship===s.ship);if(!await shipFight(i<0?0:i,{title:s.title,mend:s.mend}))return;}

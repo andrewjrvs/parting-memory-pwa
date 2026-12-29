@@ -2748,7 +2748,8 @@
          "label": "\"{We're|I'm} in a hurry.\"",
          "flag": "answeredCoolly"
         }
-       ]
+       ],
+       "reword": true
       },
       {
        "t": "say",
@@ -18742,7 +18743,8 @@
           "information": 5
          }
         }
-       ]
+       ],
+       "reword": true
       },
       {
        "t": "say",
@@ -18765,6 +18767,32 @@
        "title": "Councillor Rhyne",
        "text": "\"Ah,\" he says. \"You've seen it. It's to make a hole.\" He gets up. \"The Council has forgotten what it's like to be frightened together. I'm going to remind them. Everybody will be my brother then. For a little while there won't be anybody else left to be.\"",
        "ifFlag": "saidDrill"
+      },
+      {
+       "t": "choice",
+       "title": "Councillor Rhyne",
+       "text": "He hasn't got up yet. He seems to be waiting for {one of you|you} to say something.",
+       "options": [
+        {
+         "label": "\"You could let {us|me} go.\""
+        },
+        {
+         "label": "\"You sound lonely.\""
+        },
+        {
+         "label": "\"{We're|I'm} not afraid of you.\""
+        }
+       ],
+       "ifReply": true,
+       "reword": true
+      },
+      {
+       "t": "say",
+       "title": "Councillor Rhyne",
+       "text": "\"Good night,\" he says, and he straightens one glove.",
+       "ifReply": true,
+       "reply": "leader",
+       "situation": "The crew is locked in your prison cell. You sit outside the bars, and you are about to leave. The crew answered what you said."
       },
       {
        "t": "say",
@@ -19619,7 +19647,8 @@
           "reputation": 3
          }
         }
-       ]
+       ],
+       "reword": true
       },
       {
        "t": "say",

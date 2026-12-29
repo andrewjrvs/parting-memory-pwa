@@ -105,5 +105,33 @@ async function reply(o,time=12e3){
     return'';}).catch(()=>'');
   try{return await Promise.race([work,late]);}finally{clearTimeout(clock);stir();}
 }
-return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,warm,reply,prompt,tidy};
+/* ---------- the crew's own answers ---------- */
+// Says one of the crew's answers in other words, to fit what was just said to them. It has to mean the same, because the answer decides what happens next.
+const TURNS=[['You will never understand us.','Tell us where the ship is.','Then help us understand. Where is the ship?'],['I could have you shot.','We trust each other.','Shoot, then. We still trust each other.'],['Everybody leaves in the end.','You are wrong.','No, you are wrong about that.'],
+  ['You are only children.','What is behind that door?','Old enough to ask what is behind that door. So, what is it?'],['It is too late now.','We came to help.','It is never too late. We came to help.']];
+const TURN='Rewrite the line as an answer to what was said. Keep its meaning and its most important word. One short sentence.';
+const SMALL=new Set('a an the is are was were be been am i you we he she it they us me him them my your our his her their that this these those to of in on at for and or but so with as do does did not no never nobody none nothing what who why how when where ever than then there here if will would can could just have has had'.split(' '));
+const whole=t=>words(t.replace(/[’]/g,"'").replace(/won't/gi,'will not').replace(/can't/gi,'can not').replace(/n't\b/gi,' not').replace(/'re\b/gi,' are').replace(/'ve\b/gi,' have').replace(/'ll\b/gi,' will').replace(/'m\b/gi,' am').replace(/'(s|d)\b/gi,'')).replace(/'/g,'').split(' ').filter(Boolean);
+const root=w=>w.replace(/(ing|ed|es|ly|s)$/,'').slice(0,5),kin={i:'me',me:'me',my:'me',we:'us',us:'us',our:'us',you:'you',your:'you',he:'he',him:'he',his:'he',she:'she',her:'she',they:'them',them:'them',their:'them'};
+const people=l=>l.map(w=>kin[w]).filter(Boolean).filter((p,i,a)=>p!==a[i-1]).join(),denies=l=>l.some(w=>/^(not|no|never|nobody|none|nothing)$/.test(w));
+// Whether b still says what a says, as far as words can tell: the same people in the same order (you could let us go is not we could let you go), a question or not, a denial or not, and at least half of the words that carry the meaning.
+function keeps(a,b){
+  const A=whole(a),B=whole(b),key=l=>new Set(l.filter(w=>!SMALL.has(w)).map(root)),k=[...key(A)],h=key(B),tail=B.slice(B.length-A.length).join(' ')===A.join(' ');
+  if(!b||A.join(' ')===B.join(' ')||B.length>Math.max(12,A.length*2)||/\?/.test(a)!==/\?/.test(b))return false;
+  return k.filter(w=>h.has(w)).length>=Math.max(1,Math.ceil(k.length/2))&&(people(A)===people(B))&&(denies(A)===denies(B)||tail);
+}
+/* heard: what was just said to the crew. lines: their answers. Starts at once, and gives {done, out, stop}: out fills with one text for each answer, empty where the
+   story's own words are better; done is when it has tried them all; stop() ends it. */
+function reword(heard,lines){
+  const out=lines.map(()=>''),cut=new AbortController(),ask=(h,l)=>'Said: '+bare(h).slice(0,200)+'\nLine: '+bare(l).slice(0,160);
+  const one=(line,i)=>inTurn(async()=>{
+    if(cut.signal.aborted||out[i])return;stir();const{w}=await load(),part=(who,t)=>'<|im_start|>'+who+'\n'+t+'<|im_end|>\n';
+    const r=await w.createCompletion({prompt:part('system',TURN)+TURNS.map(([h,l,a])=>part('user',ask(h,l))+part('assistant',a)).join('')+part('user',ask(heard,line))+'<|im_start|>assistant\n',max_tokens:28,temperature:.6,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.05,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,abortSignal:cut.signal});
+    // both of two short sentences count here, since the second one often is the line
+    const raw=plain(r.choices[0].text.split('\n')[0]),two=tidyAll(raw),t=[two,tidy(raw)].find(x=>keeps(bare(line),x));if(t)out[i]=t;}).catch(()=>{});
+  const done=(async()=>{for(let n=0;n<3;n++)for(let i=0;i<lines.length;i++)if(!out[i]&&!cut.signal.aborted)await one(lines[i],i);})();
+  return{done,out,stop:()=>cut.abort()};
+}
+const tidyAll=raw=>{const l=raw.match(/[^.!?]+[.!?]+(?=\s|$)/g)||[];if(l.length!==2||l.join('').length>110)return'';const t=l.map(x=>tidy(x.trim()));return t[1]?(t[0]||'')&&t.join(' '):'';};
+return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,warm,reply,reword,keeps,prompt,tidy};
 })();

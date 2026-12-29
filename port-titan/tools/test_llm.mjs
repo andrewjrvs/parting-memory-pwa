@@ -22,10 +22,16 @@ try {
     st.models = st.pictures = []; __game.startStory(st, [{ name: 'Ada', race: 'martian', gender: 'f', figure: 1 }, { name: 'Bo', race: 'terran', gender: 'm', figure: 1 }], null, ''); });
   await page.waitForFunction(() => __game.state === 'explore' && __game.run && !document.querySelector('#fade').classList.contains('on'), null, { timeout: 60000 });
   let n0 = 1; const scene = async n => { await page.evaluate(() => { window.__done = false; __game.run.flags = { pulledHimClear: true }; __game.run.values.reputation = 90; __game.runSteps(__cell).then(() => { window.__done = true; }); }); await page.waitForTimeout(n0 ? 500 : 6000); n0 = 1;
-    await page.click(`#stBtns button:nth-child(${n})`); await page.waitForTimeout(60); const t0 = Date.now(), wait = (await text('#stText')) === '…'; await page.waitForSelector('#stBtns button', { timeout: 20000 });
+    await page.waitForSelector('#stBtns button:nth-child(3)', { timeout: 20000 }); await page.waitForTimeout(450); await page.click(`#stBtns button:nth-child(${n})`); await page.waitForTimeout(60); const t0 = Date.now(), wait = (await text('#stText')) === '…'; await page.waitForSelector('#stBtns button', { timeout: 20000 });
     const r = { wait, ms: Date.now() - t0, text: await text('#stText p'), by: await page.$$eval('#stText .by', l => l.length) }; return r; };
-  const next = async () => { await page.waitForTimeout(450); await page.click('#stBtns button'); await page.waitForFunction(() => window.__done); };
-  let r = await scene(1); assert.ok(!r.wait && !r.by && r.text.startsWith('"Dinner,"'), 'off: the story\'s own line'); await next();
+  const next = async () => { await page.waitForTimeout(450); await page.click('#stBtns button');
+    // after a reply of the model the crew can answer once more, and gets one more reply; after a line of the story nothing follows
+    await page.waitForFunction(() => window.__done || document.querySelectorAll('#stBtns button').length === 3, null, { timeout: 20000 }); if (await page.evaluate(() => window.__done)) return false;
+    const l = await page.$$eval('#stBtns button', b => b.map(x => x.textContent)); console.log('   ' + l.join('   ')); await snap('answers'); const own = ['You could let us go.', 'You sound lonely.', "We're not afraid of you."];
+    assert.ok(await page.evaluate(([l, own]) => l.every((t, i) => t === '"' + own[i] + '"' || PT_LLM.keeps(own[i], t.slice(1, -1))), [l, own]), 'each answer still means the same');
+    await page.waitForTimeout(450); await page.click('#stBtns button:nth-child(2)'); await page.waitForFunction(() => { const b = document.querySelectorAll('#stBtns button'); return b.length === 1; }, null, { timeout: 20000 }); console.log('   ' + await text('#stText p'));
+    await page.waitForTimeout(450); await page.click('#stBtns button'); await page.waitForFunction(() => window.__done); return true; };
+  let r = await scene(1); assert.ok(!r.wait && !r.by && r.text.startsWith('"Dinner,"'), 'off: the story\'s own line'); assert.ok(!await next());
   if (folder) { // drawing without a graphics chip would take the time that the model needs
     await page.evaluate(() => { const r = __game.renderer; r.render = () => {}; });
     const open = () => page.evaluate(() => { document.body.classList.remove('game'); return __game.showSettings(); }), press = t => page.locator(`#llmBox button:text-is("${t}")`).first().click();
@@ -33,7 +39,7 @@ try {
     mode = 'wrong'; await press('Turn on'); await press('Download'); await page.waitForFunction(() => /not the one/.test(document.querySelector('#llmBox [role=status]').textContent)); assert.ok(!await page.evaluate(() => PT_LLM.on()));
     mode = 'ok'; await press('Turn on'); await press('Download'); await page.waitForFunction(() => /Ready/.test(document.querySelector('#llmBox [role=status]').textContent), null, { timeout: 60000 }); await page.locator('#llmBox').scrollIntoViewIfNeeded(); await snap('on');
     assert.ok(await page.evaluate(() => PT_LLM.on())); await page.evaluate(() => { document.querySelector('#settings').hidden = true; document.body.classList.add('game'); });
-    n0 = 0; for (const n of [1, 2, 1, 2]) { r = await scene(n); console.log(r.ms + ' ms ' + (r.by ? 'model ' : 'story ') + r.text); if (r.by) await snap('reply'); await next(); }
+    n0 = 0; for (const n of [1, 2, 1]) { r = await scene(n); console.log(r.ms + ' ms ' + (r.by ? 'model ' : 'story ') + r.text); if (r.by) await snap('reply'); assert.equal(await next(), !!r.by, 'the second round needs a reply'); }
     assert.ok(await page.evaluate(() => __game.run.said.length && Object.keys(__game.run.talk).length), 'at least one reply was kept');
     console.log(await page.evaluate(() => PT_LLM.prompt(__game.mindFor(PT_STORIES.clean(JSON.parse(JSON.stringify({ kind: 'story', chapters: [{ id: 'x' }], characters: [{ id: 'a', context: 'You are somebody.' }], values: [{ id: 'reputation' }] }))).characters[0]))));
     assert.ok(await page.evaluate(() => PT_LLM.prompt(__game.mindFor({ context: 'x' }, { situation: 'It rains.' })).includes('It rains.')));
@@ -41,6 +47,7 @@ try {
     await page.evaluate(() => PT_LLM.remove()); assert.ok(!await page.evaluate(() => PT_LLM.ready()));
     r = await scene(2); assert.ok(!r.by, 'deleted: the story\'s own line'); await next();
   }
+  assert.deepEqual(await page.evaluate(() => [['Better than most.', 'We do better than most.'], ['Better than most.', 'Better than the rest.'], ['You sound lonely.', 'You are not lonely.'], ['You could let us go.', 'We could let you go.'], ["We're not afraid of you.", 'You are not afraid of me.'], ["We're not afraid of you.", 'No, we are not afraid of you.'], ["What's the drill for?", 'The drill is to get out.']].map(([a, b]) => PT_LLM.keeps(a, b))), [false, true, false, false, false, true, false]);
   assert.deepEqual(errors, []); console.log('Everything is as it should be.');
 } catch (e) { console.log(errors.join('\n')); await snap('failed'); console.error(e); process.exitCode = 1; }
 await browser.close(); site.close(); far.close();
