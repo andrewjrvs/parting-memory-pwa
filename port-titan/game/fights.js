@@ -28,10 +28,8 @@ function updParticles(dt){for(let i=0;i<PN;i++){if(pLife[i]<=0)continue;pLife[i]
 
 // fistFight: nobody in this battle uses weapons or grenades, except machines
 let fistFight=false;
-// Someone who may not throw grenades: everybody in a fist fight, and crew who fight with bare hands.
-// Someone who has only their fists, and so nothing to swap to.
-const noSwap=u=>fistFight||!!u.fists;
-const noThrow=u=>fistFight||!!u.fists;
+// The weapon in somebody's other slot. An empty first slot is their fists; an empty second one, or brass knuckles that are on already, is nothing to swap to.
+const otherArm=u=>fistFight||!u.weapons||!u.weapons[0]&&u.weapons[1]==='knuckles'?null:u.weapons[1-u.wi]||(u.wi===1?'fists':null);
 let units=[],obs=new Set(),obsMeshes=[],cur=null,moved=false,acted=false,extraTurns=[],mode='basic',moveSet=new Map(),targets=new Set(),acting=false,turnResolve=null,round=1;
 const v3=new THREE.Vector3();
 const unitAt=(x,z)=>units.find(u=>!u.dead&&u.x===x&&u.z===z);
@@ -57,7 +55,7 @@ const healer=u=>!u.bare&&isKit(u.weapon),patients=u=>units.filter(e=>!e.dead&&e!
 function basicTargets(u){if(acted)return new Set();if(healer(u))return tilesOf(patients(u).filter(e=>cheb(u.x,u.z,e.x,e.z)===1));if(u.aoe)return u.cd>0?new Set():blastTiles(u,u.rng,u.rad);const s=new Set();for(const e of units)if(!e.dead&&e.hero!==u.hero&&canHit(u.x,u.z,e.x,e.z,u.rng))s.add(ak(e.x,e.z));return s;}
 const nextTo=u=>units.filter(e=>!e.dead&&e.hero!==u.hero&&cheb(u.x,u.z,e.x,e.z)===1).sort((a,b)=>a.hp-b.hp),kickReady=u=>!u.kicked||round-u.kicked>1;
 const moveTargets=(u,m)=>acted||!u.sk||(m==='kick'&&!kickReady(u))?[]:nextTo(u);
-const grenadeTargets=u=>grenades>0&&!acted&&!noThrow(u)?blastTiles(u,u.grng,u.grad):new Set();
+const grenadeTargets=u=>grenades>0&&!acted&&!fistFight?blastTiles(u,u.grng,u.grad):new Set();
 /* Masteries used by hand: turn a drone, give a second turn, bring someone back. */
 const modeTargets={
   hack:u=>u.used&&!u.used.hack&&has(u,'hack')?units.filter(e=>!e.dead&&!e.hero&&isDrone(e.kind)):[],
@@ -74,10 +72,10 @@ function refreshUI(){
     targets=basicTargets(u);for(const k of targets)showHL(k,healer(u)?'heal':u.aoe?'aoe':'hit');
     const w=u.bare?brass(u)?'your brass knuckles':'your fists':'the '+WEAPONS[u.weapon].name.toLowerCase();
     const kit=healer(u),reach=!targets.size&&swapReach(u);
-    setHint(acted?'Tap a blue tile to move again, or end the turn':u.aoe&&u.cd>0?'The launcher is reloading'+(u.cd>1?' for '+u.cd+' more turns':' this turn'):targets.size?(kit?(moved?'Tap a':'Tap blue to move, or a')+' green tile to heal whoever stands there':moved?'Tap a target to use '+w:'Tap blue to move, or a target to use '+w):reach?(moved?'Swap':'Tap a blue tile to move, or swap')+' to '+swapName(u)+(isKit(u.weapons[1-u.wi])?' to heal someone next to you':' to reach a target'):kit&&!moved?'Tap a blue tile to move next to someone who is hurt':moved?'Nothing in reach. '+(noThrow(u)?'Drink':'Throw a grenade, drink')+' a potion or end the turn':'Tap a blue tile to move');}
-  const ow=!noSwap(u)&&u.weapons&&u.weapons[1-u.wi];$('swapBtn').hidden=!ow;if(ow)$('swapBtn').textContent='Use '+(ow==='plasma'?'plasma':WEAPONS[ow].name.split(' ').pop().toLowerCase());
+    setHint(acted?'Tap a blue tile to move again, or end the turn':u.aoe&&u.cd>0?'The launcher is reloading'+(u.cd>1?' for '+u.cd+' more turns':' this turn'):targets.size?(kit?(moved?'Tap a':'Tap blue to move, or a')+' green tile to heal whoever stands there':moved?'Tap a target to use '+w:'Tap blue to move, or a target to use '+w):reach?(moved?'Swap':'Tap a blue tile to move, or swap')+' to '+swapName(u)+(isKit(u.weapons[1-u.wi])?' to heal someone next to you':' to reach a target'):kit&&!moved?'Tap a blue tile to move next to someone who is hurt':moved?'Nothing in reach. '+(fistFight?'Drink':'Throw a grenade, drink')+' a potion or end the turn':'Tap a blue tile to move');}
+  const ow=otherArm(u);$('swapBtn').hidden=!ow;if(ow)$('swapBtn').textContent='Use '+(ow==='plasma'||ow==='fists'?ow:WEAPONS[ow].name.split(' ').pop().toLowerCase());
   const b=$('grenBtn');const by=!acted&&u.sk&&nextTo(u).length>0;$('punchBtn').hidden=!by||!!u.bare;$('kickBtn').hidden=!by;$('kickBtn').disabled=!kickReady(u);$('punchBtn').classList.toggle('on',mode==='punch');$('kickBtn').classList.toggle('on',mode==='kick');
-  b.hidden=noThrow(u);b.textContent='Grenade ×'+grenades;b.disabled=gT.size===0;b.classList.toggle('on',mode==='grenade');
+  b.hidden=fistFight;b.textContent='Grenade ×'+grenades;b.disabled=gT.size===0;b.classList.toggle('on',mode==='grenade');
   for(const[id,m]of[['hackBtn','hack'],['rallyBtn','rally'],['revBtn','revive']]){$(id).hidden=!modeTargets[m](u).length;$(id).classList.toggle('on',mode===m);}
   $('potBtn').textContent='Potion ×'+potions;$('potBtn').disabled=acted||potions<1||u.hp>=u.max;$('swapBtn').disabled=acted;$('endBtn').disabled=false;
 }
@@ -181,19 +179,19 @@ async function autoPerks(u){
   if(!u.sk)return;const d=nearest(u,modeTargets.hack(u));if(d)await turnDrone(u,d);
   const m=nearest(u,modeTargets.rally(u));if(m){u.used.rally=true;extraTurns.push(m);floatText(m,'Second turn','heal');await wait(.3);}}
 function useWeapon(u,i){
-  if(u.wi===i||!u.weapons||!u.weapons[i])return;u.wi=i;u.weapon=u.weapons[i];u.bare=handsOnly(u);derive(u);rebuild(u);sfx.pick();
+  if(u.wi===i||!u.weapons||i&&!u.weapons[i])return;u.wi=i;u.weapon=u.weapons[i]||'fists';u.bare=handsOnly(u);derive(u);rebuild(u);sfx.pick();
 }
 function rebuild(u){
   const old=u.g,b=buildHero(u);b.g.position.copy(old.position);b.g.rotation.copy(old.rotation);b.g.scale.multiplyScalar(1.2);arena.remove(old);brighten(b.g,u.race);arena.add(b.g);Object.assign(u,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt});idle(u);
 }
 function autoWeapon(u,foes,want){
-  if(noSwap(u))return;let i=u.wi;if(want&&!isKit(want)&&u.weapons.indexOf(want)>=0)i=u.weapons.indexOf(want);
-  else if(u.weapons[1]){const adj=foes.some(f=>cheb(u.x,u.z,f.x,f.z)<=1),sc=k=>{const W=WEAPONS[u.weapons[k]];if(W.heals)return-9;if(W.aoe&&u.cd>0)return-5;return W.rng===1?(adj?10:1):(adj?4:6)+W.rng*.1;};i=sc(1)>sc(0)?1:0;}
+  if(fistFight)return;let i=u.wi;if(want&&!isKit(want)&&u.weapons.indexOf(want)>=0)i=u.weapons.indexOf(want);
+  else if(u.weapons[1]){const adj=foes.some(f=>cheb(u.x,u.z,f.x,f.z)<=1),sc=k=>{const W=WEAPONS[u.weapons[k]];if(!W)return adj?5:0;if(W.heals)return-9;if(W.aoe&&u.cd>0)return-5;return W.rng===1?(adj?10:1):(adj?4:6)+W.rng*.1;};i=sc(1)>sc(0)?1:0;}
   useWeapon(u,i);
 }
 // The crew member as they would be with their other weapon in hand, and whether that one has somebody to use it on.
-function swapReach(u){const w=!noSwap(u)&&u.weapons&&u.weapons[1-u.wi];if(!w||acted)return false;const o=Object.create(u);o.wi=1-u.wi;o.weapon=w;o.bare=handsOnly(o);derive(o);return basicTargets(o).size>0;}
-const swapName=u=>'the '+WEAPONS[u.weapons[1-u.wi]].name.toLowerCase();
+function swapReach(u){const w=otherArm(u);if(!w||acted)return false;const o=Object.create(u);o.wi=1-u.wi;o.weapon=w;o.bare=handsOnly(o);derive(o);return basicTargets(o).size>0;}
+const swapName=u=>{const w=otherArm(u);return w==='fists'?'your fists':'the '+WEAPONS[w].name.toLowerCase();};
 function heroCanAct(u){return swapReach(u)||moveTargets(u,'punch').length||modeTargets.hack(u).length||modeTargets.rally(u).length||modeTargets.revive(u).length||basicTargets(u).size||grenadeTargets(u).size||(potions>0&&u.hp<u.max);}
 // Whether the player is to move now. A holo with a program, an ally and the enemies take their turns by themselves, and taps must not do anything then.
 const myTurn=()=>!!cur&&!acting&&!!turnResolve;
@@ -234,7 +232,7 @@ async function aiAct(u,pick,want){
 }
 // A Holo's program asks for its medkit: it goes to the one named, or to whoever is worst off. With no medkit or nobody hurt it fights on.
 async function aiHeal(u,pick){
-  const i=noSwap(u)?-1:u.weapons.findIndex(isKit),l=patients(u),t=l.includes(pick)?pick:l.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(i<0||!t)return aiAct(u);
+  const i=fistFight?-1:u.weapons.findIndex(isKit),l=patients(u),t=l.includes(pick)?pick:l.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(i<0||!t)return aiAct(u);
   useWeapon(u,i);if(await approach(u,(x,z)=>cheb(x,z,t.x,t.z)===1))await mend(u,t);
 }
 async function aiTurn(u){focusOn(u);cur=u;ring.visible=true;ring.position.set(wx(u.x),.05,wx(u.z));if(u.hero)drawParty();await wait(.25);await autoPerks(u);await aiAct(u);ring.visible=false;cur=null;if(u.hero)drawParty();await wait(.15);}
@@ -261,18 +259,18 @@ async function runHolo(code,data,ms){
     const t=setTimeout(()=>{box.postMessage({id},'*');end({error:'The program took too long to answer'});},ms||1500);
     addEventListener('message',hear);box.postMessage({id,code:PRELUDE+code+POSTLUDE,data},'*');});
 }
-const viewOf=u=>({name:u.name,x:u.x,z:u.z,hp:u.hp,maxHp:u.max,range:u.rng,move:u.mov,armor:u.armor,weapon:u.weapon==='knuckles'&&!noSwap(u)?'knuckles':u.bare?'fists':u.weapon||null,weapons:noSwap(u)?[]:(u.weapons||[]).filter(Boolean)});
+const viewOf=u=>({name:u.name,x:u.x,z:u.z,hp:u.hp,maxHp:u.max,range:u.rng,move:u.mov,armor:u.armor,weapon:u.weapon==='knuckles'&&!fistFight?'knuckles':u.bare?'fists':u.weapon||null,weapons:fistFight?[]:(u.weapons||[]).filter(Boolean)});
 async function holoTurn(u){
   focusOn(u);cur=u;ring.visible=true;ring.position.set(wx(u.x),.05,wx(u.z));drawParty();await wait(.2);
   acted=false;await autoPerks(u);
   const foes=units.filter(e=>!e.dead&&!e.hero),allies=units.filter(e=>!e.dead&&e.hero&&e!==u);
-  const r=await runHolo(u.code||holoCode,{me:viewOf(u),allies:allies.map(viewOf),foes:foes.map(viewOf),state:{potions,grenades:noThrow(u)?0:grenades,kickReady:kickReady(u),round,grenadeRange:u.grng,weaponReady:!(u.aoe&&u.cd>0),walls:[...obs].map(k=>({x:k%GS,z:k/GS|0})),size:GS}});
+  const r=await runHolo(u.code||holoCode,{me:viewOf(u),allies:allies.map(viewOf),foes:foes.map(viewOf),state:{potions,grenades:fistFight?0:grenades,kickReady:kickReady(u),round,grenadeRange:u.grng,weaponReady:!(u.aoe&&u.cd>0),walls:[...obs].map(k=>({x:k%GS,z:k/GS|0})),size:GS}});
   const done=async()=>{ring.visible=false;cur=null;drawParty();await wait(.15);};
   if(!r||typeof r!=='object'||r.error){if(!holoWarned){holoWarned=true;toast('Holo program error',String(r&&r.error||'It returned nothing useful').slice(0,90),3600);}floatText(u,'ERROR','crit');await aiAct(u);return done();}
   if(r.say){floatText(u,String(r.say).slice(0,30),'say');await wait(.35);}
   const tg=r.target&&typeof r.target==='object'&&inGrid(r.target.x|0,r.target.z|0)?{x:r.target.x|0,z:r.target.z|0}:null;
   if(r.do==='attack'){const t=tg&&foes.find(e=>e.x===tg.x&&e.z===tg.z);await aiAct(u,t||null,typeof r.weapon==='string'?r.weapon:null);}
-  else if(r.do==='grenade'&&tg&&grenades>0&&!noThrow(u)){const ok=await approach(u,(x,z)=>canHit(x,z,tg.x,tg.z,u.grng));if(ok)await throwGrenade(u,tg.x,tg.z);}
+  else if(r.do==='grenade'&&tg&&grenades>0&&!fistFight){const ok=await approach(u,(x,z)=>canHit(x,z,tg.x,tg.z,u.grng));if(ok)await throwGrenade(u,tg.x,tg.z);}
   else if(r.do==='heal')await aiHeal(u,tg&&unitAt(tg.x,tg.z));
   else if(r.do==='potion'){const down=modeTargets.revive(u)[0];if(down)await revive(u,down);else if(potions>0&&u.hp<u.max)await drink(u);}
   else if(r.do==='move'&&isFinite(r.x)&&isFinite(r.z))await moveToward(u,clamp(r.x|0,0,GS-1),clamp(r.z|0,0,GS-1));
@@ -392,7 +390,7 @@ async function battle(group,title,ek,fists,allies){
   const friends=alliesFor(allies);
   // "danger" on a floor, 1 to 12, makes the enemies there tougher: each step is a fifth more health and a point more damage, for more experience
   const deep=Math.max(depth,!site&&state==='explore'&&map&&map.data?clamp(map.data.danger|0,1,12):1);
-  const back=state;fistFight=!!fists;busy=true;$('sheet').hidden=true;$('landBtn').hidden=true;sfx.fight();toast(title||(fistFight?'Fist fight':'Ambush'),fistFight||party.every(h=>h.fists)?'Fists up, weapons away':'Weapons out',1500);await Promise.all([wait(.45),loadWeapons(),Promise.all(party.concat(friends).map(h=>needChar(h,true)).concat((group||[]).concat(party.some(h=>has(h,'drone'))?['drone']:[]).map(kind=>{const who=foeLook(kind);return who&&needChar(who,true);})).filter(Boolean))]);await fade(true);
+  const back=state;fistFight=!!fists;busy=true;$('sheet').hidden=true;$('landBtn').hidden=true;sfx.fight();toast(title||(fistFight?'Fist fight':'Ambush'),fistFight||party.every(handsOnly)?'Fists up, weapons away':'Weapons out',1500);await Promise.all([wait(.45),loadWeapons(),Promise.all(party.concat(friends).map(h=>needChar(h,true)).concat((group||[]).concat(party.some(h=>has(h,'drone'))?['drone']:[]).map(kind=>{const who=foeLook(kind);return who&&needChar(who,true);})).filter(Boolean))]);await fade(true);
   state='combat';document.body.classList.add('combat');$('labels').textContent='';
   obsMeshes.forEach(m=>arena.remove(m));obsMeshes=[];obs=new Set();units=[];
   const lay=back==='explore'&&map?worldArena(ek,group.length,friends.length,new Set([...map.props].filter(([,p])=>friends.some(c=>c.who===p.who)).map(([k])=>k))):null;
@@ -401,7 +399,7 @@ async function battle(group,title,ek,fists,allies){
     for(const[a,what]of lay.blocked){obs.add(a);if(what!=='wall')obsMeshes.push(add(arena,G.box,steelM,wx(a%GS),.45,wx(a/GS|0),1.5,.9,1.5));}}
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
   obsMeshes.forEach(still);
-  const keepsBack=h=>!h.fists&&(WEAPONS[h.weapon].rng>1||isKit(h.weapon)),cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>keepsBack(party[a])-keepsBack(party[b])).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
+  const keepsBack=h=>!!WEAPONS[h.weapon]&&(WEAPONS[h.weapon].rng>1||isKit(h.weapon)),cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>keepsBack(party[a])-keepsBack(party[b])).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
   party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=handsOnly(h);h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1||healer(h)?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
   const s=1+.2*(deep-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
   group.forEach(kind=>{const F=FOES[kind],b=buildFoe(kind),[x,z]=free.pop(),hp=Math.round(F.hp*s);

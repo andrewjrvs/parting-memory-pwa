@@ -977,6 +977,7 @@ Change on 2026-12-28: a lighter rose bush.
   before the near one was drawn. freeSoon() in game/world.js waits a moment. test_floors.mjs found it as too many shapes, and only on a busy computer.
 
 Change on 2026-12-29: crew who fight with bare hands.
+- Taken out again the same day: see "an empty first weapon" below.
 - "No weapons" on the page of a new crew sends everybody in with empty hands. Later, "Fights with" on somebody's crew sheet changes it for one person, and the button below it for
   the whole crew. It is h.fists on a crew member, and it is saved. What they carry stays with them, so changing back takes one tap.
 - They punch and kick as in a fist fight, but the enemies keep their weapons. They throw no grenades (noThrow() in game/fights.js, fpCanThrow() in game/firstperson.js), and
@@ -1003,3 +1004,10 @@ Change on 2026-12-29: characters can answer in their own words.
   character (tidy() in llm.js). After four tries or 12 seconds the story's own line is shown.
 - In Brotherhood the leader has it in six places: on the concourse in Act One (three answers), in the cell (two) and in the launch hall (one). Lines that give a clue stay as they are.
 - "situation" on such a step tells the character what is going on. SmolLM2 360M (386 MB) is a second choice in the settings and gains the most from it. 135M stays the default.
+
+Change on 2026-12-28: an empty first weapon, in place of the bare-hands mode.
+- "Fights with" on the crew sheet and "No weapons" on the page of a new crew are gone. Weapon 1 can be set to "Empty (fists)" instead, as Weapon 2 could already. h.weapons[0] is then
+  null and the one in hand (h.weapon) is 'fists', which is no key of WEAPONS: ask h.bare, or handsOnly(), before looking it up.
+- With something in the second slot they start with their fists up and can swap to it and back (otherArm() in game/fights.js). Grenades are allowed as for everybody.
+- A save with the old mode (fists on a crew member) goes on with brass knuckles in hand, or with what was in the first slot moved to the second. Nothing is lost. See hydrate().
+- New crews all start with a blaster pistol and no brass knuckles. Those are bought or found.
