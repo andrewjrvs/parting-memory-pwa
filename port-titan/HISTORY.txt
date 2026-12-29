@@ -1026,3 +1026,12 @@ Change on 2026-12-28: a page to try out character replies, replies.html.
 - "Try out replies" in the settings opens it over the game, and it also has its own address. It starts with every scene of Brotherhood that has a reply, read from the story itself.
 - What the character is told can be changed there: the context, what he knows, the situation, the examples and what the crew says. The changes stay on the page. "Copy them" gives them as text.
 - It shows the reply, how long it took, what was turned away, and the exact text the model got. It asks the model as the game does, through llm.js, but waits up to a minute.
+
+Change on 2026-12-29: one saved game for each playthrough, with its history.
+- startStory() gives every run an id (run.play), and each save carries it (play). Saved games lists a run once: Load opens its newest save, and History has all of them.
+  Every save is still a record of its own. runsOf() in game/saves.js puts them together. Delete in the list deletes the whole run, and in the history one save.
+- Saves from before have no id. playOf() puts those with the same story and captain together, and what is saved from then on joins them.
+- Save game saves at once, and a name can be given afterwards. It never writes over an earlier save.
+- Each run has an autosave of its own (run.slot), where there was one for each story. A game that goes on from an earlier save, while the autosave of its run is newer, gets a
+  new slot (loadSave()), so that the later game is not lost. Both are in the history.
+- node tools/test_history.mjs checks all of this.

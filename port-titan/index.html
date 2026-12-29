@@ -419,9 +419,9 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
   <p class="note" id="tNote"></p>
 </div>
 <div class="screen" id="loads" hidden>
-  <h2>Saved games</h2>
+  <h2 id="loadHead">Saved games</h2>
   <div class="list" id="loadList"></div>
-  <div class="paste"><span>Or add a saved game from a .zip that was downloaded here or on another device.</span><button class="mini" id="gameAdd">Add a saved game</button><input type="file" id="gameFile" hidden aria-label="Add a saved game from a zip"></div>
+  <div class="paste" id="loadAdd"><span>Or add a saved game from a .zip that was downloaded here or on another device.</span><button class="mini" id="gameAdd">Add a saved game</button><input type="file" id="gameFile" hidden aria-label="Add a saved game from a zip"></div>
   <p class="note" id="loadMsg" role="status"></p>
   <button class="go alt" id="loadBack">Back</button>
 </div>
@@ -525,7 +525,7 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
   <p class="note" id="menuMsg" role="status"></p>
   <div class="stack">
     <button class="go" id="mSave">Save game</button>
-    <form class="naming" id="saveAs" hidden><input id="saveAsName" maxlength="40" aria-label="A name for this save" placeholder="Name this save" autocomplete="off" enterkeyhint="done"><button class="mini">Save</button></form>
+    <form class="naming" id="saveAs" hidden><input id="saveAsName" maxlength="40" aria-label="A name for this save" placeholder="Name this save" autocomplete="off" enterkeyhint="done"><button class="mini">Keep name</button></form>
     <button class="go alt" id="mTeam">Save this crew</button>
     <button class="go alt" id="mStory" hidden>Update story</button>
     <button class="go alt" id="sndBtn">Sound on</button>

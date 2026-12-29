@@ -34,7 +34,7 @@ let whenFormat=null; // making one takes longer than using it, so it is kept
 const whenText=t=>{try{whenFormat=whenFormat||new Intl.DateTimeFormat([],{dateStyle:'medium',timeStyle:'short'});return whenFormat.format(new Date(t));}catch(e){return'';}};
 function card(box,title,sub,btns){
   const d=document.createElement('div');d.className='card';const t=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=title;sm.textContent=sub;t.append(b,sm);
-  const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent='Really delete?';}}:fn;r.append(e);}
+  const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent=danger===true?'Really delete?':danger;}}:fn;r.append(e);}
   d.append(t,r);box.append(d);return d;
 }
 function show(id){for(const n of['title','loads','stories','settings','teams','create'])$(n).hidden=n!==id;}
@@ -43,18 +43,39 @@ function showTitle(){
   dropLive();
   fpClose();state='title';busy=false;document.body.classList.remove('game','combat','space','shipfight');for(const id of['over','win','story','sheet','port','shop','shipUI','landBtn','leaveBtn','menu','coder','skills'])$(id).hidden=true;$('labels').textContent='';$('fade').classList.remove('on');
   sCam.clearViewOffset();sCam.aspect=innerWidth/innerHeight;sCam.updateProjectionMatrix();show('title');
-  DB.all('saves').then(a=>{$('tNote').textContent=DB.ok?(a.length?a.length+(a.length===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Your game will be gone when you leave the page.';});
+  DB.all('saves').then(a=>{const n=runsOf(a).size;$('tNote').textContent=DB.ok?(n?n+(n===1?' saved game':' saved games')+' in this browser':''):'This browser is not letting the page keep saves. Your game will be gone when you leave the page.';});
   signUpdates();
 }
-async function showLoads(){
-  show('loads');$('loadMsg').textContent='';const box=$('loadList');box.textContent='';const a=(await DB.all('saves')).sort((x,y)=>y.when-x.when),mine=await DB.all('stories'),late=newer(mine);
-  if(!a.length){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
+/* A run is one playthrough. Every save belongs to one (play), and the list shows a run once: its newest save loads, and History has the ones from before.
+   Saves from before there were runs go together if they have the same story and captain. */
+const playOf=g=>g.play||'old-'+((g.story||{}).id||'')+'-'+(captainOf(g)||{}).name;
+const captainOf=g=>{const l=[...g.party||[],...((g.run||{}).away||[]).map(a=>a.who)];return l.find(h=>h&&h.cap)||l[0];};
+// Where the autosave of this run goes. It is written over all the time, but never by a game that went on from an earlier save: that one gets a slot of its own (loadSave()).
+const slotOf=g=>{const own='auto-'+playOf(g);return String(g.slot||'').startsWith(own)?g.slot:own;};
+const isAuto=g=>String(g.id).startsWith('auto-'),noAuto=t=>t.replace(/^Autosave · /,'');
+// The saves of each run, newest first, and the run played last at the top.
+function runsOf(saves){const runs=new Map();for(const g of saves.slice().sort((x,y)=>y.when-x.when)){const k=playOf(g);if(runs.has(k))runs.get(k).push(g);else runs.set(k,[g]);}return runs;}
+async function loadSave(g){
+  const slot=slotOf(g),last=slot!==g.id&&await DB.get('saves',slot);if($('loads').hidden)return;
+  applySave(last&&last.when>g.when?Object.assign({},g,{slot:'auto-'+playOf(g)+'-'+Date.now().toString(36)}):g);
+}
+let pastRun=null; // the run whose history is open, or null for the list of runs
+async function showLoads(key=null){
+  pastRun=key;show('loads');BACK.sync();$('loadMsg').textContent='';const box=$('loadList'),runs=runsOf(await DB.all('saves')),mine=await DB.all('stories'),late=newer(mine);if(pastRun!==key)return;
+  if(key!==null&&!runs.has(key))return showLoads();
+  box.textContent='';$('loadHead').textContent=key===null?'Saved games':'Save history';$('loadAdd').hidden=key!==null;
+  if(!runs.size){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
+  const draw=(g,title,sub,more,del)=>{const st=newBase(g,mine),wait=!st&&late.some(e=>{const b=baseOf(g,mine);return b&&ownCopy(e,[b]).length;}),
+    d=card(box,title,sub+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>loadSave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...more(()=>d),['Download',()=>downloadSave(g)],del]);};
+  const gone=async l=>{for(const g of l)await DB.del('saves',g.id);await tidyModels();showLoads(key);};
+  if(key===null)for(const[k,l]of runs){
+    const g=l[0],who=(captainOf(g)||{}).name,named=g.about&&g.about!==g.name?'"'+actWords(g,g.name)+'" · ':'';
+    draw(g,noAuto(actWords(g,g.about||g.name)),named+(who?who+(g.party.length>1?"'s crew":'')+' · ':'')+whenText(g.when)+(l.length>1?' · '+l.length+' saves':''),()=>[['History',()=>showLoads(k)]],['Delete',()=>gone(l),l.length>1?'Delete all '+l.length+' saves?':true]);}
   // A save the player has named also says where it was made (about). The autosave is written over all the time, so it has no name to give.
-  for(const g of a){const own=!String(g.id).startsWith('auto-'),st=newBase(g,mine),wait=!st&&late.some(e=>{const b=baseOf(g,mine);return b&&ownCopy(e,[b]).length;}),
-    d=card(box,actWords(g,g.name),(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when)+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>applySave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...(own?[['Rename',()=>renameSave(g,d)]]:[]),['Download',()=>downloadSave(g)],['Delete',async()=>{await DB.del('saves',g.id);await tidyModels();showLoads();},true]]);}
+  else runs.get(key).forEach((g,i)=>draw(g,actWords(g,g.name),(i?'':'Latest · ')+(g.about&&g.about!==g.name?actWords(g,g.about)+' · ':'')+whenText(g.when),card=>isAuto(g)?[]:[['Rename',()=>renameSave(g,card())]],['Delete',()=>gone([g]),true]));
 }
 /* A save holds the story as it was when the game began. If the player's copy of that story has changed since then, by an update or in the editor, the save can be moved
-   to it (update.js). That is up to the player, and the save from before stays in the list. */
+   to it (update.js). That is up to the player, and the save from before stays in the history of the run. */
 const baseOf=(g,mine)=>{const s=g.story||{},root=x=>x.from||x.id,l=mine.filter(x=>root(x)===root(s));return mine.find(x=>x.id===s.id)||l.find(x=>x.version)||l[0];};
 const sameStory=(a,b)=>!!a.version&&a.version===b.version||a.when!=null&&a.when===b.when;
 const newBase=(g,mine)=>{const st=baseOf(g,mine);return st&&!sameStory(st,g.story)?st:null;};
@@ -62,7 +83,7 @@ let moving=false;
 // Stores the moved save under its own id and the one from before beside it. Returns both, or throws an error for the player to read.
 async function moveSave(g,st){
   const put=async r=>DB.ok?DB.keep('saves',r):(await DB.put('saves',r),true),name=actWords(g,g.name),now=PT_UPDATE.rebase(g,st,{craft:(g.ship||{}).kind,past:PT_DATA.PAST}),
-    was=Object.assign({},g,{id:'g'+Date.now(),when:g.when-1,name:name.replace(/^Autosave · /,'')+' (before the update)',about:g.about||name.replace(/^Autosave · /,'')});
+    was=Object.assign({},g,{id:'g'+Date.now(),when:g.when-1,name:noAuto(name)+' (before the update)',about:g.about||noAuto(name)});
   if(!await put(was)||!await put(now))throw new Error('This browser would not store it.');
   return{now,was};
 }
@@ -70,9 +91,9 @@ async function updateSave(g,st){
   if(moving||packing)return;moving=true;let say;const name=actWords(g,g.name);
   try{
     const{was}=await moveSave(g,st);
-    say='Updated "'+name+'" to the newest version of "'+(st.title||'Untitled story')+'". The save from before is still here, as "'+was.name+'".';
+    say='Updated "'+name+'" to the newest version of "'+(st.title||'Untitled story')+'". The save from before is in its history, as "'+was.name+'".';
   }catch(e){say='"'+name+'" was not updated. '+(e&&e.message||'The save could not be read.');}
-  moving=false;if(!$('loads').hidden){await showLoads();tellSave(say);}
+  moving=false;if(!$('loads').hidden){await showLoads(pastRun);tellSave(say);}
 }
 // The same for the game that is being played, from the menu. If the newer version is still in the library, it is downloaded first.
 const libraryHas=(st,mine)=>st&&newer(mine).find(e=>ownCopy(e,[st]).length);
@@ -85,13 +106,13 @@ async function updateGame(){
   if(moving||packing||adding||busy||trying||site||(state!=='explore'&&state!=='space'))return;moving=busy=true;const tell=t=>{$('menuMsg').textContent=t;},keys=[...$('menu').querySelectorAll('button')],off=keys.map(b=>b.disabled);
   for(const b of keys)b.disabled=true;$('saveAs').hidden=true;tell('Updating the story…');let done=null;
   try{
-    const g=snapshot('auto-'+STORY.id,'Autosave · '+saveName());let mine=await DB.all('stories'),st=baseOf(g,mine);const e=libraryHas(st,mine);
+    const g=snapshot(run.slot,'Autosave · '+saveName());let mine=await DB.all('stories'),st=baseOf(g,mine);const e=libraryHas(st,mine);
     if(e){storyTell=tell;await addStory(null,e,st.id);storyTell=null;mine=await DB.all('stories');st=baseOf(g,mine);if(!st||st.version!==e.version)throw new Error($('storyMsg').textContent.replace('That story was not added. ',''));}
     done=await moveSave(g,st);
   }catch(e){tell('The story was not updated. '+(e&&e.message||''));}
   keys.forEach((b,i)=>{b.disabled=off[i];});moving=busy=false;if(!done)return;
   // The game is left and loaded again, so that nothing of the old floor stays behind.
-  $('menu').hidden=true;showTitle();applySave(done.now);if(state==='explore'||state==='space'){keepLive();toast('Story updated','Your game from before is under Saved games',3600);}
+  $('menu').hidden=true;showTitle();applySave(done.now);if(state==='explore'||state==='space'){keepLive();toast('Story updated','Your game from before is in its save history',3600);}
 }
 // A small form on a card to give something another name. Asking again puts it away.
 function askName(d,{max,label,value,hint},keep){
@@ -100,7 +121,7 @@ function askName(d,{max,label,value,hint},keep){
   f.onsubmit=e=>{e.preventDefault();keep(i.value.trim());};
 }
 const renameSave=(g,d)=>askName(d,{max:40,label:'A name for this save',hint:'Name this save',value:g.about&&g.about!==g.name?g.name:''},async name=>{
-  const about=g.about||g.name,ok=await DB.put('saves',Object.assign({},g,{name:name||about,about}));await showLoads();if(!ok)$('loadMsg').textContent='This browser would not store the name.';});
+  const about=g.about||g.name,ok=await DB.put('saves',Object.assign({},g,{name:name||about,about}));await showLoads(pastRun);if(!ok)$('loadMsg').textContent='This browser would not store the name.';});
 // A saved game as a zip, with everything it needs on another device: see stories.js. The game's own models are not in it.
 let packing=false;
 const tellSave=t=>{const m=$('loadMsg');m.textContent=t;m.scrollIntoView({block:'nearest'});},someOf=l=>l.slice(0,5).join('; ')+(l.length>5?' and '+(l.length-5)+' more':'');
@@ -120,16 +141,17 @@ async function addSave(file){
   try{
     const{save:g,files,own,lost}=await PTF.readSave(file),models=(g.story.models||[]).filter(m=>files.has(m.key)).map(m=>[m.name,files.get(m.key),{height:m.height,gender:m.gender}]).concat(own.map(m=>[m.name,m.data]));
     // the autosave comes in as a save of its own, so that playing on does not write over it
-    const plain=t=>t.replace(/^Autosave · /,''),name=plain(g.name);g.about=plain(g.about||name);g.name=name;
-    const twin=(await DB.all('saves')).find(x=>!String(x.id).startsWith('auto-')&&x.when===g.when&&x.story&&x.story.id===g.story.id);
+    const name=noAuto(g.name);g.about=noAuto(g.about||name);g.name=name;
+    const twin=(await DB.all('saves')).find(x=>!isAuto(x)&&x.when===g.when&&x.story&&x.story.id===g.story.id);
     if(twin)tell('You already have this saved game, as "'+actWords(twin,twin.name)+'".');
     else{
       for(let i=0;i<models.length;i++){const[n,data,more]=models[i];tell('Checking model '+(i+1)+' of '+models.length+': '+n+'…');try{await OWN.read(data,n,more);}catch(e){throw new Error(n+': '+(e&&e.message||'that model could not be read.'));}}
       await OWN.open();g.id='g'+Date.now();let kept=false;if(DB.ok)try{kept=await PTF.keepSave(await DB.open(),g,files,own);}catch(e){}
       if(!kept){for(const[k,d]of files)TALES.files.set(k,d);for(const m of own)OWN.files[m.id]={data:m.data};await DB.put('saves',g);}
       for(const{id,name}of own){if(!OWN.list.some(x=>x.id===id))OWN.list=OWN.list.concat({id,name});const c=PACKS.own.chars[id];if(c&&c.missing)delete PACKS.own.chars[id];}
-      if(!$('loads').hidden)await showLoads();
-      tell('Added "'+actWords(g,g.name)+'".'+(kept?'':' This browser would not store all of it, so some of it will be gone when you leave the page.')+(lost.length?' Not in the zip, so the usual look is shown instead: '+someOf(lost)+'.':''));}
+      if(!$('loads').hidden)await showLoads(pastRun);
+      const l=runsOf(await DB.all('saves')).get(playOf(g))||[g];
+      tell('Added "'+actWords(g,g.name)+'".'+(l[0].id===g.id?'':' You have newer saves of that game, so it is in its history.')+(kept?'':' This browser would not store all of it, so some of it will be gone when you leave the page.')+(lost.length?' Not in the zip, so the usual look is shown instead: '+someOf(lost)+'.':''));}
   }catch(e){tell('That saved game was not added. '+(e&&e.message||'The zip could not be read.'));lookNewer(e);}
   packing=false;$('gameAdd').disabled=false;
 }
@@ -200,8 +222,8 @@ async function addStory(file,entry,over){
       if(!kept){for(const[k,d]of files)TALES.files.set(k,d);await DB.put('stories',story);}else if(twin)await tidyModels();
       adding=false;if(!$('stories').hidden||inSettings())await drawStories((over?'Updated "':'Added "')+story.title+'".'+(kept?'':' This browser would not store all of it, so its models will be gone when you leave the page.')+(notes.length?' '+notes.slice(0,6).join(' '):''));
       // saves that were started with the version from before
-      const n=(await DB.all('saves')).filter(g=>newBase(g,[story])).length;
-      if(n&&(!$('stories').hidden||inSettings()))askStory($('storyMsg').textContent+' '+(n===1?'A saved game still has':n+' saved games still have')+' the older version. You can update '+(n===1?'it':'them')+' too.',[['Go to saved games',showLoads]]);};
+      const n=[...runsOf(await DB.all('saves')).values()].filter(l=>newBase(l[0],[story])).length;
+      if(n&&(!$('stories').hidden||inSettings()))askStory($('storyMsg').textContent+' '+(n===1?'A saved game still has':n+' saved games still have')+' the older version. You can update '+(n===1?'it':'them')+' too.',[['Go to saved games',()=>showLoads()]]);};
     if(entry||!twin)await save(over||'s'+Date.now());
     else askStory('You already have this story, as "'+(twin.title||'Untitled story')+'".'+KEPT_SAVES,[['Replace it',()=>save(twin.id)],['Keep both',()=>save('s'+Date.now())]]);
   }catch(e){tell('That story was not added. '+(e&&e.message||'The zip could not be read.'));
@@ -290,7 +312,7 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
   if(!st||!Array.isArray(st.chapters)||!st.chapters.length){$('teamMsg').textContent='This story has no acts yet. Add one in the story editor.';return;}
   initAudio();loadWeapons();STORY=JSON.parse(JSON.stringify(st));useTrees(STORY);useValues(STORY);useModels(STORY);party=members.slice(0,PT_STORIES.crewMax(STORY)).map(m=>hydrate(m,true));oneCaptain(party);
   stash=[];potions=4;grenades=0;credits=0;bank=0;site=null;setCraft('wren');ship.moves=0;ship.since=0;ship.x=0;ship.z=0;plevel=(lv&&lv.plevel)||1;xp=(lv&&lv.xp)||0;wins=0;depth=1;busy=false;cur=null;holoWarned=false;map=null;
-  run={chapter:null,goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};loadSystem(null);
+  run={chapter:null,goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},floors:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:{}};run.play='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);run.slot='auto-'+run.play;loadSystem(null);
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   $('fade').classList.add('on');show(null);document.body.classList.add('game');state='explore';
   // Starting at a later act: the crew is taken to have done what its "begin" says, and to have grown as much.
@@ -303,10 +325,10 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,said:run.said||[],talk:run.talk||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,said:run.said||[],talk:run.talk||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
-function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot('auto-'+STORY.id,'Autosave · '+saveName())).catch(()=>{});}
+function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot(run.slot,'Autosave · '+saveName())).catch(()=>{});}
 // The Port Titan story was built in at first, and is now the demo world in the library. A save holds its own story, so its old saves still load.
 // Those made before chapters were renamed to acts carry the old wording.
 const OLD_WORDS=[['Chapter one: Port Titan','Act one: Port Titan'],['Chapter two: Open space','Act two: Open space'],['a story for a later chapter.','a story for a later act.'],
@@ -328,7 +350,7 @@ function dropLive(){liveStory=null;try{sessionStorage.removeItem(LIVE);sessionSt
 function readLive(){try{const g=JSON.parse(sessionStorage.getItem(LIVE));if(!g||g.kind!=='game')return null;const s=sessionStorage.getItem(LIVE_STORY);return{g,story:s?JSON.parse(s):null};}catch(e){return null;}}
 async function resumeLive({g,story}){
   resuming=true;  busy=true;show(null);$('fade').classList.add('on');
-  try{const id=g.story.id;g.story=story||((await DB.get('saves','auto-'+id))||{}).story||await DB.get('stories',id);await Promise.race([loadingPacks,wait(8)]);}catch(e){}
+  try{const id=g.story.id;g.story=story||((await DB.get('saves',slotOf(g)))||(await DB.get('saves','auto-'+id))||{}).story||await DB.get('stories',id);await Promise.race([loadingPacks,wait(8)]);}catch(e){}
   busy=false;applySave(g);resuming=false;if(state!=='explore'&&state!=='space'){$('fade').classList.remove('on');return;}
   if(g.redo){busy=true;keepLive(true);await openChapter(chapterNow());}else keepLive();
 }
@@ -336,7 +358,7 @@ for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{if(ev===
 function applySave(g){
   try{
     if(!g||g.kind!=='game'||!g.story||!Array.isArray(g.story.chapters)||!Array.isArray(g.party)||!g.run)throw new Error('bad');
-    loadWeapons();STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
+    loadWeapons();STORY=JSON.parse(actWords(g,JSON.stringify(g.story)));useTrees(STORY);useValues(STORY);useModels(STORY);run=Object.assign({goal:null,flags:{},values:{},looks:{},anims:{},fired:{},used:{},sealed:{},wild:{},bodies:[],loc:null,system:null,th:null},JSON.parse(JSON.stringify(g.run)),{floors:{}});run.play=playOf(g);run.slot=slotOf(g);run.anims=Object.fromEntries(Object.entries(run.anims||{}).filter(([,o])=>o&&(typeof o.id==='string'||Array.isArray(o.id))).map(([k,o])=>[k,{id:o.id,at:time+Math.min(0,+o.at||0)}]));
     run.bodies=(run.bodies||[]).map(e=>e&&e.def?e:{sys:systemDef(run.system).id,def:e});if(!run.th)run.th={[systemDef(run.system).id]:g.th||{}};
     const ch=chapterNow();if(!ch)throw new Error('chapter');
     loadSystem(run.system);
@@ -351,7 +373,7 @@ function applySave(g){
     drawParty();toast('Game loaded',objective(),2600);
   }catch(e){showLoads().then(()=>{$('loadMsg').textContent='That save could not be read.';});}
 }
-$('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('setBack').onclick=showTitle;$('tSet').onclick=$('tUpd').onclick=()=>showSettings();$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
+$('tLoad').onclick=()=>showLoads();$('tNew').onclick=()=>showStories();$('loadBack').onclick=()=>pastRun===null?showTitle():showLoads();$('storyBack').onclick=showTitle;$('setBack').onclick=showTitle;$('tSet').onclick=$('tUpd').onclick=()=>showSettings();$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
 // The frame's page is replaced, so that the editor adds no steps of its own to the browser's history. edDeep: how many pages into the editor the player is.
 let edDeep=0,edOver=false;const edGo=url=>$('edframe').contentWindow.location.replace(url);
 function openEditor(name,hash,page='editor.html'){$('edName').textContent=$('edframe').title=name;edDeep=0;$('edClose').textContent=edOver?'Close':'Close editor';edGo(new URL(page+hash,document.baseURI).href);$('edwrap').hidden=false;}
@@ -372,10 +394,15 @@ async function tryFloor({story,act,floor}){
 addEventListener('message',e=>{if(e.source!==$('edframe').contentWindow||!e.data)return;if(e.data.type==='pt-try-floor')tryFloor(e.data);else if(e.data.type==='pt-editor-deep'){edDeep=e.data.deep|0;BACK.sync();}});
 $('tryBtn').onclick=()=>{if(!busy&&(state==='explore'||state==='space'))showTitle();};
 $('againBtn').onclick=showTitle;$('winBtn').onclick=showTitle;
-function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;offerUpdate();}
+function openMenu(){if(busy||(state!=='explore'&&state!=='space')||!$('port').hidden||!$('shop').hidden)return;$('menuMsg').textContent=site?'You can save again once you are back aboard the ship.':'';$('mSave').disabled=!!site;$('saveAs').hidden=true;$('saveAsName').value='';justSaved=null;const q=$('mQuit');q.textContent=trying?'Back to the editor':'Quit to title';delete q.dataset.sure;$('menu').hidden=false;offerUpdate();}
 $('menuBtn').onclick=()=>{if(fpLive())fpPause();else openMenu();};$('mBack').onclick=()=>{$('menu').hidden=true;};
-$('mSave').onclick=()=>{const f=$('saveAs');f.hidden=!f.hidden;$('menuMsg').textContent=f.hidden?'':'Give the save a name, or leave it empty.';if(!f.hidden)$('saveAsName').focus();};
-$('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),about=saveName(),name=i.value.trim()||about,ok=await DB.put('saves',Object.assign(snapshot('g'+Date.now(),name),{about}));if(ok){i.value='';i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved in this browser as "'+name+'".':'This browser would not store the save.';};
+// Save game saves at once, as the newest of this run. The form under it can give that save a name.
+let justSaved=null,saving=false;
+$('mSave').onclick=async()=>{
+  if(saving||moving)return;saving=true;const about=saveName(),g=Object.assign(snapshot('g'+Date.now(),about),{about}),ok=await DB.put('saves',g);saving=false;
+  justSaved=ok?g:null;$('saveAsName').value='';$('saveAs').hidden=!ok;$('menuMsg').textContent=ok?'Saved. You can give this save a name. Your earlier saves are in its history, under Saved games.':'This browser would not store the save.';};
+$('saveAs').onsubmit=async e=>{e.preventDefault();const i=$('saveAsName'),name=i.value.trim();if(!justSaved||!name)return;
+  const ok=await DB.put('saves',Object.assign(justSaved,{name}));if(ok){i.blur();$('saveAs').hidden=true;}$('menuMsg').textContent=ok?'Saved as "'+name+'".':'This browser would not store the name.';};
 $('mStory').onclick=updateGame;
 $('mTeam').onclick=async()=>{const ok=await DB.put('teams',teamRecord(wholeCrew(),plevel,xp,party[0].name+"'s crew, level "+plevel));$('menuMsg').textContent=ok?'Crew saved. You can pick it when you start a new story.':'This browser would not store the crew.';};
 $('mQuit').onclick=()=>{const q=$('mQuit');if(trying||q.dataset.sure)showTitle();else{q.dataset.sure=1;q.textContent='Unsaved progress is lost. Quit?';}};

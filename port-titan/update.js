@@ -90,7 +90,7 @@ function stand(pos,O,N,left,past){
 function rebase(save,story,{craft='wren',past={}}={}){
   const g=JSON.parse(JSON.stringify(save)),old=g.story,st=JSON.parse(JSON.stringify(story)),run=g.run,was=byId(old.chapters,run.chapter),now=byId(st.chapters,run.chapter);
   if(!was||!now)throw new Error('The new version no longer has the act that this save is in.');
-  // The autosave is named after the story's id, so the save keeps the one it has.
+  // Saves from before there were runs are kept together by the story's id, so the save keeps the one it has.
   st.id=old.id;g.story=st;
   const fired={},pairs={};
   for(const key of Object.keys(run.fired||{})){
