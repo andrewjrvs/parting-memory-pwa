@@ -43,6 +43,7 @@ const baseMax=(st,race)=>14+st.vig+(RACES[race].hp||0);
 const baseMove=(st,race)=>Math.max(2,3+(st.agi>=13)+(st.agi>=17)-(st.agi<=6)+(RACES[race].move||0));
 // Bare hands. Anyone can punch or kick an enemy in the next tile, whatever they carry. Damage grows with Might and the crew's level, and with any
 // story skill that has the effect dmg:fists. A kick hits harder and knocks the target back a tile, but takes a turn to recover from.
+// fists: this crew member never uses weapons or grenades, by the player's choice. What they carry stays with them. bare: their hands are empty in this fight.
 const MOVES={punch:{name:'Punch',dmg:[4,7],crit:.1,act:'attack_punch'},kick:{name:'Kick',dmg:[6,9],crit:0,push:true,act:'attack_kick'}},BARE={name:'Fists',rng:1,dmg:MOVES.punch.dmg,stat:'mig'};
 const fistLevel=()=>Math.min(5,plevel>>1),fistBonus=h=>Math.floor((h.st.mig-10)/2)+(RACES[h.race].melee||0)+fistLevel()+tot(h,'dmg:fists');
 function derive(h){
@@ -78,13 +79,17 @@ function openSheet(i){
     const ids=[...new Set([cur,...stash.filter(id=>table[id])].filter(Boolean))];for(const id of ids){const o=document.createElement('option');o.value=id;o.textContent=table[id].name+' ('+table[id].note+(table===ARMORS&&id!==cur&&!canWear(h,id)?wearNote(id):'')+')';if(table===ARMORS&&id!==cur&&!canWear(h,id))o.disabled=true;sel.append(o);}sel.value=cur||'';};
   fill($('shW'),h.weapons[0],WEAPONS);fill($('shW2'),h.weapons[1],WEAPONS,true);fill($('shA'),h.gear,ARMORS);
   for(const id of['shW','shW2'])$(id).parentElement.hidden=foundOnly();
-  $('shD').textContent=foundOnly()?'Moves '+h.mov+' · armor '+h.armor+'. Weapons found so far, for whoever leads: '+(foundOnly().map(w=>WEAPONS[w].name.toLowerCase()).join(', ')||'none')+'. '+T.trait:'Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+(isKit(h.weapon)?', heals ':', damage ')+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+(WEAPONS[h.weapon].hits>1?', '+(WEAPONS[h.weapon].hits>2?'three times':'twice')+',':'')+(isKit(h.weapon)?' health for someone on the next tile':' at range '+h.rng)+'. Swap between the two weapons during battle. Up close, a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
+  $('shF').value=h.fists?'fists':'';$('shAll').hidden=party.length<2;$('shAll').textContent=h.fists&&party.every(m=>m.fists)?'Weapons for the whole crew':'Bare hands for the whole crew';
+  const kicks='a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
+  $('shD').textContent=h.fists?'Moves '+h.mov+' · armor '+h.armor+'. Fights with bare hands, with no weapons and no grenades: '+kicks:foundOnly()?'Moves '+h.mov+' · armor '+h.armor+'. Weapons found so far, for whoever leads: '+(foundOnly().map(w=>WEAPONS[w].name.toLowerCase()).join(', ')||'none')+'. '+T.trait:'Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+(isKit(h.weapon)?', heals ':', damage ')+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+(WEAPONS[h.weapon].hits>1?', '+(WEAPONS[h.weapon].hits>2?'three times':'twice')+',':'')+(isKit(h.weapon)?' health for someone on the next tile':' at range '+h.rng)+'. Swap between the two weapons during battle. Up close, '+kicks;
   $('shSk').textContent=h.pts>0?'Skills ('+h.pts+' points to spend)':'Skills';
   $('shPot').disabled=potions<1||h.hp>=h.max;$('shPot').textContent='Use potion ('+potions+')';$('shCode').hidden=h.race!=='holo';$('sheet').hidden=false;
 }
 function setWeapon(slot,id){const h=party[sheetI],old=h.weapons[slot];if((old||'')===id)return;if(id){const i=stash.indexOf(id);if(i<0)return;stash.splice(i,1);}if(old)stash.push(old);h.weapons[slot]=id||null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];sfx.pick();openSheet(sheetI);}
+function setFists(list,on){for(const h of list){h.fists=h.bare=on;derive(h);}sfx.pick();openSheet(sheetI);}
 function swapGear(id){const h=party[sheetI];if(h.gear===id||!canWear(h,id))return;const i=stash.indexOf(id);if(i<0)return;stash.splice(i,1);stash.push(h.gear);h.gear=id;sfx.pick();openSheet(sheetI);}
 $('shW').onchange=e=>setWeapon(0,e.target.value);$('shW2').onchange=e=>setWeapon(1,e.target.value);$('shA').onchange=e=>swapGear(e.target.value);
+$('shF').onchange=e=>setFists([party[sheetI]],!!e.target.value);$('shAll').onclick=()=>setFists(party,!party.every(h=>h.fists));
 $('shCode').onclick=()=>openCoder(party[sheetI]);
 $('shClose').onclick=()=>{$('sheet').hidden=true;};
 $('shSk').onclick=()=>openSkills(party[sheetI]);

@@ -23,7 +23,7 @@ const newMember=o=>Object.assign({base:roll()},o,PTS.fresh(o.race,1));
 // The crew for trying out a floor from the editor.
 const testCrew=()=>[{name:'Harper',race:'terran',gender:'f',look:0,cap:true},{name:'Brakka',race:'jovian',gender:'m',look:1},{name:'Sio',race:'saturnian',gender:'f',look:2},{name:'ECHO',race:'holo',gender:'m',look:3}].map(newMember);
 // What a member of a new crew takes into the story.
-const crewOf=list=>list.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,cap:d.cap,...PT_OUTFIT.colors(d),st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined};});
+const crewOf=list=>list.map((d,i)=>{const st=finalStats(d.base,d.race);return{name:(d.name||'').trim()||'Crew '+(i+1),race:d.race,gender:d.gender,look:d.look,cap:d.cap,...PT_OUTFIT.colors(d),st,weapons:['pistol',null],wi:0,weapon:'pistol',gear:'suit',sk:d.sk,pts:d.pts,mx:baseMax(st,d.race),code:d.race==='holo'?(d.code||holoCode):undefined,custom:ownModel(d)?d.custom:undefined,fists:!!d.fists};});
 /* A new crew starts with its captain. Each person is made in five steps, and then the crew stands on deck, where more can join up to the story's limit
    (PT_STORIES.crewMax). The page is drawn again from C after every tap (draw()), and ACT holds what each button does (data-a, with data-v). */
 const CREATE=(()=>{
@@ -36,7 +36,7 @@ const PARTS={slime:['Slime','no slime that shows',SLIMES],hair:['Hair','no hair 
 // name, action, weapon in hand, and whether it is played over and over
 const POSES=[['Stand','wait',''],['Walk','walk',''],['Run','run',''],['Aim','ready_gun','pistol'],['Shoot','attack_shoot','pistol',1],['Rifle','ready_gun','rifle'],['Sword','ready_swing','sword'],['Strike','attack_swing','sword',1],['Punch','attack_punch','',1],['Kick','attack_kick','',1],['Throw','attack_throw','pistol',1],['Take a hit','hit','',1],['Fall','down',''],['Celebrate','celebrate','']];
 // d is the person being made, at their place in the crew or -1 for a new one. seen is the furthest step reached.
-const C={view:'make',crew:[],d:null,at:-1,step:0,seen:0,swap:'',sel:0};
+const C={view:'make',crew:[],d:null,at:-1,step:0,seen:0,swap:'',sel:0,fists:false};
 // more holds the skills whose full description is open
 const more=new Set();let group='combat',note='',ownNote='',sure='',pose=POSES[0],full=false,held=false,dyes=null,part='hair';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),max=()=>PT_STORIES.crewMax(pending),isCap=()=>C.at<0?!C.crew.length:C.at===0,cap=()=>PTS.RULES.cap;
@@ -100,7 +100,7 @@ function deckPage(){
   return'<section class="scene"><div class="cap"><h1>Your crew</h1><small'+(over?' class="gold"':'')+'>'+(over?'This story takes a crew of '+m+' at most. Remove '+(n-m)+' to start.':n+' of '+m+(n<m?'. Add more, or go as you are.':'. The crew is full.'))+'</small></div><div class="rank">'+
     Array.from({length:Math.max(n,m)},(_,i)=>{const h=C.crew[i];return h?B('sel',i,'<span class="tag" style="--k:'+RACES[h.race].css+'">'+esc(h.name)+'<small>'+(h.cap?'Captain':RACES[h.race].label)+'</small></span>',{on:h===c}):B('add','','<span class="plus">+</span><span class="tag" style="--k:var(--cyan)">Add</span>',{x:' aria-label="Add a crew member"'});}).join('')+
     '</div></section><section class="body"><div class="row"><h2 class="grow">'+esc(c.name)+'</h2>'+B('edit','','Change')+(c.cap?'':B('drop','','Remove'))+'</div>'+(c.cap?'<p class="gold">Captain: +'+PTS.LEAD+' Leadership</p>':'')+summary(c)+holo(c)+
-    '<p><small>Everyone starts with a blaster pistol, a space suit and one potion.</small></p><label class="keep"><input type="checkbox" id="keepTeam"'+(C.keep===false?'':' checked')+'> Save this crew for later stories</label><div class="row">'+B('leave','','Back')+B('reset','',sure?'Really start over?':'Start over')+'</div></section>'+foot(n<m?B('add','','Add crew'):'',B('go','','Step off the ship',{c:'go',off:over}));
+    '<p><small>Everyone starts with a blaster pistol, a space suit and one potion.</small></p><label class="keep"><input type="checkbox" id="crewFists"'+(C.fists?' checked':'')+'> No weapons: the whole crew fights with bare hands. You can change this later for anyone.</label><label class="keep"><input type="checkbox" id="keepTeam"'+(C.keep===false?'':' checked')+'> Save this crew for later stories</label><div class="row">'+B('leave','','Back')+B('reset','',sure?'Really start over?':'Start over')+'</div></section>'+foot(n<m?B('add','','Add crew'):'',B('go','','Step off the ship',{c:'go',off:over}));
 }
 const fullPage=()=>'<section class="scene"><div class="slot" aria-hidden="true"></div><div class="cap"><h2>'+esc(C.d.name)+'</h2><small>Drag to turn. Pinch or scroll to zoom.</small></div>'+B('full','','Done',{c:'out'})+'</section><footer><div class="poses">'+POSES.map((p,i)=>B('pose',i,p[0],{on:pose===p})).join('')+B('hold','',held?'Move again':'Freeze',{on:held})+'</div></footer>';
 let shown='';
@@ -147,8 +147,8 @@ const VIEW=(()=>{
     Object.assign(x,PT_OUTFIT.colors(C.d));put(x,buildHero(x));tidy();const can=fig.b.outfit?fig.b.outfit.has:false;if(JSON.stringify(dyes)!==JSON.stringify(can)){dyes=can;if(C.step===1&&!full)draw();}
   }
   function lineUp(){
-    const k=C.crew.map(h=>who(h)+JSON.stringify(PT_OUTFIT.colors(h))+h.race).join();if(k===rowKey)return;rowKey=k;row.forEach(o=>stage.remove(o.g));
-    row=C.crew.map(h=>{const o={g:null,pose:null},x=person(h,{weapon:'pistol'}),set=b=>{if(o.g)stage.remove(o.g);const at=o.g?o.g.position.x:0;o.g=b.g;o.pose=b.pose;b.g.position.x=at;brighten(b.g,h.race);stage.add(b.g);if(b.pose)b.pose('wait');};
+    const k=C.crew.map(h=>who(h)+JSON.stringify(PT_OUTFIT.colors(h))+h.race).join()+C.fists;if(k===rowKey)return;rowKey=k;row.forEach(o=>stage.remove(o.g));
+    row=C.crew.map(h=>{const o={g:null,pose:null},x=person(h,{weapon:'pistol',bare:C.fists}),set=b=>{if(o.g)stage.remove(o.g);const at=o.g?o.g.position.x:0;o.g=b.g;o.pose=b.pose;b.g.position.x=at;brighten(b.g,h.race);stage.add(b.g);if(b.pose)b.pose('wait');};
       ensurePack(x);const c=packPick(x);if(c&&c.gltf&&WEAPON_MODEL.pistol)set(buildHero(x));else{set(buildLoading(x));fetchModel(x).then(ok=>{if(ok&&row.includes(o))set(buildHero(x));});}return o;});
   }
   return{
@@ -194,14 +194,14 @@ const ACT={
   group(v){group=v;note='';},more(v){if(!more.delete(v))more.add(v);},up(v){spend(true,v);},dn(v){spend(false,v);},code(){openCoder(C.d||C.crew[C.sel]);},
   join(){const h=C.d;h.name=(h.name||'').trim()||newName(h.race);if(C.at>=0){C.crew[C.at]=h;C.sel=C.at;}else C.sel=C.crew.push(h)-1;ACT.deck();},
   sel(v){C.sel=+v;sure='';},add(){start(-1);},edit(){start(C.sel);},drop(){C.crew.splice(C.sel,1);C.sel=Math.max(0,C.sel-1);sure='';},
-  reset(){if(!sure){sure='reset';return;}C.crew=[];C.sel=0;start(-1);},
+  reset(){if(!sure){sure='reset';return;}C.crew=[];C.fists=false;C.sel=0;start(-1);},
   leave(){close();if(pending)showTeams(pending);else showTitle();return true;},
-  go(){const members=crewOf(C.crew),keep=$('keepTeam').checked;if(C.off)return true;C.off=true;(async()=>{if(keep)await DB.put('teams',teamRecord(members,1,0));close();C.crew=[];C.d=null;C.at=-1;C.off=false;if(pending)startStory(pending,members,null);else showStories();})();return true;}};
+  go(){const members=crewOf(C.crew.map(h=>({...h,fists:C.fists}))),keep=$('keepTeam').checked;if(C.off)return true;C.off=true;(async()=>{if(keep)await DB.put('teams',teamRecord(members,1,0));close();C.crew=[];C.d=null;C.at=-1;C.off=C.fists=false;if(pending)startStory(pending,members,null);else showStories();})();return true;}};
 // back to the ship behind the title screens, until a story starts
 function close(){full=false;VIEW.close();state='title';resize();$('mkView').textContent=$('mkFull').textContent='';shown='';}
 $('create').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&!ACT[b.dataset.a](b.dataset.v))draw();});
 $('create').addEventListener('input',e=>{const t=e.target;if(t.id==='mkName')C.d.name=t.value.slice(0,12);if(t.dataset.dye){C.d[t.dataset.dye]=t.value;VIEW.show();}});
-$('create').addEventListener('change',e=>{if(e.target.dataset.dye)draw();if(e.target.id==='keepTeam')C.keep=e.target.checked;});
+$('create').addEventListener('change',e=>{if(e.target.dataset.dye)draw();if(e.target.id==='crewFists'){C.fists=e.target.checked;draw();}if(e.target.id==='keepTeam')C.keep=e.target.checked;});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='create'&&full&&$('coder').hidden){ACT.full();draw();}});
 $('ownFile').onchange=async e=>{
   const f=e.target.files[0],d=C.d;e.target.value='';if(!f||!d)return;ownNote='Reading '+f.name+'…';draw();

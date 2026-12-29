@@ -975,3 +975,9 @@ Change on 2026-12-28: a lighter rose bush.
 - WEAPON_REV is 2, so that browsers fetch it. The files of an older revision are now let go, as with the characters.
 - On the first visit to a floor, somebody near could stay a plain stand-in figure for good: a person far away with the same model was done with it first and let it go
   before the near one was drawn. freeSoon() in game/world.js waits a moment. test_floors.mjs found it as too many shapes, and only on a busy computer.
+
+Change on 2026-12-29: crew who fight with bare hands.
+- "No weapons" on the page of a new crew sends everybody in with empty hands. Later, "Fights with" on somebody's crew sheet changes it for one person, and the button below it for
+  the whole crew. It is h.fists on a crew member, and it is saved. What they carry stays with them, so changing back takes one tap.
+- They punch and kick as in a fist fight, but the enemies keep their weapons. They throw no grenades (noThrow() in game/fights.js, fpCanThrow() in game/firstperson.js), and
+  potions work as before. In first person they have only their fists. h.bare is still what a fight goes by: battle() sets it from h.fists and from the event's own "fists".

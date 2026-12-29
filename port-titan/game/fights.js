@@ -28,6 +28,8 @@ function updParticles(dt){for(let i=0;i<PN;i++){if(pLife[i]<=0)continue;pLife[i]
 
 // fistFight: nobody in this battle uses weapons or grenades, except machines
 let fistFight=false;
+// Someone who may not throw grenades: everybody in a fist fight, and crew who fight with bare hands.
+const noThrow=u=>fistFight||!!u.fists;
 let units=[],obs=new Set(),obsMeshes=[],cur=null,moved=false,acted=false,extraTurns=[],mode='basic',moveSet=new Map(),targets=new Set(),acting=false,turnResolve=null,round=1;
 const v3=new THREE.Vector3();
 const unitAt=(x,z)=>units.find(u=>!u.dead&&u.x===x&&u.z===z);
@@ -53,7 +55,7 @@ const healer=u=>!u.bare&&isKit(u.weapon),patients=u=>units.filter(e=>!e.dead&&e!
 function basicTargets(u){if(acted)return new Set();if(healer(u))return tilesOf(patients(u).filter(e=>cheb(u.x,u.z,e.x,e.z)===1));if(u.aoe)return u.cd>0?new Set():blastTiles(u,u.rng,u.rad);const s=new Set();for(const e of units)if(!e.dead&&e.hero!==u.hero&&canHit(u.x,u.z,e.x,e.z,u.rng))s.add(ak(e.x,e.z));return s;}
 const nextTo=u=>units.filter(e=>!e.dead&&e.hero!==u.hero&&cheb(u.x,u.z,e.x,e.z)===1).sort((a,b)=>a.hp-b.hp),kickReady=u=>!u.kicked||round-u.kicked>1;
 const moveTargets=(u,m)=>acted||!u.sk||(m==='kick'&&!kickReady(u))?[]:nextTo(u);
-const grenadeTargets=u=>grenades>0&&!acted&&!fistFight?blastTiles(u,u.grng,u.grad):new Set();
+const grenadeTargets=u=>grenades>0&&!acted&&!noThrow(u)?blastTiles(u,u.grng,u.grad):new Set();
 /* Masteries used by hand: turn a drone, give a second turn, bring someone back. */
 const modeTargets={
   hack:u=>u.used&&!u.used.hack&&has(u,'hack')?units.filter(e=>!e.dead&&!e.hero&&isDrone(e.kind)):[],
@@ -70,10 +72,10 @@ function refreshUI(){
     targets=basicTargets(u);for(const k of targets)showHL(k,healer(u)?'heal':u.aoe?'aoe':'hit');
     const w=u.bare?'your fists':'the '+WEAPONS[u.weapon].name.toLowerCase();
     const kit=healer(u),reach=!targets.size&&swapReach(u);
-    setHint(acted?'Tap a blue tile to move again, or end the turn':u.aoe&&u.cd>0?'The launcher is reloading'+(u.cd>1?' for '+u.cd+' more turns':' this turn'):targets.size?(kit?(moved?'Tap a':'Tap blue to move, or a')+' green tile to heal whoever stands there':moved?'Tap a target to use '+w:'Tap blue to move, or a target to use '+w):reach?(moved?'Swap':'Tap a blue tile to move, or swap')+' to '+swapName(u)+(isKit(u.weapons[1-u.wi])?' to heal someone next to you':' to reach a target'):kit&&!moved?'Tap a blue tile to move next to someone who is hurt':moved?'Nothing in reach. Throw a grenade, drink a potion or end the turn':'Tap a blue tile to move');}
+    setHint(acted?'Tap a blue tile to move again, or end the turn':u.aoe&&u.cd>0?'The launcher is reloading'+(u.cd>1?' for '+u.cd+' more turns':' this turn'):targets.size?(kit?(moved?'Tap a':'Tap blue to move, or a')+' green tile to heal whoever stands there':moved?'Tap a target to use '+w:'Tap blue to move, or a target to use '+w):reach?(moved?'Swap':'Tap a blue tile to move, or swap')+' to '+swapName(u)+(isKit(u.weapons[1-u.wi])?' to heal someone next to you':' to reach a target'):kit&&!moved?'Tap a blue tile to move next to someone who is hurt':moved?'Nothing in reach. '+(noThrow(u)?'Drink':'Throw a grenade, drink')+' a potion or end the turn':'Tap a blue tile to move');}
   const ow=!u.bare&&u.weapons&&u.weapons[1-u.wi];$('swapBtn').hidden=!ow;if(ow)$('swapBtn').textContent='Use '+(ow==='plasma'?'plasma':WEAPONS[ow].name.split(' ').pop().toLowerCase());
   const b=$('grenBtn');const by=!acted&&u.sk&&nextTo(u).length>0;$('punchBtn').hidden=!by||!!u.bare;$('kickBtn').hidden=!by;$('kickBtn').disabled=!kickReady(u);$('punchBtn').classList.toggle('on',mode==='punch');$('kickBtn').classList.toggle('on',mode==='kick');
-  b.hidden=fistFight;b.textContent='Grenade ×'+grenades;b.disabled=gT.size===0;b.classList.toggle('on',mode==='grenade');
+  b.hidden=noThrow(u);b.textContent='Grenade ×'+grenades;b.disabled=gT.size===0;b.classList.toggle('on',mode==='grenade');
   for(const[id,m]of[['hackBtn','hack'],['rallyBtn','rally'],['revBtn','revive']]){$(id).hidden=!modeTargets[m](u).length;$(id).classList.toggle('on',mode===m);}
   $('potBtn').textContent='Potion ×'+potions;$('potBtn').disabled=acted||potions<1||u.hp>=u.max;$('swapBtn').disabled=acted;$('endBtn').disabled=false;
 }
@@ -262,13 +264,13 @@ async function holoTurn(u){
   focusOn(u);cur=u;ring.visible=true;ring.position.set(wx(u.x),.05,wx(u.z));drawParty();await wait(.2);
   acted=false;await autoPerks(u);
   const foes=units.filter(e=>!e.dead&&!e.hero),allies=units.filter(e=>!e.dead&&e.hero&&e!==u);
-  const r=await runHolo(u.code||holoCode,{me:viewOf(u),allies:allies.map(viewOf),foes:foes.map(viewOf),state:{potions,grenades:fistFight?0:grenades,kickReady:kickReady(u),round,grenadeRange:u.grng,weaponReady:!(u.aoe&&u.cd>0),walls:[...obs].map(k=>({x:k%GS,z:k/GS|0})),size:GS}});
+  const r=await runHolo(u.code||holoCode,{me:viewOf(u),allies:allies.map(viewOf),foes:foes.map(viewOf),state:{potions,grenades:noThrow(u)?0:grenades,kickReady:kickReady(u),round,grenadeRange:u.grng,weaponReady:!(u.aoe&&u.cd>0),walls:[...obs].map(k=>({x:k%GS,z:k/GS|0})),size:GS}});
   const done=async()=>{ring.visible=false;cur=null;drawParty();await wait(.15);};
   if(!r||typeof r!=='object'||r.error){if(!holoWarned){holoWarned=true;toast('Holo program error',String(r&&r.error||'It returned nothing useful').slice(0,90),3600);}floatText(u,'ERROR','crit');await aiAct(u);return done();}
   if(r.say){floatText(u,String(r.say).slice(0,30),'say');await wait(.35);}
   const tg=r.target&&typeof r.target==='object'&&inGrid(r.target.x|0,r.target.z|0)?{x:r.target.x|0,z:r.target.z|0}:null;
   if(r.do==='attack'){const t=tg&&foes.find(e=>e.x===tg.x&&e.z===tg.z);await aiAct(u,t||null,typeof r.weapon==='string'?r.weapon:null);}
-  else if(r.do==='grenade'&&tg&&grenades>0&&!fistFight){const ok=await approach(u,(x,z)=>canHit(x,z,tg.x,tg.z,u.grng));if(ok)await throwGrenade(u,tg.x,tg.z);}
+  else if(r.do==='grenade'&&tg&&grenades>0&&!noThrow(u)){const ok=await approach(u,(x,z)=>canHit(x,z,tg.x,tg.z,u.grng));if(ok)await throwGrenade(u,tg.x,tg.z);}
   else if(r.do==='heal')await aiHeal(u,tg&&unitAt(tg.x,tg.z));
   else if(r.do==='potion'){const down=modeTargets.revive(u)[0];if(down)await revive(u,down);else if(potions>0&&u.hp<u.max)await drink(u);}
   else if(r.do==='move'&&isFinite(r.x)&&isFinite(r.z))await moveToward(u,clamp(r.x|0,0,GS-1),clamp(r.z|0,0,GS-1));
@@ -388,7 +390,7 @@ async function battle(group,title,ek,fists,allies){
   const friends=alliesFor(allies);
   // "danger" on a floor, 1 to 12, makes the enemies there tougher: each step is a fifth more health and a point more damage, for more experience
   const deep=Math.max(depth,!site&&state==='explore'&&map&&map.data?clamp(map.data.danger|0,1,12):1);
-  const back=state;fistFight=!!fists;busy=true;$('sheet').hidden=true;$('landBtn').hidden=true;sfx.fight();toast(title||(fistFight?'Fist fight':'Ambush'),fistFight?'Fists up, weapons away':'Weapons out',1500);await Promise.all([wait(.45),loadWeapons(),Promise.all(party.concat(friends).map(h=>needChar(h,true)).concat((group||[]).concat(party.some(h=>has(h,'drone'))?['drone']:[]).map(kind=>{const who=foeLook(kind);return who&&needChar(who,true);})).filter(Boolean))]);await fade(true);
+  const back=state;fistFight=!!fists;busy=true;$('sheet').hidden=true;$('landBtn').hidden=true;sfx.fight();toast(title||(fistFight?'Fist fight':'Ambush'),fistFight||party.every(h=>h.fists)?'Fists up, weapons away':'Weapons out',1500);await Promise.all([wait(.45),loadWeapons(),Promise.all(party.concat(friends).map(h=>needChar(h,true)).concat((group||[]).concat(party.some(h=>has(h,'drone'))?['drone']:[]).map(kind=>{const who=foeLook(kind);return who&&needChar(who,true);})).filter(Boolean))]);await fade(true);
   state='combat';document.body.classList.add('combat');$('labels').textContent='';
   obsMeshes.forEach(m=>arena.remove(m));obsMeshes=[];obs=new Set();units=[];
   const lay=back==='explore'&&map?worldArena(ek,group.length,friends.length,new Set([...map.props].filter(([,p])=>friends.some(c=>c.who===p.who)).map(([k])=>k))):null;
@@ -397,8 +399,8 @@ async function battle(group,title,ek,fists,allies){
     for(const[a,what]of lay.blocked){obs.add(a);if(what!=='wall')obsMeshes.push(add(arena,G.box,steelM,wx(a%GS),.45,wx(a/GS|0),1.5,.9,1.5));}}
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
   obsMeshes.forEach(still);
-  const keepsBack=h=>WEAPONS[h.weapon].rng>1||isKit(h.weapon),cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>keepsBack(party[a])-keepsBack(party[b])).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
-  party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1||healer(h)?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
+  const keepsBack=h=>!h.fists&&(WEAPONS[h.weapon].rng>1||isKit(h.weapon)),cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>keepsBack(party[a])-keepsBack(party[b])).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
+  party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight||!!h.fists;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1||healer(h)?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
   const s=1+.2*(deep-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
   group.forEach(kind=>{const F=FOES[kind],b=buildFoe(kind),[x,z]=free.pop(),hp=Math.round(F.hp*s);
     const u={name:(foeLook(kind)||{}).called||F.name,hero:false,kind,hp,max:hp,mov:F.mov,bare:isBare(kind,fistFight),rng:fistFight&&F.model==='soldier'?1:F.rng,dmg:fistFight&&F.model==='soldier'&&!F.bare?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,dbonus:deep-1,armor:F.armor,pierce:F.pierce||0,crit:F.crit,spd:F.spd,xp:Math.round(F.xp*(1+.3*(deep-1))),g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x,z,dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g,F.model==='mech'?'mech':(foeLook(kind)||{}).race);arena.add(u.g);units.push(u);});
@@ -410,7 +412,7 @@ async function battle(group,title,ek,fists,allies){
   drawParty();setHint('');fitArena();await fade(false);
   cheering=false;{const n=units.filter(u=>u.who).map(u=>u.name);if(n.length){toast((n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' join':n[0]+' joins')+' the fight',n.length>1?'They act on their own':'Acts without your orders',1800);await wait(1.2);}}
   const surprised=R()*100<best('ambush');if(surprised)toast('You surprise them','They lose their first turn',1800);const won=await runCombat(surprised);
-  cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;party.forEach(h=>{h.bare=false;derive(h);});
+  cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;party.forEach(h=>{h.bare=!!h.fists;derive(h);});
   if(!won){sfx.lose();await wait(.6);await fade(true);gameOver();return false;}
   cheering=true;units.forEach(u=>{if(u.hero)idle(u);});sfx.win();const gain=units.reduce((a,u)=>a+(u.xp||0),0);wins++;credits+=gain;toast('Victory','+'+gain+' experience, +'+gain+' credits',1600);await wait(units.some(u=>u.hero&&!u.dead&&packChar(u))?2.6:1.2);await fade(true);cheering=false;
   {const shared=party.reduce((m,h)=>has(h,'regenall')?Math.max(m,tot(h,'regen')):m,0);party.forEach(h=>{if(h.hp<=0)h.hp=1;h.dead=false;h.hp=Math.min(h.max,h.hp+Math.max(shared,tot(h,'regen')));});}units.forEach(u=>{if(u.g)arena.remove(u.g);});units=[];$('labels').textContent='';
