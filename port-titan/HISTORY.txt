@@ -1022,6 +1022,11 @@ Fix on 2026-12-29: walking into a shop bought what was under the arrow.
   the first choice of a ship fight do now too, all through lateTaps() in game/core.js. The shop waits a little longer, and for as long as somebody goes on tapping.
 - tools/test_taps.mjs walks into a shop with a finger and checks that nothing is bought.
 
+Change on 2026-12-28: a page to try out character replies, replies.html.
+- "Try out replies" in the settings opens it over the game, and it also has its own address. It starts with every scene of Brotherhood that has a reply, read from the story itself.
+- What the character is told can be changed there: the context, what he knows, the situation, the examples and what the crew says. The changes stay on the page. "Copy them" gives them as text.
+- It shows the reply, how long it took, what was turned away, and the exact text the model got. It asks the model as the game does, through llm.js, but waits up to a minute.
+
 Change on 2026-12-29: the crew's answers fit what was just said.
 - With character replies on, a step "choice" with "reword" has the crew's spoken answers said in other words, as an answer to the line before (rephrase() in game/story.js, reword()
   in llm.js). What an answer does comes from the story, as before. keeps() lets a new wording through only if it has the same people in the same order, is a question or a denial if the
