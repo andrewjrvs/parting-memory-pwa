@@ -141,7 +141,7 @@ function movePeople(dt){
   }
 }
 function frame(now){
-  requestAnimationFrame(frame);if(state==='title'&&!$('edwrap').hidden)return; // the editor or the reply tester covers it all
+  requestAnimationFrame(frame);if(state==='title'&&!$('edwrap').hidden)return; // the editor or the comment tester covers it all
   const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   AHEAD.next();movePeople(dt);
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}

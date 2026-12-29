@@ -237,18 +237,18 @@ let fetching=null;
 const inMB=n=>Math.round(n/1e6)+' MB';
 async function drawMind(note=''){
   const L=PT_LLM,here=await Promise.all(L.MODELS.map(m=>L.ready(m))),chip=await L.chip();if(fetching)return;const box=$('llmBox'),h=document.createElement('h3'),p=document.createElement('p'),say=document.createElement('p');
-  h.textContent='Character replies (experimental)';p.className=say.className='note';say.setAttribute('role','status');say.textContent=note;
-  p.textContent='In some scenes a character can answer what your crew says and does in words of their own. A small language model writes them on this device, and nothing is sent anywhere. It often says odd things. Without it you read the line the story has.';
+  h.textContent='Side comments (experimental)';p.className=say.className='note';say.setAttribute('role','status');say.textContent=note;
+  p.textContent='Some of the people you walk up to can say something new every time, about what is going on and who your crew is. A small language model writes it on this device, and nothing is sent anywhere. It sometimes says odd things. Without it you read the lines of the story.';
   box.replaceChildren(h,p);
   L.MODELS.forEach((m,i)=>{
     const on=L.on()&&L.model().id===m.id&&here[i],c=card(box,m.name+(on?': on':''),m.about+(here[i]?' On this device, ':' Download: ')+inMB(here[i]?m.bytes:L.size(m))+'.',here[i]
-      ?[[on?'Turn off':'Use this one',()=>{L.pick(m.id);L.turn(!on);drawMind();}],['Delete',async()=>{await L.remove(m);drawMind('Deleted '+m.name+'.'+(on?' The characters are back to the lines of the story.':''));},true]]
+      ?[[on?'Turn off':'Use this one',()=>{L.pick(m.id);L.turn(!on);drawMind();}],['Delete',async()=>{await L.remove(m);drawMind('Deleted '+m.name+'.'+(on?' People are back to the lines of the story.':''));},true]]
       :[['Turn on',()=>{const ask=document.createElement('div'),q=card(ask,'Download '+m.name+'?','It is '+inMB(L.size(m))+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',()=>getMind(m,q)],['Cancel',()=>drawMind()]]);q.classList.add('ask');c.replaceWith(q);q.querySelector('button').focus();}]]);
     c.classList.add('ask');});
   if(L.on()){
     const l=document.createElement('label'),t=document.createElement('input'),n=document.createElement('p');l.className='keep';t.type='checkbox';t.id='llmGpu';t.checked=chip&&L.onGpu();t.disabled=!chip;l.append(t,' Use the graphics chip (GPU)');n.className='note';t.onchange=()=>{L.useGpu(t.checked);tell();};
-    const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the replies went back to the processor. You can tick it to try again.':'The replies may come faster, or slower, depending on your device. The 3D scene uses the same chip, so it may stutter while a character thinks.';};tell();box.append(l,n);}
-  const lab=document.createElement('button');lab.className='mini';lab.id='llmTry';lab.textContent='Try out replies';lab.onclick=openReplies;box.append(say,lab);
+    const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the game went back to the processor. You can tick it to try again.':'The comments may be written faster, or slower, depending on your device. The 3D scene uses the same chip, so it may stutter meanwhile.';};tell();box.append(l,n);}
+  const lab=document.createElement('button');lab.className='mini';lab.id='llmTry';lab.textContent='Try out comments';lab.onclick=openReplies;box.append(say,lab);
 }
 async function getMind(m,old){
   if(fetching)return;const box=$('llmBox'),stop=fetching=new AbortController(),c=card(box,'Downloading '+m.name,'Starting…',[['Cancel',()=>stop.abort()]]),bar=document.createElement('progress');
@@ -325,7 +325,7 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,said:run.said||[],talk:run.talk||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,news:run.news||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot(run.slot,'Autosave · '+saveName())).catch(()=>{});}
@@ -377,8 +377,8 @@ $('tLoad').onclick=()=>showLoads();$('tNew').onclick=()=>showStories();$('loadBa
 // The frame's page is replaced, so that the editor adds no steps of its own to the browser's history. edDeep: how many pages into the editor the player is.
 let edDeep=0,edOver=false;const edGo=url=>$('edframe').contentWindow.location.replace(url);
 function openEditor(name,hash,page='editor.html'){$('edName').textContent=$('edframe').title=name;edDeep=0;$('edClose').textContent=edOver?'Close':'Close editor';edGo(new URL(page+hash,document.baseURI).href);$('edwrap').hidden=false;}
-// The page for trying out character replies opens over the settings (edOver), and closing it goes back to them.
-function openReplies(){PT_LLM.rest();edOver=true;openEditor('Reply tester','','replies.html');}
+// The page for trying out side comments opens over the settings (edOver), and closing it goes back to them.
+function openReplies(){PT_LLM.rest();edOver=true;openEditor('Comment tester','','replies.html');}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
 $('edClose').onclick=()=>{const over=edOver;edOver=false;$('edwrap').hidden=true;edGo('about:blank');if(over)drawMind();else showTitle();};
 /* Walk this floor: the floor editor sends a copy of its story, and a crew of four (or as many as the story takes) is put down on one of its floors. Nothing of it is
