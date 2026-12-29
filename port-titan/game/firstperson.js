@@ -25,7 +25,7 @@ const GUNS={
   fists:{every:.36,tap:.26,reach:2.3,pow:.8,kick:0,heavy:{boot:true}}
 };
 const FPBOOT={every:1,reach:2.7,push:9,stun:.5};
-const fpName=w=>w==='fists'?'Fists':WEAPONS[w].name,fpBoth=w=>w==='fists'||isPair(w);
+const fpName=(w,h)=>w==='fists'?brass(h)?'Brass knuckles':'Fists':WEAPONS[w].name,fpBoth=w=>w==='fists'||isPair(w);
 const FPS={cap:7,hp:2.2,hurt:.9,eye:1.7,range:2.6,rest:7,share:.4,bout:2}; // enemies at once, their health, the damage they do to the crew, eye height, units for each tile of range, seconds between waves, share of the experience; bout: the same for a duel
 // The views: side, up and back place the camera, in units from the crew member's feet. The first is through their own eyes.
 const FPVIEWS=[{name:'First person'},{name:'Over the shoulder',side:.5,up:1.72,back:1.25},{name:'Third person',side:.5,up:1.95,back:3.3}];
@@ -91,7 +91,7 @@ function fpNext(field,f){
 async function fpTries(s,fight,lost,costly){
   const had={potions,grenades,hp:party.map(h=>h.hp),arms:party.map(h=>[h.weapon,h.wi])};busy=true;
   for(;;){
-    const won=await fight(await fpPick(s.title,paras(s.text),s.lend,!!s.fists));party.forEach((h,i)=>{[h.weapon,h.wi]=had.arms[i];h.bare=!!h.fists;derive(h);});if(won||state!=='fps')return won;
+    const won=await fight(await fpPick(s.title,paras(s.text),s.lend,!!s.fists));party.forEach((h,i)=>{[h.weapon,h.wi]=had.arms[i];h.bare=handsOnly(h);derive(h);});if(won||state!=='fps')return won;
     const stop=await lost()===1;if(stop&&costly)return false;potions=had.potions;grenades=had.grenades;party.forEach((h,i)=>{h.hp=had.hp[i];});if(stop)return false;
   }
 }
@@ -128,7 +128,7 @@ const fpLent=lend=>[].concat(lend||[]).filter(w=>GUNS[w]),fpOwned=h=>(h.weapons|
 const fpArms=(h,lend)=>{if(h.fists)return['fists'];const g=foundOnly();if(g)return[...new Set(fpLent(lend).concat(g))].concat('fists');const l=[...new Set(fpLent(lend).concat(fpOwned(h)))];if(!l.some(w=>!GUNS[w].reach))l.push('pistol');return l.concat('fists');};
 async function fpPick(title,text,lend,bare){
   if(!party.some(h=>h.hp>0))party[0].hp=1;const lent=fpLent(lend);if(lent.length>1)text=text.concat('To take along: '+lent.map(w=>WEAPONS[w].name.toLowerCase()).join(', ')+'.');
-  const l=party.map(h=>{derive(h);return{label:h.name,off:h.hp<=0,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(bare?', might '+h.st.mig:', '+fpArms(h,lent.length>1?null:lend).filter(w=>h.fists||w!=='fists').map(w=>fpName(w).toLowerCase()).join(', '))};});
+  const l=party.map(h=>{derive(h);return{label:h.name,off:h.hp<=0,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(bare?', might '+h.st.mig:', '+fpArms(h,lent.length>1?null:lend).filter(w=>h.fists||w!=='fists'||brass(h)).map(w=>fpName(w,h).toLowerCase()).join(', '))};});
   // nobody to choose between in a crew of one
   return say(title||'Hold the line',party.length>1?text.concat('Who goes?'):text,l);
 }
@@ -344,7 +344,7 @@ function fpSleeves(g,h,w,m,shape){
   const from=(a,x,y,z)=>{a.up.position.copy(a.up.parent.worldToLocal(fpV(x,y,z)));a.up.updateMatrixWorld(true);},q=fpRest(w,m),near=a=>from(a,...fpAt(a.up).add(a.miss).toArray()); // near: a short arm is brought up to the weapon whole
   if(long){g.add(b.g);g.userData.wield={A,L,shape,w};const c=fpCutAt(1,0);fpWieldTwo(g,c.at,c.tip);for(const a of[A,L])if(a.rig)a.rig.apply(fpCurl(w),1);return true;}
   if(isBlade(w)){g.add(b.g);g.userData.wield={A,shape,w,m,from:fpV(.33*m,-.44,.84).normalize().multiplyScalar((A.l1+A.l2)*.93)};fpWield(g,fpV(0,0,0),fpBlade(w,m,1,0));if(A.rig)A.rig.apply(fpCurl(w),1);return true;}
-  if(w==='fists'){from(A,.17*m,-.3,.36);fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));}
+  if(w==='fists'){if(brass(h))brassOn(A.rig);from(A,.17*m,-.3,.36);fpProp(A,fpV(0,0,0),fpV(-.12*m,.42,-.9).normalize(),fpV(-.75*m,-.55,-.2),fpV(.5*m,-1,.1));}
   else{
     // behind a gun: the arm comes from FPBACK, almost straight. A third of the turn that is left at the wrist goes to the hand on the grip. With more, the fingers would come off it.
     const k=fpPalm(A,w),back=fpV(FPBACK[0]*m,FPBACK[1],FPBACK[2]).normalize(),aim=two?fpQ():fpTilt(FPTURN[0],FPTURN[1]*m,0),hq=aim.clone().multiply(q).multiply(k.q.clone().invert()),f=A.palm.fd.clone().applyQuaternion(hq);
@@ -684,7 +684,7 @@ function fpHud(all){
   const F=fp,h=F.h,H=F.hud,D=F.duel&&F.foes[0],G=fpGun(),set=(id,v,f)=>{if(all||H[id]!==v){H[id]=v;f($(id),v);}},txt=(id,v)=>set(id,v,(e,t)=>{e.textContent=t;}),bar=(id,v)=>set(id,Math.round(v*200)/200,(e,t)=>{e.style.transform='scaleX('+t+')';});
   const left=F.queue.length+F.foes.reduce((n,f)=>n+(f.dead?0:1),0);
   txt('fpPost',F.roam?F.goal:F.name);bar('fpPostBar',F.duel?D?clamp(D.hp/D.max,0,1):0:F.roam?0:F.health/F.max);txt('fpWave',F.roam?named(map.name)+(F.after?' · '+F.after+' after you':''):F.duel?F.duel.title||'One against one':F.rest>0?(F.wave?'Wave '+(F.wave+1):'First wave')+' in '+Math.ceil(F.rest):'Wave '+F.wave+' of '+F.waves.length+' · '+left+' left');
-  txt('fpName',h.name);txt('fpHp',Math.ceil(h.hp)+' / '+h.max);bar('fpHpBar',clamp(h.hp/h.max,0,1));txt('fpGun',fpName(h.weapon));txt('fpAmmo',G.mag?F.load>0?'Reloading':F.ammo[h.weapon]+' / '+G.mag:'');
+  txt('fpName',h.name);txt('fpHp',Math.ceil(h.hp)+' / '+h.max);bar('fpHpBar',clamp(h.hp/h.max,0,1));txt('fpGun',fpName(h.weapon,h));txt('fpAmmo',G.mag?F.load>0?'Reloading':F.ammo[h.weapon]+' / '+G.mag:'');
   set('fpZone',fpTouch&&!fpOpt.lock&&fpOpt.zone&&!F.down&&!F.over?(F.caught?'on ':'- ')+Math.round(Math.tan(FPTOUCH.zone)/Math.tan(wCam.fov*Math.PI/360)*innerHeight):null,(e,v)=>{e.hidden=v==null;if(v!=null){const[c,n]=v.split(' ');e.className=c==='on'?c:'';e.style.width=e.style.height=n+'px';}});
   const ready=!!G.heavy&&!fpOpt.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.hold);set('fpAim',(F.holds.size?'on ':'')+(ready?'strong ':'')+(F.load>0||F.cool>.35?'busy ':'')+(fpOpt.lock?'lock':''),(e,v)=>{e.className=v;});
   txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpSwapI',h.weapon,(e,v)=>{e.innerHTML=fpIcon(v);});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
@@ -735,7 +735,7 @@ const fpRing={on:false,n:0,pick:null,dx:0,dy:0,at:0,dead:15,
     const d=el.firstChild;d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const q=d.getBoundingClientRect();this.aim(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2);this.close(true);});
     this.on=true;this.pick=null;this.dx=this.dy=0;this.name();el.hidden=false;document.body.classList.add('ring');
   },
-  name(){const w=fp.arms[this.pick==null?fp.wi:this.pick];$('fpRing').querySelector('b').textContent=fpName(w)+(GUNS[w].mag?'  '+fp.ammo[w]+' / '+GUNS[w].mag:'');},
+  name(){const w=fp.arms[this.pick==null?fp.wi:this.pick];$('fpRing').querySelector('b').textContent=fpName(w,fp.h)+(GUNS[w].mag?'  '+fp.ammo[w]+' / '+GUNS[w].mag:'');},
   aim(x,y){
     if(!this.on)return;this.dx=x;this.dy=y;const p=Math.hypot(x,y)>this.dead?Math.round((Math.atan2(y,x)+Math.PI/2)/TAU*this.n+this.n)%this.n:null;if(p===this.pick)return;
     const el=$('fpRing'),a=360/this.n;this.pick=p;el.querySelectorAll('svg').forEach((o,i)=>o.classList.toggle('on',i===p));
@@ -836,7 +836,7 @@ function roamStart(){
 }
 // Whoever leads. Their own weapon goes back in their hand when they stop.
 function roamTake(i){const h=party[i];run.lead=i;fp.own=[h.weapon,h.wi];fpTake(i);}
-function roamOwn(){const F=fp;if(!F.own||!F.h)return;[F.h.weapon,F.h.wi]=F.own;F.h.bare=!!F.h.fists;for(const h of party)h.hp=h.hp>0?Math.max(1,Math.round(h.hp)):0;derive(F.h);}
+function roamOwn(){const F=fp;if(!F.own||!F.h)return;[F.h.weapon,F.h.wi]=F.own;F.h.bare=handsOnly(F.h);for(const h of party)h.hp=h.hp>0?Math.max(1,Math.round(h.hp)):0;derive(F.h);}
 function roamSolids(){fp.stale=false;fp.solids=fpSolids(fp.top);fp.nearK=-1;fp.tile=-1;}
 // The floor is built again when doors change. What belongs to the view is taken off it first, and put back on the new one.
 function roamHang(on){const F=fp,all=[...F.foes.map(f=>f.g),...F.bolts.map(b=>b.m),...F.trails.map(t=>t.m),...F.drops.map(d=>d.g),...F.body?[F.body.g,F.body.flash]:[],...F.arc?[F.arc.g]:[]];for(const g of all)if(on)floorG.add(g);else floorG.remove(g);if(on)F.stale=true;}

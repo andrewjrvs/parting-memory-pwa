@@ -34,8 +34,18 @@ const loadArms=()=>armsReady||(armsReady=objectLoader().then(()=>getArms&&getArm
 function loadWeapons(){
   return weaponsReady||(weaponsReady=objectLoader().then(async()=>{if(!getProp)return;await Promise.all([loadArms(),...PROP_TYPES.map(getProp)]);for(const k in SHIP_FILES)wantShip(k);}));
 }
+const brassG=new THREE.TorusGeometry(.62,.2,8,18);
 const kitM=lam(0xe8eef0),kitX=bas(0x2fbf78);
 const bladeGlow=(color,opacity)=>new THREE.MeshBasicMaterial({color,opacity,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+const brassM=lam(0xc8922e);
+// Brass knuckles on a hand that handRig() has measured: a ring round the first joint of each finger, which follows it as the fist closes, with a stud on the back.
+function brassOn(rig){
+  if(!rig)return[];const F=rig.fingers,at=f=>F[f][0].getWorldPosition(new THREE.Vector3()),s=at('index').distanceTo(at('pinky'))/3,out=[];
+  for(const f of['index','middle','ring','pinky']){if(!F[f])continue;const[b,next]=F[f],g=new THREE.Group(),to=next.position.clone().normalize(),back=rig.back.clone().applyQuaternion(b.getWorldQuaternion(new THREE.Quaternion()).invert());
+    back.addScaledVector(to,-back.dot(to)).normalize();g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(back,to),back,to));g.position.copy(next.position).multiplyScalar(.45);g.scale.setScalar(s/(b.getWorldScale(new THREE.Vector3()).x||1));
+    add(g,brassG,brassM,0,0,0,1,1,1);add(g,G.box,brassM,0,.8,0,.98,.42,.8);b.add(g);out.push(g);}
+  return out;
+}
 function weaponMesh(arm,w,acc,grip){
   // A shoulder weapon on a simple figure sits on the shoulder of the weapon arm and points forward.
   if(WEAPONS[w]&&WEAPONS[w].shoulder&&grip!=='mount'&&arm.parent){const mt=new THREE.Group();mt.position.copy(arm.position);mt.position.y+=.16;arm.parent.add(mt);arm=mt;grip='mount';}
@@ -51,6 +61,7 @@ function weaponMesh(arm,w,acc,grip){
     add(arm,G.sc,acc,0,-1.165,.03,.02,.95,.02);
     for(const[r,o]of[[.034,.35],[.058,.16]])add(arm,G.sc,bladeGlow(acc.color.getHex(),o),0,-1.165,.03,r,.95+r*.6,r);}
   else if(w==='sword'||w==='knife'){const l=w==='sword'?.95:.24,h=w==='sword'?.28:.13;add(arm,G.cyl,darkM,0,-.68+h/2,.03,.022,h,.022);add(arm,G.box,gunM,0,-.68,.03,.03,.03,w==='sword'?.2:.07);add(arm,G.box,steelM,0,-.695-l/2,.03,.012,l,.05);}
+  else if(w==='knuckle'){for(let i=0;i<4;i++)add(arm,brassG,brassM,(i-1.5)*.024,-.6,.03,.024,.024,.024);for(let i=0;i<4;i++)add(arm,G.box,brassM,(i-1.5)*.024,-.583,.03,.018,.009,.016);add(arm,G.box,brassM,0,-.632,.03,.075,.012,.016);}
   else if(w==='grenade')add(arm,G.ball,darkM,0,-.62,.03,.06);
   else if(w==='medkit'){
     // the handle is at the grip and runs front to back, and the case hangs below the fist
@@ -763,7 +774,7 @@ function handRig(m,hand,side){
   const tq=new THREE.Quaternion();
   // a joint the clip did not set this frame still holds last frame's curl, so start again from its uncurled pose
   for(const j of joints){j.pre=new THREE.Quaternion();j.post=new THREE.Quaternion();}
-  const rig={palm,apply(kind,w){const G=GRIP[kind];for(const j of joints){const q=j.b.quaternion;if(q.equals(j.post))q.copy(j.pre);j.pre.copy(q);if(w>0&&j.set&&j.set[kind])q.slerp(j.set[kind],w);else if(w>0){tq.setFromAxisAngle(j.ax,G[j.f][j.i]*w*Math.PI/180);q.multiply(tq);}j.post.copy(q);}}};
+  const rig={palm,fingers:F,back:pn.clone().negate().applyQuaternion(hq),apply(kind,w){const G=GRIP[kind];for(const j of joints){const q=j.b.quaternion;if(q.equals(j.post))q.copy(j.pre);j.pre.copy(q);if(w>0&&j.set&&j.set[kind])q.slerp(j.set[kind],w);else if(w>0){tq.setFromAxisAngle(j.ax,G[j.f][j.i]*w*Math.PI/180);q.multiply(tq);}j.post.copy(q);}}};
   // where the middle of the closed fingers is, measured on this hand, since hands differ in shape. Then the hand is opened again.
   const hollow=kind=>{rig.apply(kind,1);m.updateMatrixWorld(true);const c=V();let n=0;for(const f of['index','middle','ring','pinky'])if(F[f])for(const b of F[f]){c.add(loc(b));n++;}rig.apply(kind,0);m.updateMatrixWorld(true);return c.divideScalar(n);};
   {const c=hollow('ball');palm.ball.at.copy(fd).multiplyScalar(Math.min(c.dot(fd),kd*.85)).addScaledVector(ac,c.dot(ac)).addScaledVector(pn,kd*.2+.03);}
@@ -814,6 +825,8 @@ function buildModel(h){
       // a grenade for the throw: it is in the hand from the wind-up until it is let go. In the air it is drawn larger, to be seen from above
       if(WEAPON_MODEL.grenade){const f3=new THREE.Group(),h3=new THREE.Group();f3.scale.setScalar(1/ws);f3.add(h3);hand.add(f3);seat(h3,gripR.palm,'grenade');h3.scale.setScalar(.75);f3.visible=false;nade=f3;}}
     else{if(flip)fix.rotation.x=Math.PI;hold.position.y=.62;weaponMesh(hold,h.weapon||'pistol',bas(0x4fe0ff),-.7);}}
+  // brass knuckles show whenever the hands are fists, and not round the grip of another weapon
+  const rings=gripR&&brass(h)?(g.updateMatrixWorld(true),[...brassOn(gripR),...brassOn(gripL)]):[];for(const r of rings)r.visible=empty;
   const mixer=new THREE.AnimationMixer(m),C=c.clips,acts=new Map(),act=clip=>acts.get(clip)||(acts.set(clip,mixer.clipAction(clip)),acts.get(clip));
   const find=name=>{for(const k of ANIM_FALL[name]||[name])if(C[k])return C[k];return null;};
   // mode: 'loop' repeats, 'once' is a one-off action, 'cycle' is one of several stance clips played in turn, 'frozen' holds the first frame
@@ -871,7 +884,7 @@ function buildModel(h){
   const after=dt=>{shootFix(dt);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;if(dang)dang.update(dt,back);for(const c of cloth)c.update(dt,back);};
   const shootFix=dt=>{
     // both hands close for a punch or a kick, and a weapon in the hand is out of sight until it is over
-    const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;
+    const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;for(const r of rings)r.visible=fists||empty;
     if(nade)nade.visible=lob&&now.time<now.getClip().duration*THROW.at;
     if(gripR&&(fists||empty||mounted)){gripR.apply('fist',fists?1:.25);if(gripL)gripL.apply('fist',fists?1:.25);}
     else if(gripR){gripR.apply(nade&&nade.visible?'ball':lob?'hold':blade?'handle':'hold',1);if(gripL){const on=pair||brace[doing]?1:0;wl+=(on-wl)*Math.min(1,dt*8);gripL.apply(blade?'handle':pair?'hold':LONG.clips[doing]?'cradle':'brace',pair?1:wl);}}

@@ -8650,7 +8650,8 @@
         "potion",
         "grenade",
         "pistols",
-        "medkit"
+        "medkit",
+        "knuckles"
        ]
       }
      ],
@@ -8670,7 +8671,8 @@
         "potion",
         "grenade",
         "pistols",
-        "medkit"
+        "medkit",
+        "knuckles"
        ]
       }
      ],
@@ -9755,7 +9757,8 @@
         "weave",
         "sword",
         "knives",
-        "pistols"
+        "pistols",
+        "knuckles"
        ]
       }
      ],
@@ -9774,7 +9777,8 @@
         "weave",
         "sword",
         "knives",
-        "pistols"
+        "pistols",
+        "knuckles"
        ]
       }
      ],
@@ -10669,7 +10673,8 @@
         "pistols",
         "machinegun",
         "shotgun",
-        "medkit"
+        "medkit",
+        "knuckles"
        ]
       }
      ],
@@ -10690,7 +10695,8 @@
         "pistols",
         "machinegun",
         "shotgun",
-        "medkit"
+        "medkit",
+        "knuckles"
        ]
       }
      ],
@@ -11696,7 +11702,8 @@
         "launcher",
         "potion",
         "sword",
-        "knives"
+        "knives",
+        "knuckles"
        ]
       }
      ],
@@ -11715,7 +11722,8 @@
         "launcher",
         "potion",
         "sword",
-        "knives"
+        "knives",
+        "knuckles"
        ]
       }
      ],
@@ -12511,7 +12519,8 @@
         "harness",
         "potion",
         "machinegun",
-        "shotgun"
+        "shotgun",
+        "knuckles"
        ]
       }
      ],
@@ -12532,7 +12541,8 @@
         "harness",
         "potion",
         "machinegun",
-        "shotgun"
+        "shotgun",
+        "knuckles"
        ]
       }
      ],

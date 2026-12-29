@@ -46,10 +46,15 @@ const baseMove=(st,race)=>Math.max(2,3+(st.agi>=13)+(st.agi>=17)-(st.agi<=6)+(RA
 // fists: this crew member never uses weapons or grenades, by the player's choice. What they carry stays with them. bare: their hands are empty in this fight.
 const MOVES={punch:{name:'Punch',dmg:[4,7],crit:.1,act:'attack_punch'},kick:{name:'Kick',dmg:[6,9],crit:0,push:true,act:'attack_kick'}},BARE={name:'Fists',rng:1,dmg:MOVES.punch.dmg,stat:'mig'};
 const fistLevel=()=>Math.min(5,plevel>>1),fistBonus=h=>Math.floor((h.st.mig-10)/2)+(RACES[h.race].melee||0)+fistLevel()+tot(h,'dmg:fists');
+// Brass knuckles add this to every punch of whoever carries them, also when they fight with bare hands only. A story's fist fight or duel is without them.
+// Where the crew shares what it finds, one pair in the bag serves whoever leads.
+const BRASS=3,brass=h=>h&&!fistFight&&!(fp&&fp.bare)&&((h.weapons||[h.weapon]).includes('knuckles')||!!h.sk&&!!foundOnly()&&stash.includes('knuckles'))?BRASS:0;
+// Whether somebody fights with their fists now. Brass knuckles in hand are fists too.
+const handsOnly=h=>fistFight||!!h.fists||h.weapon==='knuckles';
 function derive(h){
   const T=RACES[h.race],W=h.bare?BARE:WEAPONS[h.weapon],A=ARMORS[h.gear],s=h.st;
   h.mov=Math.max(2,baseMove(s,h.race)+(A.move<0&&has(h,'heavy')?0:A.move||0)+tot(h,'move'));h.max=h.mx+tot(h,'hp');h.hp=Math.min(h.hp,h.max);h.rng=W.rng+(W.rng>1?(T.range||0):0);h.dmg=W.dmg;h.aoe=!!W.aoe;h.wcd=W.cd?Math.max(1,W.cd-(has(h,'reload')?1:0)):0;h.rad=(W.rad||1)+(has(h,'wide')?1:0);h.grad=1+(has(h,'wide')?1:0);h.wcolor=W.color||0;
-  h.dbonus=W.heals?(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2)):(W.stat==='mig'?Math.floor((s.mig-10)/2)+(T.melee||0):W.stat==='wit'?Math.floor((s.wit-10)/3)+(T.boom||0):Math.floor((s.aim-10)/3))+(h.bare?fistLevel():0)+tot(h,'dmg:'+(h.bare?'fists':kinOf(h.weapon)));if(!h.bare&&W.hits>1)h.dbonus=Math.round(h.dbonus/W.hits);
+  h.dbonus=W.heals?(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2)):(W.stat==='mig'?Math.floor((s.mig-10)/2)+(T.melee||0):W.stat==='wit'?Math.floor((s.wit-10)/3)+(T.boom||0):Math.floor((s.aim-10)/3))+(h.bare?fistLevel()+brass(h):0)+tot(h,'dmg:'+(h.bare?'fists':kinOf(h.weapon)));if(!h.bare&&W.hits>1)h.dbonus=Math.round(h.dbonus/W.hits);
   h.armor=A.armor+(T.armor||0)+tot(h,'armor');h.deflect=Math.min(.75,(A.deflect||0)+tot(h,'deflect')/100);h.crit=.05+s.aim*.005+(T.crit||0)+(W.crit||0)+(W.rng>1?tot(h,'crit')/100:0);h.spd=s.agi/2+(T.init||0);
   h.gbonus=Math.floor((s.wit-10)/3)+(T.boom||0)+tot(h,'dmg:grenade');h.grng=3+(s.mig>=14?1:0)+tot(h,'throwRange');h.pot=15+(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2));
 }
@@ -80,13 +85,13 @@ function openSheet(i){
   fill($('shW'),h.weapons[0],WEAPONS);fill($('shW2'),h.weapons[1],WEAPONS,true);fill($('shA'),h.gear,ARMORS);
   for(const id of['shW','shW2'])$(id).parentElement.hidden=foundOnly();
   $('shF').value=h.fists?'fists':'';$('shAll').hidden=party.length<2;$('shAll').textContent=h.fists&&party.every(m=>m.fists)?'Weapons for the whole crew':'Bare hands for the whole crew';
-  const kicks='a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
+  const kicks='a punch does '+MOVES.punch.dmg.map(n=>Math.max(1,n+fistBonus(h)+brass(h))).join(' to ')+(brass(h)?' with brass knuckles':'')+' and a kick '+MOVES.kick.dmg.map(n=>Math.max(1,n+fistBonus(h))).join(' to ')+'. '+T.trait;
   $('shD').textContent=h.fists?'Moves '+h.mov+' · armor '+h.armor+'. Fights with bare hands, with no weapons and no grenades: '+kicks:foundOnly()?'Moves '+h.mov+' · armor '+h.armor+'. Weapons found so far, for whoever leads: '+(foundOnly().map(w=>WEAPONS[w].name.toLowerCase()).join(', ')||'none')+'. '+T.trait:'Moves '+h.mov+' · armor '+h.armor+'. In hand: '+WEAPONS[h.weapon].name.toLowerCase()+(isKit(h.weapon)?', heals ':', damage ')+(h.dmg[0]+h.dbonus)+' to '+(h.dmg[1]+h.dbonus)+(WEAPONS[h.weapon].hits>1?', '+(WEAPONS[h.weapon].hits>2?'three times':'twice')+',':'')+(isKit(h.weapon)?' health for someone on the next tile':' at range '+h.rng)+'. Swap between the two weapons during battle. Up close, '+kicks;
   $('shSk').textContent=h.pts>0?'Skills ('+h.pts+' points to spend)':'Skills';
   $('shPot').disabled=potions<1||h.hp>=h.max;$('shPot').textContent='Use potion ('+potions+')';$('shCode').hidden=h.race!=='holo';$('sheet').hidden=false;
 }
-function setWeapon(slot,id){const h=party[sheetI],old=h.weapons[slot];if((old||'')===id)return;if(id){const i=stash.indexOf(id);if(i<0)return;stash.splice(i,1);}if(old)stash.push(old);h.weapons[slot]=id||null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];sfx.pick();openSheet(sheetI);}
-function setFists(list,on){for(const h of list){h.fists=h.bare=on;derive(h);}sfx.pick();openSheet(sheetI);}
+function setWeapon(slot,id){const h=party[sheetI],old=h.weapons[slot];if((old||'')===id)return;if(id){const i=stash.indexOf(id);if(i<0)return;stash.splice(i,1);}if(old)stash.push(old);h.weapons[slot]=id||null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];h.bare=handsOnly(h);sfx.pick();openSheet(sheetI);}
+function setFists(list,on){for(const h of list){h.fists=on;h.bare=handsOnly(h);derive(h);}sfx.pick();openSheet(sheetI);}
 function swapGear(id){const h=party[sheetI];if(h.gear===id||!canWear(h,id))return;const i=stash.indexOf(id);if(i<0)return;stash.splice(i,1);stash.push(h.gear);h.gear=id;sfx.pick();openSheet(sheetI);}
 $('shW').onchange=e=>setWeapon(0,e.target.value);$('shW2').onchange=e=>setWeapon(1,e.target.value);$('shA').onchange=e=>swapGear(e.target.value);
 $('shF').onchange=e=>setFists([party[sheetI]],!!e.target.value);$('shAll').onclick=()=>setFists(party,!party.every(h=>h.fists));

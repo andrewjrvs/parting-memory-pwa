@@ -12,7 +12,7 @@ function buildSuns(sys){
     const mesh=add(space,G.ball,bas(col.getHex()),x*2,0,z*2,1.1*size),gl=glow(col.getHex(),8*size,.9);gl.position.set(x*2,0,z*2);space.add(gl);SUNS.push({mesh,glow:gl,x,z,size,css:'#'+col.getHexString()});}
 }
 {const gh=new THREE.GridHelper((2*SR+1)*SC,2*SR+1,0x2a3a5c,0x1a2540);gh.position.y=-.06;gh.material.transparent=true;gh.material.opacity=.6;space.add(gh);}
-const PRICE={potion:15,grenade:20,suit:20,pistol:40,rifle:120,machinegun:160,shotgun:140,saber:110,sword:95,pistols:90,knives:100,launcher:180,plasma:340,medkit:130,weave:90,harness:140,heavy:160};
+const PRICE={potion:15,grenade:20,suit:20,pistol:40,rifle:120,machinegun:160,shotgun:140,saber:110,sword:95,pistols:90,knives:100,knuckles:60,launcher:180,plasma:340,medkit:130,weave:90,harness:140,heavy:160};
 const BODIES=[];
 function bodyCell(b){let x,z;if(b.moonOf){const k=((Math.round(b.th)%8)+8)%8;return[clamp(b.moonOf.x+RING[k][0],-SR,SR),clamp(b.moonOf.z+RING[k][1],-SR,SR)];}if(b.ell){const e=b.ell,px=e.a*Math.cos(b.th)-e.c,pz=e.b*Math.sin(b.th);x=px*Math.cos(e.rot)-pz*Math.sin(e.rot);z=px*Math.sin(e.rot)+pz*Math.cos(e.rot);}else{x=b.r*Math.cos(b.th);z=b.r*Math.sin(b.th);}return[clamp(Math.round(x),-SR,SR),clamp(Math.round(z),-SR,SR)];}
 function placeBody(b,anim){

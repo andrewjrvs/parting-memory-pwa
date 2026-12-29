@@ -29,6 +29,8 @@ function updParticles(dt){for(let i=0;i<PN;i++){if(pLife[i]<=0)continue;pLife[i]
 // fistFight: nobody in this battle uses weapons or grenades, except machines
 let fistFight=false;
 // Someone who may not throw grenades: everybody in a fist fight, and crew who fight with bare hands.
+// Someone who has only their fists, and so nothing to swap to.
+const noSwap=u=>fistFight||!!u.fists;
 const noThrow=u=>fistFight||!!u.fists;
 let units=[],obs=new Set(),obsMeshes=[],cur=null,moved=false,acted=false,extraTurns=[],mode='basic',moveSet=new Map(),targets=new Set(),acting=false,turnResolve=null,round=1;
 const v3=new THREE.Vector3();
@@ -70,10 +72,10 @@ function refreshUI(){
   else if(mode==='grenade'){targets=gT;for(const k of targets)showHL(k,'aoe');setHint('Tap an orange tile. The blast covers '+(u.grad>1?'two tiles':'the tiles')+' around it');}
   else{moveSet=moved?new Map():bfs(u,u.mov).prev;for(const k of moveSet.keys())if(k!==ak(u.x,u.z))showHL(k,'move');
     targets=basicTargets(u);for(const k of targets)showHL(k,healer(u)?'heal':u.aoe?'aoe':'hit');
-    const w=u.bare?'your fists':'the '+WEAPONS[u.weapon].name.toLowerCase();
+    const w=u.bare?brass(u)?'your brass knuckles':'your fists':'the '+WEAPONS[u.weapon].name.toLowerCase();
     const kit=healer(u),reach=!targets.size&&swapReach(u);
     setHint(acted?'Tap a blue tile to move again, or end the turn':u.aoe&&u.cd>0?'The launcher is reloading'+(u.cd>1?' for '+u.cd+' more turns':' this turn'):targets.size?(kit?(moved?'Tap a':'Tap blue to move, or a')+' green tile to heal whoever stands there':moved?'Tap a target to use '+w:'Tap blue to move, or a target to use '+w):reach?(moved?'Swap':'Tap a blue tile to move, or swap')+' to '+swapName(u)+(isKit(u.weapons[1-u.wi])?' to heal someone next to you':' to reach a target'):kit&&!moved?'Tap a blue tile to move next to someone who is hurt':moved?'Nothing in reach. '+(noThrow(u)?'Drink':'Throw a grenade, drink')+' a potion or end the turn':'Tap a blue tile to move');}
-  const ow=!u.bare&&u.weapons&&u.weapons[1-u.wi];$('swapBtn').hidden=!ow;if(ow)$('swapBtn').textContent='Use '+(ow==='plasma'?'plasma':WEAPONS[ow].name.split(' ').pop().toLowerCase());
+  const ow=!noSwap(u)&&u.weapons&&u.weapons[1-u.wi];$('swapBtn').hidden=!ow;if(ow)$('swapBtn').textContent='Use '+(ow==='plasma'?'plasma':WEAPONS[ow].name.split(' ').pop().toLowerCase());
   const b=$('grenBtn');const by=!acted&&u.sk&&nextTo(u).length>0;$('punchBtn').hidden=!by||!!u.bare;$('kickBtn').hidden=!by;$('kickBtn').disabled=!kickReady(u);$('punchBtn').classList.toggle('on',mode==='punch');$('kickBtn').classList.toggle('on',mode==='kick');
   b.hidden=noThrow(u);b.textContent='Grenade ×'+grenades;b.disabled=gT.size===0;b.classList.toggle('on',mode==='grenade');
   for(const[id,m]of[['hackBtn','hack'],['rallyBtn','rally'],['revBtn','revive']]){$(id).hidden=!modeTargets[m](u).length;$(id).classList.toggle('on',mode===m);}
@@ -130,7 +132,7 @@ async function attack(a,t,once){
 }
 // A punch or a kick. b is the attacker as they are for this one blow, so their weapon's numbers stay as they were.
 async function brawl(a,t,name){
-  const M=MOVES[name],b=Object.create(a);Object.assign(b,{me:a,rng:1,weapon:'fists'});if(a.sk)Object.assign(b,{dmg:M.dmg,dbonus:fistBonus(a),crit:.05+a.st.aim*.005+(RACES[a.race].crit||0)+M.crit});else if(M.push)b.dmg=a.dmg.map(n=>n+2);
+  const M=MOVES[name],b=Object.create(a);Object.assign(b,{me:a,rng:1,weapon:'fists'});if(a.sk)Object.assign(b,{dmg:M.dmg,dbonus:fistBonus(a)+(M.push?0:brass(a)),crit:.05+a.st.aim*.005+(RACES[a.race].crit||0)+M.crit});else if(M.push)b.dmg=a.dmg.map(n=>n+2);
   if(M.push)a.kicked=round;face(a,t.x,t.z);strike(a,M.act);if(a.pose)await wait(FIGHT[M.act].hit-.12);
   const back=await lunge(a,t.x,t.z),g=guard(t,false),r=rollDmg(b,t,lr(a)),d=Math.max(1,r.d-g.cut);if(r.lucky)floatText(a,'Lucky','say');
   const dx=Math.sign(t.x-a.x),dz=Math.sign(t.z-a.z);await Promise.all([hurtUnit(t,d,r.crit,g.cut&&d<r.d?' lucky':''),back(),M.push&&t.hp>0?knock(t,dx,dz):null]);
@@ -179,18 +181,18 @@ async function autoPerks(u){
   if(!u.sk)return;const d=nearest(u,modeTargets.hack(u));if(d)await turnDrone(u,d);
   const m=nearest(u,modeTargets.rally(u));if(m){u.used.rally=true;extraTurns.push(m);floatText(m,'Second turn','heal');await wait(.3);}}
 function useWeapon(u,i){
-  if(u.wi===i||!u.weapons||!u.weapons[i])return;u.wi=i;u.weapon=u.weapons[i];derive(u);rebuild(u);sfx.pick();
+  if(u.wi===i||!u.weapons||!u.weapons[i])return;u.wi=i;u.weapon=u.weapons[i];u.bare=handsOnly(u);derive(u);rebuild(u);sfx.pick();
 }
 function rebuild(u){
   const old=u.g,b=buildHero(u);b.g.position.copy(old.position);b.g.rotation.copy(old.rotation);b.g.scale.multiplyScalar(1.2);arena.remove(old);brighten(b.g,u.race);arena.add(b.g);Object.assign(u,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt});idle(u);
 }
 function autoWeapon(u,foes,want){
-  if(u.bare)return;let i=u.wi;if(want&&!isKit(want)&&u.weapons.indexOf(want)>=0)i=u.weapons.indexOf(want);
+  if(noSwap(u))return;let i=u.wi;if(want&&!isKit(want)&&u.weapons.indexOf(want)>=0)i=u.weapons.indexOf(want);
   else if(u.weapons[1]){const adj=foes.some(f=>cheb(u.x,u.z,f.x,f.z)<=1),sc=k=>{const W=WEAPONS[u.weapons[k]];if(W.heals)return-9;if(W.aoe&&u.cd>0)return-5;return W.rng===1?(adj?10:1):(adj?4:6)+W.rng*.1;};i=sc(1)>sc(0)?1:0;}
   useWeapon(u,i);
 }
 // The crew member as they would be with their other weapon in hand, and whether that one has somebody to use it on.
-function swapReach(u){const w=!u.bare&&u.weapons&&u.weapons[1-u.wi];if(!w||acted)return false;const o=Object.create(u);o.wi=1-u.wi;o.weapon=w;derive(o);return basicTargets(o).size>0;}
+function swapReach(u){const w=!noSwap(u)&&u.weapons&&u.weapons[1-u.wi];if(!w||acted)return false;const o=Object.create(u);o.wi=1-u.wi;o.weapon=w;o.bare=handsOnly(o);derive(o);return basicTargets(o).size>0;}
 const swapName=u=>'the '+WEAPONS[u.weapons[1-u.wi]].name.toLowerCase();
 function heroCanAct(u){return swapReach(u)||moveTargets(u,'punch').length||modeTargets.hack(u).length||modeTargets.rally(u).length||modeTargets.revive(u).length||basicTargets(u).size||grenadeTargets(u).size||(potions>0&&u.hp<u.max);}
 // Whether the player is to move now. A holo with a program, an ally and the enemies take their turns by themselves, and taps must not do anything then.
@@ -232,7 +234,7 @@ async function aiAct(u,pick,want){
 }
 // A Holo's program asks for its medkit: it goes to the one named, or to whoever is worst off. With no medkit or nobody hurt it fights on.
 async function aiHeal(u,pick){
-  const i=u.bare?-1:u.weapons.findIndex(isKit),l=patients(u),t=l.includes(pick)?pick:l.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(i<0||!t)return aiAct(u);
+  const i=noSwap(u)?-1:u.weapons.findIndex(isKit),l=patients(u),t=l.includes(pick)?pick:l.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(i<0||!t)return aiAct(u);
   useWeapon(u,i);if(await approach(u,(x,z)=>cheb(x,z,t.x,t.z)===1))await mend(u,t);
 }
 async function aiTurn(u){focusOn(u);cur=u;ring.visible=true;ring.position.set(wx(u.x),.05,wx(u.z));if(u.hero)drawParty();await wait(.25);await autoPerks(u);await aiAct(u);ring.visible=false;cur=null;if(u.hero)drawParty();await wait(.15);}
@@ -259,7 +261,7 @@ async function runHolo(code,data,ms){
     const t=setTimeout(()=>{box.postMessage({id},'*');end({error:'The program took too long to answer'});},ms||1500);
     addEventListener('message',hear);box.postMessage({id,code:PRELUDE+code+POSTLUDE,data},'*');});
 }
-const viewOf=u=>({name:u.name,x:u.x,z:u.z,hp:u.hp,maxHp:u.max,range:u.rng,move:u.mov,armor:u.armor,weapon:u.bare?'fists':u.weapon||null,weapons:u.bare?[]:(u.weapons||[]).filter(Boolean)});
+const viewOf=u=>({name:u.name,x:u.x,z:u.z,hp:u.hp,maxHp:u.max,range:u.rng,move:u.mov,armor:u.armor,weapon:u.weapon==='knuckles'&&!noSwap(u)?'knuckles':u.bare?'fists':u.weapon||null,weapons:noSwap(u)?[]:(u.weapons||[]).filter(Boolean)});
 async function holoTurn(u){
   focusOn(u);cur=u;ring.visible=true;ring.position.set(wx(u.x),.05,wx(u.z));drawParty();await wait(.2);
   acted=false;await autoPerks(u);
@@ -375,9 +377,9 @@ function alliesFor(own){
   return out;
 }
 function allyUnit(c){
-  const C=PT_STORIES.readCombat(STORY.characters.find(x=>x.id===c.who).combat),bare=fistFight||C.weapon==='fists',W=bare?BARE:WEAPONS[C.weapon],lv=Math.min(10,plevel-1),hp=C.health+2*lv;
-  Object.assign(c,{bare,weapon:bare?'pistol':C.weapon,still:true});const b=buildHero(c);b.g.scale.multiplyScalar(1.2);brighten(b.g,c.race);
-  return{name:c.called||'Ally',who:c.who,hero:true,ally:true,race:c.race,hp,max:hp,mov:C.move,bare,weapon:bare?'fists':C.weapon,rng:W.rng,dmg:W.dmg,dbonus:C.damage+fistLevel(),aoe:!!W.aoe,wcd:W.cd||0,rad:W.rad||1,wcolor:W.color||0,
+  const C=PT_STORIES.readCombat(STORY.characters.find(x=>x.id===c.who).combat),bare=fistFight||C.weapon==='fists'||C.weapon==='knuckles',W=bare?BARE:WEAPONS[C.weapon],lv=Math.min(10,plevel-1),hp=C.health+2*lv;
+  Object.assign(c,{bare,weapon:bare&&C.weapon!=='knuckles'?'pistol':C.weapon,still:true});const b=buildHero(c);b.g.scale.multiplyScalar(1.2);brighten(b.g,c.race);
+  return{name:c.called||'Ally',who:c.who,hero:true,ally:true,race:c.race,hp,max:hp,mov:C.move,bare,weapon:bare?'fists':C.weapon,rng:W.rng,dmg:W.dmg,dbonus:C.damage+fistLevel()+brass(c),aoe:!!W.aoe,wcd:W.cd||0,rad:W.rad||1,wcolor:W.color||0,
     armor:C.armor,crit:.08,spd:5,xp:0,g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,dead:false,cd:0,height:2.3};
 }
 // A free tile a step or two from the crew. Someone with a gun starts on the far side from the enemies, not in front of the crew.
@@ -400,7 +402,7 @@ async function battle(group,title,ek,fists,allies){
   else for(let i=0,n=ri(30,48);i<n;i++){const x=ri(0,GS-1),z=ri(2,GS-3),k2=ak(x,z);if(obs.has(k2)||z===GS/2-4||z===GS/2-3||z===GS/2+2||z===GS/2+3)continue;obs.add(k2);const h=1+R()*.7,m=R()<.6?add(arena,G.box,wallM,wx(x),h/2,wx(z),1.7,h,1.7):add(arena,G.cyl,hazM,wx(x),.7,wx(z),.6,1.4,.6);obsMeshes.push(m);}
   obsMeshes.forEach(still);
   const keepsBack=h=>!h.fists&&(WEAPONS[h.weapon].rng>1||isKit(h.weapon)),cols=[GS/2-1,GS/2,GS/2-2,GS/2+1,GS/2-3,GS/2+2],hs=[];if(lay)party.map((h,i)=>i).sort((a,b)=>keepsBack(party[a])-keepsBack(party[b])).forEach((pi,j)=>{hs[pi]=lay.heroes[j];});
-  party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=fistFight||!!h.fists;h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1||healer(h)?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
+  party.forEach((h,i)=>{if(h.g)arena.remove(h.g);h.bare=handsOnly(h);h.kicked=0;derive(h);const b=buildHero(h);Object.assign(h,{g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,throwTime:b.throwTime,handAt:b.handAt,x:lay?hs[i][0]:cols[i],z:lay?hs[i][1]:(h.rng>1||healer(h)?GS/2+3:GS/2+2),dead:h.hp<=0,cd:0,height:2.3,auto:h.race==='holo',used:{},still:true,sureLuck:has(h,'lucky')});place(h);brighten(h.g,h.race);h.g.scale.multiplyScalar(1.2);h.g.rotation.y=Math.PI;arena.add(h.g);units.push(h);});
   const s=1+.2*(deep-1),free=[];for(let z=GS/2-4;z<GS/2-2;z++)for(let x=GS/2-4;x<GS/2+4;x++)free.push([x,z]);free.sort(()=>R()-.5);if(lay){free.length=0;free.push(...lay.foes.slice().reverse());}
   group.forEach(kind=>{const F=FOES[kind],b=buildFoe(kind),[x,z]=free.pop(),hp=Math.round(F.hp*s);
     const u={name:(foeLook(kind)||{}).called||F.name,hero:false,kind,hp,max:hp,mov:F.mov,bare:isBare(kind,fistFight),rng:fistFight&&F.model==='soldier'?1:F.rng,dmg:fistFight&&F.model==='soldier'&&!F.bare?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,dbonus:deep-1,armor:F.armor,pierce:F.pierce||0,crit:F.crit,spd:F.spd,xp:Math.round(F.xp*(1+.3*(deep-1))),g:b.g,mats:b.mats,arms:b.arms,pose:b.pose,x,z,dead:false,cd:0,height:F.h*F.scale};place(u);brighten(u.g,F.model==='mech'?'mech':(foeLook(kind)||{}).race);arena.add(u.g);units.push(u);});
@@ -412,7 +414,7 @@ async function battle(group,title,ek,fists,allies){
   drawParty();setHint('');fitArena();await fade(false);
   cheering=false;{const n=units.filter(u=>u.who).map(u=>u.name);if(n.length){toast((n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' join':n[0]+' joins')+' the fight',n.length>1?'They act on their own':'Acts without your orders',1800);await wait(1.2);}}
   const surprised=R()*100<best('ambush');if(surprised)toast('You surprise them','They lose their first turn',1800);const won=await runCombat(surprised);
-  cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;party.forEach(h=>{h.bare=!!h.fists;derive(h);});
+  cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;party.forEach(h=>{h.bare=handsOnly(h);derive(h);});
   if(!won){sfx.lose();await wait(.6);await fade(true);gameOver();return false;}
   cheering=true;units.forEach(u=>{if(u.hero)idle(u);});sfx.win();const gain=units.reduce((a,u)=>a+(u.xp||0),0);wins++;credits+=gain;toast('Victory','+'+gain+' experience, +'+gain+' credits',1600);await wait(units.some(u=>u.hero&&!u.dead&&packChar(u))?2.6:1.2);await fade(true);cheering=false;
   {const shared=party.reduce((m,h)=>has(h,'regenall')?Math.max(m,tot(h,'regen')):m,0);party.forEach(h=>{if(h.hp<=0)h.hp=1;h.dead=false;h.hp=Math.min(h.max,h.hp+Math.max(shared,tot(h,'regen')));});}units.forEach(u=>{if(u.g)arena.remove(u.g);});units=[];$('labels').textContent='';

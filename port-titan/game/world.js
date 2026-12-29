@@ -196,7 +196,7 @@ function rollGroup(d,boss){
   return out;
 }
 // Gear that turns up in crates and aboard captured ships.
-const FINDS=['rifle','machinegun','shotgun','saber','sword','pistols','knives','launcher','medkit','weave','harness','heavy'],pick1=l=>l[ri(0,l.length-1)];
+const FINDS=['rifle','machinegun','shotgun','saber','sword','pistols','knives','knuckles','launcher','medkit','weave','harness','heavy'],pick1=l=>l[ri(0,l.length-1)];
 function randomLoot(){const l=plainLoot(),gear=()=>pick1(FINDS);if(party.length){if(R()*100<best('loot'))(l.items=l.items||[]).push(gear());if(anyHas('crates')&&!(l.items&&l.items.length))l.items=[gear()];}return l;}
 function plainLoot(){const r=R();if(r<.25)return{potions:ri(1,2)};if(r<.45)return{credits:ri(30,70)};if(r<.6)return{grenades:2};return{items:[pick1(FINDS)],potions:R()<.4?1:0};}
 function genMap(d,label){
