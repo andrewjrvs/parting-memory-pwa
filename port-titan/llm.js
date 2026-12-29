@@ -5,7 +5,8 @@
 // The first one is the default. A download that is not exactly that size is turned away.
 window.PT_LLM=(()=>{
 'use strict';
-const MODELS=[{id:'smollm2-135m',name:'SmolLM2 135M',bytes:144811072,url:'https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/9e6855bc4be717fca1ef21360a1db4b29d5c559a/SmolLM2-135M-Instruct-Q8_0.gguf'}];
+const MODELS=[{id:'smollm2-135m',name:'SmolLM2 135M',about:'The small one. Quick, but often odd.',bytes:144811072,url:'https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/9e6855bc4be717fca1ef21360a1db4b29d5c559a/SmolLM2-135M-Instruct-Q8_0.gguf'},
+  {id:'smollm2-360m',name:'SmolLM2 360M',about:'Makes more sense, but takes about two to three times as long to answer. For a newer phone or a computer.',bytes:386404960,url:'https://huggingface.co/unsloth/SmolLM2-360M-Instruct-GGUF/resolve/391ed11137586e383b1be0fab9acf01d282c2e11/SmolLM2-360M-Instruct-Q8_0.gguf'}];
 // llama.cpp for the browser (llm/wllama.js) needs one of these two. The second is for browsers without the newest WebAssembly features, such as Safari.
 // They come with the model, not with the game, and are used only if their contents have this key (keyOf in stories.js). Both must be of the version of llm/wllama.js.
 const ENGINES={main:{bytes:10126184,key:'4479bbad00e1d88b434c846313ceac3e47b4fb96',url:'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm'},
@@ -17,11 +18,13 @@ const engine=()=>!relaxed()||(!WebAssembly.Suspending&&!/Firefox\//.test(navigat
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEEP))||{};}catch(e){return{};}},write=o=>{try{localStorage.setItem(KEEP,JSON.stringify({...read(),...o}));}catch(e){}};
 const model=()=>MODELS.find(m=>m.id===read().model)||MODELS[0];
 const on=()=>!!read().on,turn=v=>{write({on:!!v});if(!v)rest();};
-const size=()=>model().bytes+engine().bytes;
+// Which model answers from now on.
+const pick=id=>{if(model().id!==id)rest();write({model:id});};
+const size=(m=model())=>m.bytes+engine().bytes;
 
 /* ---------- the download ---------- */
 const shelf=()=>{if(!window.caches)throw new Error('This browser cannot keep the model.');return caches.open(STORE);};
-async function ready(){try{const c=await shelf();return!!(await c.match(model().url)&&await c.match(engine().url));}catch(e){return false;}}
+async function ready(m=model()){try{const c=await shelf();return!!(await c.match(m.url)&&await c.match(engine().url));}catch(e){return false;}}
 const WRONG={net:'It could not be downloaded. Check your connection and try again.',half:'The download stopped halfway. Try again.',size:'The file that came is not the one the game expects.',full:'There is not enough free space for it on this device.'};
 // Fetches one file into the shelf in a worker, because the 3D backdrop would hold it up here. Answers with ok, stop, or a word of WRONG. Nothing half is kept.
 const FETCHER=`onmessage=async({data:{url,bytes,store}})=>{const c=await caches.open(store);let n=0,said=0,r=null,why='net';
@@ -34,10 +37,10 @@ const fetchOff=(f,tell,signal)=>new Promise(res=>{
   if(signal&&signal.aborted)return res('stop');const at=URL.createObjectURL(new Blob([FETCHER],{type:'text/javascript'})),w=new Worker(at),end=v=>{w.terminate();URL.revokeObjectURL(at);res(v);};
   w.onmessage=e=>typeof e.data==='number'?tell(e.data):end(e.data);w.onerror=()=>end('net');if(signal)signal.addEventListener('abort',()=>end('stop'));w.postMessage({url:f.url,bytes:f.bytes,store:STORE});});
 // tell(bytes so far, bytes in all) hears how far it is. What is here already is not fetched again.
-async function download(tell,signal){
-  const c=await shelf(),all=size();let done=0;
-  if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate().catch(()=>null);if(e&&e.quota&&e.quota-e.usage<all*1.1)throw new Error(WRONG.full);}
-  for(const f of[engine(),model()]){
+async function download(tell,signal,m=model()){
+  const c=await shelf(),all=size(m);let done=0;
+  if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate().catch(()=>null);if(e&&e.quota&&e.quota-e.usage<all*1.1-(await c.match(engine().url)?engine().bytes:0))throw new Error(WRONG.full);}
+  for(const f of[engine(),m]){
     if(await c.match(f.url)){done+=f.bytes;tell(done,all);continue;}
     const got=await fetchOff(f,n=>tell(done+n,all),signal);
     if(got==='ok'&&f.key){const u=new Uint8Array(await(await c.match(f.url)).arrayBuffer());if(await PT_STORIES.keyOf(u)!==f.key){await c.delete(f.url);throw new Error(WRONG.size);}}
@@ -46,7 +49,10 @@ async function download(tell,signal){
   }
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
-async function remove(){turn(false);if(window.caches)await caches.delete(STORE);}
+// The engine goes with the last model.
+async function remove(m=model()){
+  if(m.id===model().id)turn(false);if(!window.caches)return;const c=await shelf();await c.delete(m.url);
+  for(const x of MODELS)if(await c.match(x.url))return;await caches.delete(STORE);}
 
 /* ---------- the model at work ---------- */
 // It is loaded when a scene is about to need it, and leaves the memory again when nobody has spoken for a while.
@@ -63,7 +69,7 @@ function load(){
     return{w,wasm:url};})();
   mine.catch(()=>{if(live===mine)live=null;});return mine;
 }
-/* What the model is asked. o: {context, knows: [sentences], examples: [[the crew says, the answer], ...], past: the same for what was really said, cue: what the crew just said or did}.
+/* What the model is asked. o: {context, knows: [sentences, the last one says what is going on], examples: [[the crew says, the answer], ...], past: the same for what was really said, cue: what the crew just said or did}.
    A model this small follows examples far better than instructions, so the examples and the past are put to it as if they had been said. */
 const plain=t=>String(t==null?'':t).replace(/<\|/g,'').replace(/\s+/g,' ').trim(),bare=t=>plain(t).replace(/^["“]+|["”]+$/g,'').trim();
 function prompt(o){
@@ -99,5 +105,5 @@ async function reply(o,time=12e3){
     return'';}).catch(()=>'');
   try{return await Promise.race([work,late]);}finally{clearTimeout(clock);stir();}
 }
-return{MODELS,model,size,on,turn,ready,download,remove,load,rest,warm,reply,prompt,tidy};
+return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,warm,reply,prompt,tidy};
 })();

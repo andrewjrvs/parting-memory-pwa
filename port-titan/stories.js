@@ -26,7 +26,8 @@
 // "knows" is what they know of the crew's actions and name, each with the usual conditions. Without it they are told the value "reputation" and the crew's last three
 // choices. "examples" are things the crew might say, each with an answer in the character's own voice; a small model learns more from these than from "context".
 // A step "say" with "reply": "leader" then shows what the leader answers to the crew's last choice, in place of its text. Its text is still needed: it is shown when
-// the model is off or writes nothing good. So use it for a reaction, and not where the text tells the player something they need.
+// the model is off or writes nothing good. "situation" on that step tells them what is going on, in two or three plain sentences to them:
+// "The crew is locked in your cell. You asked what holds them together." So use it for a reaction, and not where the text tells the player something they need.
 //
 // "pictures" are images a story shows above its text: "pictures": [{"id": "ambush", "file": "pictures/ambush.jpg", "alt": "Three soldiers in a hallway"}]
 // The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.

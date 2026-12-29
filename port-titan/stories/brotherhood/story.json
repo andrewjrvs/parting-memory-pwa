@@ -2760,21 +2760,24 @@
        "title": "The stranger",
        "text": "\"{Each other|People},\" he repeats, politely, like a man handed something he has no pocket for. \"How generous.\"",
        "ifFlag": "answeredWarmly",
-       "reply": "stranger"
+       "reply": "stranger",
+       "situation": "The crew has just bumped into you in a crowded hall. You asked {if such a mixed crew works|if flying alone works}."
       },
       {
        "t": "say",
        "title": "The stranger",
        "text": "\"I am sure it does,\" he says. \"People get used to almost anything.\"",
        "ifFlag": "answeredProudly",
-       "reply": "stranger"
+       "reply": "stranger",
+       "situation": "The crew has just bumped into you in a crowded hall. You asked {if such a mixed crew works|if flying alone works}."
       },
       {
        "t": "say",
        "title": "The stranger",
        "text": "\"Of course. It is a day for hurrying.\"",
        "ifFlag": "answeredCoolly",
-       "reply": "stranger"
+       "reply": "stranger",
+       "situation": "The crew has just bumped into you in a crowded hall. You asked {if such a mixed crew works|if flying alone works}."
       },
       {
        "t": "say",
@@ -18751,14 +18754,16 @@
        "title": "Councillor Rhyne",
        "text": "\"Dinner,\" he repeats. For a moment he looks quite lost. Then he laughs, on one side only, and gets up. \"Ten minutes in here with nobody to hate, and you're making jokes. You frighten me. You really do.\"",
        "ifFlag": "saidDinner",
-       "reply": "leader"
+       "reply": "leader",
+       "situation": "The crew is locked in your prison cell. You sit outside the bars. You asked what {holds them together|keeps them going}, and they joke that it is {eating dinner together|dinner}."
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "He opens his mouth to answer, and he doesn't have one. It's the first time that you have seen him without a sentence ready. \"Then you're not a {family|cause},\" he says at last. \"You're an accident.\" He gets up. \"Accidents happen to people.\"",
        "ifFlag": "saidDifferent",
-       "reply": "leader"
+       "reply": "leader",
+       "situation": "The crew is locked in your prison cell. You sit outside the bars. You asked what {holds them together|keeps them going}, and they say {they are free to be different|somebody always needs their help}."
       },
       {
        "t": "say",
@@ -19632,7 +19637,8 @@
        "title": "Councillor Rhyne",
        "text": "\"Peace,\" he says at once. \"You've never seen anything so peaceful as people who've just lost the same thing.\" He believes it. That's the most frightening part.",
        "ifFlag": "saidHole",
-       "reply": "leader"
+       "reply": "leader",
+       "situation": "You stand in front of your ship with armed men. You are about to drill a hole into the Earth and kill billions. You asked the crew to join you, and they ask what comes after."
       },
       {
        "t": "say",

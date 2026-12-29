@@ -28,7 +28,7 @@ try {
   let r = await scene(1); assert.ok(!r.wait && !r.by && r.text.startsWith('"Dinner,"'), 'off: the story\'s own line'); await next();
   if (folder) { // drawing without a graphics chip would take the time that the model needs
     await page.evaluate(() => { const r = __game.renderer; r.render = () => {}; });
-    const open = () => page.evaluate(() => { document.body.classList.remove('game'); return __game.showSettings(); }), press = t => page.click(`#llmBox button:text-is("${t}")`);
+    const open = () => page.evaluate(() => { document.body.classList.remove('game'); return __game.showSettings(); }), press = t => page.locator(`#llmBox button:text-is("${t}")`).first().click();
     await open(); await press('Turn on'); await snap('ask'); mode = 'missing'; await press('Download'); await page.waitForFunction(() => /could not be downloaded/.test(document.querySelector('#llmBox [role=status]').textContent));
     mode = 'wrong'; await press('Turn on'); await press('Download'); await page.waitForFunction(() => /not the one/.test(document.querySelector('#llmBox [role=status]').textContent)); assert.ok(!await page.evaluate(() => PT_LLM.on()));
     mode = 'ok'; await press('Turn on'); await press('Download'); await page.waitForFunction(() => /Ready/.test(document.querySelector('#llmBox [role=status]').textContent), null, { timeout: 60000 }); await page.locator('#llmBox').scrollIntoViewIfNeeded(); await snap('on');
@@ -36,6 +36,8 @@ try {
     n0 = 0; for (const n of [1, 2, 1, 2]) { r = await scene(n); console.log(r.ms + ' ms ' + (r.by ? 'model ' : 'story ') + r.text); if (r.by) await snap('reply'); await next(); }
     assert.ok(await page.evaluate(() => __game.run.said.length && Object.keys(__game.run.talk).length), 'at least one reply was kept');
     console.log(await page.evaluate(() => PT_LLM.prompt(__game.mindFor(PT_STORIES.clean(JSON.parse(JSON.stringify({ kind: 'story', chapters: [{ id: 'x' }], characters: [{ id: 'a', context: 'You are somebody.' }], values: [{ id: 'reputation' }] }))).characters[0]))));
+    assert.ok(await page.evaluate(() => PT_LLM.prompt(__game.mindFor({ context: 'x' }, { situation: 'It rains.' })).includes('It rains.')));
+    assert.equal(await page.evaluate(() => PT_LLM.model().id), 'smollm2-135m'); assert.ok(!await page.evaluate(() => PT_LLM.ready(PT_LLM.MODELS[1])));
     await page.evaluate(() => PT_LLM.remove()); assert.ok(!await page.evaluate(() => PT_LLM.ready()));
     r = await scene(2); assert.ok(!r.by, 'deleted: the story\'s own line'); await next();
   }

@@ -162,16 +162,17 @@ async function trigger(when,key){
 /* Replies a small language model writes (llm.js), if the player turned it on. A step "say" with "reply": "leader" shows what that character answers to the crew's
    last choice in place of its own text, which stays the line for everybody else and for when nothing good comes. The character's "context" tells the model who they are. */
 const mindOf=id=>PT_LLM.on()&&!autoPlay&&id&&(STORY.characters||[]).find(c=>c.id===id&&c.context)||null;
-function mindFor(c){
+function mindFor(c,s){
   // what they know of the crew: the character's own list, or else the crew's reputation and the last things it chose
   let knows=(c.knows||[]).filter(cond).map(k=>k.text);
   if(!(c.knows||[]).length){const d=VALUES.get('reputation'),did=(run.said||[]).slice(0,-1).slice(-3).map(x=>x.replace(/[.\s]+$/,''));
     if(d)knows.push("The crew's reputation is "+PT_STORIES.levelOf(d,valueNow(d))+'.');if(did.length)knows.push('Before this the crew chose: '+did.join('; ')+'.');}
+  if(s&&s.situation)knows.push(s.situation);
   return{context:named(c.context),knows:knows.map(named),examples:(c.examples||[]).map(e=>e.map(named)),past:(run.talk||{})[c.id]||[],cue:(run.said||[]).slice(-1)[0]||'Hello.'};
 }
 async function speak(s){
   const c=mindOf(s.reply),lines=paras(s.text),btns=[s.button||'Continue'];if(!c)return say(s.title||'',lines,btns,s.picture);
-  thinking(s.title||'',s.picture);const o=mindFor(c),t=await PT_LLM.reply(o);
+  thinking(s.title||'',s.picture);const o=mindFor(c,s),t=await PT_LLM.reply(o);
   if(!t)return say(s.title||'',lines,btns,s.picture);
   const all=run.talk||(run.talk={});all[c.id]=[...(all[c.id]||[]),[o.cue,t]].slice(-2);
   const p=say(s.title||'',['"'+t+'"'],btns,s.picture),by=document.createElement('p');by.className='by';by.textContent='Written on this device by '+PT_LLM.model().name;$('stText').append(by);return p;
@@ -188,7 +189,7 @@ async function runSteps(steps){
         return{label:x.label,note:c.ok?nm+', '+c.who.name+(c.lucky?' gets lucky':''):'Needs '+nm,off:!c.ok};});
       // A choice with nothing the crew can pick would trap them, so the first answer opens.
       if(cs.every(c=>c.off))cs[0]=os[0].label;
-      const next=steps.slice(steps.indexOf(s)+1).find(x=>x.t==='say'&&mindOf(x.reply));if(next)PT_LLM.warm(mindFor(mindOf(next.reply)));
+      const next=steps.slice(steps.indexOf(s)+1).find(x=>x.t==='say'&&mindOf(x.reply));if(next)PT_LLM.warm(mindFor(mindOf(next.reply),next));
       const o=os[await say(s.title||'',paras(s.text),cs,s.picture)];run.said=[...(run.said||[]),named(o.label)].slice(-6);if(o.flag){run.flags[o.flag]=true;refreshDoors();}
       if(o.add&&typeof o.add==='object')for(const k of Object.keys(o.add))changeValue(k,o.add[k]);}}
     else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&isRoam()){if(!await roamFight(g,s))return;}else if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}

@@ -1002,3 +1002,4 @@ Change on 2026-12-29: characters can answer in their own words.
 - The model is tiny and often misses the point. What helped: examples put to it as earlier talk, only its first sentence, and a check that throws out what is cut off or out of
   character (tidy() in llm.js). After four tries or 12 seconds the story's own line is shown.
 - In Brotherhood the leader has it in six places: on the concourse in Act One (three answers), in the cell (two) and in the launch hall (one). Lines that give a clue stay as they are.
+- "situation" on such a step tells the character what is going on. SmolLM2 360M (386 MB) is a second choice in the settings and gains the most from it. 135M stays the default.

@@ -209,21 +209,25 @@ $('storyAdd').onclick=()=>$('storyFile').click();
 $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addStory(f);};
 /* Replies by a language model, in the settings (llm.js). Turning them on asks first, because of the download. */
 let fetching=null;
+const inMB=n=>Math.round(n/1e6)+' MB';
 async function drawMind(note=''){
-  const L=PT_LLM,here=await L.ready();if(fetching&&!note)return;const box=$('llmBox'),name=L.model().name,mb=Math.round(L.size()/1e6)+' MB',h=document.createElement('h3'),p=document.createElement('p'),m=document.createElement('p');
-  h.textContent='Character replies (experimental)';p.className=m.className='note';m.setAttribute('role','status');m.textContent=note;
-  p.textContent='In some scenes a character can answer what your crew says and does in words of their own. A small language model, '+name+', writes them on this device, and nothing is sent anywhere. It often says odd things. Without it you read the line the story has.';
-  box.replaceChildren(h,p);const again=t=>drawMind(t);
-  if(here)card(box,L.on()?'On':'Off',name+' is on this device ('+mb+').',[[L.on()?'Turn off':'Turn on',()=>{L.turn(!L.on());again();}],['Delete the model',async()=>{await L.remove();again('Deleted. The characters are back to the lines of the story.');},true]]);
-  else card(box,'Off',L.on()?'The model is no longer in this browser. Download it again to go on.':'Needs a download of '+mb+', once.',[['Turn on',()=>{
-    const c=card(box,'Download '+name+'?','It is '+mb+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',getMind],['Cancel',()=>again()]]);c.classList.add('ask');box.children[2].remove();c.querySelector('button').focus();}]]);
-  box.append(m);
+  const L=PT_LLM,here=await Promise.all(L.MODELS.map(m=>L.ready(m)));if(fetching)return;const box=$('llmBox'),h=document.createElement('h3'),p=document.createElement('p'),say=document.createElement('p');
+  h.textContent='Character replies (experimental)';p.className=say.className='note';say.setAttribute('role','status');say.textContent=note;
+  p.textContent='In some scenes a character can answer what your crew says and does in words of their own. A small language model writes them on this device, and nothing is sent anywhere. It often says odd things. Without it you read the line the story has.';
+  box.replaceChildren(h,p);
+  L.MODELS.forEach((m,i)=>{
+    const on=L.on()&&L.model().id===m.id&&here[i],c=card(box,m.name+(on?': on':''),m.about+(here[i]?' On this device, ':' Download: ')+inMB(here[i]?m.bytes:L.size(m))+'.',here[i]
+      ?[[on?'Turn off':'Use this one',()=>{L.pick(m.id);L.turn(!on);drawMind();}],['Delete',async()=>{await L.remove(m);drawMind('Deleted '+m.name+'.'+(on?' The characters are back to the lines of the story.':''));},true]]
+      :[['Turn on',()=>{const ask=document.createElement('div'),q=card(ask,'Download '+m.name+'?','It is '+inMB(L.size(m))+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',()=>getMind(m,q)],['Cancel',()=>drawMind()]]);q.classList.add('ask');c.replaceWith(q);q.querySelector('button').focus();}]]);
+    c.classList.add('ask');});
+  box.append(say);
 }
-async function getMind(){
-  if(fetching)return;fetching=new AbortController();const box=$('llmBox'),old=box.querySelector('.card'),c=card(box,'Downloading '+PT_LLM.model().name,'Starting…',[['Cancel',()=>fetching&&fetching.abort()]]),bar=document.createElement('progress');
-  old.replaceWith(c);box.querySelectorAll('[role=status]').forEach(e=>{e.textContent='';});bar.max=1;bar.value=0;bar.setAttribute('aria-label','Download');c.classList.add('ask');c.querySelector('small').after(bar);let shown=0,say='';
-  try{await PT_LLM.download((n,all)=>{const now=performance.now();if(now-shown<150&&n<all)return;shown=now;bar.value=n/all;c.querySelector('small').textContent=Math.round(n/1e6)+' of '+Math.round(all/1e6)+' MB. Keep the game open until it is done.';},fetching.signal);PT_LLM.turn(true);say='Ready. It is used from now on.';}
-  catch(e){say=fetching.signal.aborted?'The download was cancelled.':e&&e.message||'It could not be downloaded.';}
+async function getMind(m,old){
+  if(fetching)return;const box=$('llmBox'),stop=fetching=new AbortController(),c=card(box,'Downloading '+m.name,'Starting…',[['Cancel',()=>stop.abort()]]),bar=document.createElement('progress');
+  old.replaceWith(c);box.querySelector('[role=status]').textContent='';for(const b of box.querySelectorAll('button'))b.disabled=!c.contains(b);
+  bar.max=1;bar.value=0;bar.setAttribute('aria-label','Download');c.classList.add('ask');c.querySelector('small').after(bar);let shown=0,say='';
+  try{await PT_LLM.download((n,all)=>{const now=performance.now();if(now-shown<150&&n<all)return;shown=now;bar.value=n/all;c.querySelector('small').textContent=Math.round(n/1e6)+' of '+inMB(all)+'. Keep the game open until it is done.';},stop.signal,m);PT_LLM.pick(m.id);PT_LLM.turn(true);say='Ready. '+m.name+' is used from now on.';}
+  catch(e){say=stop.signal.aborted?'The download was cancelled.':e&&e.message||'It could not be downloaded.';}
   fetching=null;await drawMind(say);
 }
 /* The player's own character models, in the settings. A crew member picks one while it is made (see CREATE). */
