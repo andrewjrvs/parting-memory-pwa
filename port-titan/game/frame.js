@@ -62,7 +62,7 @@ const BACK=(()=>{
     const L=[];
     if(on('edwrap')&&!edOver||trying)L.push(tap('edClose'),...times(edDeep,()=>{edDeep--;$('edframe').contentWindow.postMessage({type:'pt-editor-back'},'*');}));
     if(trying)L.push(()=>{if(busy)return false;showTitle();});
-    if(on('settings')||on('loads')||on('stories')||on('teams')||on('create'))L.push(showTitle);
+    if(on('settings')||on('loads')||on('stories')||on('teams')||on('create'))L.push(showTitle);if(on('loads')&&pastRun!==null)L.push(()=>{showLoads();});
     if(on('edwrap')&&edOver)L.push(tap('edClose'));
     if(on('teams')||on('create'))L.push(()=>{showStories();});
     if(on('create'))L.push(...times(CREATE.deep,CREATE.back));

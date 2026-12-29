@@ -317,6 +317,8 @@ async function readSave(file){
   const g=scrub(raw.save,true);if(!obj(g)||g.kind!=='game'||!obj(g.run)||!list(g.party).some(obj))oops('That is not a Port Titan saved game.');
   g.party=g.party.filter(obj).slice(0,LIMITS.crew);g.run.away=list(g.run.away).filter(a=>obj(a)&&obj(a.who)).slice(0,LIMITS.crew);g.run.bodies=list(g.run.bodies).filter(obj);
   g.name=txt(g.name,200)||'Saved game';if(g.about!=null)g.about=txt(g.about,200);if(!(g.when>0&&g.when<=Date.now()))g.when=Date.now();delete g.id;
+  // which run it belongs to, and where that run's autosave goes
+  for(const k of['play','slot'])if(typeof g[k]!=='string'||!g[k]||g[k].length>160)delete g[k];
   // only the folder save.json is in counts, so the story is the one next to it
   const dir=sn.slice(0,-9),here=new Map([...all].filter(([n])=>n.startsWith(dir)&&n!==sn).map(([n,e])=>[n.slice(dir.length),e])),lost=[],{story,files}=await storyIn(buf,here,lost),was=obj(raw.story)?raw.story:{};
   if(!story.chapters.some(c=>c.id===g.run.chapter))oops('The saved game and the story in that zip do not belong together.');
