@@ -57,5 +57,14 @@ await page.evaluate(async () => { const G = __game, g = (await G.DB.all('saves')
 await page.evaluate(() => { const t = new DataTransfer(); t.items.add(new File([zipped], 'a.zip')); const i = document.getElementById('gameFile'); i.files = t.files; i.dispatchEvent(new Event('change')); });
 await page.waitForFunction(() => /^Added|not added/.test(document.getElementById('loadMsg').textContent)); l = await cards();
 check('a downloaded save goes back into its history', l.length === 1 && /5 saves/.test(l[0].sub) && /in its history/.test(await page.textContent('#loadMsg')), JSON.stringify(l) + await page.textContent('#loadMsg'));
+// moving to a newer version of the story, from the list and from the menu of the running game
+await page.evaluate(async () => { const G = __game, st = JSON.parse(JSON.stringify((await G.DB.all('saves'))[0].story)); Object.assign(st, { version: 'newer', when: Date.now() }); await G.DB.put('stories', st); });
+await list(); await press(0, 'Update story'); await page.waitForFunction(() => /^Updated|not updated/.test(document.getElementById('loadMsg').textContent)); l = await cards();
+check('a story update keeps the save from before in the history', l.length === 1 && /6 saves/.test(l[0].sub) && /^Updated/.test(await page.textContent('#loadMsg')), JSON.stringify(l) + await page.textContent('#loadMsg'));
+await press(0, 'History'); l = await cards(); check('right under the updated one', / \(before the update\)$/.test(l[1].title) && !/Update/.test(l[0].keys), JSON.stringify(l));
+await press(2, 'Load'); await playing(); await click('#menuBtn'); await page.waitForFunction(() => !document.getElementById('mStory').hidden); await click('#mStory');
+// the library's version is newer still, so the menu fetches that one
+await page.waitForFunction(() => document.getElementById('menu').hidden && __game.STORY.version && __game.STORY.version !== 'newer', null, { timeout: 15000 }); await playing(); l = await list();
+check('and so does an update from the menu', l.length === 1 && /8 saves/.test(l[0].sub), JSON.stringify(l));
 check('no errors on the page', !errors.length, errors.join('\n'));
 await browser.close(); site.close(); console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
