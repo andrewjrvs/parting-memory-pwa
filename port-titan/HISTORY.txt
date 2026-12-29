@@ -1011,3 +1011,8 @@ Change on 2026-12-28: an empty first weapon, in place of the bare-hands mode.
 - With something in the second slot they start with their fists up and can swap to it and back (otherArm() in game/fights.js). Grenades are allowed as for everybody.
 - A save with the old mode (fists on a crew member) goes on with brass knuckles in hand, or with what was in the first slot moved to the second. Nothing is lost. See hydrate().
 - New crews all start with a blaster pistol and no brass knuckles. Those are bought or found.
+
+Change on 2026-12-28: a tick in the settings lets the character replies run on the graphics chip.
+- "Use the graphics chip (GPU)" is under Character replies while they are on. It is off at first, and greyed out in a browser without WebGPU.
+- If the chip fails, hangs or takes the page down with it, the tick goes away, the game uses the processor again, and the settings say so. See onGpu and leaveGpu in llm.js.
+- The tests use a graphics chip made of software, so they say nothing about how fast a real one is.

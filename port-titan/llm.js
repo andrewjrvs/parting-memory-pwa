@@ -57,18 +57,30 @@ async function remove(m=model()){
 /* ---------- the model at work ---------- */
 // It is loaded when a scene is about to need it, and leaves the memory again when nobody has spoken for a while.
 let live=null,idle=0;
-const rest=()=>{clearTimeout(idle);const l=live;live=null;if(l)l.then(o=>{URL.revokeObjectURL(o.wasm);return o.w.exit();}).catch(()=>{});};
+const rid=o=>{URL.revokeObjectURL(o.wasm);return Promise.race([o.w.exit().catch(()=>{}),new Promise(r=>setTimeout(r,3e3))]);};
+const rest=()=>{clearTimeout(idle);const l=live;live=null;if(l)l.then(rid).catch(()=>{});};
 const stir=()=>{clearTimeout(idle);idle=setTimeout(rest,IDLE);};
+async function start(gpu){
+  const c=await shelf(),e=engine(),[wasm,gguf]=await Promise.all([c.match(e.url),c.match(model().url)]);if(!wasm||!gguf)throw new Error('The model is not here.');
+  const url=URL.createObjectURL(await wasm.blob()),{Wllama}=await import(new URL('llm/wllama.js',document.baseURI).href),mute=()=>{};
+  const w=new Wllama({default:url},{suppressNativeLog:true,logger:{debug:mute,log:mute,warn:mute,error:mute}});w.setCompat({wasm:url});
+  try{await w.loadModel([await gguf.blob()],{n_ctx:1024,n_threads:1,n_gpu_layers:gpu?99:0});}catch(x){URL.revokeObjectURL(url);w.exit().catch(()=>{});throw x;}
+  return{w,wasm:url,gpu};
+}
+// The graphics chip (GPU) is used only if the player ticks it in the settings. If it fails, the processor takes over and the tick goes, and lost tells the settings so.
+// If the page died while the chip was starting up, trying is still there, and the chip is left alone.
+const onGpu=()=>!!read().gpu,lostGpu=()=>!!read().lost,settle=()=>{if(read().trying)write({trying:false});},setGpu=(v,lost=!v)=>write({gpu:v,lost});
+const useGpu=v=>{setGpu(!!v,false);settle();rest();},chip=async()=>{try{return!!(navigator.gpu&&await navigator.gpu.requestAdapter());}catch(e){return false;}};
+if(read().trying){setGpu(false);settle();}window.addEventListener('pagehide',settle);
 function load(){
   stir();if(live)return live;
   const mine=live=(async()=>{
-    const c=await shelf(),e=engine(),[wasm,gguf]=await Promise.all([c.match(e.url),c.match(model().url)]);if(!wasm||!gguf)throw new Error('The model is not here.');
-    const url=URL.createObjectURL(await wasm.blob()),{Wllama}=await import(new URL('llm/wllama.js',document.baseURI).href),mute=()=>{};
-    const w=new Wllama({default:url},{suppressNativeLog:true,logger:{debug:mute,log:mute,warn:mute,error:mute}});w.setCompat({wasm:url});
-    try{await w.loadModel([await gguf.blob()],{n_ctx:1024,n_threads:1,n_gpu_layers:0});}catch(x){URL.revokeObjectURL(url);w.exit().catch(()=>{});throw x;}
-    return{w,wasm:url};})();
+    if(!onGpu())return start(false);
+    write({trying:true});try{return await start(true);}catch(e){setGpu(false);settle();return start(false);}})();
   mine.catch(()=>{if(live===mine)live=null;});return mine;
 }
+// The graphics chip gave no answer in time: back to the processor. What waited behind it is let go.
+const leaveGpu=()=>{setGpu(false);settle();rest();queue=Promise.resolve();};
 /* What the model is asked. o: {context, knows: [sentences, the last one says what is going on], examples: [[the crew says, the answer], ...], past: the same for what was really said, cue: what the crew just said or did}.
    A model this small follows examples far better than instructions, so the examples and the past are put to it as if they had been said. */
 const plain=t=>String(t==null?'':t).replace(/<\|/g,'').replace(/\s+/g,' ').trim(),bare=t=>plain(t).replace(/^["“]+|["”]+$/g,'').trim();
@@ -91,19 +103,19 @@ const enough=(t,o)=>/[.!?]["”]?\s+\S/.test(t)&&tidy(t.replace(/\s+\S*$/,''),o)
 // One at a time: what is asked for later waits.
 let queue=Promise.resolve();const inTurn=fn=>{const p=queue.then(fn,fn);queue=p.catch(()=>{});return p;};
 // Reads what is known already, while the player is still choosing an answer, so that the reply comes sooner.
-const warm=o=>inTurn(async()=>{const{w}=await load();await w.createCompletion({prompt:prompt({...o,cue:''}),max_tokens:1,cache_prompt:true});}).catch(()=>{});
+const warm=o=>inTurn(async()=>{const{w}=await load();await w.createCompletion({prompt:prompt({...o,cue:''}),max_tokens:1,cache_prompt:true});settle();}).catch(()=>{});
 // A sentence, or an empty text when there is none worth showing within the time (ms). The caller then shows the line that the story has.
 async function reply(o,time=12e3){
   const stop=new AbortController(),clock=setTimeout(()=>stop.abort(),time),late=new Promise(res=>stop.signal.addEventListener('abort',()=>res('')));
-  const work=inTurn(async()=>{
-    const{w}=await load(),p=prompt(o);
+  let heard=false;const work=inTurn(async()=>{
+    let at=await load();const p=prompt(o);
     for(let i=0;i<4&&!stop.signal.aborted;i++){
       let t='';const cut=new AbortController(),end=()=>cut.abort();stop.signal.addEventListener('abort',end);
-      try{await w.createCompletion({prompt:p,max_tokens:44,temperature:.5,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted)throw e;}
-      stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(s&&!stop.signal.aborted)return s;
+      try{await at.w.createCompletion({prompt:p,max_tokens:44,temperature:.5,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
+      settle();stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(s&&!stop.signal.aborted)return s;
     }
     return'';}).catch(()=>'');
-  try{return await Promise.race([work,late]);}finally{clearTimeout(clock);stir();}
+  try{return await Promise.race([work,late]);}finally{clearTimeout(clock);if(stop.signal.aborted&&!heard&&onGpu())leaveGpu();else stir();}
 }
-return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,warm,reply,prompt,tidy};
+return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,warm,reply,prompt,tidy};
 })();

@@ -10,7 +10,7 @@ async function serve(folder=GAME,{change=(p,b)=>b,head={}}={}){
   await new Promise(done=>server.listen(0,'127.0.0.1',done));return{url:'http://localhost:'+server.address().port+'/',close:()=>server.close()};
 }
 // A browser that draws in 3D without a graphics chip.
-const browse3d=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browse3d=(more=[])=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader',...more]});
 // The game's own folder loads three.js and the fonts from other sites. This gives page the copies that come with the installable game, and no fonts.
 async function atHome(page,folder=GAME){
   await page.route(/cdnjs|jsdelivr/,r=>r.fulfill({contentType:'text/javascript',path:path.join(folder,'pwa/lib',path.basename(new URL(r.request().url()).pathname))}));
