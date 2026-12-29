@@ -975,3 +975,7 @@ Change on 2026-12-28: a lighter rose bush.
 - WEAPON_REV is 2, so that browsers fetch it. The files of an older revision are now let go, as with the characters.
 - On the first visit to a floor, somebody near could stay a plain stand-in figure for good: a person far away with the same model was done with it first and let it go
   before the near one was drawn. freeSoon() in game/world.js waits a moment. test_floors.mjs found it as too many shapes, and only on a busy computer.
+
+Fix on 2026-12-29: Holos were invisible from far away.
+- A hologram has two materials, one for each group of its shape (seeThrough() in game/models.js), and the lighter shape was made without groups, so nothing was drawn
+  but the weapon. thinOf() copies them now. "holos far away in a fight" in tools/test_floors.mjs checks it.

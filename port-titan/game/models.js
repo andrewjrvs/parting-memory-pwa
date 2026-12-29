@@ -296,6 +296,8 @@ async function farShapes(c,scene){
 }
 function thinOf(g){
   let t=THIN.get(g);if(!t){t=new THREE.BufferGeometry();t.attributes=g.attributes;t.setIndex(g.userData.far);t.boundingBox=g.boundingBox;t.boundingSphere=g.boundingSphere;THIN.set(g,t);g.addEventListener('dispose',()=>t.dispose());}
+  // a hologram is drawn once for each group (seeThrough), and nothing of it is drawn without them
+  if(t.groups.length!==g.groups.length)t.groups=g.groups.map(x=>({start:0,count:t.index.count,materialIndex:x.materialIndex}));
   return t;
 }
 // Draws a figure with its light shape, or with its full one again.
