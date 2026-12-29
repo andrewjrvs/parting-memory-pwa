@@ -18,10 +18,9 @@ function findEvent(when,key){
 let termOut=null;
 function termScreen(title,lines,buttons,deep=2){
   return new Promise(res=>{
-    const shown=performance.now(),fresh=()=>performance.now()-shown>350;holdStops.forEach(f=>f());
+    const press=lateTaps();
     $('tmTitle').textContent=named(title);const t=$('tmText');t.textContent='';for(const l of lines){const p=document.createElement('p');if(l&&l.dim){p.className='dim';p.textContent=named(l.dim);}else p.textContent=named(l);t.append(p);}
-    const b=$('tmBtns');b.textContent='';for(const[label,val,off]of buttons){const e=document.createElement('button');e.className=val==='back'||val==='off'?'go alt':'go';e.textContent=named(label);if(off)e.disabled=true;let armed=false;
-      e.addEventListener('pointerdown',()=>{armed=fresh();});e.onclick=ev=>{if(!(armed||(ev.detail===0&&fresh())))return;res(val);};b.append(e);}
+    const b=$('tmBtns');b.textContent='';for(const[label,val,off]of buttons){const e=document.createElement('button');e.className=val==='back'||val==='off'?'go alt':'go';e.textContent=named(label);if(off)e.disabled=true;press(e,()=>res(val));b.append(e);}
     termOut={deep,go(){if(!--this.deep)$('term').hidden=true;res(buttons[buttons.length-1][1]);}};$('term').hidden=false;$('term').scrollTop=0;BACK.sync();});
 }
 async function openTerminal(p){
