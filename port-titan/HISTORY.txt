@@ -1012,6 +1012,16 @@ Change on 2026-12-28: an empty first weapon, in place of the bare-hands mode.
 - A save with the old mode (fists on a crew member) goes on with brass knuckles in hand, or with what was in the first slot moved to the second. Nothing is lost. See hydrate().
 - New crews all start with a blaster pistol and no brass knuckles. Those are bought or found.
 
+Change on 2026-12-28: a tick in the settings lets the character replies run on the graphics chip.
+- "Use the graphics chip (GPU)" is under Character replies while they are on. It is off at first, and greyed out in a browser without WebGPU.
+- If the chip fails, hangs or takes the page down with it, the tick goes away, the game uses the processor again, and the settings say so. See onGpu and leaveGpu in llm.js.
+- The tests use a graphics chip made of software, so they say nothing about how fast a real one is.
+
+Fix on 2026-12-29: walking into a shop bought what was under the arrow.
+- On a phone the shop opened under the finger, and lifting it pressed the button that had appeared there. Talks and terminals already ignored such a tap. The shop, the dock and
+  the first choice of a ship fight do now too, all through lateTaps() in game/core.js. The shop waits a little longer, and for as long as somebody goes on tapping.
+- tools/test_taps.mjs walks into a shop with a finger and checks that nothing is bought.
+
 Change on 2026-12-29: the crew's answers fit what was just said.
 - With character replies on, a step "choice" with "reword" has the crew's spoken answers said in other words, as an answer to the line before (rephrase() in game/story.js, reword()
   in llm.js). What an answer does comes from the story, as before. keeps() lets a new wording through only if it has the same people in the same order, is a question or a denial if the

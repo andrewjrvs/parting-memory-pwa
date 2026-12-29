@@ -87,10 +87,12 @@ async function spaceMove(dx,dz){
     if(anyHas('evade')&&await say('A ship on the scope',['It has not seen the Wren yet.'],['Slip away','Fight'])===0){toast('You slip away','The Wren goes dark and drifts past');return;}
     await shipFight();}
 }
+let portPress=null,shopPress=null,shipPress=null; // see lateTaps()
 async function openPort(b){
   if(run&&run.sealed[b.id])return toast(b.port+' is sealed',run.sealed[b.id],2800);
+  if($('port').hidden)portPress=lateTaps();const press=portPress;
   sfx.talk();$('ptName').textContent=b.port+', '+b.name;$('ptDesc').textContent=b.desc;$('ptStat').textContent='Hull '+ship.hull+' / '+ship.max+' · '+credits+' credits';
-  const box=$('ptBtns');box.textContent='';const mk=(label,fn,alt,dis)=>{const e=document.createElement('button');e.className=alt?'go alt':'go';e.textContent=label;e.disabled=!!dis;if(dis)e.style.opacity=.4;e.onclick=fn;box.append(e);};
+  const box=$('ptBtns');box.textContent='';const mk=(label,fn,alt,dis)=>{const e=document.createElement('button');e.className=alt?'go alt':'go';e.textContent=label;e.disabled=!!dis;if(dis)e.style.opacity=.4;press(e,fn);box.append(e);};
   const need=ship.max-ship.hull,pts=Math.min(need,Math.floor(credits/2)),ch=chapterNow();
   for(const fl of(ch&&ch.floors)||[])if(fl.on===b.id)mk('Go to '+(fl.name||fl.id),()=>{$('port').hidden=true;withBusy(()=>gotoFloor(fl.id));});
   mk('Explore the wilds',()=>{$('port').hidden=true;enterSite(b);},true);
@@ -103,16 +105,17 @@ async function openPort(b){
 let haggle={key:'',off:0},shopAlone=false; // shopAlone: the shop was not opened from the dock
 const priceOf=(id,b)=>{const key=b.id+':'+ship.moves;if(haggle.key!==key)haggle={key,off:0,luck:party.map(h=>PTS.luck(h))};const off=Math.min(45,party.reduce((m,h,i)=>h.hp>0?Math.max(m,tot(h,'price',haggle.luck[i])):m,0));haggle.off=off;return Math.max(1,Math.round(PRICE[id]*(1-off/100)));};
 function openShop(b){
+  if($('shop').hidden)shopPress=lateTaps(600,true);const press=shopPress; // the same one for as long as the shop is open, so that buying again needs no wait
   const sellOf=id=>anyHas('sell')?priceOf(id,b):Math.min(PRICE[id]>>1,priceOf(id,b));
   const L=$('shList');L.textContent='';priceOf('potion',b);$('shCred').textContent=credits+' credits · '+(haggle.off?haggle.off+'% off · ':'')+potions+' potions · '+grenades+' grenades';
   const row=(name,note,label,fn,dis)=>{const d=document.createElement('div');d.className='shrow';const t=document.createElement('span'),n=document.createElement('b'),sm=document.createElement('small');n.textContent=name;sm.textContent=note;t.append(n,sm);
-    const e=document.createElement('button');e.className='mini';e.textContent=label;e.disabled=!!dis;e.onclick=fn;d.append(t,e);L.append(d);};
+    const e=document.createElement('button');e.className='mini';e.textContent=label;e.disabled=!!dis;press(e,fn);d.append(t,e);L.append(d);};
   for(const id of b.stock){const p=priceOf(id,b),nm=id==='potion'?'Potion':id==='grenade'?'Grenade':itemName(id),note=id==='potion'?'heals one crew member':id==='grenade'?'thrown blast, anyone can use it':(WEAPONS[id]||ARMORS[id]).note+wearNote(id);
     row(nm,note,'Buy for '+p,()=>{credits-=p;if(id==='potion')potions++;else if(id==='grenade')grenades++;else stash.push(id);sfx.pick();openShop(b);},credits<p);}
   if(stash.length){const hd=document.createElement('div');hd.className='shead';hd.textContent='Sell spare gear';L.append(hd);
     stash.forEach((id,i)=>row(itemName(id),'spare','Sell for '+sellOf(id),()=>{credits+=sellOf(id);stash.splice(i,1);sfx.pick();openShop(b);}));}
   $('shTitle').textContent=b.title||'Shop';$('shBack').textContent=b.done?'Leave the shop':'Back to the dock';
-  $('shBack').onclick=()=>{$('shop').hidden=true;if(b.done)b.done();else openPort(b);};shopAlone=!!b.done;$('port').hidden=true;$('shop').hidden=false;$('shop').scrollTop=0;
+  press($('shBack'),()=>{$('shop').hidden=true;if(b.done)b.done();else openPort(b);});shopAlone=!!b.done;$('port').hidden=true;$('shop').hidden=false;$('shop').scrollTop=0;
 }
 $('landBtn').onclick=async()=>{const b=bodyAt(ship.x,ship.z);if(!b||state!=='space'||busy)return;if(run.sealed[b.id])return openPort(b);let handled=false;await withBusy(async()=>{handled=await trigger('land',b.id);});if(state==='space'&&!busy&&bodyAt(ship.x,ship.z)===b){if(b.gate){if(!handled)toast(b.name,'The gate is dark. Nothing answers');}else openPort(b);}};
 function enterSite(b){
@@ -200,7 +203,7 @@ function shipChoice(h,f){
     const opts=[['hull','Fire at hull',pc(aim+.1)],['guns','Fire at guns',f.weapons>0?pc(aim):null],['eng','Fire at engines',f.engines>0?pc(aim):null],
       dRange>0?['in','Close in',pc(pil)]:['board','Board her',pc(f.engines<=0?1:pil-.15)],dRange<2?['out','Pull back',pc(pil)]:['run','Break away',has(h,'breakaway')?'100%':pc(pil)],['fix','Patch hull',ship.hull<ship.max?'':null]];
     $('sWho').textContent=h.name+' takes a station';const box=$('sActs');box.textContent='';
-    for(const[id,label,sub]of opts){const b=document.createElement('button');b.textContent=label+(sub?' '+sub:'');b.disabled=sub===null;b.onclick=()=>{box.textContent='';$('sWho').textContent='';res(id);};box.append(b);}});
+    for(const[id,label,sub]of opts){const b=document.createElement('button');b.textContent=label+(sub?' '+sub:'');b.disabled=sub===null;shipPress(b,()=>{box.textContent='';$('sWho').textContent='';res(id);});box.append(b);}});
 }
 // tale: a story step that starts a battle from a floor. The crew ends up where they stood, and true comes back unless the Wren is lost.
 // Back to where the crew stood on a floor, or to space if they were not on one.
@@ -216,7 +219,7 @@ async function shipFight(force,tale){
   if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([wantShip(T.ship),wait(8)]);
   state='shipfight';document.body.classList.add('shipfight');document.body.classList.remove('space');$('labels').textContent='';$('landBtn').hidden=true;$('sheet').hidden=true;
   if(dFoe)duel.remove(dFoe);{const i=shipHolders.indexOf(dFoe);if(i>=0)shipHolders.splice(i,1);}dFoe=buildShip(0x565c6c,0xb82a2a,T.ship||'plain');dPad=(T.ship&&SHIP_MODEL[T.ship]?Math.max(0,(T.len-9)/2+1):0)+(craft().len-9)/2;dFoe.rotation.y=Math.PI;duel.add(dFoe);dRange=1;dFoe.position.set(foeX(),0,0);dYou.position.set(0,0,0);dYou.scale.setScalar(1);
-  $('shipUI').hidden=false;sLines=[];slog('The '+lower+' opens fire.');shipBars(f);$('sWho').textContent='';$('sActs').textContent='';drawParty();fitDuel();await fade(false);
+  $('shipUI').hidden=false;sLines=[];slog('The '+lower+' opens fire.');shipBars(f);$('sWho').textContent='';$('sActs').textContent='';drawParty();fitDuel();await fade(false);shipPress=lateTaps();
   const setRange=async r=>{dRange=r;const x0=dFoe.position.x,x1=foeX();await tween(.35,t=>{dFoe.position.x=x0+(x1-x0)*ease(t);});fitDuel();shipBars(f);};
   let out=null;
   while(!out){

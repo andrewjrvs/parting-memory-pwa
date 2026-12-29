@@ -214,7 +214,7 @@ $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)add
 let fetching=null;
 const inMB=n=>Math.round(n/1e6)+' MB';
 async function drawMind(note=''){
-  const L=PT_LLM,here=await Promise.all(L.MODELS.map(m=>L.ready(m)));if(fetching)return;const box=$('llmBox'),h=document.createElement('h3'),p=document.createElement('p'),say=document.createElement('p');
+  const L=PT_LLM,here=await Promise.all(L.MODELS.map(m=>L.ready(m))),chip=await L.chip();if(fetching)return;const box=$('llmBox'),h=document.createElement('h3'),p=document.createElement('p'),say=document.createElement('p');
   h.textContent='Character replies (experimental)';p.className=say.className='note';say.setAttribute('role','status');say.textContent=note;
   p.textContent='In some scenes a character can answer what your crew says and does in words of their own. A small language model writes them on this device, and nothing is sent anywhere. It often says odd things. Without it you read the line the story has.';
   box.replaceChildren(h,p);
@@ -223,6 +223,9 @@ async function drawMind(note=''){
       ?[[on?'Turn off':'Use this one',()=>{L.pick(m.id);L.turn(!on);drawMind();}],['Delete',async()=>{await L.remove(m);drawMind('Deleted '+m.name+'.'+(on?' The characters are back to the lines of the story.':''));},true]]
       :[['Turn on',()=>{const ask=document.createElement('div'),q=card(ask,'Download '+m.name+'?','It is '+inMB(L.size(m))+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',()=>getMind(m,q)],['Cancel',()=>drawMind()]]);q.classList.add('ask');c.replaceWith(q);q.querySelector('button').focus();}]]);
     c.classList.add('ask');});
+  if(L.on()){
+    const l=document.createElement('label'),t=document.createElement('input'),n=document.createElement('p');l.className='keep';t.type='checkbox';t.id='llmGpu';t.checked=chip&&L.onGpu();t.disabled=!chip;l.append(t,' Use the graphics chip (GPU)');n.className='note';t.onchange=()=>{L.useGpu(t.checked);tell();};
+    const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the replies went back to the processor. You can tick it to try again.':'The replies may come faster, or slower, depending on your device. The 3D scene uses the same chip, so it may stutter while a character thinks.';};tell();box.append(l,n);}
   box.append(say);
 }
 async function getMind(m,old){
