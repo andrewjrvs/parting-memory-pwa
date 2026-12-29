@@ -988,3 +988,7 @@ Change on 2026-12-29: brass knuckles.
   duel is without them. Where the crew shares what it finds, a pair in the bag serves whoever leads.
 - brassOn() in game/models.js puts a ring round the first joint of each finger, measured on each model's own hands, so no model file is needed. They show while the hands are fists.
 - Sold in the port shops of Mercury, Luna, Mars, Vesta and Ganymede and in five shops of Brotherhood, and found on sites. A new crew with "No weapons" starts with a pair each.
+
+Fix on 2026-12-29: Holos were invisible from far away.
+- A hologram has two materials, one for each group of its shape (seeThrough() in game/models.js), and the lighter shape was made without groups, so nothing was drawn
+  but the weapon. thinOf() copies them now. "holos far away in a fight" in tools/test_floors.mjs checks it.
