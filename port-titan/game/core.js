@@ -20,6 +20,14 @@ function flat(g){const n=g.index?g.toNonIndexed():g;n.computeVertexNormals();ret
 const lam=(color,o)=>new THREE.MeshLambertMaterial(Object.assign({color},o||{}));
 const bas=(color,o)=>new THREE.MeshBasicMaterial(Object.assign({color},o||{}));
 function store(k,v){try{if(v===undefined)return localStorage.getItem('emberkeep.'+k);localStorage.setItem('emberkeep.'+k,v);}catch(e){return null;}}
+/* The tap that walked the crew into something must not also press a button of the screen that opens under the finger. Call this as a screen opens, and
+   give its buttons to what comes back: a button only counts once it has been pressed after the screen has been there for a moment (ms). With calm, a tap
+   that comes too early starts the moment again, for whoever is still tapping the arrow. The game's own click() always counts. */
+function lateTaps(ms=350,calm=false){
+  let from=performance.now();const ready=()=>performance.now()-from>ms;holdStops.forEach(f=>f());
+  return(b,fn)=>{let armed=false;b.onpointerdown=()=>{armed=ready();if(!armed&&calm)from=performance.now();};
+    b.onclick=e=>{if(!e.isTrusted||armed||(e.detail===0&&ready()))fn();};};
+}
 const tweens=[];
 function tween(dur,fn){return new Promise(res=>tweens.push({t:0,dur,fn,res}));}
 const wait=s=>tween(s,()=>{});

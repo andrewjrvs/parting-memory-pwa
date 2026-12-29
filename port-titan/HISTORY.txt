@@ -1000,3 +1000,8 @@ Change on 2026-12-28: an empty first weapon, in place of the bare-hands mode.
 - With something in the second slot they start with their fists up and can swap to it and back (otherArm() in game/fights.js). Grenades are allowed as for everybody.
 - A save with the old mode (fists on a crew member) goes on with brass knuckles in hand, or with what was in the first slot moved to the second. Nothing is lost. See hydrate().
 - New crews all start with a blaster pistol and no brass knuckles. Those are bought or found.
+
+Fix on 2026-12-29: walking into a shop bought what was under the arrow.
+- On a phone the shop opened under the finger, and lifting it pressed the button that had appeared there. Talks and terminals already ignored such a tap. The shop, the dock and
+  the first choice of a ship fight do now too, all through lateTaps() in game/core.js. The shop waits a little longer, and for as long as somebody goes on tapping.
+- tools/test_taps.mjs walks into a shop with a finger and checks that nothing is bought.

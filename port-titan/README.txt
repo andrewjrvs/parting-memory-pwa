@@ -77,5 +77,6 @@ Run these after a change. The ones that open the game need playwright.
     node tools/dyes.mjs --check                 whether the .dye.json files still fit. Half a minute
     node tools/test_poker.mjs                   the rules of poker
     node tools/test_saves.mjs                   moving a save to a newer story
+    node tools/test_taps.mjs                    walking into a shop on a touch screen buys nothing
     node tools/test_back.mjs URL                the Back button, on the installable version
     node tools/test_update.mjs OUT_FOLDER       looking for updates, on the installable version
