@@ -9,10 +9,10 @@ await atHome(page); await page.goto(site.url); await page.waitForFunction(() => 
 let bad = 0; const check = (what, ok, more = '') => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + what + (ok ? '' : ' ' + more)); };
 await page.evaluate(() => { const gl = __game.renderer.getContext(); for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) if (gl[n]) gl[n] = () => {}; });
 const pause = ms => page.waitForTimeout(ms * 3), click = s => page.evaluate(s => document.querySelector(s).click(), s);
-const cards = () => page.evaluate(() => [...document.querySelectorAll('#loadList .card')].map(c => ({ title: c.querySelector('b').textContent, sub: c.querySelector('small').textContent, keys: [...c.querySelectorAll('button')].map(b => b.textContent).join(' ') })));
+const cards = () => page.evaluate(() => [...document.querySelectorAll('#loadList .card')].map(c => ({ title: c.querySelector('b').textContent, sub: c.querySelector('small').textContent, keys: [...c.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' ') })));
 // Presses a button of a card. What draws the list again is waited for.
 const press = async (i, label) => {
-  await page.evaluate(([i, l]) => { const c = window.pressed = document.querySelectorAll('#loadList .card')[i]; [...c.querySelectorAll('button')].find(b => b.textContent.startsWith(l)).click(); }, [i, label]);
+  await page.evaluate(([i, l]) => { const c = window.pressed = document.querySelectorAll('#loadList .card')[i]; [...c.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.textContent).startsWith(l)).click(); }, [i, label]);
   if (/^(History|Really|Delete all)/.test(label)) await page.waitForFunction(() => !pressed.isConnected, null, { timeout: 15000 }); await pause(60); };
 const saves = () => page.evaluate(async () => (await __game.DB.all('saves')).map(g => ({ id: g.id, credits: g.credits, play: g.play, when: g.when })));
 const playing = () => page.waitForFunction(() => __game.state === 'explore' && !__game.busy, null, { timeout: 60000 }), credits = () => page.evaluate(() => __game.credits);
@@ -43,7 +43,7 @@ await page.evaluate(() => __game.showTitle()); await start('Nova'); await auto(5
 check('a new run of the same story and crew is an entry of its own', l.length === 2 && (await saves()).length === 5, JSON.stringify(l));
 await press(0, 'Delete'); await press(0, 'Really'); l = await cards(); check('deleting one leaves the other', l.length === 1 && /4 saves/.test(l[0].sub), JSON.stringify(l));
 await press(0, 'History'); await press(1, 'Delete'); await press(1, 'Really'); check('one save can be deleted from the history', (await cards()).length === 3 && (await saves()).length === 3);
-await click('#loadBack'); await pause(250); await press(0, 'Delete'); check('deleting a run says how many saves go', /Delete all 3 saves/.test((await cards())[0].keys), JSON.stringify(await cards())); await press(0, 'Delete all'); check('and deletes them', !(await saves()).length);
+await click('#loadBack'); await pause(250); await press(0, 'Delete'); await shot('delete'); check('deleting a run says how many saves go', /Delete all 3 saves/.test((await cards())[0].keys), JSON.stringify(await cards())); await press(0, 'Delete all'); check('and deletes them', !(await saves()).length);
 
 // saves as they were before there were runs: no play or slot, and the autosave under the story's id
 await start('Rex'); await save(10); await save(20); await auto(30);
@@ -59,7 +59,7 @@ await page.waitForFunction(() => /^Added|not added/.test(document.getElementById
 check('a downloaded save goes back into its history', l.length === 1 && /5 saves/.test(l[0].sub) && /in its history/.test(await page.textContent('#loadMsg')), JSON.stringify(l) + await page.textContent('#loadMsg'));
 // moving to a newer version of the story, from the list and from the menu of the running game
 await page.evaluate(async () => { const G = __game, st = JSON.parse(JSON.stringify((await G.DB.all('saves'))[0].story)); Object.assign(st, { version: 'newer', when: Date.now() }); await G.DB.put('stories', st); });
-await list(); await press(0, 'Update story'); await page.waitForFunction(() => /^Updated|not updated/.test(document.getElementById('loadMsg').textContent)); l = await cards();
+await list(); await shot('update'); await press(0, 'Update story'); await page.waitForFunction(() => /^Updated|not updated/.test(document.getElementById('loadMsg').textContent)); l = await cards();
 check('a story update keeps the save from before in the history', l.length === 1 && /6 saves/.test(l[0].sub) && /^Updated/.test(await page.textContent('#loadMsg')), JSON.stringify(l) + await page.textContent('#loadMsg'));
 await press(0, 'History'); l = await cards(); check('right under the updated one', / \(before the update\)$/.test(l[1].title) && !/Update/.test(l[0].keys), JSON.stringify(l));
 await press(2, 'Load'); await playing(); await click('#menuBtn'); await page.waitForFunction(() => !document.getElementById('mStory').hidden); await click('#mStory');

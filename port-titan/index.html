@@ -396,7 +396,8 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 .naming{display:flex;gap:6px;width:min(520px,100%)}
 .naming input{flex:1;min-width:0;min-height:42px;padding:0 10px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text;touch-action:auto}
 .card .naming{grid-column:1/-1}
-#loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}#loadList .card .mini{padding-left:12px;padding-right:12px}
+#loadList .card{grid-template-columns:minmax(0,1fr)}#loadList .card .row{justify-content:flex-start}#loadList .card .mini{padding-left:12px;padding-right:12px}#loadList .card .row .mini:last-child{margin-left:auto}
+#loadList .card .mini.icon{width:48px;height:44px;padding:0;display:grid;place-items:center}.mini.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mini.icon .full{fill:currentColor}
 .paste select{padding:10px 8px;border-radius:4px;border:1px solid rgba(160,200,255,.4);background:#060912;color:#cfe8ff;font:inherit}
 #storyBox,#setStories{display:contents}#storyBox>*{flex-shrink:0}#updates .card{border-color:var(--amber)}#tUpd{max-width:min(320px,100%);padding:8px 14px}
 #settings .card{grid-template-columns:minmax(0,1fr)}#settings .card .row{justify-content:flex-start}#settings>.list>h3{font-size:22px;color:var(--amber)}

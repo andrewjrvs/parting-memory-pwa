@@ -1043,3 +1043,6 @@ Change on 2026-12-29: the language model writes side comments, and no longer ans
 - They are written while a floor loads and after, the nearest person first (COMMENTS in game/story.js). The story's text shows until one is ready, so nobody waits.
 - The step "comments" says what has changed on a floor and has them all written again. It is kept in the saved game (run.news).
 - In Brotherhood seven people have one, in the docks, the Hall of Records and Act Four. replies.html tries them out.
+
+Change on 2026-12-29: the buttons of a saved game are icons.
+- card() in game/saves.js takes a list of icons by label, SAVE_ICONS, and the label is then read out or shown under a mouse. Delete still asks in words.
