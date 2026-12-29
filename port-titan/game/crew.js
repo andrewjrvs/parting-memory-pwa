@@ -151,10 +151,7 @@ function thinking(title,pic){holdStops.forEach(f=>f());showPicture(pic);$('stTit
 function say(title,paras,choices,pic,out){
   return new Promise(res=>{if(autoPlay){const i=Math.min(autoChoice,choices.length-1);return res(choices[i].off?choices.findIndex(c=>!c.off):i);}sfx.talk();
     title=named(title);paras=paras.map(named);showPicture(pic);$('stTitle').textContent=title;const t=$('stText');t.textContent='';for(const p of paras){const e=document.createElement('p');e.textContent=p;t.append(e);}
-    // The tap that walked the crew into this scene must not also press a button that appears under the finger:
-    // a button only counts once it has been pressed after the scene has been on screen for a moment.
-    const shown=performance.now(),fresh=()=>performance.now()-shown>350;holdStops.forEach(f=>f());
-    const b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';e.textContent=named(c.label||c);if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;let armed=false;
-      e.addEventListener('pointerdown',()=>{armed=fresh();});e.onclick=ev=>{if(!(armed||(ev.detail===0&&fresh())))return;$('story').hidden=true;res(i);};b.append(e);});
+    const press=lateTaps(),b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';e.textContent=named(c.label||c);if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;
+      press(e,()=>{$('story').hidden=true;res(i);});b.append(e);});
     sayOut=out?{deep:out.deep,go(){$('story').hidden=true;res(out.at);}}:null;$('story').hidden=false;$('story').scrollTop=0;});
 }
