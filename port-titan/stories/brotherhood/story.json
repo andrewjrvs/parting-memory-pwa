@@ -504,11 +504,6 @@
      "ifFlag": "tookCard"
     },
     {
-     "text": "The crew is locked in your cell.",
-     "ifFlag": "jailed",
-     "ifNot": "visited"
-    },
-    {
      "text": "The crew knelt with your brothers and lied to you.",
      "ifFlag": "lateJoin"
     },
