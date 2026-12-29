@@ -27,10 +27,12 @@ if not parts or ''.join(f'<script src="{p}"></script>\n' for p in parts) not in 
     sys.exit('The scripts of game/ in index.html are not together. Update tools/pwa.py.')
 game = '(()=>{\n' + '\n'.join((SRC / p).read_text(encoding='utf-8') for p in parts) + '})();\n'
 page = page.replace(''.join(f'<script src="{p}"></script>\n' for p in parts), '<script src="game.js"></script>\n')
-for name in re.findall(r'<script src="([^":]+)"></script>', page + (SRC / 'editor.html').read_text(encoding='utf-8')):
+PAGES = ('editor.html', 'replies.html')
+for name in re.findall(r'<script src="([^":]+)"></script>', page + ''.join((SRC / p).read_text(encoding='utf-8') for p in PAGES)):
     if name != 'game.js':
         shutil.copy(SRC / name, OUT / name)
-shutil.copy(SRC / 'editor.html', OUT / 'editor.html')
+for p in PAGES:
+    shutil.copy(SRC / p, OUT / p)
 shutil.copytree(SRC / 'packs', OUT / 'packs')
 shutil.copytree(SRC / 'stories', OUT / 'stories')
 shutil.copytree(SRC / 'llm', OUT / 'llm')
@@ -78,7 +80,7 @@ except (OSError, subprocess.SubprocessError) as e:
             shutil.copy(SRC / p.name, p)
     (OUT / 'game.js').write_text(game, encoding='utf-8')
     print('The scripts are not minified:', e)
-for f in ('index.html', 'editor.html', 'game.js'):
+for f in ('index.html', *PAGES, 'game.js'):
     left = re.findall(r'(?:src=|href=|url\(|["\'])["\']?(https?://[^"\')\s]+)', (OUT / f).read_text(encoding='utf-8'))
     left = [u for u in left if 'www.w3.org' not in u]
     if left:
