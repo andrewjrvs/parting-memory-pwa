@@ -1043,3 +1043,5 @@ Change on 2026-12-29: the language model writes side comments, and no longer ans
 - They are written while a floor loads and after, the nearest person first (COMMENTS in game/story.js). The story's text shows until one is ready, so nobody waits.
 - The step "comments" says what has changed on a floor and has them all written again. It is kept in the saved game (run.news).
 - In Brotherhood seven people have one, in the docks, the Hall of Records and Act Four. replies.html tries them out.
+
+Fix on 2026-12-29: in the story editor, the fields of a side comment appear as soon as it is ticked. They came only after leaving the event and opening it again.
