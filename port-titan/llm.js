@@ -1,11 +1,11 @@
 // Replies that a small language model writes for a story's characters, on the player's own device. It is off until the player turns it on in the settings,
 // which downloads the model once. Nothing the player does is sent anywhere. Used by game/story.js (speak) and game/saves.js (the settings).
 //
-// To offer another model, add it to MODELS: a .gguf that llama.cpp reads and that takes ChatML prompts (<|im_start|>), with its exact size in bytes.
+// To offer another model, add it to MODELS: a .gguf that llama.cpp reads and that takes ChatML prompts (<|im_start|>), with its exact size in bytes. Name the exact revision in its address.
 // The first one is the default. A download that is not exactly that size is turned away.
 window.PT_LLM=(()=>{
 'use strict';
-const MODELS=[{id:'smollm2-135m',name:'SmolLM2 135M',bytes:144811072,url:'https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q8_0.gguf'}];
+const MODELS=[{id:'smollm2-135m',name:'SmolLM2 135M',bytes:144811072,url:'https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/9e6855bc4be717fca1ef21360a1db4b29d5c559a/SmolLM2-135M-Instruct-Q8_0.gguf'}];
 // llama.cpp for the browser (llm/wllama.js) needs one of these two. The second is for browsers without the newest WebAssembly features, such as Safari.
 // They come with the model, not with the game, and are used only if their contents have this key (keyOf in stories.js). Both must be of the version of llm/wllama.js.
 const ENGINES={main:{bytes:10126184,key:'4479bbad00e1d88b434c846313ceac3e47b4fb96',url:'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm'},
