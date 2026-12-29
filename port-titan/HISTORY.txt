@@ -994,12 +994,28 @@ Fix on 2026-12-29: Holos were invisible from far away.
 - A hologram has two materials, one for each group of its shape (seeThrough() in game/models.js), and the lighter shape was made without groups, so nothing was drawn
   but the weapon. thinOf() copies them now. "holos far away in a fight" in tools/test_floors.mjs checks it.
 
+Change on 2026-12-29: characters can answer in their own words.
+- Settings > Character replies turns it on, after a download of 155 MB: SmolLM2 135M (Q8, from Hugging Face) and the engine that runs it (wllama 4.1.0, llama.cpp for the
+  browser, from jsDelivr; Safari gets another build, 162 MB in all). They are kept in the Cache "port-titan-llm", apart from the game's own files, and everything runs on
+  the device. To offer another model, add it to MODELS in llm.js.
+- A story gives a character "context", "knows" and "examples", and a step "say" gets "reply": the character's id (top of stories.js; the editor has them too). speak() in
+  game/story.js shows the reply in place of the step's text. run.said holds the crew's last choices and run.talk what was said with whom; both are saved.
+- The model is tiny and often misses the point. What helped: examples put to it as earlier talk, only its first sentence, and a check that throws out what is cut off or out of
+  character (tidy() in llm.js). After four tries or 12 seconds the story's own line is shown.
+- In Brotherhood the leader has it in six places: on the concourse in Act One (three answers), in the cell (two) and in the launch hall (one). Lines that give a clue stay as they are.
+- "situation" on such a step tells the character what is going on. SmolLM2 360M (386 MB) is a second choice in the settings and gains the most from it. 135M stays the default.
+
 Change on 2026-12-28: an empty first weapon, in place of the bare-hands mode.
 - "Fights with" on the crew sheet and "No weapons" on the page of a new crew are gone. Weapon 1 can be set to "Empty (fists)" instead, as Weapon 2 could already. h.weapons[0] is then
   null and the one in hand (h.weapon) is 'fists', which is no key of WEAPONS: ask h.bare, or handsOnly(), before looking it up.
 - With something in the second slot they start with their fists up and can swap to it and back (otherArm() in game/fights.js). Grenades are allowed as for everybody.
 - A save with the old mode (fists on a crew member) goes on with brass knuckles in hand, or with what was in the first slot moved to the second. Nothing is lost. See hydrate().
 - New crews all start with a blaster pistol and no brass knuckles. Those are bought or found.
+
+Change on 2026-12-28: a tick in the settings lets the character replies run on the graphics chip.
+- "Use the graphics chip (GPU)" is under Character replies while they are on. It is off at first, and greyed out in a browser without WebGPU.
+- If the chip fails, hangs or takes the page down with it, the tick goes away, the game uses the processor again, and the settings say so. See onGpu and leaveGpu in llm.js.
+- The tests use a graphics chip made of software, so they say nothing about how fast a real one is.
 
 Fix on 2026-12-29: walking into a shop bought what was under the arrow.
 - On a phone the shop opened under the finger, and lifting it pressed the button that had appeared there. Talks and terminals already ignored such a tap. The shop, the dock and

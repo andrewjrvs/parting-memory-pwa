@@ -146,6 +146,8 @@ let picNow=0;
 function showPicture(id){const im=$('stPic'),p=picture(id),n=++picNow;im.hidden=!p;im.removeAttribute('src');if(!p)return;im.alt=p.alt;p.src.then(s=>{if(n!==picNow)return;if(s)im.src=s;else im.hidden=true;});}
 // out: which choice the browser's Back button takes, and how many menus deep this one is. Without it, Back leaves the scene standing.
 let sayOut=null;
+// The scene while somebody thinks of what to say (speak in game/story.js): no text and no buttons yet.
+function thinking(title,pic){holdStops.forEach(f=>f());showPicture(pic);$('stTitle').textContent=named(title);const t=$('stText'),p=document.createElement('p');p.className='dots';p.textContent='…';t.replaceChildren(p);$('stBtns').textContent='';sayOut=null;$('story').hidden=false;$('story').scrollTop=0;}
 function say(title,paras,choices,pic,out){
   return new Promise(res=>{if(autoPlay){const i=Math.min(autoChoice,choices.length-1);return res(choices[i].off?choices.findIndex(c=>!c.off):i);}sfx.talk();
     title=named(title);paras=paras.map(named);showPicture(pic);$('stTitle').textContent=title;const t=$('stText');t.textContent='';for(const p of paras){const e=document.createElement('p');e.textContent=p;t.append(e);}

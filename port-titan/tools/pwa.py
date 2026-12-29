@@ -33,6 +33,7 @@ for name in re.findall(r'<script src="([^":]+)"></script>', page + (SRC / 'edito
 shutil.copy(SRC / 'editor.html', OUT / 'editor.html')
 shutil.copytree(SRC / 'packs', OUT / 'packs')
 shutil.copytree(SRC / 'stories', OUT / 'stories')
+shutil.copytree(SRC / 'llm', OUT / 'llm')
 shutil.copytree(SRC / 'pwa', OUT, dirs_exist_ok=True)
 
 
