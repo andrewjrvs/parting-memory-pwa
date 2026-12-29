@@ -1026,3 +1026,11 @@ Change on 2026-12-28: a page to try out character replies, replies.html.
 - "Try out replies" in the settings opens it over the game, and it also has its own address. It starts with every scene of Brotherhood that has a reply, read from the story itself.
 - What the character is told can be changed there: the context, what he knows, the situation, the examples and what the crew says. The changes stay on the page. "Copy them" gives them as text.
 - It shows the reply, how long it took, what was turned away, and the exact text the model got. It asks the model as the game does, through llm.js, but waits up to a minute.
+
+Change on 2026-12-29: the language model writes side comments, and no longer answers for Councillor Rhyne.
+- A character with a part to play has to make sense every time, and the small models did not. Somebody in a queue may grumble about anything. So "reply" on a step and the "context" of
+  characters are gone, and Rhyne has his own lines again.
+- A step "say" with "dynamic" is a comment that the model may write. "opening" gives its first words, which keeps it on the subject. See "dynamic" at the top of stories.js.
+- They are written while a floor loads and after, the nearest person first (COMMENTS in game/story.js). The story's text shows until one is ready, so nobody waits.
+- The step "comments" says what has changed on a floor and has them all written again. It is kept in the saved game (run.news).
+- In Brotherhood seven people have one, in the docks, the Hall of Records and Act Four. replies.html tries them out.

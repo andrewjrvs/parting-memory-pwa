@@ -1,5 +1,5 @@
-// Replies that a small language model writes for a story's characters, on the player's own device. It is off until the player turns it on in the settings,
-// which downloads the model once. Nothing the player does is sent anywhere. Used by game/story.js (speak) and game/saves.js (the settings).
+// Comments that a small language model writes for the people in a story, on the player's own device. It is off until the player turns it on in the settings,
+// which downloads the model once. Nothing the player does is sent anywhere. Used by game/story.js (COMMENTS), game/saves.js (the settings) and replies.html.
 //
 // To offer another model, add it to MODELS: a .gguf that llama.cpp reads and that takes ChatML prompts (<|im_start|>), with its exact size in bytes. Name the exact revision in its address.
 // The first one is the default. A download that is not exactly that size is turned away.
@@ -81,42 +81,47 @@ function load(){
 }
 // The graphics chip gave no answer in time: back to the processor. What waited behind it is let go.
 const leaveGpu=()=>{setGpu(false);settle();rest();queue=Promise.resolve();};
-/* What the model is asked. o: {context, knows: [sentences, the last one says what is going on], examples: [[the crew says, the answer], ...], past: the same for what was really said, cue: what the crew just said or did}.
-   A model this small follows examples far better than instructions, so the examples and the past are put to it as if they had been said. */
+/* What the model is asked. o: {speaker, place, situation, crew, mood: a few words each, opening: the first words of the comment}.
+   A model this small follows examples far better than instructions, so it sees five comments first. And it stays on the subject far better when it goes on from words that are there already. */
 const plain=t=>String(t==null?'':t).replace(/<\|/g,'').replace(/\s+/g,' ').trim(),bare=t=>plain(t).replace(/^["“]+|["”]+$/g,'').trim();
+const RULES='You write what people in a space adventure say when the crew of a small ship walks past. One short sentence, in their own voice, about what is going on.';
+const EXAMPLES=[[{speaker:'a dock worker',place:'the docks of a space station',situation:'He hung four hundred flags for the ceremony.',crew:'a Terran, known for being kind',mood:'tired'},'Four hundred flags, and who do you think will take them down?'],
+  [{speaker:'an old pilot',place:'the docks of a space station',situation:'He writes down every ship that lands.',crew:'two Martians, not known yet',mood:'friendly'},'You always park a bit crooked, and I like that.'],
+  [{speaker:'a noodle seller',place:'a food stall',situation:'The big ceremony took all the customers.',crew:'a Jovian and a Terran, known for being selfish',mood:'suspicious'},"I've heard about you, so you pay before you eat."],
+  [{speaker:'a traveller',place:'a waiting room',situation:'Her ship is six hours late.',crew:'a Venusian, known for being kind',mood:'bored'},'Six hours, and I have read this ticket nine times.'],
+  [{speaker:'a guard',place:'a locked gate',situation:'Nobody may pass until the gate is mended.',crew:'a Holo and a Martian, not known yet',mood:'nervous'},"Please don't stand there, I'm nervous enough already."]];
 function prompt(o){
-  const part=(who,t)=>'<|im_start|>'+who+'\n'+t+'<|im_end|>\n';
-  return part('system',[o.context,...o.knows||[],'You answer in one short sentence.'].map(plain).filter(Boolean).join(' ').slice(0,1500))+
-    [...(o.examples||[]).slice(0,6),...(o.past||[]).slice(-2)].map(([q,a])=>part('user',bare(q).slice(0,160))+part('assistant',bare(a).slice(0,160))).join('')+part('user',bare(o.cue).slice(0,200))+'<|im_start|>assistant\n';
+  const part=(who,t)=>'<|im_start|>'+who+'\n'+t+'<|im_end|>\n',
+    ask=x=>[['Speaker',x.speaker,100],['Place',x.place,80],['What is going on',x.situation,400],['Talking to',x.crew,160],['Mood',x.mood,100]].filter(l=>plain(l[1])).map(([k,v,n])=>k+': '+plain(v).slice(0,n)).join('\n');
+  return part('system',plain(o.rules||RULES).slice(0,600))+EXAMPLES.map(([x,a])=>part('user',ask(x))+part('assistant',a)).join('')+part('user',ask(o))+'<|im_start|>assistant\n'+bare(o.opening).slice(0,80);
 }
-// The first sentence of what it wrote, or the first two if the first is very short. Empty if it is no use: cut off, out of character, or only an echo.
-const ODD=/\b(as an ai|ai (model|assistant)|language model|assistant|chatbot|i'm sorry, but|i can(no|')t (help|assist)|user|prompt|sentence|fuck\w*|shit\w*|bitch\w*|rap(e|ed|ist)|cunt\w*|nigg\w*|fag\w*|suicid\w*|kill yourself)\b/i;
+// The first sentence of what it wrote, or the first two if the first is very short. Empty if it is no use: cut off, out of character, from our own world, or only an echo.
+const ODD=/\b(as an ai|ai (model|assistant)|language model|assistant|chatbot|i'm sorry, but|i can(no|')t (help|assist)|user|prompt|sentence|fuck\w*|shit\w*|bitch\w*|rap(e|ed|ist)|cunt\w*|nigg\w*|fag\w*|suicid\w*|kill yourself|(19|20)\d\d|pounds|dollars|euros|tv|internet|emails?)\b/i;
 const words=t=>t.toLowerCase().replace(/[^a-z0-9' ]+/g,' ').trim();
 function tidy(raw,o={}){
   const t=plain(String(raw||'').split('\n').find(l=>l.trim())||'').replace(/\([^)]*\)|\*[^*]*\*/g,' ').replace(/[{}"“”|]/g,'').replace(/\s+([.,!?])/g,'$1').replace(/\s+/g,' ').trim();
   const all=t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?](?=\S))+/g)||[];let s=(all[0]||'').trim();if(s&&s.split(' ').length<4&&all[1])s+=' '+all[1].trim();
-  if(s.length<4||s.length>170||s.split(' ').length<2||/^[^a-z]*[A-Z][\w ]{0,20}:/.test(s)||/[<>#\[\]]|\d\)/.test(s)||ODD.test(s))return'';
-  if([o.cue,...(o.examples||[]).flat(),...(o.past||[]).flat()].some(x=>x&&words(bare(x))===words(s)))return'';
+  if(s.length<4||s.length>170||s.split(' ').length<2||/^[^a-z]*[A-Z][\w ]{0,20}:/.test(s)||/[<>#\[\]]|\d\)|(\.\.|…)$/.test(s)||ODD.test(s))return'';
+  // it has to add something to the words it was given, and not repeat an example
+  if(words(s).split(' ').length<words(bare(o.opening)).split(' ').filter(Boolean).length+2||EXAMPLES.some(x=>words(x[1])===words(s)))return'';
   return s[0].toUpperCase()+s.slice(1);
 }
 const enough=(t,o)=>/[.!?]["”]?\s+\S/.test(t)&&tidy(t.replace(/\s+\S*$/,''),o);
 // One at a time: what is asked for later waits.
 let queue=Promise.resolve();const inTurn=fn=>{const p=queue.then(fn,fn);queue=p.catch(()=>{});return p;};
-// Reads what is known already, while the player is still choosing an answer, so that the reply comes sooner.
-const warm=o=>inTurn(async()=>{const{w}=await load();await w.createCompletion({prompt:prompt({...o,cue:''}),max_tokens:1,cache_prompt:true});settle();}).catch(()=>{});
-// A sentence, or an empty text when there is none worth showing within the time (ms). The caller then shows the line that the story has.
+// A sentence, or an empty text when there is none worth showing within the time (ms). The caller then shows the line that the story has. The time is long, because nobody waits for it and a slow phone may need half a minute to read the examples once.
 // tell(text, used) hears everything it wrote, for replies.html.
-async function reply(o,time=12e3,tell){
+async function comment(o,time=120e3,tell){
   const stop=new AbortController(),clock=setTimeout(()=>stop.abort(),time),late=new Promise(res=>stop.signal.addEventListener('abort',()=>res('')));
   let heard=false;const work=inTurn(async()=>{
     let at=await load();const p=prompt(o);
     for(let i=0;i<4&&!stop.signal.aborted;i++){
-      let t='';const cut=new AbortController(),end=()=>cut.abort();stop.signal.addEventListener('abort',end);
-      try{await at.w.createCompletion({prompt:p,max_tokens:44,temperature:.5,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
+      const lead=bare(o.opening);let t=lead;const cut=new AbortController(),end=()=>cut.abort();stop.signal.addEventListener('abort',end);
+      try{await at.w.createCompletion({prompt:p,max_tokens:36,temperature:.7,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
       settle();stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(tell)tell(t.trim(),!!s);if(s&&!stop.signal.aborted)return s;
     }
     return'';}).catch(()=>'');
   try{return await Promise.race([work,late]);}finally{clearTimeout(clock);if(stop.signal.aborted&&!heard&&onGpu())leaveGpu();else stir();}
 }
-return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,warm,reply,prompt,tidy};
+return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,comment,prompt,tidy,RULES};
 })();

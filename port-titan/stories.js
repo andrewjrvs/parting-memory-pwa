@@ -19,15 +19,14 @@
 // How a character fights is "combat" on the character; readCombat() fills in what is left out:
 //   "combat": {"weapon": "pistol", "health": 22, "armor": 1, "move": 3, "damage": 0}
 //
-// "context" on a character says who they are to a small language model, which the player can turn on in the settings (llm.js):
-//   "context": "You are the leader of the Brotherhood. You are polite and cold.",
-//   "knows": [{"text": "The crew saved your life.", "ifFlag": "pulledHimClear"}, {"text": "The crew is known for being kind.", "ifValue": {"reputation": "high"}}],
-//   "examples": [["What do you want?", "A wall, with a fire on this side of it."]]
-// "knows" is what they know of the crew's actions and name, each with the usual conditions. Without it they are told the value "reputation" and the crew's last three
-// choices. "examples" are things the crew might say, each with an answer in the character's own voice; a small model learns more from these than from "context".
-// A step "say" with "reply": "leader" then shows what the leader answers to the crew's last choice, in place of its text. Its text is still needed: it is shown when
-// the model is off or writes nothing good. "situation" on that step tells them what is going on, in two or three plain sentences to them:
-// "The crew is locked in your cell. You asked what holds them together." So use it for a reaction, and not where the text tells the player something they need.
+// A step "say" with "dynamic" is a side comment that a small language model may write, if the player turned that on in the settings (llm.js). Without "dynamic" its text is
+// fixed. The text is always needed: it is shown when the model is off or has nothing ready. So use it for small talk, and not where the player learns something they need.
+//   {"t": "say", "title": "The queue", "text": "...", "dynamic": true, "speaker": "the man at the front of a long queue", "situation": "The queue has not moved since this morning.",
+//    "mood": "getting frustrated about the wait", "opening": "We've been in this queue since"}
+// "opening" is where the comment starts, and the model goes on from there. It helps more than anything else. The model is also told the floor's name, where the crew comes
+// from and its value "reputation". The comments of a floor are written while it loads, for the events "bump" that would happen as things are then.
+// The step {"t": "comments", "situation": "The lights have gone out.", "mood": "frightened"} has all of them written again. Its situation is added to theirs, and its mood
+// replaces theirs, on this floor (or on "floor") from then on.
 //
 // "pictures" are images a story shows above its text: "pictures": [{"id": "ambush", "file": "pictures/ambush.jpg", "alt": "Three soldiers in a hallway"}]
 // The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.
@@ -122,10 +121,8 @@ const listed=(raw,max)=>withId(raw).filter(m=>ID.test(m.id)).slice(0,max),filed=
 const readModels=raw=>filed(raw,LIMITS.models,m=>{const o={name:txt(m.name,40)||m.id,file:txt(m.file,300)},h=+m.height;if(h>0)o.height=Math.max(.4,Math.min(4,h));if(m.gender==='m'||m.gender==='f')o.gender=m.gender;return o;});
 const readPictures=raw=>filed(raw,LIMITS.pictures,m=>({file:txt(m.file,300),alt:txt(m.alt,300)}));
 const readMinigames=raw=>filed(raw,LIMITS.minigames,m=>({name:txt(m.name,60)||m.id,file:txt(m.file,300)}));
-const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{}),...readMind(c)}));
+const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
 // What a language model is told about a character (llm.js). Only what is filled in is kept.
-const readMind=c=>{const o={},t=txt(c.context,1000).trim(),k=list(c.knows).filter(x=>obj(x)&&typeof x.text==='string').slice(0,20).map(x=>({...x,text:txt(x.text,200)})),e=list(c.examples).filter(x=>Array.isArray(x)&&x.length===2).slice(0,6).map(x=>x.map(y=>txt(y,160)));
-  if(t)o.context=t;if(k.length)o.knows=k;if(e.length)o.examples=e;return o;};
 // How a character fights when they join the crew, with every field filled in. damage is added to what the weapon does.
 const readCombat=raw=>{const c=obj(raw)?raw:{},n=(v,d,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;
   return{weapon:typeof c.weapon==='string'&&has(D.ALLYARMS,c.weapon)?c.weapon:'pistol',health:n(c.health,22,1,200),armor:n(c.armor,1,0,10),move:n(c.move,3,1,8),damage:n(c.damage,0,0,20)};};
@@ -179,8 +176,6 @@ function problems(st){
   const out=[],ms=new Set(list(st.models).map(m=>m.id)),cs=new Set(list(st.characters).map(c=>c.id));
   const ps=new Set(list(st.pictures).map(p=>p.id));for(const p of list(st.pictures))if(!p.key)out.push('The picture "'+p.id+'" has no file yet.');
   for(const c of st.chapters)(c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.picture&&!ps.has(s.picture))out.push('Act "'+(c.title||c.id)+'", event '+(i+1)+', step '+(j+1)+' shows the picture "'+s.picture+'", which does not exist.');}));
-  const minds=new Set(list(st.characters).filter(c=>c.context).map(c=>c.id));
-  for(const c of st.chapters)(c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t==='say'&&s.reply&&!minds.has(s.reply))out.push('Act "'+(c.title||c.id)+'", event '+(i+1)+', step '+(j+1)+' lets "'+s.reply+'" reply, who '+(cs.has(s.reply)?'has no instructions for the language model.':'does not exist.'));}));
   const gs=new Set(list(st.minigames).map(m=>m.id));for(const m of list(st.minigames))if(!m.key)out.push('The mini-game "'+(m.name||m.id)+'" has no file yet.');
   for(const c of st.chapters)(c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>{if(s.t==='minigame'&&!gs.has(s.game))out.push('Act "'+(c.title||c.id)+'", event '+(i+1)+', step '+(j+1)+' plays the mini-game "'+(s.game||'')+'", which does not exist.');}));
   for(const m of list(st.models))if(!m.key)out.push('The custom model "'+(m.name||m.id)+'" has no file yet.');
@@ -208,7 +203,6 @@ function problems(st){
     if(new Set(readAllies(o.allies).filter(a=>Object.keys(a).every(k=>k==='who')).map(a=>a.who)).size>LIMITS.allies)out.push(at+' lists more than '+LIMITS.allies+' allies. Only the first '+LIMITS.allies+' who can come will join.');};
   for(const c of st.chapters){const an='Act "'+(c.title||c.id)+'"';join(c,an);for(const f of c.floors)for(const k in f.legend)join(f.legend[k],an+', floor "'+(f.name||f.id)+'", enemies '+k);
     (c.events||[]).forEach((e,i)=>(e.do||[]).forEach((s,j)=>join(s,an+', event '+(i+1)+', step '+(j+1))));}
-  for(const c of list(st.characters))for(const k of c.knows||[]){need(k,'What "'+(c.name||c.id)+'" knows');from(k,'What "'+(c.name||c.id)+'" knows');}
   for(const c of list(st.characters)){const w=obj(c.combat)&&c.combat.weapon;if(w&&!has(D.ALLYARMS,w))out.push('The character "'+(c.name||c.id)+'" fights with "'+w+'", which is not a weapon they can use, so they get the blaster pistol.');}
   for(const c of st.chapters)(c.events||[]).forEach((e,i)=>{const en='Act "'+(c.title||c.id)+'", event '+(i+1);need(e,en);(e.do||[]).forEach((s,j)=>{const sn=en+', step '+(j+1);need(s,sn);
     if(s.t==='shop'){const no=wants(s.stock||[]).filter(x=>!has(D.SHOP,x));if(no.length||!wants(s.stock||[]).length)out.push(sn+' opens a shop that sells '+(no.length?'"'+no.join('", "')+'", which the game does not have.':'nothing.'));}

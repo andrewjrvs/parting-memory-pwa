@@ -145,31 +145,7 @@
    "race": "uranian",
    "gender": "m",
    "figure": 1,
-   "model": "leader-before",
-   "context": "You are a stranger in a fine black coat, a rich and powerful man on a space station. You are polite and cold. You look down on crews who come from different worlds. You do not say who you are.",
-   "examples": [
-    [
-     "Who are you?",
-     "Nobody you need to remember."
-    ],
-    [
-     "Nice coat.",
-     "Thank you. It was made by people who know their place."
-    ],
-    [
-     "Are you lost?",
-     "I am never lost. Other people are in the way."
-    ],
-    [
-     "We help people.",
-     "How generous. I am sure it passes."
-    ]
-   ],
-   "knows": [
-    {
-     "text": "You have never met this crew before."
-    }
-   ]
+   "model": "leader-before"
   },
   {
    "id": "scientist",
@@ -474,52 +450,7 @@
    "race": "uranian",
    "gender": "m",
    "figure": 4,
-   "model": "leader-after",
-   "context": "You are Councillor Rhyne, leader of the Brotherhood. You are polite, cold and sad. You believe people stay together only when they share an enemy. You talk to the crew of a small ship, who came to stop you.",
-   "examples": [
-    [
-     "Your brothers are afraid of you.",
-     "Of course they are. That is why they hold on to each other."
-    ],
-    [
-     "We help people. That's all.",
-     "How generous. And who will help you?"
-    ],
-    [
-     "You could still stop this.",
-     "I could. Nobody has ever given me a reason."
-    ],
-    [
-     "What do you want?",
-     "A wall, with a fire on this side of it."
-    ]
-   ],
-   "knows": [
-    {
-     "text": "The crew pulled you off a live wire and saved your life, and you do not know why.",
-     "ifFlag": "pulledHimClear"
-    },
-    {
-     "text": "The crew took your card and left you on a live wire.",
-     "ifFlag": "tookCard"
-    },
-    {
-     "text": "The crew knelt with your brothers and lied to you.",
-     "ifFlag": "lateJoin"
-    },
-    {
-     "text": "The crew is known for being kind.",
-     "ifValue": {
-      "reputation": "high"
-     }
-    },
-    {
-     "text": "The crew is known for being selfish.",
-     "ifValue": {
-      "reputation": "low"
-     }
-    }
-   ]
+   "model": "leader-after"
   },
   {
    "id": "lysk",
@@ -1986,7 +1917,12 @@
       {
        "t": "say",
        "title": "A dock worker",
-       "text": "\"Flags,\" says the Jovian, looking up at them. \"Four hundred flags. Do you know who hung them? Me. Do you know who'll take them down?\" He sighs, and the deck plates seem to feel it. \"Congratulations to the new Chairman.\""
+       "text": "\"Flags,\" says the Jovian, looking up at them. \"Four hundred flags. Do you know who hung them? Me. Do you know who'll take them down?\" He sighs, and the deck plates seem to feel it. \"Congratulations to the new Chairman.\"",
+       "dynamic": true,
+       "speaker": "a dock worker",
+       "situation": "He hung four hundred flags for the new Chairman, and he has to take them all down again.",
+       "mood": "tired and grumpy",
+       "opening": "After this ceremony"
       }
      ],
      "floor": "docks"
@@ -2028,7 +1964,12 @@
       {
        "t": "say",
        "title": "A Terran traveller",
-       "text": "\"I came all the way from Earth to see him sworn in,\" she says, holding a very small flag. \"They told me the hall was full. I asked if I could stand at the back. They told me the back was full too. So I'm going to sit here and know that it's happening nearby.\""
+       "text": "\"I came all the way from Earth to see him sworn in,\" she says, holding a very small flag. \"They told me the hall was full. I asked if I could stand at the back. They told me the back was full too. So I'm going to sit here and know that it's happening nearby.\"",
+       "dynamic": true,
+       "speaker": "a traveller with a very small flag",
+       "situation": "She came from Earth to see the new Chairman, but the hall is full.",
+       "mood": "disappointed but polite",
+       "opening": "I came all the way from Earth"
       }
      ],
      "floor": "docks"
@@ -2040,7 +1981,12 @@
       {
        "t": "say",
        "title": "Waiting passengers",
-       "text": "\"The nine-fifteen to Triton,\" says the Neptunian on the bench, without opening his eyes. \"It's delayed for the ceremony. They have delayed the ceremony for the traffic. I've brought a book.\""
+       "text": "\"The nine-fifteen to Triton,\" says the Neptunian on the bench, without opening his eyes. \"It's delayed for the ceremony. They have delayed the ceremony for the traffic. I've brought a book.\"",
+       "dynamic": true,
+       "speaker": "a passenger on a bench",
+       "situation": "The nine-fifteen to Triton is delayed because of the ceremony.",
+       "mood": "getting frustrated about the wait",
+       "opening": "Our ship to Triton"
       }
      ],
      "floor": "docks"
@@ -2754,25 +2700,19 @@
        "t": "say",
        "title": "The stranger",
        "text": "\"{Each other|People},\" he repeats, politely, like a man handed something he has no pocket for. \"How generous.\"",
-       "ifFlag": "answeredWarmly",
-       "reply": "stranger",
-       "situation": "The crew has just bumped into you in a crowded hall. You asked {if such a mixed crew works|if flying alone works}."
+       "ifFlag": "answeredWarmly"
       },
       {
        "t": "say",
        "title": "The stranger",
        "text": "\"I am sure it does,\" he says. \"People get used to almost anything.\"",
-       "ifFlag": "answeredProudly",
-       "reply": "stranger",
-       "situation": "The crew has just bumped into you in a crowded hall. You asked {if such a mixed crew works|if flying alone works}."
+       "ifFlag": "answeredProudly"
       },
       {
        "t": "say",
        "title": "The stranger",
        "text": "\"Of course. It is a day for hurrying.\"",
-       "ifFlag": "answeredCoolly",
-       "reply": "stranger",
-       "situation": "The crew has just bumped into you in a crowded hall. You asked {if such a mixed crew works|if flying alone works}."
+       "ifFlag": "answeredCoolly"
       },
       {
        "t": "say",
@@ -10965,6 +10905,11 @@
       {
        "t": "goal",
        "id": "archive"
+      },
+      {
+       "t": "comments",
+       "situation": "The crew has just been let in ahead of everybody else.",
+       "mood": "jealous and annoyed"
       }
      ],
      "floor": "records"
@@ -10992,6 +10937,11 @@
       {
        "t": "goal",
        "id": "archive"
+      },
+      {
+       "t": "comments",
+       "situation": "The crew has just been let in ahead of everybody else.",
+       "mood": "jealous and annoyed"
       }
      ],
      "floor": "records"
@@ -11088,7 +11038,12 @@
       {
        "t": "say",
        "title": "The queue",
-       "text": "The queue is sitting down. It has been here long enough to bring cushions.\n\n\"What's it for?\" you ask.\n\n\"We thought that you knew,\" says the man at the front."
+       "text": "The queue is sitting down. It has been here long enough to bring cushions.\n\n\"What's it for?\" you ask.\n\n\"We thought that you knew,\" says the man at the front.",
+       "dynamic": true,
+       "speaker": "the man at the front of a long queue",
+       "situation": "The queue has not moved since this morning, and nobody knows what it is for.",
+       "mood": "getting frustrated about the wait",
+       "opening": "We've been in this queue since"
       }
      ],
      "floor": "records"
@@ -11100,7 +11055,12 @@
       {
        "t": "say",
        "title": "People with numbers",
-       "text": "NOW SERVING 41, says the board. The woman on the bench shows you her number. It is 6,012. \"I've brought a book,\" she says. It's the second one."
+       "text": "NOW SERVING 41, says the board. The woman on the bench shows you her number. It is 6,012. \"I've brought a book,\" she says. It's the second one.",
+       "dynamic": true,
+       "speaker": "a woman on a bench with a number",
+       "situation": "The board says 41 and her number is 6,012.",
+       "mood": "patient, with a dry sense of humour",
+       "opening": "By the time they call my number"
       }
      ],
      "floor": "records"
@@ -18748,17 +18708,13 @@
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "\"Dinner,\" he repeats. For a moment he looks quite lost. Then he laughs, on one side only, and gets up. \"Ten minutes in here with nobody to hate, and you're making jokes. You frighten me. You really do.\"",
-       "ifFlag": "saidDinner",
-       "reply": "leader",
-       "situation": "The crew is locked in your prison cell. You sit outside the bars. You asked what {holds them together|keeps them going}, and they joke that it is {eating dinner together|dinner}."
+       "ifFlag": "saidDinner"
       },
       {
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "He opens his mouth to answer, and he doesn't have one. It's the first time that you have seen him without a sentence ready. \"Then you're not a {family|cause},\" he says at last. \"You're an accident.\" He gets up. \"Accidents happen to people.\"",
-       "ifFlag": "saidDifferent",
-       "reply": "leader",
-       "situation": "The crew is locked in your prison cell. You sit outside the bars. You asked what {holds them together|keeps them going}, and they say {they are free to be different|somebody always needs their help}."
+       "ifFlag": "saidDifferent"
       },
       {
        "t": "say",
@@ -19631,9 +19587,7 @@
        "t": "say",
        "title": "Councillor Rhyne",
        "text": "\"Peace,\" he says at once. \"You've never seen anything so peaceful as people who've just lost the same thing.\" He believes it. That's the most frightening part.",
-       "ifFlag": "saidHole",
-       "reply": "leader",
-       "situation": "You stand in front of your ship with armed men. You are about to drill a hole into the Earth and kill billions. You asked the crew to join you, and they ask what comes after."
+       "ifFlag": "saidHole"
       },
       {
        "t": "say",
@@ -24509,7 +24463,12 @@
       {
        "t": "say",
        "title": "Guests, being brave",
-       "text": "\"I'm not frightened,\" says a lady, holding your sleeve. \"I'm holding your sleeve because of the cut.\""
+       "text": "\"I'm not frightened,\" says a lady, holding your sleeve. \"I'm holding your sleeve because of the cut.\"",
+       "dynamic": true,
+       "speaker": "a lady in a ball gown",
+       "situation": "The lamps are out in the cloud city, and soldiers are outside.",
+       "mood": "frightened but pretending not to be",
+       "opening": "I'm not frightened,"
       }
      ],
      "floor": "aphros4"
@@ -25255,7 +25214,12 @@
       {
        "t": "say",
        "title": "The queue",
-       "text": "\"Is this about the fire?\" says the woman at the front. \"The fire is Window Three. I'm here about my roof.\""
+       "text": "\"Is this about the fire?\" says the woman at the front. \"The fire is Window Three. I'm here about my roof.\"",
+       "dynamic": true,
+       "speaker": "the woman at the front of the queue",
+       "situation": "Soldiers are outside, the building is on fire, and she still wants somebody to look at her roof.",
+       "mood": "stubborn",
+       "opening": "I'm not leaving this queue"
       }
      ],
      "floor": "records4"
