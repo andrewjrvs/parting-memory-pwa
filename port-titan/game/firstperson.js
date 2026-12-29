@@ -125,10 +125,10 @@ async function fpDuel(s){
   return won;
 }
 const fpLent=lend=>[].concat(lend||[]).filter(w=>GUNS[w]),fpOwned=h=>(h.weapons||[]).filter(w=>GUNS[w]);
-const fpArms=(h,lend)=>{if(h.fists)return['fists'];const g=foundOnly();if(g)return[...new Set(fpLent(lend).concat(g))].concat('fists');const l=[...new Set(fpLent(lend).concat(fpOwned(h)))];if(!l.some(w=>!GUNS[w].reach))l.push('pistol');return l.concat('fists');};
+const fpArms=(h,lend)=>{const g=foundOnly();if(g)return[...new Set(fpLent(lend).concat(g))].concat('fists');const l=[...new Set(fpLent(lend).concat(fpOwned(h)))];if(!l.length)return['fists'];if(!l.some(w=>!GUNS[w].reach))l.push('pistol');return h.weapons[0]||fpLent(lend).length?l.concat('fists'):['fists',...l];};
 async function fpPick(title,text,lend,bare){
   if(!party.some(h=>h.hp>0))party[0].hp=1;const lent=fpLent(lend);if(lent.length>1)text=text.concat('To take along: '+lent.map(w=>WEAPONS[w].name.toLowerCase()).join(', ')+'.');
-  const l=party.map(h=>{derive(h);return{label:h.name,off:h.hp<=0,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(bare?', might '+h.st.mig:', '+fpArms(h,lent.length>1?null:lend).filter(w=>h.fists||w!=='fists'||brass(h)).map(w=>fpName(w,h).toLowerCase()).join(', '))};});
+  const l=party.map(h=>{derive(h);return{label:h.name,off:h.hp<=0,note:h.hp<=0?'Down':RACES[h.race].label+', '+Math.ceil(h.hp)+' health'+(bare?', might '+h.st.mig:', '+fpArms(h,lent.length>1?null:lend).filter((w,i,l)=>l.length<2||w!=='fists'||!h.weapons[0]||brass(h)).map(w=>fpName(w,h).toLowerCase()).join(', '))};});
   // nobody to choose between in a crew of one
   return say(title||'Hold the line',party.length>1?text.concat('Who goes?'):text,l);
 }
@@ -541,7 +541,7 @@ function fpKick(){
 }
 function fpTrail(x,y,z,hand){const[a,b,c]=fpHand(hand),m=new THREE.Mesh(G.box,bas(0x8ff0ff,{transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set((a+x)/2,(b+y)/2,(c+z)/2);m.lookAt(x,y,z);m.scale.set(.025,.025,Math.hypot(x-a,y-b,z-c));floorG.add(m);fp.trails.push({m,t:.07});}
 // Where a grenade leaves the hand and how fast: onto the enemy it is meant for, or ahead and up. FALL pulls it down.
-const FPFALL=14,fpCanThrow=()=>!!fp&&!fp.bare&&!fp.h.fists&&!fp.paused&&!fp.down&&!fp.over&&!(fp.lobbed>0);
+const FPFALL=14,fpCanThrow=()=>!!fp&&!fp.bare&&!fp.paused&&!fp.down&&!fp.over&&!(fp.lobbed>0);
 function fpThrow(){
   const[x,y,z]=fpHand(fpBoth(fp.h.weapon)||fpTouch?-1:1),f=fpAimed();
   if(f){const dx=f.x-x,dy=(f.lo+f.hi)/2-y,dz=f.z-z,t=clamp(Math.hypot(dx,dy,dz)/14,.35,1.3);return{x,y,z,vx:dx/t,vy:dy/t+FPFALL*t/2,vz:dz/t};}
@@ -688,7 +688,7 @@ function fpHud(all){
   set('fpZone',fpTouch&&!fpOpt.lock&&fpOpt.zone&&!F.down&&!F.over?(F.caught?'on ':'- ')+Math.round(Math.tan(FPTOUCH.zone)/Math.tan(wCam.fov*Math.PI/360)*innerHeight):null,(e,v)=>{e.hidden=v==null;if(v!=null){const[c,n]=v.split(' ');e.className=c==='on'?c:'';e.style.width=e.style.height=n+'px';}});
   const ready=!!G.heavy&&!fpOpt.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.hold);set('fpAim',(F.holds.size?'on ':'')+(ready?'strong ':'')+(F.load>0||F.cool>.35?'busy ':'')+(fpOpt.lock?'lock':''),(e,v)=>{e.className=v;});
   txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpSwapI',h.weapon,(e,v)=>{e.innerHTML=fpIcon(v);});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
-  set('fpGren',!F.bare&&!h.fists,(e,v)=>{e.hidden=!v;});
+  set('fpGren',!F.bare,(e,v)=>{e.hidden=!v;});
   const aim=!F.paused&&!G.blast&&fpOver(F.yaw,F.pitch,F.assist).best,over=!!aim&&(!G.reach||Math.hypot(aim.f.x-F.x,aim.f.z-F.z)<G.reach+aim.f.r);set('fpCross',(over?'on':'')+(F.mark>0?F.markBig?' big':' hit':''),(e,v)=>{e.className=v;});
   set('fpHurt',Math.round(Math.max(F.hurt*.6,!F.down&&h.hp<h.max*.3?.35:0)*20)/20,(e,v)=>{e.style.opacity=v;});
   set('fpFrom',F.hurt>.05?Math.round((F.yaw-F.hurtAt+Math.PI)*20)/20:null,(e,v)=>{e.style.opacity=v==null?0:1;if(v!=null)e.style.transform='rotate('+v+'rad)';});
@@ -1004,7 +1004,7 @@ function roamShow(d){
 }
 function roamGrab(o){
   const d=o.d;fp.drops.splice(fp.drops.indexOf(o),1);floorG.remove(o.g);run.drops=(run.drops||[]).filter(x=>x!==d);sfx.pick();
-  if(d.it==='potion'){potions++;toast('A potion','',1000);}else if(d.it==='grenade'){grenades++;toast('A grenade','',1000);}else{roamGun(d.it);toast(WEAPONS[d.it].name,fp.h.fists?'Kept for when you use weapons':'You can use it from now on',1800);}
+  if(d.it==='potion'){potions++;toast('A potion','',1000);}else if(d.it==='grenade'){grenades++;toast('A grenade','',1000);}else{roamGun(d.it);toast(WEAPONS[d.it].name,'You can use it from now on',1800);}
 }
 function roamDown(f){
   const e=f.enc,F=FOES[f.kind],kind=(foeLook(f.kind,f.bare)||{}).weapon||'pistol',have=foundOnly(),armed=F.model==='soldier'&&!f.bare;
