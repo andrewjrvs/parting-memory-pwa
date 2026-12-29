@@ -105,14 +105,15 @@ let queue=Promise.resolve();const inTurn=fn=>{const p=queue.then(fn,fn);queue=p.
 // Reads what is known already, while the player is still choosing an answer, so that the reply comes sooner.
 const warm=o=>inTurn(async()=>{const{w}=await load();await w.createCompletion({prompt:prompt({...o,cue:''}),max_tokens:1,cache_prompt:true});settle();}).catch(()=>{});
 // A sentence, or an empty text when there is none worth showing within the time (ms). The caller then shows the line that the story has.
-async function reply(o,time=12e3){
+// tell(text, used) hears everything it wrote, for replies.html.
+async function reply(o,time=12e3,tell){
   const stop=new AbortController(),clock=setTimeout(()=>stop.abort(),time),late=new Promise(res=>stop.signal.addEventListener('abort',()=>res('')));
   let heard=false;const work=inTurn(async()=>{
     let at=await load();const p=prompt(o);
     for(let i=0;i<4&&!stop.signal.aborted;i++){
       let t='';const cut=new AbortController(),end=()=>cut.abort();stop.signal.addEventListener('abort',end);
       try{await at.w.createCompletion({prompt:p,max_tokens:44,temperature:.5,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
-      settle();stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(s&&!stop.signal.aborted)return s;
+      settle();stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(tell)tell(t.trim(),!!s);if(s&&!stop.signal.aborted)return s;
     }
     return'';}).catch(()=>'');
   try{return await Promise.race([work,late]);}finally{clearTimeout(clock);if(stop.signal.aborted&&!heard&&onGpu())leaveGpu();else stir();}

@@ -226,7 +226,7 @@ async function drawMind(note=''){
   if(L.on()){
     const l=document.createElement('label'),t=document.createElement('input'),n=document.createElement('p');l.className='keep';t.type='checkbox';t.id='llmGpu';t.checked=chip&&L.onGpu();t.disabled=!chip;l.append(t,' Use the graphics chip (GPU)');n.className='note';t.onchange=()=>{L.useGpu(t.checked);tell();};
     const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the replies went back to the processor. You can tick it to try again.':'The replies may come faster, or slower, depending on your device. The 3D scene uses the same chip, so it may stutter while a character thinks.';};tell();box.append(l,n);}
-  box.append(say);
+  const lab=document.createElement('button');lab.className='mini';lab.id='llmTry';lab.textContent='Try out replies';lab.onclick=openReplies;box.append(say,lab);
 }
 async function getMind(m,old){
   if(fetching)return;const box=$('llmBox'),stop=fetching=new AbortController(),c=card(box,'Downloading '+m.name,'Starting…',[['Cancel',()=>stop.abort()]]),bar=document.createElement('progress');
@@ -353,10 +353,12 @@ function applySave(g){
 }
 $('tLoad').onclick=showLoads;$('tNew').onclick=()=>showStories();$('loadBack').onclick=showTitle;$('storyBack').onclick=showTitle;$('setBack').onclick=showTitle;$('tSet').onclick=$('tUpd').onclick=()=>showSettings();$('teamBack').onclick=()=>showStories();$('teamNew').onclick=showCreate;
 // The frame's page is replaced, so that the editor adds no steps of its own to the browser's history. edDeep: how many pages into the editor the player is.
-let edDeep=0;const edGo=url=>$('edframe').contentWindow.location.replace(url);
-function openEditor(name,hash){$('edName').textContent=$('edframe').title=name;edDeep=0;edGo(new URL('editor.html'+hash,document.baseURI).href);$('edwrap').hidden=false;}
+let edDeep=0,edOver=false;const edGo=url=>$('edframe').contentWindow.location.replace(url);
+function openEditor(name,hash,page='editor.html'){$('edName').textContent=$('edframe').title=name;edDeep=0;$('edClose').textContent=edOver?'Close':'Close editor';edGo(new URL(page+hash,document.baseURI).href);$('edwrap').hidden=false;}
+// The page for trying out character replies opens over the settings (edOver), and closing it goes back to them.
+function openReplies(){PT_LLM.rest();edOver=true;openEditor('Reply tester','','replies.html');}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
-$('edClose').onclick=()=>{$('edwrap').hidden=true;edGo('about:blank');showTitle();};
+$('edClose').onclick=()=>{const over=edOver;edOver=false;$('edwrap').hidden=true;edGo('about:blank');if(over)drawMind();else showTitle();};
 /* Walk this floor: the floor editor sends a copy of its story, and a crew of four (or as many as the story takes) is put down on one of its floors. Nothing of it is
    saved. The editor stays open behind the game, so leaving, winning or losing (they all end in showTitle) goes back to it as it was. */
 let trying=false;

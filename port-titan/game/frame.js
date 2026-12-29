@@ -60,9 +60,10 @@ const BACK=(()=>{
   // What is open, from the bottom up: how to close each. One that answers false stays.
   function layers(){
     const L=[];
-    if(on('edwrap')||trying)L.push(tap('edClose'),...times(edDeep,()=>{edDeep--;$('edframe').contentWindow.postMessage({type:'pt-editor-back'},'*');}));
+    if(on('edwrap')&&!edOver||trying)L.push(tap('edClose'),...times(edDeep,()=>{edDeep--;$('edframe').contentWindow.postMessage({type:'pt-editor-back'},'*');}));
     if(trying)L.push(()=>{if(busy)return false;showTitle();});
     if(on('settings')||on('loads')||on('stories')||on('teams')||on('create'))L.push(showTitle);
+    if(on('edwrap')&&edOver)L.push(tap('edClose'));
     if(on('teams')||on('create'))L.push(()=>{showStories();});
     if(on('create'))L.push(...times(CREATE.deep,CREATE.back));
     if(on('over')||on('win'))L.push(showTitle);
@@ -140,7 +141,8 @@ function movePeople(dt){
   }
 }
 function frame(now){
-  requestAnimationFrame(frame);const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
+  requestAnimationFrame(frame);if(state==='title'&&!$('edwrap').hidden)return; // the editor or the reply tester covers it all
+  const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   AHEAD.next();movePeople(dt);
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
   roamTick();
