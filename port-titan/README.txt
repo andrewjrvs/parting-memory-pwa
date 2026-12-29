@@ -80,6 +80,7 @@ Run these after a change. The ones that open the game need playwright.
     node tools/dyes.mjs --check                 whether the .dye.json files still fit. Half a minute
     node tools/test_poker.mjs                   the rules of poker
     node tools/test_saves.mjs                   moving a save to a newer story
+    node tools/test_history.mjs                 the saves of one playthrough stay together, and none is lost
     node tools/test_llm.mjs [FOLDER]            character replies, and with the model's files in FOLDER also the download and real replies
     node tools/test_replies.mjs [FOLDER]        the page to try out replies, and with the model's files in FOLDER also the download and a real reply
     node tools/test_taps.mjs                    walking into a shop on a touch screen buys nothing
