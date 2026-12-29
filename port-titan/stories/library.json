@@ -6,8 +6,8 @@
    "title": "Brotherhood",
    "blurb": "A scientist cornered in a hallway, a recording nobody was meant to see, and one hour to save the Chairman. Then six worlds, four clues and a trail that somebody has tried to burn. It ends on a dark moon, in a camp full of boys who were told to call each other brother. And then somebody has to stand up in front of the Council and say it out loud. And then there are eight days left, and a hole at the bottom of an ocean. The whole story, in five acts.",
    "folder": "brotherhood",
-   "version": "1cf1d47d67bb51f99c662c91cce51e5c43909178",
-   "bytes": 913676,
+   "version": "8c527bd289e6694f9420448e196dba3c7a0475b1",
+   "bytes": 913876,
    "models": [
     {
      "file": "models/leader-before.glb",
@@ -311,8 +311,8 @@
    "title": "Demo world: Port Titan",
    "blurb": "A fleeing scientist, an army coup against the Senate, and a run for your ship. Then the open system, and a mine on Ceres to hold in first person. The wall terminals also run a viewer for every model in the game.",
    "folder": "builtin-port-titan",
-   "version": "5bdba65b46ee3cd92af47a6c64e6c9637dcd6a5b",
-   "bytes": 37491,
+   "version": "e8aa6858e9e8f878cc0d070d1c7875a1b108789a",
+   "bytes": 37585,
    "models": []
   },
   {

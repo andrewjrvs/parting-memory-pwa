@@ -409,7 +409,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 #edwrap[hidden]{display:none}
 .edbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);font-family:var(--display)}
 #edframe{flex:1;border:0;width:100%;background:#0b0f1c}
-.keep{display:flex;align-items:center;gap:8px;font-size:15px}.keep input{width:22px;height:22px;accent-color:var(--amber)}
+.keep{display:flex;align-items:center;gap:8px;font-size:15px}.keep input{flex:none;width:22px;height:22px;accent-color:var(--amber)}
 </style>
 <div class="screen mid" id="title">
   <h1>Port Titan</h1>
@@ -536,6 +536,8 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
     <h2 id="shName" style="font-size:24px"></h2>
     <span id="shLine" style="font-size:15px;opacity:.85"></span>
     <div class="stats"><div><b id="h_mig"></b><small>Might</small></div><div><b id="h_aim"></b><small>Aim</small></div><div><b id="h_agi"></b><small>Agility</small></div><div><b id="h_vig"></b><small>Vigor</small></div><div><b id="h_wit"></b><small>Wits</small></div></div>
+    <div class="f2"><label for="shF">Fights with</label><select id="shF"><option value="">Weapons</option><option value="fists">Bare hands only</option></select></div>
+    <div class="row"><button class="mini" id="shAll"></button></div>
     <div class="f2"><label for="shW">Weapon 1</label><select id="shW"></select></div>
     <div class="f2"><label for="shW2">Weapon 2</label><select id="shW2"></select></div>
     <div class="f2"><label for="shA">Armor</label><select id="shA"></select></div>

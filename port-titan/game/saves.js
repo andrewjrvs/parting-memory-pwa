@@ -13,14 +13,14 @@ const DB={p:null,ok:true,mem:{stories:[],teams:[],saves:[],packs:[]},
   async del(n,id){await this.tx(n,'readwrite',o=>o.delete(id));if(!this.ok)this.mem[n]=this.mem[n].filter(x=>x.id!==id);}};
 // Someone who explores in first person may have their fists up. Their own weapon is the one to keep.
 const inHand=h=>isRoam()&&fp.h===h?fp.own[0]:h.weapon;
-const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,cap:h.cap,...PT_OUTFIT.colors(h),st:h.st,weapon:inHand(h),weapons:h.weapons,wi:h.wi,gear:h.gear,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
+const pack=h=>({name:h.name,race:h.race,gender:h.gender,look:h.look,cap:h.cap,...PT_OUTFIT.colors(h),st:h.st,weapon:inHand(h),weapons:h.weapons,wi:h.wi,gear:h.gear,fists:h.fists,sk:h.sk,pts:h.pts,hp:h.hp,max:h.max,mx:h.mx,code:h.code,custom:h.custom,pack:h.pack,char:h.char});
 function hydrate(m,fresh){
   const race=RACES[m.race]?m.race:'terran',st={};for(const k of STATS)st[k]=clamp((m.st&&m.st[k])|0||10,3,20);
   const h={name:String(m.name||'Crew').slice(0,12),race,gender:m.gender==='m'?'m':'f',look:CREW_LOOKS.some(l=>l[0]===(m.look|0))?m.look|0:clamp(m.look|0,0,3),st,weapons:[(m.weapons||[])[0],(m.weapons||[])[1]||null],wi:m.wi?1:0,gear:ARMORS[m.gear]?m.gear:'suit',hero:true,cd:0};
-  if(m.cap===true)h.cap=true;for(const k of PT_OUTFIT.PARTS)if(/^#[0-9a-f]{6}$/i.test(m[k]||''))h[k]=m[k];
+  if(m.cap===true)h.cap=true;h.fists=m.fists===true;for(const k of PT_OUTFIT.PARTS)if(/^#[0-9a-f]{6}$/i.test(m[k]||''))h[k]=m[k];
   // Crews from before skills had +1 damage for each level instead. They get their origin's skills and every point their level has earned.
   Object.assign(h,m.sk&&typeof m.sk==='object'?PTS.clean(SK,race,m.sk,m.pts):PTS.fresh(race,1+clamp(m.bonus|0,0,99)));
-  if(!WEAPONS[h.weapons[0]])h.weapons[0]='pistol';if(!WEAPONS[h.weapons[1]])h.weapons[1]=null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];
+  if(!WEAPONS[h.weapons[0]])h.weapons[0]='pistol';if(!WEAPONS[h.weapons[1]])h.weapons[1]=null;if(!h.weapons[h.wi])h.wi=0;h.weapon=h.weapons[h.wi];h.bare=handsOnly(h);
   if(typeof m.code==='string')h.code=m.code;if(typeof m.custom==='string'&&/^m[a-z0-9]+$/.test(m.custom))h.custom=m.custom;if(typeof m.pack==='string'&&m.pack){h.pack=m.pack;h.char=String(m.char||'');}h.mx=m.mx|0||m.max|0||baseMax(st,race);h.hp=1;derive(h);h.hp=fresh||m.hp==null?h.max:clamp(m.hp|0,0,h.max);return h;
 }
 const wholeCrew=()=>[...party.map(pack),...((run&&run.away)||[]).map(a=>a.who)];

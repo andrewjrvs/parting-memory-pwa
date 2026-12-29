@@ -25,7 +25,8 @@
       "potion",
       "grenade",
       "weave",
-      "pistol"
+      "pistol",
+      "knuckles"
      ]
     },
     {
@@ -75,7 +76,8 @@
         "pistol",
         "weave",
         "pistols",
-        "knives"
+        "knives",
+        "knuckles"
        ]
       }
      ]
@@ -99,7 +101,8 @@
       "pistols",
       "knives",
       "machinegun",
-      "shotgun"
+      "shotgun",
+      "knuckles"
      ],
      "moons": [
       {
@@ -159,7 +162,8 @@
       "grenade",
       "pistol",
       "pistols",
-      "sword"
+      "sword",
+      "knuckles"
      ]
     },
     {
@@ -215,7 +219,8 @@
         "weave",
         "sword",
         "pistols",
-        "medkit"
+        "medkit",
+        "knuckles"
        ]
       }
      ]

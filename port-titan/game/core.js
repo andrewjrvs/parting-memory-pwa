@@ -82,6 +82,8 @@ const WEAPONS={
   sword:{name:'Longsword',rng:1,dmg:[8,12],stat:'mig',blade:true,kin:'saber',crit:.15,moves:['ready_swing','attack_slash'],note:'melee, lands critical hits more often'},
   pistols:{name:'Twin pistols',rng:3,dmg:[4,7],stat:'aim',pair:'pistol',hits:2,kin:'pistol',moves:['ready_pistols','attack_pistols'],note:'range 3, two shots each turn'},
   knives:{name:'Twin knives',rng:1,dmg:[5,8],stat:'mig',blade:true,pair:'knife',hits:2,kin:'saber',moves:['ready_knives','attack_knives'],note:'melee, two cuts each turn'},
+  // worn on both fists, which do the fighting (see brass() in game/crew.js): it has the reach and the moves of a punch
+  knuckles:{name:'Brass knuckles',rng:1,dmg:[7,10],stat:'mig',pair:'knuckle',kin:'fists',moves:['ready_fists','attack_punch'],note:'melee, every punch does 3 more damage, even with bare hands only'},
   // rad: blast radius in tiles (1 covers 3 by 3, 2 covers 5 by 5). shoulder: carried on the shoulder, not in the hand.
   plasma:{name:'Plasma launcher',rng:6,dmg:[11,15],stat:'wit',aoe:true,rad:2,cd:3,shoulder:true,color:0xb070ff,note:'range 6, wide heavy blast, fires every third turn'},
   medkit:{name:'Medkit',rng:1,dmg:[8,12],stat:'wit',heals:true,moves:['ready_medkit','use_medkit'],note:'heals a crew member on the next tile'}
@@ -129,7 +131,7 @@ const DEFAULT_CODE=`// Your Holo runs turn() on each of its turns in battle.
 //   {name, x, z, hp, maxHp, range, move, armor}
 // me also has weapon (in hand) and weapons (both carried),
 // for example ['pistol', 'saber']. The others are 'sword', 'pistols',
-// 'knives', 'rifle', 'machinegun', 'shotgun', 'launcher', 'plasma' and 'medkit'.
+// 'knives', 'knuckles', 'rifle', 'machinegun', 'shotgun', 'launcher', 'plasma' and 'medkit'.
 // state: {potions, grenades, round, grenadeRange,
 //         weaponReady, kickReady, walls: [{x, z}], size: 32}
 // Helpers: dist(a, b), nearest(list, from), weakest(list)

@@ -976,6 +976,19 @@ Change on 2026-12-28: a lighter rose bush.
 - On the first visit to a floor, somebody near could stay a plain stand-in figure for good: a person far away with the same model was done with it first and let it go
   before the near one was drawn. freeSoon() in game/world.js waits a moment. test_floors.mjs found it as too many shapes, and only on a busy computer.
 
+Change on 2026-12-29: crew who fight with bare hands.
+- "No weapons" on the page of a new crew sends everybody in with empty hands. Later, "Fights with" on somebody's crew sheet changes it for one person, and the button below it for
+  the whole crew. It is h.fists on a crew member, and it is saved. What they carry stays with them, so changing back takes one tap.
+- They punch and kick as in a fist fight, but the enemies keep their weapons. They throw no grenades (noThrow() in game/fights.js, fpCanThrow() in game/firstperson.js), and
+  potions work as before. In first person they have only their fists. h.bare is still what a fight goes by: battle() sets it from h.fists and from the event's own "fists".
+
+Change on 2026-12-29: brass knuckles.
+- A weapon (knuckles in WEAPONS) that is worn on both fists. In hand, the crew member fights with their fists: handsOnly() in game/crew.js says so, and h.bare holds it for a fight.
+  Whoever carries them punches 3 harder (BRASS, brass()), with another weapon in hand and with bare hands only too. Kicks stay as they were. A story's own fist fight or
+  duel is without them. Where the crew shares what it finds, a pair in the bag serves whoever leads.
+- brassOn() in game/models.js puts a ring round the first joint of each finger, measured on each model's own hands, so no model file is needed. They show while the hands are fists.
+- Sold in the port shops of Mercury, Luna, Mars, Vesta and Ganymede and in five shops of Brotherhood, and found on sites. A new crew with "No weapons" starts with a pair each.
+
 Fix on 2026-12-29: Holos were invisible from far away.
 - A hologram has two materials, one for each group of its shape (seeThrough() in game/models.js), and the lighter shape was made without groups, so nothing was drawn
   but the weapon. thinOf() copies them now. "holos far away in a fight" in tools/test_floors.mjs checks it.

@@ -66,7 +66,7 @@ async function viewShow(i){
   viewPut(e);while(VW.mine.length>VIEW_KEEP)viewFree(VW.mine.shift());
 }
 // The loaded model a weapon is drawn with.
-const gunFile=w=>WEAPON_MODEL[w==='saber'?'hilt':isPair(w)?WEAPONS[w].pair:w];
+const gunFile=w=>w==='knuckles'||WEAPON_MODEL[w==='saber'?'hilt':isPair(w)?WEAPONS[w].pair:w];
 function viewWaiting(e){viewClear();viewMoves(null);const b=buildLoading({race:e.h&&RACES[e.h.race]?e.h.race:'terran'});viewStand(b);VW.box={y:.95,h:2.2,w:.9};viewMsg('Loading the model…');}
 // Puts a figure on the turntable. Its animation is run from viewFrame() and not with everything else, so that it can be slowed and stopped.
 function viewStand(b){VW.b=b;VW.scene.add(b.g);for(let i=mixers.length-1;i>=0;i--)if(mixers[i].g===b.g)VW.mix.push(...mixers.splice(i,1));for(const x of VW.mix)x.mixer.update(0);}
@@ -75,7 +75,7 @@ function viewPut(e){
   if(e.ship)b={g:buildShip(0,0,e.ship)};
   else if(e.gun){const g=new THREE.Group(),t=new THREE.Group();if(!isKit(e.gun))t.rotation.x=-Math.PI/2;g.add(t);if(isPair(e.gun)){for(const x of[-1,1]){const o=new THREE.Group();o.position.x=x*.12;t.add(o);weaponMesh(o,e.gun,bas(0x4fe0ff),0);}}else weaponMesh(t,e.gun,bas(0x4fe0ff),0);g.updateMatrixWorld(true);const m=skinBox(g).getCenter(new THREE.Vector3());t.position.set(-m.x,1-m.y,-m.z);b={g};}
   else{
-    const F=e.kind&&FOES[e.kind];b=buildHero(Object.assign({calm:true},e.h,F?{}:{weapon:VW.arm||'pistol',bare:!VW.arm}));if(F)b.g.scale.setScalar(F.scale);
+    const F=e.kind&&FOES[e.kind];b=buildHero(Object.assign({calm:true},e.h,F?{}:{weapon:VW.arm||'pistol',bare:!VW.arm||VW.arm==='knuckles'}));if(F)b.g.scale.setScalar(F.scale);
     if(F&&F.model==='drone'){const s=glow(0x4fe0ff,1.1,.45);s.position.y=1.07;b.g.add(s);}brighten(b.g,F&&isMachine(e.kind)?'mech':e.h.race);}
   viewStand(b);b.g.rotation.y=VW.turn;
   const c=e.h&&packPick(e.h);viewMoves(c&&b.demo?c:null);viewPlay();for(const x of VW.mix)x.mixer.update(0);
