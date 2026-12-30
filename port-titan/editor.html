@@ -99,7 +99,8 @@ const sect=(title,...kids)=>h('section',{},h('h2',{},title),kids);
 function sure(label,fn){const b=btn(label,()=>{if(b.dataset.sure)fn();else{b.dataset.sure=1;b.textContent='Really delete?';}},'alt sm bad');return b;}
 function fText(o,k,label,opt){opt=opt||{};const i=h(opt.long?'textarea':'input',{placeholder:opt.ph||''});if(opt.num){i.type='number';i.inputMode=opt.dec?'decimal':'numeric';if(opt.dec)i.step='any';}
   i.value=o[k]==null?'':o[k];i.oninput=()=>{o[k]=opt.num?(+i.value||0):i.value;dirty();};return h('label',{class:'f'},h('span',{},label),i);}
-function fBool(o,k,label,def){const i=h('input',{type:'checkbox'});i.checked=o[k]==null?!!def:!!o[k];i.onchange=()=>{o[k]=i.checked;dirty();};return h('label',{class:'f chk'},i,h('span',{},label));}
+// re: what else is on the page depends on it
+function fBool(o,k,label,def,re){const i=h('input',{type:'checkbox'});i.checked=o[k]==null?!!def:!!o[k];i.onchange=()=>{o[k]=i.checked;dirty();if(re)render();};return h('label',{class:'f chk'},i,h('span',{},label));}
 function fPick(o,k,label,opts,opt){opt=opt||{};const cur=o[k]==null?'':String(o[k]),sel=h('select',{},opts.map(([v,l])=>h('option',{value:v},l)));
   if(!opts.some(([v])=>String(v)===cur))sel.prepend(h('option',{value:cur},cur?cur+' (not found)':'Choose…'));sel.value=cur;
   sel.onchange=()=>{o[k]=opt.num?+sel.value:sel.value;dirty();if(opt.re)render();};return h('label',{class:'f'},h('span',{},label),sel);}
@@ -419,7 +420,7 @@ function stepFields(s){
   const def=D.STEPS[s.t];if(!def)return h('p',{class:'warn'},'Unknown step type: '+s.t);
   return def.f.map(([k,type,label])=>{
     if(type==='text')return fText(s,k,label);if(type==='long')return fText(s,k,label,{long:1});if(type==='num')return fText(s,k,label,{num:1});
-    if(type==='bool')return fBool(s,k,label,k==='value');if(type==='foes')return fChips(s,k,label,D.FOES);if(type==='items')return fChips(s,k,label,D.ITEMS);if(type==='stock')return fChips(s,k,label,D.SHOP);
+    if(type==='bool')return fBool(s,k,label,k==='value',k==='dynamic');if(type==='foes')return fChips(s,k,label,D.FOES);if(type==='items')return fChips(s,k,label,D.ITEMS);if(type==='stock')return fChips(s,k,label,D.SHOP);
     if(type==='floor')return fPick(s,k,label,(s.t==='goto'?[]:[['','The floor the crew is on']]).concat(floorOpts()),{re:1});
     if(type==='spot')return fPick(s,k,label,[['','The start tile']].concat(letters(s.floor)));
     if(type==='letter')return fPick(s,k,label,letters(s.floor||E.floor));
