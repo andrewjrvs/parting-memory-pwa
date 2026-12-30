@@ -32,9 +32,13 @@ function oneCaptain(list){const c=list.find(h=>h.cap)||list[0];for(const h of li
 const teamRecord=(members,lv,x,name)=>({kind:'team',id:'t'+Date.now(),when:Date.now(),name:name||members[0].name+"'s crew",plevel:lv||1,xp:x||0,members});
 let whenFormat=null; // making one takes longer than using it, so it is kept
 const whenText=t=>{try{whenFormat=whenFormat||new Intl.DateTimeFormat([],{dateStyle:'medium',timeStyle:'short'});return whenFormat.format(new Date(t));}catch(e){return'';}};
-function card(box,title,sub,btns){
+// The buttons of a saved game are pictures. What each one does is its label, for screen readers and under a mouse.
+const SAVE_ICONS={Load:'<path class="full" d="M7 4l13 8-13 8z"/>','Update story':'<path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/>',History:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.5"/>',
+  Rename:'<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"/>',Download:'<path d="M12 3v12M6.5 10l5.5 5.5 5.5-5.5M4 20h16"/>',Delete:'<path d="M4 6.5h16M9 6.5V3.5h6v3M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/>'};
+function card(box,title,sub,btns,icons={}){
   const d=document.createElement('div');d.className='card';const t=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=title;sm.textContent=sub;t.append(b,sm);
-  const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent=danger===true?'Really delete?':danger;}}:fn;r.append(e);}
+  const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';if(icons[label]){e.classList.add('icon');e.title=label;e.setAttribute('aria-label',label);e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[label]+'</svg>';}else e.textContent=label;
+    e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.classList.remove('icon');e.removeAttribute('title');e.removeAttribute('aria-label');e.textContent=danger===true?'Really delete?':danger;}}:fn;r.append(e);}
   d.append(t,r);box.append(d);return d;
 }
 function show(id){for(const n of['title','loads','stories','settings','teams','create'])$(n).hidden=n!==id;}
@@ -66,7 +70,7 @@ async function showLoads(key=null){
   box.textContent='';$('loadHead').textContent=key===null?'Saved games':'Save history';$('loadAdd').hidden=key!==null;
   if(!runs.size){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
   const draw=(g,title,sub,more,del)=>{const st=newBase(g,mine),wait=!st&&late.some(e=>{const b=baseOf(g,mine);return b&&ownCopy(e,[b]).length;}),
-    d=card(box,title,sub+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>loadSave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...more(()=>d),['Download',()=>downloadSave(g)],del]);};
+    d=card(box,title,sub+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>loadSave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...more(()=>d),['Download',()=>downloadSave(g)],del],SAVE_ICONS);};
   const gone=async l=>{for(const g of l)await DB.del('saves',g.id);await tidyModels();showLoads(key);};
   if(key===null)for(const[k,l]of runs){
     const g=l[0],who=(captainOf(g)||{}).name,named=g.about&&g.about!==g.name?'"'+actWords(g,g.name)+'" · ':'';
