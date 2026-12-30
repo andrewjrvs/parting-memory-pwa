@@ -1045,3 +1045,10 @@ Change on 2026-12-29: the language model writes side comments, and no longer ans
 - In Brotherhood seven people have one, in the docks, the Hall of Records and Act Four. replies.html tries them out.
 
 Fix on 2026-12-29: in the story editor, the fields of a side comment appear as soon as it is ticked. They came only after leaving the event and opening it again.
+
+Change on 2026-12-29: the buttons of a saved game are icons.
+- card() in game/saves.js takes a list of icons by label, SAVE_ICONS, and the label is then read out or shown under a mouse. Delete still asks in words.
+
+Change on 2026-12-29: a page to ask the model anything, ask.html: boxes for the system, user and assistant messages, sample exchanges, the options, and the reply as it comes. The settings open it with "Ask the model".
+- PT_LLM.raw sends a prompt as it stands. Nothing is tidied, turned away or tried again, unlike comment(). PT_LLM.HOW holds the game's settings for a reply, used by both.
+- Closing a page that lies over the game now really ends it. The step back in the history could call that off, and the page then went on running out of sight.

@@ -27,7 +27,7 @@ if not parts or ''.join(f'<script src="{p}"></script>\n' for p in parts) not in 
     sys.exit('The scripts of game/ in index.html are not together. Update tools/pwa.py.')
 game = '(()=>{\n' + '\n'.join((SRC / p).read_text(encoding='utf-8') for p in parts) + '})();\n'
 page = page.replace(''.join(f'<script src="{p}"></script>\n' for p in parts), '<script src="game.js"></script>\n')
-PAGES = ('editor.html', 'replies.html')
+PAGES = ('editor.html', 'replies.html', 'ask.html')
 for name in re.findall(r'<script src="([^":]+)"></script>', page + ''.join((SRC / p).read_text(encoding='utf-8') for p in PAGES)):
     if name != 'game.js':
         shutil.copy(SRC / name, OUT / name)

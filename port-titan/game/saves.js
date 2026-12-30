@@ -32,9 +32,13 @@ function oneCaptain(list){const c=list.find(h=>h.cap)||list[0];for(const h of li
 const teamRecord=(members,lv,x,name)=>({kind:'team',id:'t'+Date.now(),when:Date.now(),name:name||members[0].name+"'s crew",plevel:lv||1,xp:x||0,members});
 let whenFormat=null; // making one takes longer than using it, so it is kept
 const whenText=t=>{try{whenFormat=whenFormat||new Intl.DateTimeFormat([],{dateStyle:'medium',timeStyle:'short'});return whenFormat.format(new Date(t));}catch(e){return'';}};
-function card(box,title,sub,btns){
+// The buttons of a saved game are pictures. What each one does is its label, for screen readers and under a mouse.
+const SAVE_ICONS={Load:'<path class="full" d="M7 4l13 8-13 8z"/>','Update story':'<path d="M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5"/>',History:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.5"/>',
+  Rename:'<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"/>',Download:'<path d="M12 3v12M6.5 10l5.5 5.5 5.5-5.5M4 20h16"/>',Delete:'<path d="M4 6.5h16M9 6.5V3.5h6v3M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/>'};
+function card(box,title,sub,btns,icons={}){
   const d=document.createElement('div');d.className='card';const t=document.createElement('span'),b=document.createElement('b'),sm=document.createElement('small');b.textContent=title;sm.textContent=sub;t.append(b,sm);
-  const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';e.textContent=label;e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.textContent=danger===true?'Really delete?':danger;}}:fn;r.append(e);}
+  const r=document.createElement('div');r.className='row';for(const[label,fn,danger]of btns){const e=document.createElement('button');e.className='mini';if(icons[label]){e.classList.add('icon');e.title=label;e.setAttribute('aria-label',label);e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[label]+'</svg>';}else e.textContent=label;
+    e.onclick=danger?()=>{if(e.dataset.sure)fn();else{e.dataset.sure=1;e.classList.remove('icon');e.removeAttribute('title');e.removeAttribute('aria-label');e.textContent=danger===true?'Really delete?':danger;}}:fn;r.append(e);}
   d.append(t,r);box.append(d);return d;
 }
 function show(id){for(const n of['title','loads','stories','settings','teams','create'])$(n).hidden=n!==id;}
@@ -66,7 +70,7 @@ async function showLoads(key=null){
   box.textContent='';$('loadHead').textContent=key===null?'Saved games':'Save history';$('loadAdd').hidden=key!==null;
   if(!runs.size){const e=document.createElement('p');e.className='note';e.textContent='No saved games yet. Use the Menu button while you play to save one.';box.append(e);}
   const draw=(g,title,sub,more,del)=>{const st=newBase(g,mine),wait=!st&&late.some(e=>{const b=baseOf(g,mine);return b&&ownCopy(e,[b]).length;}),
-    d=card(box,title,sub+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>loadSave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...more(()=>d),['Download',()=>downloadSave(g)],del]);};
+    d=card(box,title,sub+(st?' · There is a newer version of its story.':wait?' · Its story has an update, under Settings.':''),[['Load',()=>loadSave(g)],...(st?[['Update story',()=>updateSave(g,st)]]:[]),...more(()=>d),['Download',()=>downloadSave(g)],del],SAVE_ICONS);};
   const gone=async l=>{for(const g of l)await DB.del('saves',g.id);await tidyModels();showLoads(key);};
   if(key===null)for(const[k,l]of runs){
     const g=l[0],who=(captainOf(g)||{}).name,named=g.about&&g.about!==g.name?'"'+actWords(g,g.name)+'" · ':'';
@@ -248,7 +252,8 @@ async function drawMind(note=''){
   if(L.on()){
     const l=document.createElement('label'),t=document.createElement('input'),n=document.createElement('p');l.className='keep';t.type='checkbox';t.id='llmGpu';t.checked=chip&&L.onGpu();t.disabled=!chip;l.append(t,' Use the graphics chip (GPU)');n.className='note';t.onchange=()=>{L.useGpu(t.checked);tell();};
     const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the game went back to the processor. You can tick it to try again.':'The comments may be written faster, or slower, depending on your device. The 3D scene uses the same chip, so it may stutter meanwhile.';};tell();box.append(l,n);}
-  const lab=document.createElement('button');lab.className='mini';lab.id='llmTry';lab.textContent='Try out comments';lab.onclick=openReplies;box.append(say,lab);
+  const lab=document.createElement('button');lab.className='mini';lab.id='llmTry';lab.textContent='Try out comments';lab.onclick=()=>openReplies('Comment tester','replies.html');
+  const ask=document.createElement('button');ask.className='mini';ask.id='llmAsk';ask.textContent='Ask the model';ask.onclick=()=>openReplies('Ask the model','ask.html');box.append(say,lab,ask);
 }
 async function getMind(m,old){
   if(fetching)return;const box=$('llmBox'),stop=fetching=new AbortController(),c=card(box,'Downloading '+m.name,'Starting…',[['Cancel',()=>stop.abort()]]),bar=document.createElement('progress');
@@ -377,10 +382,11 @@ $('tLoad').onclick=()=>showLoads();$('tNew').onclick=()=>showStories();$('loadBa
 // The frame's page is replaced, so that the editor adds no steps of its own to the browser's history. edDeep: how many pages into the editor the player is.
 let edDeep=0,edOver=false;const edGo=url=>$('edframe').contentWindow.location.replace(url);
 function openEditor(name,hash,page='editor.html'){$('edName').textContent=$('edframe').title=name;edDeep=0;$('edClose').textContent=edOver?'Close':'Close editor';edGo(new URL(page+hash,document.baseURI).href);$('edwrap').hidden=false;}
-// The page for trying out side comments opens over the settings (edOver), and closing it goes back to them.
-function openReplies(){PT_LLM.rest();edOver=true;openEditor('Comment tester','','replies.html');}
+// The pages for trying out the model open over the settings (edOver), and closing it goes back to them.
+function openReplies(name,page){PT_LLM.rest();edOver=true;openEditor(name,'',page);}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
-$('edClose').onclick=()=>{const over=edOver;edOver=false;$('edwrap').hidden=true;edGo('about:blank');if(over)drawMind();else showTitle();};
+// Emptied twice: the step back in the browser's history (BACK) can call the first one off, and the page would go on running, with the model in memory.
+$('edClose').onclick=()=>{const over=edOver;edOver=false;$('edwrap').hidden=true;edGo('about:blank');setTimeout(()=>{if($('edwrap').hidden&&!trying)edGo('about:blank');},500);if(over)drawMind();else showTitle();};
 /* Walk this floor: the floor editor sends a copy of its story, and a crew of four (or as many as the story takes) is put down on one of its floors. Nothing of it is
    saved. The editor stays open behind the game, so leaving, winning or losing (they all end in showTitle) goes back to it as it was. */
 let trying=false;

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Port Titan: ask the model</title>
+<style>
+/* Three boxes and a button that is always in reach. Looks like replies.html. */
+:root{--night:#0b0f1c;--panel:#121829;--line:#2b3654;--cyan:#4fe0ff;--amber:#ffb03a;--red:#ff8a8a;--ink:#e6eefc;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--night);color:var(--ink);font:16px/1.4 'Barlow','Helvetica Neue',Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}a{color:var(--cyan)}
+main{display:grid;gap:14px;padding:14px 12px 100px;max-width:760px;margin:0 auto}
+main>div{display:grid;gap:14px;align-content:start;min-width:0}
+section{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-width:0}
+h2{margin:0;font-size:16px;color:var(--amber)}p{margin:0;overflow-wrap:anywhere}.hint{font-size:14px;opacity:.8}.bad{color:var(--red)}
+label.f{display:grid;gap:4px;font-size:14px}
+input,textarea{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:4px;border:1px solid var(--line);background:#0a0e1a;font-size:16px}
+textarea{resize:vertical;line-height:1.4}
+.btn{min-height:44px;padding:4px 14px;border-radius:5px;border:1px solid var(--line);background:#182036}
+.btn.go{border-color:var(--cyan);background:#12465a;font-weight:700;width:100%;min-height:50px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reply{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:5px;background:#0e1424}
+.reply .t{white-space:pre-wrap;font-size:18px}.ms{font-size:16px;color:var(--amber)}.reply.none{border-left-color:var(--red)}
+summary{min-height:32px;cursor:pointer;font-size:14px}pre{margin:0;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#0a0e1a;border-radius:4px}
+progress{width:100%;accent-color:var(--amber)}
+#bar{position:fixed;inset:auto 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0d1322;border-top:1px solid var(--line)}#bar>*{max-width:736px;margin:0 auto;display:block}
+#samples{display:grid;gap:12px}#samples:empty{display:none}fieldset{display:grid;gap:10px;min-width:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:5px}legend{padding:0 6px;font-size:14px;color:var(--amber)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:8px;align-items:end}
+</style>
+</head>
+<body>
+<header id="top" hidden><h1>Ask the model</h1><a href="./">Back to the game</a></header>
+<main>
+  <section>
+    <label class="f">System: who it is, and the rules<textarea id="system" rows="4"></textarea></label>
+    <div id="samples"></div>
+    <div class="row"><button class="btn" id="more">Add a sample exchange</button></div>
+    <label class="f">User: what is said to it<textarea id="user" rows="3"></textarea></label>
+    <label class="f">Assistant: the first words of the reply. The model goes on from them<textarea id="assistant" rows="2"></textarea></label>
+    <p class="hint">A box that is empty is left out.</p>
+    <details><summary>Options</summary><div class="nums" id="nums"></div></details>
+    <div class="row"><button class="btn" id="reset">Start over</button></div>
+  </section>
+  <section id="right"><h2>Replies</h2><p id="say" class="hint" role="status">The newest comes first.</p><div id="out" style="display:grid;gap:10px"></div></section>
+  <section><details><summary>The exact text the model gets</summary><pre id="prompt"></pre></details></section>
+</main>
+<div id="bar"><button class="btn go" id="go" disabled>Loading…</button><div id="dl" hidden><p class="hint" id="dlSay"></p><progress id="dlBar" max="1" value="0" aria-label="Download"></progress><button class="btn" id="dlStop">Cancel</button></div></div>
+<script src="shared.js"></script>
+<script src="data.js"></script>
+<script src="skills.js"></script>
+<script src="stories.js"></script>
+<script src="llm.js"></script>
+<script>
+'use strict';
+/* Three boxes that go to the model as they are, and what it writes, as it is. Opened from the settings of the game (openReplies in game/saves.js) or by its address.
+   replies.html is the page for the game's own side comments. The model and the graphics chip are the ones chosen in the settings. */
+const $=id=>document.getElementById(id),L=PT_LLM,{el}=PT_SHARED,KEEP='portTitan.ask',BOXES=['system','user','assistant'];
+const FRESH={system:'You are Edward, a dock worker on a space station. You hung four hundred flags for a ceremony, and now you have to take them all down. You are tired and grumpy. You answer in one short sentence.',user:"Hi, how's it going?",assistant:''};
+// key, label, least, most, step
+const NUMS=[['temperature','Temperature: higher is more varied',0,2,.1],['max_tokens','Longest reply, in tokens',1,400,1],['top_p','Top-p',0,1,.05],['top_k','Top-k (0 is off)',0,200,1],['min_p','Min-p',0,1,.01],['repeat_penalty','Repeat penalty (1 is off)',1,2,.05],['seed','Seed: the same one gives the same reply. Empty is random',1,1e9,1]];
+let kept={};try{kept=JSON.parse(localStorage.getItem(KEEP))||{};}catch(e){}
+let busy=null,here=false;
+const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify(kept));}catch(e){}},val=k=>typeof kept[k]==='string'?kept[k]:k in FRESH?FRESH[k]:String(L.HOW[k]??'');
+// A space at the end makes the model stumble: its words begin with one.
+const lead=()=>val('assistant').trimEnd(),part=(who,t)=>t.trim()?'<|im_start|>'+who+'\n'+t.trim()+'<|im_end|>\n':'';
+// Earlier turns for it to copy: {user, assistant}. The game shows it its own sample comments in the same way.
+const samples=()=>Array.isArray(kept.samples)?kept.samples:kept.samples=[];
+const prompt=()=>part('system',val('system'))+samples().map(s=>part('user',String(s.user||''))+part('assistant',String(s.assistant||''))).join('')+part('user',val('user'))+'<|im_start|>assistant\n'+lead();
+const how=()=>Object.fromEntries(NUMS.flatMap(([k,,lo,hi,step])=>{const n=parseFloat(val(k));if(!isFinite(n))return[];const v=Math.min(hi,Math.max(lo,n));return[[k,step===1?Math.round(v):v]];}));
+const told=()=>{$('prompt').textContent=prompt();};
+for(const[k,label,lo,hi,step]of NUMS){const l=el('label','f',label),i=el('input');Object.assign(i,{id:k,type:'number',min:lo,max:hi,step,inputMode:step===1?'numeric':'decimal'});l.append(i);$('nums').append(l);}
+function drawSamples(){
+  $('samples').replaceChildren(...samples().map((s,i)=>{const f=el('fieldset'),x=el('button','btn','Remove sample '+(i+1));f.append(el('legend','','Sample '+(i+1)));
+    for(const[k,label]of[['user','User says'],['assistant','Assistant answers']]){const l=el('label','f',label),t=el('textarea');t.rows=2;t.value=s[k]||'';t.oninput=()=>{s[k]=t.value;save();told();};l.append(t);f.append(l);}
+    x.onclick=()=>{samples().splice(i,1);save();drawSamples();told();$('more').focus();};const r=el('div','row');r.append(x);f.append(r);return f;}));
+}
+$('more').onclick=()=>{samples().push({user:'',assistant:''});save();drawSamples();$('samples').lastChild.querySelector('textarea').focus();};
+const draw=()=>{drawSamples();for(const k of[...BOXES,...NUMS.map(n=>n[0])])$(k).value=val(k);told();};
+for(const k of[...BOXES,...NUMS.map(n=>n[0])])$(k).oninput=()=>{kept[k]=$(k).value;save();told();};
+$('reset').onclick=()=>{kept={};save();draw();};
+const MB=n=>Math.round(n/1e6)+' MB',ms=n=>Math.round(n).toLocaleString('en-US')+' ms',tell=t=>{$('say').textContent=t;$('say').hidden=!t;};
+async function button(){here=await L.ready(L.model());$('go').disabled=false;$('go').textContent=here?'Send':'Download '+L.model().name+' ('+MB(L.size())+')';}
+async function fetchIt(){
+  const stop=new AbortController();$('go').hidden=true;$('dl').hidden=false;$('dlSay').textContent='Starting…';$('dlStop').onclick=()=>stop.abort();
+  try{await L.download((n,all)=>{$('dlBar').value=n/all;$('dlSay').textContent=MB(n)+' of '+MB(all)+'. Keep this page open.';},stop.signal);tell('The model is ready.');}catch(e){tell(stop.signal.aborted?'The download was cancelled.':e&&e.message||'It could not be downloaded.');}
+  $('go').hidden=false;$('dl').hidden=true;await button();
+}
+$('go').onclick=async()=>{
+  if(busy)return busy.abort();if(!here)return fetchIt();
+  const stop=busy=new AbortController(),text=prompt(),first=lead(),opts=how();$('go').textContent='Stop';tell('Loading the model…');$('right').scrollIntoView({block:'start'});
+  const d=el('article','reply'),t=el('p','t',first),time=el('p','hint');d.append(t,time);let began=0,load=0,fail='';
+  try{const t0=performance.now();await L.load();load=performance.now()-t0;if(!stop.signal.aborted){tell('');$('out').prepend(d);time.textContent='Writing…';began=performance.now();
+    const all=await L.raw(text,opts,s=>{t.textContent=first+s;},stop.signal);if(!all.trim()&&!stop.signal.aborted)t.textContent=(first+' (it added nothing)').trim();}
+  }catch(e){fail=/context|exceed|too (long|large)/i.test(String(e&&e.message))?'That is too long for the model. The boxes and the reply together have room for about 750 words.':'The model could not answer. Close other tabs and try again.';}
+  const took=performance.now()-began;busy=null;tell(fail||(began?'':'Stopped.'));
+  if(fail)d.remove();else if(began)time.replaceChildren(el('b','ms',ms(took)),' on the '+(L.onGpu()?'graphics chip':'processor')+', '+L.model().name+(load>300?'. Loading the model took '+ms(load)+' more':'')+(stop.signal.aborted?'. Stopped by you':'')+'.');
+  await button();
+};
+(async()=>{$('top').hidden=window.top!==window;draw();await button();})();
+</script>
+</body>
+</html>

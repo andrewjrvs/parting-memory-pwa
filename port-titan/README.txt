@@ -35,6 +35,7 @@ llm.js              side comments that a small language model writes, on the pla
                     llm/ holds the library it runs on
 stories.js          the layout of a story, described at the top, and reading, checking and writing its zip
 replies.html        a page to try out side comments: change what one of Brotherhood is made from and see what the model writes
+ask.html            a page to ask the model anything: the system, user and assistant messages, and the reply as it comes
 editor.html, floors.js     the story editor and its floor editor
 blockade.js, arcade.js, poker.js, minigames.js, beachball.js     the games within the game
 packs/              models: one folder for each origin, and foes, props, ships, weapons, anims (the shared animations)

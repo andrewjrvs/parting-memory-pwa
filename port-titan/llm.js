@@ -1,5 +1,5 @@
 // Comments that a small language model writes for the people in a story, on the player's own device. It is off until the player turns it on in the settings,
-// which downloads the model once. Nothing the player does is sent anywhere. Used by game/story.js (COMMENTS), game/saves.js (the settings) and replies.html.
+// which downloads the model once. Nothing the player does is sent anywhere. Used by game/story.js (COMMENTS), game/saves.js (the settings), replies.html and ask.html.
 //
 // To offer another model, add it to MODELS: a .gguf that llama.cpp reads and that takes ChatML prompts (<|im_start|>), with its exact size in bytes. Name the exact revision in its address.
 // The first one is the default. A download that is not exactly that size is turned away.
@@ -107,6 +107,8 @@ function tidy(raw,o={}){
   return s[0].toUpperCase()+s.slice(1);
 }
 const enough=(t,o)=>/[.!?]["”]?\s+\S/.test(t)&&tidy(t.replace(/\s+\S*$/,''),o);
+// How a reply is written, and a seed, which makes every one different.
+const HOW={temperature:.7,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,max_tokens:36},dice=()=>1+Math.floor(Math.random()*1e9);
 // One at a time: what is asked for later waits.
 let queue=Promise.resolve();const inTurn=fn=>{const p=queue.then(fn,fn);queue=p.catch(()=>{});return p;};
 // A sentence, or an empty text when there is none worth showing within the time (ms). The caller then shows the line that the story has. The time is long, because nobody waits for it and a slow phone may need half a minute to read the examples once.
@@ -117,11 +119,18 @@ async function comment(o,time=120e3,tell){
     let at=await load();const p=prompt(o);
     for(let i=0;i<4&&!stop.signal.aborted;i++){
       const lead=bare(o.opening);let t=lead;const cut=new AbortController(),end=()=>cut.abort();stop.signal.addEventListener('abort',end);
-      try{await at.w.createCompletion({prompt:p,max_tokens:36,temperature:.7,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,seed:1+Math.floor(Math.random()*1e9),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
+      try{await at.w.createCompletion({prompt:p,...HOW,seed:dice(),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
       settle();stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(tell)tell(t.trim(),!!s);if(s&&!stop.signal.aborted)return s;
     }
     return'';}).catch(()=>'');
   try{return await Promise.race([work,late]);}finally{clearTimeout(clock);if(stop.signal.aborted&&!heard&&onGpu())leaveGpu();else stir();}
 }
-return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,comment,prompt,tidy,RULES};
+// For ask.html: goes on from a prompt as it stands, and hands over all that came. hear(text) gets it as it grows. how: HOW, and a seed if it has to be the same again.
+const raw=(text,how,hear,signal)=>inTurn(async()=>{
+  const once=async()=>{const at=await load();let t='';clearTimeout(idle);
+    try{await at.w.createCompletion({prompt:text,...HOW,seed:dice(),...how,cache_prompt:true,stream:true,abortSignal:signal,onData(c){t+=c.choices[0]&&c.choices[0].text||'';hear(t);}});}
+    catch(e){if(!signal.aborted){if(at.gpu&&live){setGpu(false);rest();return once();}throw e;}}finally{settle();stir();}
+    return t;};
+  return once();});
+return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,comment,raw,prompt,tidy,RULES,HOW};
 })();
