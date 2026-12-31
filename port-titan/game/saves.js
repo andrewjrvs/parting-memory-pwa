@@ -236,30 +236,29 @@ async function addStory(file,entry,over){
 }
 $('storyAdd').onclick=()=>$('storyFile').click();
 $('storyFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)addStory(f);};
-/* Replies by a language model, in the settings (llm.js). Turning them on asks first, because of the download. */
+/* A language model to try out, in the settings (llm.js). The game itself does not use it. A download asks first, because of its size. */
 let fetching=null;
 const inMB=n=>Math.round(n/1e6)+' MB';
 async function drawMind(note=''){
   const L=PT_LLM,here=await Promise.all(L.MODELS.map(m=>L.ready(m))),chip=await L.chip();if(fetching)return;const box=$('llmBox'),h=document.createElement('h3'),p=document.createElement('p'),say=document.createElement('p');
-  h.textContent='Side comments (experimental)';p.className=say.className='note';say.setAttribute('role','status');say.textContent=note;
-  p.textContent='Some of the people you walk up to can say something new every time, about what is going on and who your crew is. A small language model writes it on this device, and nothing is sent anywhere. It sometimes says odd things. Without it you read the lines of the story.';
+  h.textContent='Language model (experimental)';p.className=say.className='note';say.setAttribute('role','status');say.textContent=note;
+  p.textContent='A small language model that you can try out. It runs on this device, and nothing is sent anywhere. The game itself does not use it.';
   box.replaceChildren(h,p);
   L.MODELS.forEach((m,i)=>{
-    const on=L.on()&&L.model().id===m.id&&here[i],c=card(box,m.name+(on?': on':''),m.about+(here[i]?' On this device, ':' Download: ')+inMB(here[i]?m.bytes:L.size(m))+'.',here[i]
-      ?[[on?'Turn off':'Use this one',()=>{L.pick(m.id);L.turn(!on);drawMind();}],['Delete',async()=>{await L.remove(m);drawMind('Deleted '+m.name+'.'+(on?' People are back to the lines of the story.':''));},true]]
-      :[['Turn on',()=>{const ask=document.createElement('div'),q=card(ask,'Download '+m.name+'?','It is '+inMB(L.size(m))+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',()=>getMind(m,q)],['Cancel',()=>drawMind()]]);q.classList.add('ask');c.replaceWith(q);q.querySelector('button').focus();}]]);
+    const on=L.model().id===m.id&&here[i],c=card(box,m.name+(on?': in use':''),m.about+(here[i]?' On this device, ':' Download: ')+inMB(here[i]?m.bytes:L.size(m))+'.',here[i]
+      ?[...(on?[]:[['Use this one',()=>{L.pick(m.id);drawMind();}]]),['Delete',async()=>{await L.remove(m);drawMind('Deleted '+m.name+'.');},true]]
+      :[['Download',()=>{const ask=document.createElement('div'),q=card(ask,'Download '+m.name+'?','It is '+inMB(L.size(m))+', so use Wi-Fi if you can. After that it works without a connection.',[['Download',()=>getMind(m,q)],['Cancel',()=>drawMind()]]);q.classList.add('ask');c.replaceWith(q);q.querySelector('button').focus();}]]);
     c.classList.add('ask');});
-  if(L.on()){
+  if(here.includes(true)){
     const l=document.createElement('label'),t=document.createElement('input'),n=document.createElement('p');l.className='keep';t.type='checkbox';t.id='llmGpu';t.checked=chip&&L.onGpu();t.disabled=!chip;l.append(t,' Use the graphics chip (GPU)');n.className='note';t.onchange=()=>{L.useGpu(t.checked);tell();};
-    const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the game went back to the processor. You can tick it to try again.':'The comments may be written faster, or slower, depending on your device. The 3D scene uses the same chip, so it may stutter meanwhile.';};tell();box.append(l,n);}
-  const lab=document.createElement('button');lab.className='mini';lab.id='llmTry';lab.textContent='Try out comments';lab.onclick=()=>openReplies('Comment tester','replies.html');
-  const ask=document.createElement('button');ask.className='mini';ask.id='llmAsk';ask.textContent='Ask the model';ask.onclick=()=>openReplies('Ask the model','ask.html');box.append(say,lab,ask);
+    const tell=()=>{n.textContent=!chip?'This browser does not let the game use it.':L.lostGpu()?'The graphics chip did not work, so the game went back to the processor. You can tick it to try again.':'Replies may come faster, or slower, depending on your device.';};tell();box.append(l,n);}
+  const ask=document.createElement('button');ask.className='mini';ask.id='llmAsk';ask.textContent='Ask the model';ask.onclick=()=>openAsk();box.append(say,ask);
 }
 async function getMind(m,old){
   if(fetching)return;const box=$('llmBox'),stop=fetching=new AbortController(),c=card(box,'Downloading '+m.name,'Starting…',[['Cancel',()=>stop.abort()]]),bar=document.createElement('progress');
   old.replaceWith(c);box.querySelector('[role=status]').textContent='';for(const b of box.querySelectorAll('button'))b.disabled=!c.contains(b);
   bar.max=1;bar.value=0;bar.setAttribute('aria-label','Download');c.classList.add('ask');c.querySelector('small').after(bar);let shown=0,say='';
-  try{await PT_LLM.download((n,all)=>{const now=performance.now();if(now-shown<150&&n<all)return;shown=now;bar.value=n/all;c.querySelector('small').textContent=Math.round(n/1e6)+' of '+inMB(all)+'. Keep the game open until it is done.';},stop.signal,m);PT_LLM.pick(m.id);PT_LLM.turn(true);say='Ready. '+m.name+' is used from now on.';}
+  try{await PT_LLM.download((n,all)=>{const now=performance.now();if(now-shown<150&&n<all)return;shown=now;bar.value=n/all;c.querySelector('small').textContent=Math.round(n/1e6)+' of '+inMB(all)+'. Keep the game open until it is done.';},stop.signal,m);PT_LLM.pick(m.id);say='Ready. Tap "Ask the model" to try '+m.name+'.';}
   catch(e){say=stop.signal.aborted?'The download was cancelled.':e&&e.message||'It could not be downloaded.';}
   fetching=null;await drawMind(say);
 }
@@ -330,7 +329,7 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,news:run.news||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot(run.slot,'Autosave · '+saveName())).catch(()=>{});}
@@ -382,8 +381,8 @@ $('tLoad').onclick=()=>showLoads();$('tNew').onclick=()=>showStories();$('loadBa
 // The frame's page is replaced, so that the editor adds no steps of its own to the browser's history. edDeep: how many pages into the editor the player is.
 let edDeep=0,edOver=false;const edGo=url=>$('edframe').contentWindow.location.replace(url);
 function openEditor(name,hash,page='editor.html'){$('edName').textContent=$('edframe').title=name;edDeep=0;$('edClose').textContent=edOver?'Close':'Close editor';edGo(new URL(page+hash,document.baseURI).href);$('edwrap').hidden=false;}
-// The pages for trying out the model open over the settings (edOver), and closing it goes back to them.
-function openReplies(name,page){PT_LLM.rest();edOver=true;openEditor(name,'',page);}
+// The page to ask the model opens over the settings (edOver), and closing it goes back to them.
+function openAsk(){PT_LLM.rest();edOver=true;openEditor('Ask the model','','ask.html');}
 $('tEdit').onclick=()=>openEditor('Story editor','');$('tFloors').onclick=()=>openEditor('Floor editor','#floors');
 // Emptied twice: the step back in the browser's history (BACK) can call the first one off, and the page would go on running, with the model in memory.
 $('edClose').onclick=()=>{const over=edOver;edOver=false;$('edwrap').hidden=true;edGo('about:blank');setTimeout(()=>{if($('edwrap').hidden&&!trying)edGo('about:blank');},500);if(over)drawMind();else showTitle();};
