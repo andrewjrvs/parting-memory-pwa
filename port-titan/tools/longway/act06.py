@@ -5,15 +5,15 @@ a=Act('act6','Act Six: The Worst Week',start=dict(floor='kitchen'),attacks=False
 a.goal(('hob','Say it'),('bed1','Go up. There are two beds'),('night1','Get through the night'),('day2','Go down to the kitchen'),('bed2','Go back up'),('down2','Get down the stairs'),('day3','It is light. Go down'),('bed3','Go back up'),('doors3','Find the way out'),('day4','Go down. Hold on to the rail'),('bed4','Go back up'),('wren4','Go forward, to the wheel'),
   ('day5','Go down'),('bed5','Go back up'),('tunnel5','Somebody is singing'),('day6','Go down'),('teo6','Teo is not in the kitchen'),('bed7','Go to bed'),('chair','Breakfast'))
 k=kitchen(a,upstairs=True);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',6,6,'teok',who('teo',doing='sit'),d=0);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)))
-r=a.floor('room','The room over the kitchen','council',14,13,height=3.2);r.room('room',2,2,9,8);r.door(6,10,'out',way('The stairs'));r.start('room',4,6,0);r.n('room',1,'bed',sc('bunks','Your bed',use='Lie down'));r.n('room',7,'bedt',sc('bunks',"Teo's bed"));r.at('room',6,2,'teo',who('teo',doing='sit'),d=3);r.w_('room',5,'pail',sc('station','A basin, and a cloth over the side'));r.e('room',5,'win',sc('glass','A window. You can see the square'));r.at('room',3,2,'seat',sc('cafe','A kitchen chair. He brings it up himself'))
+r=a.floor('room','The room over the kitchen','council',14,13,height=3.2,outside=dict(sky='underlight',below='#cfe8f0',town=True));r.room('room',2,2,9,8);r.door(6,10,'out',way('The stairs'));r.start('room',4,6,0);r.n('room',1,'bed',sc('bunks','Your bed',use='Lie down'));r.n('room',7,'bedt',sc('bunks',"Teo's bed"));r.at('room',6,2,'teo',who('teo',doing='sit'),d=3);r.w_('room',5,'pail',sc('basin','A basin, and a cloth over the side'));r.e('room',5,'win',sc('pane','A window. You can see the square'));r.at('room',3,2,'seat',sc('chair','A kitchen chair. He brings it up himself'))
 # the house at night
-s2=a.floor('night2','The stairs','council',16,26,fps=True,dark={},height=3);s2.room('a',5,2,5,4).room('b',5,8,5,5).room('c',5,15,5,4).room('d',5,21,5,3);s2.hall(7,6,1,2);s2.hall(7,13,1,2);s2.hall(7,19,1,2);s2.start('a',2,1,2);s2.door(7,24,'down',way('The bottom of the stairs'));s2.w_('b',2,'clock',sc('banner','A clock'));s2.e('b',3,'coat',sc('crates','Coats, on hooks'));s2.w_('c',1,'mir',sc('glass','A mirror'));s2.at('d',1,1,'stair',mark())
+s2=a.floor('night2','The stairs','council',16,26,fps=True,dark={},height=3);s2.room('a',5,2,5,4).room('b',5,8,5,5).room('c',5,15,5,4).room('d',5,21,5,3);s2.hall(7,6,1,2);s2.hall(7,13,1,2);s2.hall(7,19,1,2);s2.start('a',2,1,2);s2.door(7,24,'down',way('The bottom of the stairs'));s2.w_('b',2,'clock',sc('clock','A clock'));s2.e('b',3,'coat',sc('coats','Coats, on hooks'));s2.w_('c',1,'mir',sc('mirror','A mirror'));s2.at('d',1,1,'stair',mark())
 s3=a.floor('night3','The landing','council',34,16,fps=True,dark={},height=3);s3.room('land',2,6,29,3)
 for i,(x,z) in enumerate(((4,2),(12,2),(20,2),(27,2),(8,10),(23,10))):s3.room('r%d'%i,x,z,4,3);s3.hall(x+1,5 if z<6 else 9,1,1)
 s3.start('land',1,1,1);s3.at('r0',2,0,'hall3',body('neptunian','f',7,doing='sit',called='Mrs. Hall'));s3.at('r1',2,1,'wim3',who('wim',doing='carry'));s3.at('r2',2,0,'ada3',who('cor',doing='sit'));s3.at('r3',2,1,'sool3',who('sool',doing='sit'));s3.at('r4',2,2,'crew3',body('terran','f',2,doing='stand'));s3.at('r5',2,2,'nurse3',body('uranian','f',5,called='Miss Fenn'));s3.door(31,7,'out3',way('A door at the end'))
-s4=a.floor('night4','The Wren, a long way down','wreck',30,13,fps=True,height=3.5,dark={},whales=[dict(at=[15,-6],up=-1,size=1.4,ring=8,speed=.3,color='#ffffff')]);s4.room('aft',2,4,7,5).room('bridge',20,3,7,7);s4.hall(9,6,11,2);s4.start('aft',1,2,1);s4.n('aft',[1,2],'bunks4',sc('bunks','Her bunk'));s4.e('aft',0,'cocoa4',sc('stove','Two mugs, and a pan'));s4.at('bridge',5,3,'bryn4',who('bryn','helm'),d=1);s4.hall(14,5,1,1);s4.put(14,5,'glass4',sc('glass','A window'),2)
+s4=a.floor('night4','The Wren, a long way down','wreck',30,13,fps=True,height=3.5,dark={},outside=SNOW,whales=[dict(at=[15,-6],up=-1,size=1.4,ring=8,speed=.3,color='#ffffff'),dict(at=[40,6],up=0,size=2,ring=7,speed=.25,color='#ffffff')]);s4.room('aft',2,4,7,5).room('bridge',20,3,7,7);s4.hall(9,6,11,2);s4.start('aft',1,2,1);s4.n('aft',[1,2],'bunks4',sc('bunks','Her bunk'));s4.e('aft',0,'cocoa4',sc('stove','Two mugs, and a pan'));s4.at('bridge',6,3,'bryn4',who('bryn','helm'),d=3);s4.e('bridge',[1,2,4,5],'bow4',sc('bow','The bow window'));s4.hall(14,5,1,1);s4.put(14,5,'glass4',sc('glass','A window'),2);s4.hall(17,8,1,1);s4.put(17,8,'glass4',None,0)
 s5=ice(a,'night5','The net tunnels',40,20,dict(mouth=(2,8,6,5),fork=(11,7,7,7),low=(21,4,7,5),deep=(21,12,6,5),end=(32,7,5,5)),[(8,10,3,1),(18,8,1,1),(18,6,3,1),(18,7,1,1),(18,12,3,1),(27,14,2,1),(28,9,1,6),(28,9,4,1)],('mouth',1,2,1),fps=True,dark={},height=3.2)
-s5.at('fork',3,2,'rub',sc('rocks','Ice'));s5.at('low',3,2,'desk5',sc('foodtable','A small table, with a book about deserts on it'));s5.at('deep',3,2,'beam5',sc('bars','The prop. It is as thick as a tree'));s5.at('end',3,2,'elke',body('mercurian','f',1,size=.56,doing='sit',called='Elke Sool'),d=3)
+s5.at('fork',3,2,'rub',sc('rocks','Ice'));s5.at('low',3,2,'desk5',sc('foodtable','A small table, with a book about deserts on it'));s5.at('deep',3,2,'beam5',sc('post','The prop. It is as thick as a tree'));s5.at('end',3,2,'elke',body('mercurian','f',1,size=.56,doing='sit',called='Elke Sool'),d=3)
 a.script(r'''
 @ start
 ! goal('hob')
@@ -87,7 +87,7 @@ He sits in it from ten until four. He darns.
 It's been rinsed. She does it every hour.
 @ last room.win
 # The window
-You can see the white stall from here. You can see the whole of the queue. He must know that. It's the only other room he's got.
+You can see the white stall from here. You can see the whole of the line. He must know that. It's the only other room he's got.
 @ last room.bedt
 # Teo's bed
 He's hung his hat on the post.
@@ -95,7 +95,7 @@ He's hung his hat on the post.
 // ------------------------------------------------------------ the first night
 @ bump room.teo goal=bed1
 # Teo Lund
-"I asked for a sea view," says Teo. His teeth are going so hard that he has to say it in bits. "We've *got* a sea view. We've got an entire bloody *sea*."
+"I asked for a sea view," says Teo. His teeth are going so hard that he has to say it in bits. "We've *got* a sea view. We've got an entire damn *sea*."
 @ last room.teo
 # Teo Lund
 He's got his eyes shut. He puts one thumb up, over the edge of the blanket.
@@ -191,7 +191,7 @@ There's a clock. There's a row of coats. You put out your hand for the door.
 You got to the bottom, and you opened the door. And it's the landing. There's a clock on the wall, and a row of coats, and thirteen stairs, going down.
 @ bump kitchen.hob goal=day3 once
 # Breakfast
-It's porridge. It looks up at you. You look at it. You last for almost a minute.
+It's oatmeal. It looks up at you. You look at it. You last for almost a minute.
 
 "That's two," says Hob, when you come back in from the yard. There's a fresh bowl there. He's put a spoon of jam in the middle. "I tried it eleven times, you know," he says. "There's people will tell you that it's the once. I never met one of them."
 ! goal('bed3')
@@ -231,7 +231,7 @@ It's you. He's got you by the armpits. Your boots are dragging on the floor.
 ! flag('d3b'), val('honesty',2)
 @ bump night3.ada3 not=d3c
 # Cor Pell
-He gets up. You didn't touch him. He gets up, and he falls down, and he gets up. He's got a ribbon round his neck, with a card on it that says MUM.
+He gets up. You didn't touch him. He gets up, and he falls down, and he gets up. He's got a ribbon round his neck, with a card on it that says MOM.
 
 "Six," counts somebody, behind the door. "Seven. Eight."
 ! flag('d3c'), val('honesty',2)
@@ -328,7 +328,7 @@ She looks round, at that. She smiles. It's the old one. It's the one you haven't
 
 "*There* you are," says Bryn.
 # Bryn {if=w4_yes}
-"You'd say anything," says Bryn. She isn't cross. All the little lights on the board are going out, from left to right.
+"You'd say anything," says Bryn. She isn't mad. All the little lights on the board are going out, from left to right.
 # Bryn {if=w4_wheel}
 You get your hands over hers, and you pull, and it won't come. "It's not the *wheel*," says Bryn patiently. "You've got to let go of it. You're standing on the ladder."
 # The Wren
@@ -340,15 +340,15 @@ It's the cup. You've knocked it over. You're on the floor beside the bed, soakin
 # Breakfast
 "Four," says Hob.
 
-There's a woman on the bench opposite, in a whaler's jersey. She's got a cold, or she's been crying. She's got a little blue bottle in front of her, and she's turning it round, and round. She's seen you through the window, for four mornings. She's been counting, too.
+There's a woman on the bench opposite, in a whaler's sweater. She's got a cold, or she's been crying. She's got a little blue bottle in front of her, and she's turning it round, and round. She's seen you through the window, for four mornings. She's been counting, too.
 
 "Is it very bad?" she asks you.
-? A woman in a jersey
+? A woman in a sweater
 Everybody's stopped chewing.
 - "It's the worst thing that's ever happened to me." => w_bad, honesty+6
 - "I had toast." => w_toast, people+3
 - "Ask me on Sunday." => w_sunday, honesty+2
-# A woman in a jersey
+# A woman in a sweater
 She thinks about that. She doesn't come in, that day. But she leaves the bottle, on the table, when she goes. She'd only had half.
 
 It's quite a small table. It's about two feet from your hand.
@@ -370,7 +370,7 @@ You know which one it's going to be. You've known since Monday. You've been lyin
 
 You've never once let her get to the end.
 # The fifth night
-It's always started up, and you've always had something to put on top of it. A shelf and a half. A whole street. Cor Pell's cooker. You've poured everything you ever had down that hole, and everything that anybody else had, and there she still is, clearing her throat.
+It's always started up, and you've always had something to put on top of it. A shelf and a half. A whole street. Cor Pell's stove. You've poured everything you ever had down that hole, and everything that anybody else had, and there she still is, clearing her throat.
 
 "All right," you say.
 ! goal('tunnel5'), goto('night5')
@@ -404,7 +404,7 @@ It's the first time that you've ever said it. It doesn't sound like anything. It
 # Elke Sool
 "I could've come back," you say. "I had the beam. I thought, if I let go of it- And then I thought, if I say that there's somebody there, then she'll go back for you. Bryn will. She'd have gone back. And there'd be both of you." You can't see her very well. "So I said that there was nobody."
 
-"That's sums," says Elke Sool. She's six and three quarters. "That's not very *nice* sums."
+"That's math," says Elke Sool. She's six and three quarters. "That's not very *nice* math."
 
 "No," you say.
 ? Elke Sool
@@ -440,7 +440,7 @@ She's gone back to the first verse.
 
 You ask him for some more. It's a second or two before either of you hears what you said.
 
-He turns round to the stove. He's a long time getting it. He's got his back to you, and he wipes his face with the tea towel, and then he finds that it's the one with the pepper on.
+He turns round to the stove. He's a long time getting it. He's got his back to you, and he wipes his face with the dish towel, and then he finds that it's the one with the pepper on.
 # Breakfast
 "There was somebody that I heard," you say. "Behind the ice. I've never told-"
 
@@ -471,7 +471,7 @@ You find it. You put it round his neck. You do it up. And he stands there, like 
 # Teo Lund {if=t6_mirrin}
 "She's got a gap," says Teo. "Here. In the front." He puts a finger to his own teeth. "She can whistle through it. She could whistle before she could-" And he sits down on the floor with his coat on.
 # Teo Lund {if=t6_same}
-"Do you?" says Teo. He stares at you. "Do you, *really*? I thought that it was only me. You look so bloody *serene*." And he starts to laugh, and it goes wrong halfway, and he sits down on the floor.
+"Do you?" says Teo. He stares at you. "Do you, *really*? I thought that it was only me. You look so damn *serene*." And he starts to laugh, and it goes wrong halfway, and he sits down on the floor.
 # Teo Lund
 So that's the sixth night. It isn't yours. You'd been so afraid of it, and it wasn't even your turn.
 
@@ -507,7 +507,7 @@ Nothing happens.
 # The seventh night
 Nothing goes on happening.
 
-It's the most tremendous thing. You lie there with your eyes open, and you listen to it. It isn't Quiet. It's got a tap in it. It's only quiet.
+It's the most tremendous thing. You lie there with your eyes open, and you listen to it. It isn't Quiet. It's got a faucet in it. It's only quiet.
 ! card('You slept for four hours.',button='Breakfast'), goal('chair'), flag('n7')
 @ bump kitchen.hob goal=chair once
 # Breakfast
@@ -527,7 +527,7 @@ It creaks. It's got one short leg. It's lower than you thought that it'd be: it 
 
 "He'd have been thirty-nine," says Hob. He's saying it to the pan. "I was supposed to be looking after him." And he doesn't say any more, and nobody asks him to. He stands there, and he stirs something that doesn't need it.
 # Breakfast
-It's porridge. It's got too much salt in it. It's hot all the way down. You can feel the spoon. It's a cold spoon, with a dent in it. You can feel the whole weight of it in your hand. Your back hurts, low down, on the left. It hasn't said a word for a year, and now it hurts like billy-o, and it's *yours*.
+It's oatmeal. It's got too much salt in it. It's hot all the way down. You can feel the spoon. It's a cold spoon, with a dent in it. You can feel the whole weight of it in your hand. Your back hurts, low down, on the left. It hasn't said a word for a year, and now it hurts like billy-o, and it's *yours*.
 
 "Does it hurt?" says Pip. She's watching you.
 ? Breakfast

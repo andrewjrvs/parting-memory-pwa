@@ -2,7 +2,7 @@ from places import *
 from more import detour
 def add(a):
     detour(a,'button',(('card2','Mr. Pike would like you at the school. There is to be a little opening'),('open2','Shake hands. Everybody wants to meet you'),('talk2','Get up on the box, and say a few words'),('home2b','Miss Fenn wants a word with you')))
-    s=school(a,'school2','The school, with bunting up');s.at('class',6,2,'box2',sc('foodtable','A box to stand on, and a microphone',use='Get up'));s.at('class',2,2,'pike2',who('pike'),d=2);s.at('class',10,2,'fenn2',who('fenn'),d=3);s.at('class',3,5,'kids2b',who('pupil1','talk','pupil2','pupil3'));s.at('class',9,5,'gant2b',body('jovian','m',4,doing='stand',called='Mr. Gant'),d=3);s.at('class',12,5,'hosk2',body('jovian','m',4,doing='stand',called='Tam Hosken'),d=3);s.e('coats',2,'stall2',sc('crates','A very small blue cart, with a striped top'))
+    s=school(a,'school2','The school, with bunting up');s.at('class',6,2,'box2',sc('mic','A box to stand on, and a microphone',use='Get up'));s.at('class',2,2,'pike2',who('pike'),d=2);s.at('class',10,2,'fenn2',who('fenn'),d=3);s.at('class',3,5,'kids2b',who('pupil1','talk','pupil2','pupil3'));s.at('class',9,5,'gant2b',body('jovian','m',4,doing='stand',called='Mr. Gant'),d=3);s.at('class',12,5,'hosk2',body('jovian','m',4,doing='stand',called='Tam Hosken'),d=3);s.e('coats',2,'stall2',sc('stall','A very small blue cart, with a striped top'))
     a.script(r'''
 @ bump locks.mae goal=card2 once
 # The harbor clerk
@@ -56,7 +56,7 @@ You could have said something. You smiled. It's what you were there for.
 He's got it rolled up, inside his coat.
 @ bump school2.hosk2 goal=open2 not=o2c
 # Tam Hosken
-"I don't hold with it," says Tam Hosken. He says it quite gently. "I'm not saying anything against you. You had my lad out of that cellar. But I've been down a hole for twenty years, and if a thing hurts, it's generally because there's something *on* it." He's looking up at the ceiling. There's a crack. There's a date been written next to it, in chalk. "That's moved, as well," says Tam. "Since Tuesday."
+"I don't hold with it," says Tam Hosken. He says it quite gently. "I'm not saying anything against you. You had my boy out of that cellar. But I've been down a hole for twenty years, and if a thing hurts, it's generally because there's something *on* it." He's looking up at the ceiling. There's a crack. There's a date been written next to it, in chalk. "That's moved, as well," says Tam. "Since Tuesday."
 # Tam Hosken
 "They're not *drilling* under here, are they?" says Tam Hosken.
 

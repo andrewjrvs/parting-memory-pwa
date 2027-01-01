@@ -3,14 +3,14 @@ from act06 import F5
 F6=F5+['said_help','n1','w_toast','s2a','s2b','s2c','s2_dont','d3a','d3b','d3c','d3d','w4_dontknow','e_no','heard_song','t6_mirrin','promised_teo','n7','b_yes','clean','seven']
 a=Act('act7','Act Seven: Day One, Again',start=dict(floor='kitchen'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F6,values=dict(people=20,honesty=58,anger=2),credits=0,level=6,habit=dict(n=23,day=7),alone=True),
   foeLooks=dict(trooper=dict(who='raider',called='Somebody with a crowbar'),marksman=dict(who='guard',called='A Halcyon man'),enforcer=dict(who='bigguard',called='A Halcyon man')))
-a.goal(('bowls','There is washing up. There is always washing up. Talk to Hob'),('crates','Fetch three crates of onions, from the locks'),('home7','Take the onions back to the kitchen'),('door7','There is somebody at the yard door'),('meet','It is Tuesday. Sit down at the long table, by Hob'),('roof','They are mending the school. They are short of a pair of hands'),('beam','Help with the beam'),
+a.goal(('bowls','There are dishes. There are always dishes. Talk to Hob'),('crates','Fetch three crates of onions, from the locks'),('home7','Take the onions back to the kitchen'),('door7','There is somebody at the yard door'),('meet','It is Tuesday. Sit down at the long table, by Hob'),('roof','They are mending the school. They are short of a pair of hands'),('beam','Help with the beam'),
   ('ticket','Teo is at the table. He has his hat on'),('see','Walk with Teo as far as the fountain'),('bench','There is somebody on the bench, by the fountain'),('coat7','Go up to the room over the kitchen'),('tell','Go down to the kitchen'),('lamp','They are lighting a lamp for Teo'),('stepup','There is somebody on the step'),('list','Sit down, and write it'))
-k=kitchen(a,upstairs=True);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',6,6,'teok',who('teo',doing='sit'),d=0);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)));k.at('main',1,8,'paper',sc('desk','A sheet of paper, and a pencil'));k.e('yard',3,'yardd',sc('glass','The yard door',use='Open it'));k.at('yard',1,2,'y1',mark())
-r=a.floor('room','The room over the kitchen','council',14,13,height=3.2);r.room('room',2,2,9,8);r.door(6,10,'out',way('The stairs'));r.start('room',4,6,0);r.n('room',1,'bed',sc('bunks','Your bed'));r.n('room',7,'bedt',sc('bunks',"Teo's bed"));r.e('room',5,'win',sc('glass','A window. You can see the square'));r.e('room',2,'bag',sc('crates',"Teo's bag. It has been packed since Sunday",use='Open it'))
-t=town(a,'peg ned merrow wim',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('square',2,6,'nan',who('nan','cafe'));t.at('square',11,5,'bench7',sc('cafe','A bench, by the fountain'));t.at('low',9,1,'hallsdoor',sc('glass','Number nine, Kelp Street'));t.n('low',18,'ada',who('cor','shop',sign='CLOSED DUE TO ILLNESS'));t.at('alley',1,2,'bins',sc('fuel','The bins'))
+k=kitchen(a,upstairs=True);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',6,6,'teok',who('teo',doing='sit'),d=0);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)));k.at('main',1,8,'paper',sc('desk','A sheet of paper, and a pencil'));k.e('yard',3,'yardd',sc('frontdoor','The yard door',art='wood',use='Open it'));k.at('yard',1,2,'y1',mark())
+r=a.floor('room','The room over the kitchen','council',14,13,height=3.2,outside=dict(sky='underlight',below='#cfe8f0',town=True));r.room('room',2,2,9,8);r.door(6,10,'out',way('The stairs'));r.start('room',4,6,0);r.n('room',1,'bed',sc('bunks','Your bed'));r.n('room',7,'bedt',sc('bunks',"Teo's bed"));r.e('room',5,'win',sc('pane','A window. You can see the square'));r.e('room',2,'bag',sc('bag',"Teo's bag. It has been packed since Sunday",use='Open it'))
+t=town(a,'peg ned merrow wim',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('square',2,6,'nan',who('nan','cafe'));t.at('square',11,5,'bench7',sc('seat','A bench, by the fountain'));t.at('low',9,1,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green'));t.n('low',18,'ada',who('cor','shop',sign='CLOSED DUE TO ILLNESS'));t.w_('alley',3,'bins',sc('bins','The trash cans'))
 l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('quay',15,7,'rill',who('rill',doing='carry'));l.s_('shed',3,'onions',sc('crates','Onions. Three crates',use='Lift one'));l.at('quay',9,6,'berth',sc('cones','An empty berth'))
-g=ice(a,'roof','Under the school',26,18,dict(shelf=(2,4,21,10)),[],('shelf',2,6,1),view='underlight',height=6);g.n('shelf',[3,4],'ladder',sc('crates','Timber'));g.at('shelf',9,4,'beam',sc('bars','A new beam. It is as thick as a tree'));g.at('shelf',12,3,'dag',who('dag'));g.at('shelf',6,7,'rillr',who('rill',doing='carry'));g.at('shelf',15,6,'men',body('neptunian','m',4,'talk',p('terran','m',2),p('jovian','m',1)));g.at('shelf',17,3,'osk',who('osk',doing='work'));g.door(1,8,'out',way('The ladder up to the town'));g.at('shelf',13,7,'hole',sc('pool','A hole in the ice. It has frozen over, but thinly. It goes down for ever'))
-ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',6,4,'lamp',sc('globe','A lamp'));ch.at('nave',3,5,'hobc',who('hob'),d=1);ch.at('nave',10,8,'pipc',who('pip'),d=3)
+g=ice(a,'roof','Under the school',26,18,dict(shelf=(2,4,21,10)),[],('shelf',2,6,1),view='underlight',height=6);g.n('shelf',[3,4],'ladder',sc('crates','Timber'));g.at('shelf',9,4,'beam',sc('post','A new beam. It is as thick as a tree'));g.at('shelf',12,3,'dag',who('dag'));g.at('shelf',6,7,'rillr',who('rill',doing='carry'));g.at('shelf',15,6,'men',body('neptunian','m',4,'talk',p('terran','m',2),p('jovian','m',1)));g.at('shelf',17,3,'osk',who('osk',doing='work'));g.door(1,8,'out',way('The ladder up to the town'));g.at('shelf',13,7,'hole',sc('pool','A hole in the ice. It has frozen over, but thinly. It goes down for ever'))
+ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',6,4,'lamp',sc('lamp','A lamp'));ch.at('nave',3,5,'hobc',who('hob'),d=1);ch.at('nave',10,8,'pipc',who('pip'),d=3)
 a.script(r'''
 @ start
 ! card('Day eight.',button='Get up'), goal('bowls')
@@ -35,7 +35,7 @@ It's got a window over it. You've learned every crack in the wall opposite.
 "Pass the salt," says somebody. You've passed it before you think about it. It's astonishing how much of it is that.
 @ last kitchen.yardd
 # The yard door
-The bins are out there. There's a clean patch on the step, where somebody sits.
+The trash cans are out there. There's a clean patch on the step, where somebody sits.
 @ last kitchen.stove
 # The range
 You lit it, this morning. He let you. It took you nine matches.
@@ -43,7 +43,7 @@ You lit it, this morning. He let you. It took you nine matches.
 // ------------------------------------------------------------ bowls
 @ bump kitchen.hob goal=bowls once
 # Hob Tarn
-"It goes: wash, rinse, rack," says Hob. "Then it goes: wash." He gives you a tea towel. It's the one that he wears on his shoulder. He's got another, but you hadn't known that. "There's a rush at seven. Don't try and be good at it. They've only got the one thing each that they want. You've just to look and see what it is."
+"It goes: wash, rinse, rack," says Hob. "Then it goes: wash." He gives you a dish towel. It's the one that he wears on his shoulder. He's got another, but you hadn't known that. "There's a rush at seven. Don't try and be good at it. They've only got the one thing each that they want. You've just to look and see what it is."
 ! game('soup','The long table','','n=14, shake=12, lines=That is the one whose boy was in the school|She says thank you. You drop the ladle|Nobody has thrown anything|He has been back three times. He has nowhere to be')
 # Hob Tarn
 "You've soup in your eyebrows," says Hob.
@@ -111,7 +111,7 @@ He stops smiling. It's only for a second. He's got a gray look, under the eyes, 
 # Ned, from Halcyon {if=ned_walk}
 You get as far as the corner. You find that you've been holding your breath. You find that you've got your fist in your mouth.
 @ last town.queue
-# The queue
+# The line
 There are sixty of them. They look at you as if you'd come back from the dead, and hadn't had the decency to bring anything.
 @ last town.nan
 # Nan
@@ -135,7 +135,7 @@ He sees you coming. He's got his arms full. He doesn't say that it's all right. 
 # Number nine
 There's an old man on the step, with a whaler's hat in his hands. It's the one from the picture, forty years on. He was at sea when it happened. He nods to you. He thinks that you're just somebody going by.
 @ last town.bins
-# The bins
+# The trash cans
 You know which ones.
 @ last town.bench7 not=teo_dead
 # A bench
@@ -162,7 +162,7 @@ There's two more.
 ! flag('on1')
 @ bump locks.onions goal=crates not=on2
 # Onions
-You've got a stitch. There's a fat man asleep on a bollard, and a couple of lads playing pitch-and-toss, and they've all stopped to watch. Somebody starts clapping, slowly. They've all stopped clapping at the same place. You remember that.
+You've got a stitch. There's a fat man asleep on a bollard, and a couple of guys playing pitch-and-toss, and they've all stopped to watch. Somebody starts clapping, slowly. They've all stopped clapping at the same place. You remember that.
 
 You go back for the other one.
 ! flag('on2')
@@ -181,7 +181,7 @@ He looks in the top one. He takes out an onion, and there's a bit of weed on it.
 # Hob Tarn
 There's a noise, out at the back. It's wood, and then it's glass.
 
-"That'll be for the flour money," says Hob. He sighs. He takes off his apron, and he folds it. "It's the first of the month. Halcyon sends some lads round. It's so as I'll remember who owns the street." He's rolling up his sleeves. He stops. "You don't have to," says Hob. "I'd like to have that understood."
+"That'll be for the flour money," says Hob. He sighs. He takes off his apron, and he folds it. "It's the first of the month. Halcyon sends some guys round. It's so as I'll remember who owns the street." He's rolling up his sleeves. He stops. "You don't have to," says Hob. "I'd like to have that understood."
 
 // ------------------------------------------------------------ the first fight
 @ bump kitchen.yardd goal=door7 once
@@ -204,7 +204,7 @@ He stops smiling. He puts his hand on the back of your neck. He isn't angry. He 
 
 "Right," says Hob. "That's day one, then. I've had a good few of those. Come in, the soup's burning."
 # The yard {if=hid_slip}
-"You were grand," says Hob. And he goes in, whistling. You stand there by the bins. Nothing's changed. There's nothing to see. That's the first stone, and there's a whole wall of them waiting to go on top.
+"You were grand," says Hob. And he goes in, whistling. You stand there by the trash cans. Nothing's changed. There's nothing to see. That's the first stone, and there's a whole wall of them waiting to go on top.
 # The yard {not=slipped}
 It's over. You're bent double, with your hands on your knees. That was *hard*. It was harder than it looked. One of them had you on the ground, and there wasn't any air in the world. You ache all over, and there's blood on your sleeve, and it's yours.
 
@@ -220,7 +220,7 @@ There's a new brass plate. It isn't his. There's a window round the side with a 
 // ------------------------------------------------------------ Tuesday
 @ bump kitchen.hob goal=meet once
 # Tuesday
-There are nine of them. They come in the back way, with their collars up. There's the whaler who pushed you the bread. There's a girl from the front desk at Halcyon House. There's the woman in the jersey, and she doesn't look at anyone. There's somebody you hit once, in a loft.
+There are nine of them. They come in the back way, with their collars up. There's the whaler who pushed you the bread. There's a girl from the front desk at Halcyon House. There's the woman in the sweater, and she doesn't look at anyone. There's somebody you hit once, in a loft.
 
 Hob puts a teapot in the middle. "I'm Hob," he says. "I'd a friend once, and I was asleep."
 
@@ -228,7 +228,7 @@ Hob puts a teapot in the middle. "I'm Hob," he says. "I'd a friend once, and I w
 # Tuesday
 That's the whole of it. They go round. Some of them say a lot, and some only say their names. Nobody tells anybody what to do. Somebody's had a good week, and somebody has sold her mother's teeth. There's a great deal of tea.
 
-"I'm Teo," says Teo, "and I've *nothing* to add, except that I can hear colors, and that the Tuesday biscuits are a disgrace." He waits for the laugh. He gets it. And then he looks down at his hands. "I've a little girl," says Teo. "She's ten in the spring. I didn't know that. I had to count it on my fingers."
+"I'm Teo," says Teo, "and I've *nothing* to add, except that I can hear colors, and that the Tuesday cookies are a disgrace." He waits for the laugh. He gets it. And then he looks down at his hands. "I've a little girl," says Teo. "She's ten in the spring. I didn't know that. I had to count it on my fingers."
 # Tuesday
 And it's come round to you.
 
@@ -237,7 +237,7 @@ You'd got something prepared. It was quite funny. It had the sea in it.
 They're not looking at you. They're all looking at the teapot. They're giving you as much room as they can.
 - "My friend stopped breathing. I took off my shoe." => say_shoe, honesty+10, people+4
 - "I was on watch." => say_watch, honesty+8, people+4
-- "I'm only here to do the washing up." => say_pass, people+1
+- "I'm only here to do the dishes." => say_pass, people+1
 # Tuesday {if=say_shoe}
 You tell it. You tell them about holding on to him with the one hand. You don't put anything in to make it better. Your voice is quite flat. When you get to the end you wait for somebody to get up and leave.
 
@@ -251,7 +251,7 @@ He goes over to the urn. He stands there for a while, with his back to you. He f
 # Tuesday {if=say_pass}
 "That's all right," says Hob. "So was I, for about a year."
 # Tuesday
-"Who's on the biscuits?" says Hob.
+"Who's on the cookies?" says Hob.
 ! goal('roof'), habit(more=7)
 > A week later | They are mending the school
 
@@ -285,7 +285,7 @@ She comes down the ladder. She comes down it one rung at a time, *tock*, *tock*.
 
 "Do you know what it sounds like?" says Dag.
 # Dag
-"I do," she says. "I hear it every night. It's just about like green wood. She never yelled. I'd have liked it if she'd yelled." She's poking you, in the chest, with one finger. It's like being poked with a table. "I did *that*. Me. I've got that. And you were sat next to her, telling her about the weather, with your eyes like bloody *saucers*-"
+"I do," she says. "I hear it every night. It's just about like green wood. She never yelled. I'd have liked it if she'd yelled." She's poking you, in the chest, with one finger. It's like being poked with a table. "I did *that*. Me. I've got that. And you were sat next to her, telling her about the weather, with your eyes like damn *saucers*-"
 ? Dag
 Two dozen people are holding hammers.
 - "Yes." => dag_yes, honesty+6, people+2
@@ -327,9 +327,9 @@ He's got his hat on. He's got a clean collar. He's sitting at the long table wit
 
 "Ask me what I'm doing tomorrow," says Teo.
 # Teo Lund
-He puts it on the table. It's a bit of green card. UNDERLIGHT TO VENUS. SINGLE. They had a whip-round. There's whalers' money in that, and there's spoons money. The harbor clerk put in four weeks' *sundries*.
+He puts it on the table. It's a bit of green card. UNDERLIGHT TO VENUS. SINGLE. They passed the hat around. There's whalers' money in that, and there's spoons money. The harbor clerk put in four weeks' *sundries*.
 
-"Nine o'clock boat," says Teo. "I posted them. I posted the *lot* of them. I went down to the office with a wheelbarrow. She'll have got them by now. She'll be marking." He can't keep his face still. He keeps on having to put it back. "Thirty days," says Teo Lund. "Thirty. I've not had thirty of anything."
+"Nine o'clock boat," says Teo. "I mailed them. I mailed *all* of them. I went down to the office with a wheelbarrow. She'll have got them by now. She'll be marking." He can't keep his face still. He keeps on having to put it back. "Thirty days," says Teo Lund. "Thirty. I've not had thirty of anything."
 ? Teo Lund
 He looks marvelous. He looks like the picture on a tin.
 - "I'll come with you." => tk_come
@@ -352,24 +352,24 @@ You sit there, the pair of you, with your collars up. They're lighting the lamps
 # The bench
 He gives your knee a slap, and he gets up.
 
-"I'm going to go and say goodbye to one or two people," says Teo. "I'll be an hour. Tell him to keep me a pudding."
+"I'm going to go and say goodbye to one or two people," says Teo. "I'll be an hour. Tell him to keep me some dessert."
 ? Teo Lund
 He's got his hands in his pockets. He's rocking on his heels. He's so happy. You look at him, all over, from his hat down to his boots. You know everything that there is to know about it. You'd see it. If there was anything to see, you'd see it.
 - "I'll walk with you." => go_walk, people+2
 - "Come home, Teo. Say goodbye in the morning." => go_home, people+1
 - "Don't be late." => go_late
 # Teo Lund {if=go_walk}
-And you do. You go round with him to every one of them: Nan, and Peg, and Cor Pell. He makes them all laugh. You bring him home. You eat a pudding. He goes up at ten. You listen to him snore.
+And you do. You go round with him to every one of them: Nan, and Peg, and Cor Pell. He makes them all laugh. You bring him home. You eat dessert. He goes up at ten. You listen to him snore.
 
 You do everything right. You're to remember that. People will keep on telling you, and it's true. He got up again at four.
 # Teo Lund {if=go_home}
-"Yes, *Mother*," says Teo. And he comes. He comes like a lamb. He has two puddings. He goes up at ten, and you listen to him snore.
+"Yes, *Mother*," says Teo. And he comes. He comes like a lamb. He has two desserts. He goes up at ten, and you listen to him snore.
 
 You did everything right. You're to remember that. People will keep on telling you, and it's true. He got up again at four.
 # Teo Lund {if=go_late}
 "When was I ever?" says Teo.
 
-He wasn't, either. He was back inside the hour. He had a pudding. He went up at ten, and you listened to him snore. He got up again at four. There wasn't anything to see. People will keep on telling you that, and it's true.
+He wasn't, either. He was back inside the hour. He had dessert. He went up at ten, and you listened to him snore. He got up again at four. There wasn't anything to see. People will keep on telling you that, and it's true.
 ! card('In the morning you went to fetch the bread.',button='Go out'), goal('bench'), flag('teo_dead'), gone('teok',floor='kitchen'), goto('town','d_kitchen')
 # Underlight
 It's ten to six. His bed's empty. He's made it. He'll have gone down early, to look at his boat.
@@ -453,7 +453,7 @@ He looks up at you. He looks at your eyes.
 # Hob Tarn {if=hid_slip}
 "Are you?" says Hob. He goes on looking at you. He's waiting. He'd wait all day. And you say yes, and something in the room moves a little further off.
 # Hob Tarn
-"Thirty days," says Hob. "That's when. It's always about then. You've mended just enough to go back to what you were having, and there's nobody in there who can take it any more." He's very quiet about it. "I *know* that. I've buried eleven of them. I've *got* a bit of paper that I read them out. And I gave him a pudding."
+"Thirty days," says Hob. "That's when. It's always about then. You've mended just enough to go back to what you were having, and there's nobody in there who can take it any more." He's very quiet about it. "I *know* that. I've buried eleven of them. I've *got* a bit of paper that I read them out. And I gave him dessert."
 
 You've never seen him cry. It doesn't make any noise. It just comes down.
 ? Hob Tarn
@@ -472,7 +472,7 @@ You sit there. Pip comes, after a while, and gets in between the two of you. She
 // ------------------------------------------------------------ the lamp
 @ bump chapel.lamp goal=lamp once
 # The chapel
-It isn't many. It's the ones from Tuesday, and some from the queue. Lorne's at the back. Ned's there. Nobody asked him, and nobody's asked him to go. He's holding his paper hat.
+It isn't many. It's the ones from Tuesday, and some from the line. Lorne's at the back. Ned's there. Nobody asked him, and nobody's asked him to go. He's holding his paper hat.
 
 "Somebody should say something," says Brother Osk. And everyone looks at you, and you see them remember the last time.
 ? The chapel
@@ -485,7 +485,7 @@ There's an awful pause. And a voice at the back says, "He owed me *eighty*."
 
 "Two hundred," says Lorne.
 
-"He had my good trousers," says Brother Osk.
+"He had my good pants," says Brother Osk.
 
 It goes all round the chapel. There's nobody that he didn't owe. They're howling. They're holding each other up. He'd have given his right arm to have been there.
 # The chapel {if=eu_stairs}
@@ -552,7 +552,7 @@ You sit down on the other end. It's snowing on both of you.
 # A sheet of paper
 Hob's put the lamp by it. He's sharpened the pencil.
 
-"That's the next bit," he says. "It's a list. You did one before. I found it in your pocket, when I burned your trousers." He sits down opposite, with a bowl of peas. "Write them down. Everybody you did it to. It's not so as you can feel bad. You can do that without a pencil. It's so that you know where to *go*."
+"That's the next bit," he says. "It's a list. You did one before. I found it in your pocket, when I burned your pants." He sits down opposite, with a bowl of peas. "Write them down. Everybody you did it to. It's not so as you can feel bad. You can do that without a pencil. It's so that you know where to *go*."
 # A sheet of paper
 *Wim,* you put. *Ada. Cor.*
 

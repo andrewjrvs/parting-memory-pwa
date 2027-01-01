@@ -4,17 +4,17 @@ a=Act('act4','Act Four: The Watch',start=dict(floor='town'),attacks=False,system
   foeLooks=dict(trooper=dict(who='raider',called='Somebody desperate'),enforcer=dict(who='raiderf',called='Somebody desperate'),marksman=dict(who='raiderw',called='Somebody desperate'),drone=dict(called='A Halcyon drill')))
 a.goal(('kit','Fetch the horn and the lamp from Merrow, on Lamp Walk'),('fenn','Tell Miss Fenn that the watch is set. She is at the school'),('aboard','It is nine. Go to the locks, and the Wren'),('bryn','Talk to Bryn, at the wheel'),('round1','Walk the shelf. Look at the three stakes'),('back1','Go back to the Wren, and wake nobody'),('round2','Midnight. Walk the shelf again'),
   ('visitors','Somebody is on the ice'),('drills','There is a light, at the far end. There should not be'),('back2','Go back to the Wren'),('two','Two in the morning. Sit down at the wheel'),('find','Find Bryn'),('lift','Get it off her'),('ward','Go down the corridor'),('street','Go home'))
-t=town(a,'peg ned ivo merrow wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.at('low',9,1,'hallsdoor',sc('glass','Number nine, Kelp Street'));t.at('square',12,5,'teo',who('teo',doing='sit'),d=3)
-s=school(a);s.at('class',6,2,'fenn',who('fenn'),d=2);s.at('class',4,5,'kids',who('pupil1','talk','pupil2','pupil3'));s.at('class',10,6,'wims',who('wim',doing='sit'),d=3);s.dress('class',sc('bunks','A bed, made out of two desks'),sc('bunks','A bed, made out of a map cupboard'));s.w_('class',3,'crack',sc('banner','A crack, with a date written beside it in chalk. And another date, a bit further along'))
+t=town(a,'peg ned ivo merrow wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.at('low',9,1,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green'));t.at('square',12,5,'teo',who('teo',doing='sit'),d=3)
+s=school(a);s.at('class',6,2,'fenn',who('fenn'),d=2);s.at('class',4,5,'kids',who('pupil1','talk','pupil2','pupil3'));s.at('class',10,6,'wims',who('wim',doing='sit'),d=3);s.dress('class',sc('bunks','A bed, made out of two desks'),sc('bunks','A bed, made out of a map cabinet'));s.w_('class',3,'crack',sc('crack','A crack, with a date written beside it in chalk. And another date, a bit further along'))
 l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('quay',15,7,'dag',who('dag',doing='carry'))
-w=wren(a,'wrend','The Wren, on watch');w.at('bridge',5,3,'bryn',who('bryn','helm'),d=1);w.w_('bridge',4,'ear',sc('station','A cloth, hung on the wall'));w.at('bridge',3,4,'chair',sc('cafe',"The captain's chair",use='Sit down'));w.at('aft',3,2,'spoons',mark())
+w=wren(a,'wrend','The Wren, on watch',whales=SEA,outside=dict(sky='abyss',below='#8fb8c8'));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.s_('bridge',1,'ear',sc('drape','A cloth, hung on the wall'));w.at('bridge',1,0,'chair',sc('chair',"The captain's chair",art='captain',use='Sit down'),d=1);w.at('hold',1,3,'spoons',mark())
 def shelf(id,name,**k):
     f=a.floor(id,name,'abyss',44,26,fps=True,height=7,**k);f.room('ship',2,10,6,6).room('near',11,8,9,9,'.').room('north',13,2,10,4).room('mid',23,8,9,10,'.').room('south',12,20,12,4).room('far',35,6,7,13);f.hall(8,12,3,2);f.hall(16,6,2,2);f.hall(15,17,2,3);f.hall(20,11,3,3);f.hall(22,4,2,1);f.hall(24,4,2,4);f.hall(24,18,2,4);f.hall(32,11,3,3);f.start('ship',1,2,1)
     f.at('near',2,2,'r1',sc('rocks','Ice'));f.at('near',6,6,'r2',sc('rocks','Ice'));f.at('mid',2,6,'r3',sc('rocks','Ice'));f.at('mid',6,2,'r4',sc('rocks','Ice'));f.at('far',2,2,'r5',sc('rocks','Ice'));return f
 i1=shelf('shelf','The shelf, under the school',dark={},whales=[dict(at=[20,34],up=-12,size=1.6,ring=12,speed=.4)])
-i1.w_('ship',2,'hatch',sc('glass','The Wren. Her lamp is on',use='Go aboard'));i1.n('north',5,'s1',sc('bars','The first stake',use='Look at the mark'));i1.s_('south',6,'s2',sc('bars','The second stake',use='Look at the mark'));i1.n('mid',7,'s3',sc('bars','The third stake',use='Look at the mark'));i1.at('near',4,4,'wall',sc('light','A searchlight, pointing up. You can see the bottom of the school'));i1.at('mid',4,5,'v1',mark());i1.at('far',3,8,'drillm',mark());i1.e('far',6,'drill',sc('drill','A drill, as tall as a house. It says HALCYON on it',use='Look'))
+i1.w_('ship',2,'hatch',sc('hatch','The Wren. Her lamp is on',use='Go aboard'));i1.n('north',5,'s1',sc('stake','The first stake',use='Look at the mark'));i1.s_('south',6,'s2',sc('stake','The second stake',use='Look at the mark'));i1.n('mid',7,'s3',sc('stake','The third stake',use='Look at the mark'));i1.at('near',4,4,'wall',sc('light','A searchlight, pointing up. You can see the bottom of the school'));i1.at('mid',4,5,'v1',mark());i1.at('far',3,8,'drillm',mark());i1.e('far',6,'drill',sc('drill','A drill, as tall as a house. It says HALCYON on it',use='Look'))
 i2=shelf('break','The shelf, coming down',quake={},dark={},tough=.7,whales=[dict(at=[30,34],up=-12,size=1.6,ring=12,speed=1.6)])
-i2.at('near',4,4,'kids2',who('fenn','talk','pupil1','pupil2','pupil3'));i2.at('mid',5,5,'wim2',who('wim',doing='carry'));i2.at('far',3,8,'bryn3',who('bryn',doing='sit'));i2.at('far',4,9,'slab',sc('rocks','A piece of the roof, as big as a bus',use='Lift it'));i2.at('far',1,8,'dag3',who('dag'));i2.at('south',5,1,'merrow2',who('merrow',doing='point'));i2.w_('ship',2,'hatch',sc('glass','The Wren. She is leaning'))
+i2.at('near',4,4,'kids2',who('fenn','talk','pupil1','pupil2','pupil3'));i2.at('mid',5,5,'wim2',who('wim',doing='carry'));i2.at('far',3,8,'bryn3',who('bryn',doing='sit'));i2.at('far',4,9,'slab',sc('rocks','A piece of the roof, as big as a bus',use='Lift it'));i2.at('far',1,8,'dag3',who('dag'));i2.at('south',5,1,'merrow2',who('merrow',doing='point'));i2.w_('ship',2,'hatch',sc('hatch','The Wren. She is leaning'))
 c=clinic(a,'ward4','The clinic',dark={});c.at('corridor',6,0,'rows',body('neptunian','f',2,doing='sit'));c.at('corridor',12,1,'crewm',mark());c.at('ward',3,3,'bryn2',who('bryn2',doing='sit'));c.at('ward',9,3,'dagc',who('dag',doing='sit'));c.at('ward',2,5,'sool',who('sool'),d=0)
 t2=town(a,'',id='morning',name='Underlight',queue=0,dark={});t2.at('walk',2,8,'line1',mark());t2.at('walk',3,8,'line1');t2.at('walk',1,8,'line1');t2.at('walk',4,8,'line1');t2.at('walk',5,8,'line1');t2.at('square',13,4,'crowd',body('neptunian','m',2,'talk',p('jovian','f',2),p('terran','m',1),p('uranian','f',5)));t2.at('walk',5,3,'hobm',who('hob'),d=3);t2.n('square',7,'stallm',who('ned','stall',sign='OPEN'))
 a.script(r'''
@@ -34,7 +34,7 @@ It's a good plan. You feel almost well. It's remarkable how well you feel, when 
 # Ned, from Halcyon
 "Good luck tonight, Captain!" says Ned. He's putting the shutters up. He's the only person in town who wouldn't mind if you didn't turn up, and you find that restful.
 @ last town.queue
-# The queue
+# The line
 They're not letting anybody else in. They've started to number each other, on the backs of their hands.
 @ last town.ivo
 # Old Ivo and Nan
@@ -51,7 +51,7 @@ Somebody's chalked a small wave on the door. That's what they do here.
 # Wim Pell
 He's not carrying anything. He's standing at the railing, looking down.
 
-"I sleep at the school now," says Wim. "Mum's not been- It's warmer at the school." He doesn't look round. "Miss Fenn says you're the watch," he says. "So that's all right."
+"I sleep at the school now," says Wim. "Mom's not been- It's warmer at the school." He doesn't look round. "Miss Fenn says you're the watch," he says. "So that's all right."
 @ bump town.merrow goal=kit once
 # Merrow
 "Twenty-six," says Merrow. She doesn't look at you. She's got a horn on a strap, and a lamp, and a card with three pencil lines on it.
@@ -69,7 +69,7 @@ She still hasn't let go of the strap.
 # Merrow {if=merrow_else}
 She looks at you then, all right.
 
-"There isn't anybody," says Merrow. "I've been round. There's eleven in this town I'd have asked, a year ago, and every one of them is in that queue." She puts the strap over your head, and she settles it on your shoulder, like a mother with a satchel. "You'll do," she says. "You'll have to."
+"There isn't anybody," says Merrow. "I've been round. There's eleven in this town I'd have asked, a year ago, and every one of them is in that line." She puts the strap over your head, and she settles it on your shoulder, like a mother with a satchel. "You'll do," she says. "You'll have to."
 ! goal('fenn'), sound('pick')
 @ last town.merrow
 # Merrow
@@ -96,7 +96,7 @@ There's a great cheer, and thirty-eight shoes hit the floor.
 # Miss Fenn {if=shoes_on}
 "Oh, *miss*," says everybody. Miss Fenn looks at you over their heads, quite sharply. But she nods.
 # The front row
-"Will you hold it up again?" says the girl with the plaits. "If it comes down?"
+"Will you hold it up again?" says the girl with the braids. "If it comes down?"
 
 "It isn't going to come down," you tell her.
 
@@ -153,14 +153,14 @@ You can see the whole shelf, right along to the dark. It looks as if it had been
 EXAM!!!! It's in twelve days.
 @ bump wrend.ear not=ear_found
 # A cloth
-It's one of the good tea towels.
+It's one of the good dish towels.
 @ bump wrend.bryn goal=bryn once
 # Bryn
 "So I thought that I'd do nine until two," says Bryn, "and you do two till six, because you don't sleep anyway. Is that all right? I've done a chart. I colored it in."
 
 She's being so careful with you. She's talking as you'd walk past a dog. She reaches up, while she's talking, to give the ice ear its dusting. And her hand stops.
 # Bryn
-She lifts up the tea towel. There are four small holes, and a clean place.
+She lifts up the dish towel. There are four small holes, and a clean place.
 ? Bryn
 "Where's the ear?" says Bryn.
 - "It's being mended." => ear_mended, honesty-8
@@ -339,7 +339,7 @@ It's still got the shape of you in it.
 # The shelf
 It's the cold that wakes you. There's water round your boots.
 
-There's a noise, and it's been going on for a long time. In your dream it was a tram. All the spoons are ringing. Bryn's bunk is empty. The blankets are on the floor, and there's one boot. The horn's gone from round your neck.
+There's a noise, and it's been going on for a long time. In your dream it was a streetcar. All the spoons are ringing. Bryn's bunk is empty. The blankets are on the floor, and there's one boot. The horn's gone from round your neck.
 
 She must have taken it off over your head. She'd have had to lift up your chin.
 # The shelf
@@ -461,7 +461,7 @@ They're sitting along the wall with their children in their laps. They stop talk
 @ step ward4.crewm not=parted2 once
 ! part(flag='crewleft',quiet=True), flag('parted2')
 # The corridor {not=crewleft}
-There's a bench, a bit further along. It's where your crew would be, if you'd ever had one. You always said that you traveled light. Bryn said that it must make the washing up very quick.
+There's a bench, a bit further along. It's where your crew would be, if you'd ever had one. You always said that you traveled light. Bryn said that it must make the dishes go very quickly.
 
 There's something lying on the bench. It's a twist of blue paper, and somebody has smoothed it out flat. It was on the arm of your chair.
 # Your crew {if=crewleft}
@@ -482,7 +482,7 @@ They pick up their bags. {next} gets as far as the door, and comes back, and put
 Then you're on your own.
 @ last ward4.sool
 # Dr. Sool
-"She'll live," says Dr. Sool. He's washing his hands. He's been washing them for a while. "Dag did it well. She did it quite properly. She'll-" He turns off the tap. He won't look at you. He's ashamed, and it takes you a moment to see that it's of himself. "I should have known on the Monday," he says. "You didn't come. I should have come and *got* you."
+"She'll live," says Dr. Sool. He's washing his hands. He's been washing them for a while. "Dag did it well. She did it quite properly. She'll-" He turns off the faucet. He won't look at you. He's ashamed, and it takes you a moment to see that it's of himself. "I should have known on the Monday," he says. "You didn't come. I should have come and *got* you."
 @ last ward4.dagc
 # Dag
 "Don't," says Dag.
@@ -506,7 +506,7 @@ You've got a great deal to say. You had it all ready.
 
 "What?"
 
-"When did you see them?" She's working it out. She was always good at sums. "You came in at two. And it was half past five." She shuts her eyes. "Oh," says Bryn. "Oh, you *knew*. You had it in your pocket."
+"When did you see them?" She's working it out. She was always good at math. "You came in at two. And it was half past five." She shuts her eyes. "Oh," says Bryn. "Oh, you *knew*. You had it in your pocket."
 # Bryn {if=b_eyes}
 "They were open," says Bryn. "I held up the lamp. They were wide open. You were looking right at me."
 # Bryn {if=saidready}
@@ -516,7 +516,7 @@ You've got a great deal to say. You had it all ready.
 # Bryn {if=saidnothing}
 "You never answered," says Bryn. She says it to the ceiling. "That first night. I asked you if I was ready. I thought that you were thinking about it." A tear goes down, sideways, into her ear. "You were, weren't you? You were thinking how to put it. You could have just *said*. I'd have liked to know, when I still had the-"
 # Bryn
-"My mum's coming," says Bryn. "On the Friday boat. I want you not to be here."
+"My mom's coming," says Bryn. "On the Friday boat. I want you not to be here."
 
 You say her name.
 

@@ -4,21 +4,21 @@ F8=F7+['wim_told','peace_wim','hall_stay','peace_hall','mk_either','tam_kes','pe
 a=Act('act9','Act Nine: Brightwater',start=dict(floor='kitchen'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F8,values=dict(people=110,honesty=120,anger=1),credits=200,level=8,habit=dict(n=23,day=96)),
   foeLooks=dict(trooper=dict(who='guard',called='An orderly'),marksman=dict(who='guardf',called='An orderly'),enforcer=dict(who='bigguard',called='A large orderly'),**{'captain-martian':dict(who='pike',called='Mr. Pike')}))
 a.goal(('plan','Talk to Hob, about Brightwater'),('sail','The Patience is at the locks. Go to Vesta'),('desk9','Go up to the front desk. Look ill'),('tea','Sit down in the sun room. It is time for tea'),('find9','Find Ada Pell, Old Ivo, and anybody else who is awake'),('bed9','Go to your room. Wait until the lamps go round'),
-  ('cellar','Get along the corridor to the lift. Mind the lamps'),('ledger9','There is somebody counting, in the records room'),('line','Go down one more floor'),('lis','Lis has followed you'),('up9','Get back up to the sun room'),('open','Open the front doors, and tell them'),('auld9','Director Auld is in the garden'),('boat9','Get them to the boat'),('home9','Take them home. Go up to the square'))
+  ('cellar','Get along the corridor to the elevator. Watch out for the lamps'),('ledger9','There is somebody counting, in the records room'),('line','Go down one more floor'),('lis','Lis has followed you'),('up9','Get back up to the sun room'),('open','Open the front doors, and tell them'),('auld9','Director Auld is in the garden'),('boat9','Get them to the boat'),('home9','Take them home. Go up to the square'))
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)))
-l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('quay',9,6,'boat',sc('bow','The Patience',use='Go aboard'))
-g=a.floor('garden','Brightwater, Vesta','garden',34,24,height=7);g.room('drive',14,14,7,8,'.').room('lawn',4,5,27,9,'.');g.door(17,22,'boat',way('The landing'));g.start('drive',3,6,0);g.door(17,4,'front',way('The front doors'));g.at('lawn',4,4,'fount',sc('fountain','A fountain. It is warm'));g.at('lawn',20,3,'pair',body('uranian','f',2,'cafe',p('terran','m',7)));g.at('lawn',9,5,'roses',sc('roses','White roses'));g.at('lawn',23,6,'gard',body('jovian','m',1,doing='work'));g.at('lawn',13,6,'auld',mark());g.dress('lawn',sc('tree','A cherry tree, in flower. It is always in flower'),sc('tree','A cherry tree, in flower'),sc('bench','A bench'))
+l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));boat(l,9,6,'boat','The Patience','raider-neptunian',use='Go aboard')
+g=a.floor('garden','Brightwater, Vesta','garden',34,24,height=7);g.room('drive',14,14,7,8,'.').room('lawn',4,5,27,9,'.');g.door(17,22,'boat',way('The landing'));g.start('drive',3,6,0);g.door(17,4,'front',way('The front doors'));g.at('lawn',4,4,'fount',sc('fountain','A fountain. It is warm'));g.at('lawn',20,3,'pair',body('uranian','f',2,'cafe',p('terran','m',7)));g.at('lawn',9,5,'roses',sc('roses','White roses'));g.at('lawn',23,6,'gard',body('jovian','m',1,doing='work'));g.at('lawn',13,6,'auld',mark());g.dress('lawn',sc('tree','A cherry tree, in flower. It is always in flower'),sc('tree','A cherry tree, in flower'),sc('seat','A bench'))
 def clin(id,name,**k):
     f=a.floor(id,name,'ward',40,22,height=4.5,**k);f.room('lobby',16,15,8,5).room('sun',13,3,14,8).room('hall',2,12,36,2).room('wa',2,3,9,7).room('wb',29,3,9,7).room('room',4,15,6,5).room('store',29,15,8,5)
     f.hall(19,14,2,1);f.hall(19,11,2,1);f.door(6,10,'wad',door('The east wing'));f.hall(6,11,1,1);f.door(33,10,'wbd',door('The west wing'));f.hall(33,11,1,1);f.door(7,14,'roomd',door('Your room'));f.door(32,14,'stored',door('Linen'));f.door(20,20,'out',way('The front doors'));f.start('lobby',4,3,0);return f
 c=clin('day9','Brightwater')
-c.at('lobby',4,1,'desk',who('vey','desk',sign='WELCOME HOME'),d=2);c.at('sun',6,3,'table',body('terran','f',1,'cafe',p('neptunian','m',2),p('venusian','f',2)));c.n('sun',[2,11],'win',sc('glass','A window. It is painted on'));c.at('sun',10,5,'trolley',sc('foodtable','The tea trolley',use='Take your cup'));c.at('sun',3,5,'ada',who('ada',doing='sit'));c.at('sun',12,2,'lis',who('lis',doing='stand'),d=3);c.at('wa',5,3,'ivo',who('ivo',doing='sit'));c.n('wa',[1,3,7],'beds',sc('bunks','Somebody is asleep in it, smiling'));c.n('wb',[1,3,7],'beds');c.at('wb',5,3,'skarn',who('skarn',doing='sit'));c.n('room',1,'bed',sc('bunks','Your bed'));c.w_('room',3,'card',sc('board','THE RULES'));c.s_('store',2,'linen',sc('crates','Sheets'))
-n=clin('night9','Brightwater, at night',dark={});n.n('room',1,'bed',sc('bunks','Your bed'));n.e('hall',0,'lift',sc('glass','The staff lift',use='Go down'));n.at('sun',6,3,'sleep',body('terran','f',1,doing='sit'))
+c.at('lobby',4,1,'desk',who('vey','desk',sign='WELCOME HOME'),d=2);c.at('sun',6,3,'table',body('terran','f',1,'cafe',p('neptunian','m',2),p('venusian','f',2)));c.n('sun',[2,11],'win',sc('painted','A window. It is painted on'));c.at('sun',10,5,'trolley',sc('foodtable','The tea cart',use='Take your cup'));c.at('sun',3,5,'ada',who('ada',doing='sit'));c.at('sun',12,2,'lis',who('lis',doing='stand'),d=3);c.at('wa',5,3,'ivo',who('ivo',doing='sit'));c.n('wa',[1,3,7],'beds',sc('bunks','Somebody is asleep in it, smiling'));c.n('wb',[1,3,7],'beds');c.at('wb',5,3,'skarn',who('skarn',doing='sit'));c.n('room',1,'bed',sc('bunks','Your bed'));c.w_('room',3,'card',sc('board','THE RULES'));c.s_('store',2,'linen',sc('heap','Sheets',art='white'))
+n=clin('night9','Brightwater, at night',dark={});n.n('room',1,'bed',sc('bunks','Your bed'));n.e('hall',0,'lift',sc('lift','The staff elevator',use='Go down'));n.at('sun',6,3,'sleep',body('terran','f',1,doing='sit'))
 for i,(x,b) in enumerate(((12,[4,0,1]),(16,[4,1,2]),(22,[4,2,3]),(27,[4,0,1]))):
     for z in(0,1):n.at('hall',x-2,z,'light%d'%i,dict(kind='mark',look='scenery',place='light',beat=b,name="An orderly's lamp"))
-r=ice(a,'records','Records',34,20,dict(land=(2,8,4,5),stack=(8,4,10,12),desk=(21,5,9,8)),[(6,10,2,1),(18,9,3,1),(25,13,1,4),(25,16,4,1)],('land',1,2,1),view='archive',height=4,dark={});r.w_('land',2,'up',sc('glass','The lift',use='Go up'));r.at('desk',4,3,'ledger',who('ledger',doing='work'),d=2);r.door(29,16,'down',way('A stair, going down'));r.n('stack',[1,2,6,7],'sh',sc('shelves','Files. Blue ones'));r.at('stack',4,6,'g1',foes('Two who watch the files','trooper','marksman','enforcer'));r.n('desk',[1,7],'sh2',sc('shelves','Files. These ones are gray'))
-b=ice(a,'line9','The floor under that',44,22,dict(land=(2,9,5,5),hall=(9,4,18,14),cold=(31,6,9,9)),[(7,11,2,1),(27,10,4,1)],('land',1,2,1),view='mine',height=7);b.w_('land',2,'up',sc('glass','The stair',use='Go up'));b.at('hall',4,4,'w1',body('terran','m',2,doing='work'));b.at('hall',7,4,'w2',body('jovian','f',2,doing='work'));b.at('hall',10,4,'w3',body('neptunian','m',2,doing='work'));b.at('hall',13,4,'w4',body('martian','f',1,doing='work'));b.at('hall',5,10,'belt',sc('drive','The bottling line'));b.at('hall',12,10,'belt2',sc('engine','The press'));b.at('cold',4,3,'tank',sc('tank','A glass tank, as long as a tram',use='Look'));b.at('cold',2,6,'lism',who('lis'),d=1);b.n('cold',7,'papers',sc('station','A desk, with a lamp on it',use='Read'));b.at('hall',9,8,'g2',mark())
-q=a.floor('dock9','The landing','garden',30,18,fps=True,height=7,tough=.8);q.room('dock',3,4,23,10,'.');q.start('dock',11,7,0);q.at('dock',11,4,'boatg',sc('bow','The Patience'));q.at('dock',2,1,'e1',mark());q.at('dock',20,1,'e1');q.at('dock',5,4,'c1',sc('rocks','A rockery'));q.at('dock',17,4,'c2',sc('rocks','A rockery'))
+r=ice(a,'records','Records',34,20,dict(land=(2,8,4,5),stack=(8,4,10,12),desk=(21,5,9,8)),[(6,10,2,1),(18,9,3,1),(25,13,1,4),(25,16,4,1)],('land',1,2,1),view='archive',height=4,dark={});r.w_('land',2,'up',sc('lift','The elevator',use='Go up'));r.at('desk',4,3,'ledger',who('ledger',doing='work'),d=2);r.door(29,16,'down',way('A stair, going down'));r.n('stack',[1,2,6,7],'sh',sc('shelves','Files. Blue ones'));r.at('stack',4,6,'g1',foes('Two who watch the files','trooper','marksman','enforcer'));r.n('desk',[1,7],'sh2',sc('shelves','Files. These ones are gray'))
+b=ice(a,'line9','The floor under that',44,22,dict(land=(2,9,5,5),hall=(9,4,18,14),cold=(31,6,9,9)),[(7,11,2,1),(27,10,4,1)],('land',1,2,1),view='mine',height=7);b.w_('land',2,'up',sc('steps','The stairs',use='Go up'));b.at('hall',4,4,'w1',body('terran','m',2,doing='work'));b.at('hall',7,4,'w2',body('jovian','f',2,doing='work'));b.at('hall',10,4,'w3',body('neptunian','m',2,doing='work'));b.at('hall',13,4,'w4',body('martian','f',1,doing='work'));b.at('hall',5,10,'belt',sc('drive','The bottling line'));b.at('hall',12,10,'belt2',sc('engine','The press'));b.at('cold',4,3,'tank',sc('tank','A glass tank, as long as a streetcar',use='Look'));b.at('cold',2,6,'lism',who('lis'),d=1);b.n('cold',7,'papers',sc('desk','A desk, with a lamp on it',use='Read'));b.at('hall',9,8,'g2',mark())
+q=a.floor('dock9','The landing','garden',30,18,fps=True,height=7,tough=.8);q.room('dock',3,4,23,10,'.');q.start('dock',11,7,0);boat(q,11,4,'boatg','The Patience','raider-neptunian');q.at('dock',2,1,'e1',mark());q.at('dock',20,1,'e1');q.at('dock',5,4,'c1',sc('rocks','A rockery'));q.at('dock',17,4,'c2',sc('rocks','A rockery'))
 t=town(a,'peg merrow',queue=4,sign='NO. 2. NO. 2. NO. 2');t.at('square',2,6,'nan',who('nan','cafe'));t.n('low',18,'pell',who('cor','shop',sign='OPEN'));t.at('low',16,1,'wim',who('wim'),d=1);t.at('square',11,5,'ivo2',who('ivo'),d=3);t.at('square',12,2,'skarn2',who('skarn',doing='sit'))
 FOUND=lambda:[val('chores',1),goal('bed9',ifValue={'chores':'three'}),toast('That is three of them','Go to your room, and wait for dark',ifValue={'chores':'three'})]
 a.script(r'''
@@ -42,7 +42,7 @@ Nobody laughs. You hadn't thought that they would.
 "My brother went," says the whaler. "He wrote before he went in. He said that there was a *cherry tree*."
 @ last kitchen.chair
 # The chair
-It's got your jersey on the back of it. You hadn't noticed when that had started.
+It's got your sweater on the back of it. You hadn't noticed when that had started.
 @ bump kitchen.hob goal=plan once
 # Hob Tarn
 "I'm not coming," says Hob. He says it to the sink.
@@ -159,7 +159,7 @@ They move up, to make a place. "It's *lovely* today," says one of them. "It's Da
 "Ninety days!" says the girl. "And then you can go home. I can't wait." You ask her when she came. She thinks. She has to count it in winters.
 @ bump day9.trolley goal=tea once
 # Tea
-It's a very thin cup, with a gold rim. Everybody's got the one. There's an orderly standing by the trolley, with his hands behind his back. He's only watching the way that you'd watch a kettle.
+It's a very thin cup, with a gold rim. Everybody's got the one. There's an orderly standing by the cart, with his hands behind his back. He's only watching the way that you'd watch a kettle.
 
 You lift it up. And the hair stands up, all along your arms. It's faint. It's under the bergamot. You could be a mile off, and blind, and you'd know it.
 
@@ -187,13 +187,13 @@ You count to forty, with it lying there on your tongue. It's talking to you the 
 ! goal('find9'), flag('had_tea'), val('chores',0,how='set')
 > They cannot all be asleep | Look in on the two wings
 @ last day9.trolley
-# The tea trolley
+# The tea cart
 "Seconds?" says the orderly.
 
 // ------------------------------------------------------------ who is here
 @ bump day9.ada goal=find9 not=f_ada
 # Ada Pell
-She's put on weight. Her hair's been done. She's sewing beads on to something, and she gives you a great big beautiful smile. "Hello!" says Ada. "I know you! You did the cooker!"
+She's put on weight. Her hair's been done. She's sewing beads on to something, and she gives you a great big beautiful smile. "Hello!" says Ada. "I know you! You did the stove!"
 
 She says it as if you'd been the one who mended it.
 # Ada Pell
@@ -235,7 +235,7 @@ She's got a tooth gone. She's half the size. She looks at you out of one eye, an
 # Skarn {if=sold_skarn}
 "They had me off that mine ship in a week," says Skarn. "They said, here's a bad one, let's have her for the brochure." She spits. "I've been spitting that out since March. In the plants, and in my bed. I bit one of them." She shuts her eyes. "I've never had so long off it in my *life*," says Skarn. "I ought to send you flowers."
 # Skarn
-"You want to go down," she says. "Everybody goes up to the desk, on the ninetieth day, and has a cake. And then they go down in the lift. It's the end of the corridor. I've been counting. It's a hundred and sixty, since March." She opens the eye. "It never comes back up with anybody in it," says Skarn.
+"You want to go down," she says. "Everybody goes up to the desk, on the ninetieth day, and has a cake. And then they go down in the elevator. It's the end of the corridor. I've been counting. It's a hundred and sixty, since March." She opens the eye. "It never comes back up with anybody in it," says Skarn.
 ! flag('f_skarn'), FOUND()
 @ last day9.skarn
 # Skarn
@@ -256,7 +256,7 @@ She's smiling. You say good morning. She smiles. You take hold of her hand, and 
 # Night
 They come round at nine, and put the sun out.
 
-There's a cup by the bed. It's got a little saucer on the top, to keep it warm. You pour it in your shoe, and you lie down on your face, and smile. That's what they look for, with the torch. They look to see if you're smiling.
+There's a cup by the bed. It's got a little saucer on the top, to keep it warm. You pour it in your shoe, and you lie down on your face, and smile. That's what they look for, with the flashlight. They look to see if you're smiling.
 ! goto('night9','bed'), goal('cellar')
 @ last night9.bed
 # Your bed
@@ -270,20 +270,20 @@ You try the handle, only to see. It turns. It isn't locked. There's a whole nigh
 '''+''.join(r'''
 @ step night9.light%d
 # An orderly
-"Two-oh-*nine*," says the orderly. He isn't cross. They're never cross. "Did we have a bad dream?" He walks you back to your room, with an arm round you. He tucks you in. He waits, until you've finished your milk.
+"Two-oh-*nine*," says the orderly. He isn't mad. They're never mad. "Did we have a bad dream?" He walks you back to your room, with an arm round you. He tucks you in. He waits, until you've finished your milk.
 
 You're sick in the sink for some time.
 ! goto('night9','bed')'''%i for i in range(4))+r'''
 @ bump night9.lift goal=cellar once
 ! goto('records','up'), goal('ledger9')
-# The lift
+# The elevator
 It smells of cake.
 @ last night9.lift
 ! goto('records','up')
 
 // ------------------------------------------------------------ Ledger
 @ last records.up
-# The lift
+# The elevator
 You aren't done.
 @ last records.sh
 # Blue files
@@ -349,7 +349,7 @@ It's been washed down. There's gold in the drain.
 ! goto('records','down')
 @ bump line9.tank goal=line once
 # A glass tank
-It's in a cold room, by itself. It's as long as a tram. You think that it's empty.
+It's in a cold room, by itself. It's as long as a streetcar. You think that it's empty.
 
 And you put your lamp up to the glass.
 # A glass tank
@@ -443,7 +443,7 @@ You can hear it go across the room. It's as though you'd told them it was rainin
 # The front doors
 You'd thought that they'd all come.
 
-You had got it all worked out. You'd open the doors, and there'd be the light, and they'd see it. And they look at the doors. And they look at the cold, coming in over the mat. And one after another they turn round, quite politely, and they go and sit down in the sun room, and they wait for the trolley.
+You had got it all worked out. You'd open the doors, and there'd be the light, and they'd see it. And they look at the doors. And they look at the cold, coming in over the mat. And one after another they turn round, quite politely, and they go and sit down in the sun room, and they wait for the cart.
 # Old Ivo
 Eleven.
 
@@ -457,7 +457,7 @@ There are two hundred and nine, and eleven of them come. You count. You count ag
 ! goto('garden','front')
 @ step garden.auld goal=auld9 once
 # Director Auld
-She's on the lawn, in her gray coat. She's come straight from the boat. She's got a small parcel under her arm, with a ribbon on. It's Sunday.
+She's on the lawn, in her gray coat. She's come straight from the boat. She's got a small package under her arm, with a ribbon on. It's Sunday.
 
 Mr. Pike's behind her, and about a dozen in white. He's holding his hat.
 
@@ -482,7 +482,7 @@ Something goes across her face, very fast, like a bird going across a window.
 
 She's come out on the step, with no shoes on. She has somebody's paper hat in her hand.
 
-They look at each other. It's a long lawn. Vesna Auld's still holding the parcel. And you see her understand it. It doesn't take her very long. She was always quick with figures. She's doing them all over again, from the top, right back to a girl with a hurt knee. You see her get to the bottom, and look at what it comes to.
+They look at each other. It's a long lawn. Vesna Auld's still holding the package. And you see her understand it. It doesn't take her very long. She was always quick with figures. She's doing them all over again, from the top, right back to a girl with a hurt knee. You see her get to the bottom, and look at what it comes to.
 # Director Auld
 And she puts it away.
 
@@ -536,7 +536,7 @@ And she sits back down. She folds her hands. "It's your move," says Nan.
 
 He looks at the board. He looks at it for a long time. His hand comes up, and it's shaking, and it stops over one piece, and it goes along to another. He picks it up. He puts it down two squares along.
 
-"In four," says Old Ivo. He looks up at her, and he frowns. "You've moved my *bishop*," he says. "It's draughts, woman. We haven't *got* a bishop."
+"In four," says Old Ivo. He looks up at her, and he frowns. "You've moved my *bishop*," he says. "It's checkers, woman. We haven't *got* a bishop."
 
 "No," says Nan. She's crying so much that she can't see. "I wanted to see if you'd notice." {pic=draughts}
 ! flag('ivo_home'), flag('two_home',ifFlag='ada_home')
@@ -558,7 +558,7 @@ She walks over by herself. It's about forty feet. She's got the beads dragging a
 
 "You've *grown*," says Ada. "Who said that you could do that?"
 
-And there's tins everywhere. There's tins rolling all the way down the street.
+And there's cans everywhere. There's cans rolling all the way down the street.
 # Cor Pell
 Cor's come out. He's shaved. He's standing in the door with a potato in his hand, and his mouth's working.
 

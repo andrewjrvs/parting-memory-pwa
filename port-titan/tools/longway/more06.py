@@ -34,7 +34,7 @@ You'd forgotten. You had honestly forgotten that it had ever been like this. The
 She hasn't got a face. She's got a very nice smile, and then there isn't anything round it. "On the house," says Peg.
 @ last night6.wimd
 # Wim Pell
-"Mum says it was *lovely*," says Wim. There's water coming out of his sleeves. "She says thank you for the warm coat."
+"Mom says it was *lovely*," says Wim. There's water coming out of his sleeves. "She says thank you for the warm coat."
 @ last night6.rilld
 # Rill
 He's dancing by himself. He's holding out his arms, round about the height of somebody. "Put your hand in," says Rill. "Go on. Put your hand in where the face goes."
@@ -110,7 +110,7 @@ There's somebody on the chair, in the way.
 @ last night6.d_clinic
 # The clinic
 There isn't a handle on this side.
-''',WAKE=lambda:[S('Your bed',"You pull back the sheet.\n\nIt's you. It's only you, and you're about six. You've got a plaster on your knee. You've had a bad dream. You're looking up at the big person by the bed, to see what sort of a face it's going to have on."),
+''',WAKE=lambda:[S('Your bed',"You pull back the sheet.\n\nIt's you. It's only you, and you're about six. You've got a bandage on your knee. You've had a bad dream. You're looking up at the big person by the bed, to see what sort of a face it's going to have on."),
   ask('Your bed','Nobody ever told you that there was somebody in here.',opt('"It\'s all right. I\'m here."','six_here',add=dict(people=3)),opt('"Budge up."','six_budge',add=dict(people=3))),
   S('The room over the kitchen',"\"There,\" says Hob. \"*There.* That's it. You're back.\"\n\nHe's got you by both the wrists. There's a lamp on the floor, on its side. You're standing at the top of the stairs, in your nightshirt, with your boots on the wrong feet. You've got one hand on the latch. You've got the other one in the cocoa tin with the housekeeping in.\n\n\"You said that you were just stepping out,\" says Hob. He's got a cut lip. He's being very careful not to touch it. \"You said that you'd never felt better.\""),
   S('The room over the kitchen',"\"Did I do that?\"\n\n\"It's only a lip,\" says Hob. He rights the lamp. His hand isn't steady either. \"Six,\" he says. \"I did tell you. You want to have seen *mine*.\" And he looks past you, into the room, at the other bed. He goes on looking. \"Where's Teo?\" says Hob."),

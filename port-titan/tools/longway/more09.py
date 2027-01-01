@@ -5,9 +5,9 @@ def add(a):
         for d in e[3]:
             if d.get('t')=='toast' and d.get('title')=='That is three of them':d['title'],d['text']='That is three of them','It is the bell for games. Everybody has to play'
     detour(a,'bed9',(('games9','It is the bell for games. Go to the sun room door'),('play9','Play. They are watching to see who minds'),('vey9','Dr. Vey would like a little chat. She is in the office'),('wash9','Get to the linen store, before tea'),('shaft9','Go up the laundry shaft, and see what is over the ceiling'),('roof9','Get past whatever lives up here'),('down9','Get back before they count')))
-    g=a.floor('games9','Brightwater, the games room','salon',28,18,height=5);g.room('room',3,4,15,10).room('office',20,5,6,7);g.hall(18,8,2,1);g.door(2,8,'out',way('The sun room'));g.start('room',1,4,1);g.at('room',5,4,'chess9',body('terran','m',5,'cafe',p('uranian','f',2)));g.at('room',10,3,'sing9',body('neptunian','f',2,'dance',p('venusian','m',2)));g.at('room',10,8,'bell9',body('terran','m',5,doing='stand',called='Number one-seventy-one'),d=3);g.at('room',5,8,'girl9',body('martian','f',1,doing='sit',called='Number two hundred and eight'));g.at('room',13,2,'ord9',who('bigguard',called='An orderly'));g.at('office',3,2,'vey9',who('vey','desk'),d=2);g.n('room',[2,3],'wall9',sc('board','Drawings. They are all of a tree'));g.e('office',2,'cake9',sc('exhibit','A cake, under a glass cover'))
-    r=ice(a,'roof9','Over the ceiling',44,24,dict(top=(2,9,5,6),walk=(10,8,9,5),sun=(10,16,10,6),birds=(22,3,8,7),glass=(22,13,9,8),end=(34,8,7,8)),[(7,10,3,2),(13,13,2,3),(19,9,3,1),(21,7,1,3),(20,18,2,2),(30,6,4,1),(33,6,1,5),(31,14,3,1)],('top',1,2,1),view='mine',height=3.5,fps=True,dark={},tough=.8)
-    r.w_('top',2,'down',sc('glass','The laundry shaft',use='Slide down'));r.at('walk',4,2,'g91',foes('They look after the weather','drone','sentry','drone','drone'));r.at('sun',4,3,'sun9',sc('engine','The sun. It is on a little railway',use='Look'));r.at('birds',4,3,'bird9',sc('drive','A cabinet, full of reels',use='Look'));r.at('glass',5,3,'g92',foes('Two who sit up with the sky','marksman','enforcer','sentry'));r.n('glass',3,'med9',med());r.e('end',3,'win9',sc('glass','A real window',use='Look out'));r.at('end',2,5,'boots9',sc('rocks','Boots. Shoes. Hats. Two hundred pairs of everything',use='Look'))
+    g=a.floor('games9','Brightwater, the games room','salon',28,18,height=5);g.room('room',3,4,15,10).room('office',20,5,6,7);g.hall(18,8,2,1);g.door(2,8,'out',way('The sun room'));g.start('room',1,4,1);g.at('room',5,4,'chess9',body('terran','m',5,'cafe',p('uranian','f',2)));g.at('room',10,3,'sing9',body('neptunian','f',2,'dance',p('venusian','m',2)));g.at('room',10,8,'bell9',body('terran','m',5,doing='stand',called='Number one-seventy-one'),d=3);g.at('room',5,8,'girl9',body('martian','f',1,doing='sit',called='Number two hundred and eight'));g.at('room',13,2,'ord9',who('bigguard',called='An orderly'));g.at('office',3,2,'vey9',who('vey','desk'),d=2);g.n('room',[2,3],'wall9',sc('board','Drawings. They are all of a tree'));g.e('office',2,'cake9',sc('cake','A cake, under a glass cover'))
+    r=ice(a,'roof9','Over the ceiling',44,24,dict(top=(2,9,5,6),walk=(10,8,9,5),sun=(10,16,10,6),birds=(22,3,8,7),glass=(22,13,9,8),end=(34,8,7,8)),[(7,10,3,2),(13,13,2,3),(19,9,3,1),(21,7,1,3),(20,18,2,2),(30,6,4,1),(33,6,1,5),(31,14,3,1)],('top',1,2,1),outside=dict(sky='wreck',below='#6c7076'),adrift=dict(model='raider-neptunian',at=[55,8],up=.6,size=3.2,turn=70,roll=0),view='mine',height=3.5,fps=True,dark={},tough=.8)
+    r.w_('top',2,'down',sc('hole','The laundry shaft',use='Slide down'));r.at('walk',4,2,'g91',foes('They look after the weather','drone','sentry','drone','drone'));r.at('sun',4,3,'sun9',sc('engine','The sun. It is on a little railway',use='Look'));r.n('birds',4,'bird9',sc('reels','A cabinet, full of reels',use='Look'));r.at('glass',5,3,'g92',foes('Two who sit up with the sky','marksman','enforcer','sentry'));r.n('glass',3,'med9',med());r.e('end',3,'win9',sc('pane','A real window',use='Look out'));r.at('end',2,5,'boots9',sc('heap','Boots. Shoes. Hats. Two hundred pairs of everything',art='boots',use='Look'))
     a.script(r'''
 @ bump day9.table goal=games9 once
 # The sun room
@@ -49,7 +49,7 @@ He's winning.
 # Number two hundred and eight
 She came in the day before you. She's sixteen. She's sitting on her hands. She's still got her own shoes on, and nobody's noticed, or they've noticed and written it down.
 
-"Don't *look* at me," she says. She's got a big bright smile on. "I've been putting it in my socks. I can't feel my feet. I've got a little boy. My mum said, go in there and get well, and I'll mind him, it's only ninety days. I've been looking at all of the files on the desk, when she's not there. There's someone here with the same surname as my *gran*."
+"Don't *look* at me," she says. She's got a big bright smile on. "I've been putting it in my socks. I can't feel my feet. I've got a little boy. My mom said, go in there and get well, and I'll mind him, it's only ninety days. I've been looking at all of the files on the desk, when she's not there. There's someone here with the same surname as my *grandma*."
 ? Number two hundred and eight
 She's digging her nails in. There's blood on the chair.
 - "It's tomorrow night. When the sun comes on, run." => g9_run, people+4
@@ -83,7 +83,7 @@ He's got his hands in his lap. He's looking at them.
 # Dr. Vey
 "I've been hearing that we're not sleeping," says Dr. Vey.
 
-She's got a file open. It's a blue one. It's got your picture on. She's given you the good chair. And she's such a *nice* woman. That's what you can't get over. She's got a ladder in her stocking. She's got three people's birthdays written up on the back of her hand.
+She's got a file open. It's a blue one. It's got your picture on. She's given you the good chair. And she's such a *nice* woman. That's what you can't get over. She's got a run in her stocking. She's got three people's birthdays written up on the back of her hand.
 # Dr. Vey
 "I had a brother," says Dr. Vey. "He did it the other way. He went to one of those church halls. He was very brave. They clapped. He'd nine months, and then he was found in a *lavatory*." She straightens your file. "I said, never again. I said, there's got to be somewhere that doesn't *hurt*. People talk as if the hurting was good for you. I've never seen it do anybody any good at all. Have you?"
 ? Dr. Vey
@@ -122,7 +122,7 @@ You're standing on the back of the sky. It's only plywood. You can see the nails
 One of them's still going. It's got a little watering can. "*Light showers,*" it's saying. "*Clearing. Light showers.*"
 @ last roof9.sun9
 # The sun
-It's a lamp on a trolley. It's got a handle, and a card. *Up 7.00. Down 9.00. DO NOT STOP IT IN THE MIDDLE, THEY GET UPSET.* There's a big red switch on the side of it, with a keyhole. FULL. Someone's written underneath, *NEVER.*
+It's a lamp on a cart. It's got a handle, and a card. *Up 7.00. Down 9.00. DO NOT STOP IT IN THE MIDDLE, THEY GET UPSET.* There's a big red switch on the side of it, with a keyhole. FULL. Someone's written underneath, *NEVER.*
 @ last roof9.bird9
 # A cabinet
 It's the birds. THRUSH, it says, on the reel. BLACKBIRD (SAD). BLACKBIRD. There's one at the end that hasn't got a proper label. You hold it up to the light. CHILDREN, PLAYING (DISTANT).
@@ -144,7 +144,7 @@ There's a sign. You have to read it backward. THE SPRING, BRIGHTWATER. *Bottled 
 # A real window
 You'd thought that they only kept them.
 
-It's *made* here. It's the patients that make it. They come in to get well, and they're given their tea, and on the ninetieth day there's a cake, and they go down in the lift. And they pack it up in ribbons, and it gets sent out to Kelp Street. And somebody on Kelp Street has it, until they've nothing left. And they sell the cooker, and somebody tells them that there's a place, with a garden.
+It's *made* here. It's the patients that make it. They come in to get well, and they're given their tea, and on the ninetieth day there's a cake, and they go down in the elevator. And they pack it up in ribbons, and it gets sent out to Kelp Street. And somebody on Kelp Street has it, until they've nothing left. And they sell the stove, and somebody tells them that there's a place, with a garden.
 
 It goes round and round. It's ever such a nice bright little tune. It hasn't got an end.
 ! val('anger',1), goal('down9'), toast('The sun is going down','They count them at nine')

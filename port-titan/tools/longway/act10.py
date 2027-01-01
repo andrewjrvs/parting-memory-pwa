@@ -7,13 +7,13 @@ a.goal(('mk1','Captain Marrack is in the bow'),('crew10','Talk to Hob. He has br
   ('ledge10','Find out what she is guarding'),('back10','Go back to the rope'),('stop10','Stop Captain Marrack'),('calf10','Halcyon has come for the calf. Clear the deck'),('after10','Go to the bow'),('end10','Somebody ought to talk to Hob'))
 W1=[dict(at=[18,-8],up=-5,size=1.2,ring=12,speed=.5),dict(at=[18,24],up=-9,size=1,ring=14,speed=.4)]
 def ship_(id,name,whales,**k):
-    d=deck(a,id,name,whales=whales,**k);d.at('bow',2,1,'gun',sc('borer','The lance. She has had a new head made for it'));return d
-d=ship_('ship1','The Resolute, going down',W1);d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('waist',2,2,'dag',who('dag',doing='work'));d.at('waist',9,7,'rill',who('rill',doing='carry'));d.at('waist',5,7,'hob',who('hob',doing='work'),d=0);d.w_('stern',1,'below',sc('glass','The captain\'s cabin',use='Go in'));d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark());d.at('waist',7,5,'rope',sc('elevator','The diving frame. The rope goes down through the deck'))
-e=ship_('ship2','The Resolute, at night',W1,dark={});e.at('waist',7,5,'rope',sc('elevator','The diving frame'));e.at('stern',5,1,'hob2',who('hob',doing='sit'),d=3);e.at('bow',5,2,'marrack2',who('marrack',doing='stand'),d=1);e.w_('stern',1,'below',sc('glass','The captain\'s cabin'));e.at('waist',2,2,'dag2',who('dag',doing='sit'))
-f=ship_('ship3','The Resolute, over the Ledge',[dict(at=[18,7],up=-14,size=3,ring=3,speed=.12,color='#ffffff')]+W1);f.at('waist',7,5,'rope',sc('elevator','The diving frame'));f.at('waist',5,6,'hob3',who('hob',doing='work'),d=1);f.at('bow',3,2,'marrack3',who('marrack',doing='work'),d=1);f.w_('stern',1,'below',sc('glass','The captain\'s cabin'));f.at('waist',2,2,'dag3',who('dag'));f.at('waist',9,7,'rill3',who('rill'));f.at('waist',5,3,'c1',mark());f.at('waist',10,2,'c2',mark());f.at('bow',0,2,'look',mark())
+    d=deck(a,id,name,whales=whales,**k);d.at('bow',2,1,'gun',sc('lance','The lance. She has had a new head made for it'));return d
+d=ship_('ship1','The Resolute, going down',W1);d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('waist',2,2,'dag',who('dag',doing='work'));d.at('waist',9,7,'rill',who('rill',doing='carry'));d.at('waist',5,7,'hob',who('hob',doing='work'),d=0);d.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron',use='Go in'));d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark());d.at('waist',7,5,'rope',sc('gantry','The diving frame. The rope goes down through the deck'))
+e=ship_('ship2','The Resolute, at night',W1,dark={});e.at('waist',7,5,'rope',sc('gantry','The diving frame'));e.at('stern',5,1,'hob2',who('hob',doing='sit'),d=3);e.at('bow',5,2,'marrack2',who('marrack',doing='stand'),d=1);e.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));e.at('waist',2,2,'dag2',who('dag',doing='sit'))
+f=ship_('ship3','The Resolute, over the Ledge',[dict(at=[18,7],up=-14,size=3,ring=3,speed=.12,color='#ffffff')]+W1);f.at('waist',7,5,'rope',sc('gantry','The diving frame'));f.at('waist',5,6,'hob3',who('hob',doing='work'),d=1);f.at('bow',3,2,'marrack3',who('marrack',doing='work'),d=1);f.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));f.at('waist',2,2,'dag3',who('dag'));f.at('waist',9,7,'rill3',who('rill'));f.at('waist',5,3,'c1',mark());f.at('waist',10,2,'c2',mark());f.at('bow',0,2,'look',mark())
 c=a.floor('cabin','The captain\'s cabin','council',14,11,height=3);c.room('room',2,2,9,6);c.door(6,8,'out',way('The deck'));c.start('room',4,4,0);c.at('room',4,2,'marrackc',who('marrack',doing='stand'),d=2);c.n('room',[1,2],'bunk',sc('bunks','A bunk. Nobody has slept in it'));c.n('room',6,'wall',sc('board','Charts. There are nineteen of them, one on top of another'));c.at('room',7,3,'table',sc('foodtable','A table, laid for two'))
 u=ice(a,'ledge','The Deep Ledge',48,30,dict(land=(2,12,6,6),shelf=(11,10,10,10),caves=(12,3,9,5),bones=(12,22,10,5),ring=(25,8,12,13),nest=(40,11,6,7)),[(8,14,3,2),(15,8,2,2),(15,20,2,2),(21,14,4,2),(37,13,3,3)],('land',1,2,1),view='abyss',height=9,fps=True,dark={},whales=[dict(at=[31,14],up=5,size=3.2,ring=6,speed=.12,color='#ffffff'),dict(at=[31,14],up=10,size=1.3,ring=11,speed=.25),dict(at=[31,14],up=8,size=1.1,ring=13,speed=-.2,color='#bff0e0'),dict(at=[31,14],up=12,size=1.5,ring=9,speed=.18,color='#ffe0a0')])
-u.w_('land',2,'rope',sc('glass','The rope',use='Go up'));u.at('shelf',3,3,'r1',sc('rocks','Rock'));u.at('shelf',7,6,'r2',sc('rocks','Rock'));u.at('caves',4,2,'hook',sc('exhibit','Something made of brass',use='Look'));u.at('bones',5,2,'wreck',sc('drive','A windlass, off a small boat',use='Look'));u.at('bones',2,2,'rib',sc('rocks','A rib. It is as tall as a door'));u.at('ring',5,6,'mid',mark());u.at('nest',3,3,'calf',sc('pool','A hollow, full of light',use='Look'))
+u.w_('land',2,'rope',sc('rope','The rope',use='Go up'));u.at('shelf',3,3,'r1',sc('rocks','Rock'));u.at('shelf',7,6,'r2',sc('rocks','Rock'));u.at('caves',4,2,'hook',sc('shrine','Something made of brass',use='Look'));u.at('bones',5,2,'wreck',sc('windlass','A windlass, off a small boat',use='Look'));u.at('bones',2,2,'rib',sc('rib','A rib. It is as tall as a door'));u.at('ring',5,6,'mid',mark());u.at('nest',3,3,'calf',sc('pool','A hollow, full of light',use='Look'))
 a.script(r'''
 @ start
 ! goal('mk1')
@@ -190,7 +190,7 @@ It's the first time that it's ever struck you that you could just *say* it.
 
 "Saturn hasn't got a capital."
 
-"See?" says Dag. "You're wide awake." And there's Rill, coming along the deck with his blanket over his head. "I had a feeling," says Rill. He's brought the draughts. {There's {crew}, too, in a row along the locker, with their feet up, like birds.|Nobody had called him.}
+"See?" says Dag. "You're wide awake." And there's Rill, coming along the deck with his blanket over his head. "I had a feeling," says Rill. He's brought the checkers. {There's {crew}, too, in a row along the locker, with their feet up, like birds.|Nobody had called him.}
 
 Nobody does a watch by themselves. You can't think who ever decided that they should. You were on watch that night from two until six, and it never once crossed your mind to wake anybody *up*. {pic=watch2}
 ! val('people',4), goal('hobw'), heal
@@ -371,7 +371,7 @@ One pull. And you haven't got to the second, and he's got you. He's got you so h
 # Hob Tarn
 They get the hat off you. And there's Hob, on his knees, with the rope wound round him from his neck to his boots. His hands are in ribbons. He's looking at you as if you were something that he'd baked.
 
-"Forty-one minutes," says Hob. "I never shut them once." He holds up his hands. He's crying like a tap. "I never *blinked*."
+"Forty-one minutes," says Hob. "I never shut them once." He holds up his hands. He's crying like a faucet. "I never *blinked*."
 @ last ledge.mid
 # The white one
 She's watching you go.
@@ -382,7 +382,7 @@ She's watching you go.
 It's dripping.
 @ bump ship3.marrack3 goal=stop10 once
 # Captain Marrack
-She's got the lance up on its trestle, and she's sighting along it. She's taken off her coat. She's in her son's jersey. She's quite calm. "She'd moved," says Captain Marrack. "I saw. She's got her side to me. What was she lying on?"
+She's got the lance up on its trestle, and she's sighting along it. She's taken off her coat. She's in her son's sweater. She's quite calm. "She'd moved," says Captain Marrack. "I saw. She's got her side to me. What was she lying on?"
 
 "A calf," you say.
 
@@ -507,7 +507,7 @@ He sounds perfectly all right. He sounds like somebody reading you the tides.
 # Hob Tarn {if=h10_eat}
 "I've eaten," says Hob. He's looking at the wall. You know that one. You've *said* that one. You look at the bowl, and you look at him.
 # Hob Tarn {if=h10_got}
-"I know you have," says Hob. He pats your knee, with his bandages. "I know. You're a good lad. You're a good *lass*. You're a good- I'm only tired," says Hob.
+"I know you have," says Hob. He pats your knee, with his bandages. "I know. You're a good boy. You're a good *girl*. You're a good- I'm only tired," says Hob.
 # Hob Tarn
 "Go up and sit with Dag," says Hob. "She'll be wanting somebody. I'll be up directly. I'm only going to get the bread on."
 

@@ -27971,13 +27971,13 @@
      "view": "wren",
      "locked": true,
      "grid": [
-      "####################",
-      "##b,b##s,k##########",
-      "##,,,##,,,##~~~~####",
-      "##,,,,S,T,,,,,,,,r##",
-      "##,,,##,,,##c,,n####",
-      "##+,p##e,x##########",
-      "####################"
+      "########~####~###########",
+      "##c,,##bvb##svk##r##~~~~~",
+      "##,,,##,,,##,,,##,,w~~~~~",
+      "##e,,,,,,,,,S,,,,,,H~~~~~",
+      "##,,,##,,,##,,,##,,w~~~~~",
+      "##p,+##,V,##TVx##n##~~~~~",
+      "########~####~###########"
      ],
      "legend": {
       "S": {
@@ -28023,7 +28023,7 @@
        "kind": "prop",
        "look": "scenery",
        "place": "crates",
-       "dir": 0,
+       "dir": 2,
        "name": "Things that still need sorting out"
       },
       "p": {
@@ -28037,14 +28037,14 @@
        "kind": "prop",
        "look": "scenery",
        "place": "engine",
-       "dir": 0,
+       "dir": 1,
        "name": "The engine"
       },
       "n": {
        "kind": "prop",
        "look": "scenery",
        "place": "globe",
-       "dir": 3,
+       "dir": 0,
        "name": "The chart table"
       },
       "r": {
@@ -28056,6 +28056,34 @@
        "kind": "prop",
        "look": "med",
        "name": "First aid cabinet"
+      },
+      "H": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "helm",
+       "dir": 3,
+       "name": "The controls"
+      },
+      "w": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "bow",
+       "dir": 3,
+       "name": "The bow window"
+      },
+      "v": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "glass",
+       "dir": 2,
+       "name": "A window seat"
+      },
+      "V": {
+       "kind": "prop",
+       "look": "scenery",
+       "place": "glass",
+       "dir": 0,
+       "name": "A window seat"
       }
      },
      "height": 3.5,

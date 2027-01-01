@@ -4,10 +4,10 @@ def add(a):
     detour(a,'crate',(('low2','Nobody has been down to the Low Dark. Skarn will come with you'),('stairs2','Find anybody who cannot get up the stairs by themselves'),('tomas2','Pip has followed you down'),('house2','There are blankets, and medicine, in Halcyon House. They have left guards'),('store2','Get through to the storeroom'),('gant2','There is a baby crying, in the lodging house. It has been crying for hours'),('home2','Go back to the kitchen. Something has come for you')))
     f=a.floor('lowb','The Low Dark, the second day','abyss',46,30,fps=True,dark={},height=6);f.room('bunks',2,12,7,6).room('road',11,11,9,8).room('pump',12,2,8,6).room('yard',12,22,9,6).room('mid',23,10,10,7).room('stairs',36,11,8,8).room('grate',25,2,9,5).room('pit',24,20,10,7)
     for r in((9,14,2,2),(15,8,2,3),(15,19,2,3),(20,13,3,2),(21,24,3,2),(28,17,2,3),(33,13,3,2),(29,7,2,3)):f.hall(*r)
-    f.start('stairs',5,3,3);f.e('stairs',3,'up',sc('glass','Ninety-one stairs',use='Go up'));f.at('pump',3,3,'h1',body('uranian','f',5,doing='sit',called='The woman by the pump'));f.at('grate',4,2,'h2',body('terran','m',5,doing='sit',called='Bartholomew'));f.at('yard',5,3,'h3',body('neptunian','f',1,'talk',p('terran','m',1),called='Two under one blanket'));f.at('pit',6,4,'h4',body('jovian','m',5,doing='sit',called='The old fighter'));f.at('road',4,3,'gb1',foes('They are out of their minds with it','brawler','brawler','breaker'));f.at('mid',4,3,'gb2',foes('And so are they','breaker','brawler','brawler','brawler'));f.w_('bunks',2,'inb',sc('glass','The way in to the bunks',use='Go in'));f.at('stairs',3,5,'skb',who('skarn',doing='carry'))
+    f.start('stairs',5,3,3);f.e('stairs',3,'up',sc('steps','Ninety-one stairs',use='Go up'));f.at('pump',3,3,'h1',body('uranian','f',5,doing='sit',called='The woman by the pump'));f.at('grate',4,2,'h2',body('terran','m',5,doing='sit',called='Bartholomew'));f.at('yard',5,3,'h3',body('neptunian','f',1,'talk',p('terran','m',1),called='Two under one blanket'));f.at('pit',6,4,'h4',body('jovian','m',5,doing='sit',called='The old fighter'));f.at('road',4,3,'gb1',foes('They are out of their minds with it','brawler','brawler','breaker'));f.at('mid',4,3,'gb2',foes('And so are they','breaker','brawler','brawler','brawler'));f.w_('bunks',2,'inb',sc('hole','The way in to the bunks',use='Go in'));f.at('stairs',3,5,'skb',who('skarn',doing='carry'))
     b=ice(a,'bunkb','The bunks',22,16,dict(room=(2,2,12,7),nook=(16,3,4,5)),[(14,5,2,1)],('room',6,3,2),height=3,fps=True,dark={});b.door(7,9,'out',way('Outside'));b.n('room',[1,2,4,5,8],'bunks',sc('bunks','It is empty'));b.n('room',10,'tom',sc('bunks','Your old bunk. Somebody is in it',use='Look'));b.at('room',8,4,'pipb',who('pip',doing='stand'),d=0)
     h=a.floor('housex','Halcyon House, shut','salon',40,24,height=5,dark={});h.room('lobby',3,9,10,7).room('stairsx',16,4,8,7).room('files',16,14,8,7).room('store',28,8,9,9);h.hall(13,11,3,1).hall(15,10,1,1);h.hall(18,11,2,3);h.hall(24,6,2,1).hall(25,7,1,3).hall(25,10,3,1).hall(13,14,3,2);h.door(2,12,'out',way('The street'));h.start('lobby',1,3,1)
-    h.at('lobby',5,2,'gx1',foes('They were told to stay','trooper','marksman','trooper'));h.at('stairsx',4,3,'gx2',foes('Somebody left the alarm on','drone','sentry','shock','drone'));h.at('files',4,3,'filex',sc('foodtable','A table, all set out for a party'));h.n('files',[1,5],'shx',sc('shelves','Files'));h.at('store',4,3,'gx3',foes('The ones on the storeroom door','enforcer','marksman','trooper','trooper'));h.e('store',4,'stock',sc('crates','Blankets. Four hundred. And a case of plain medicine',use='Take it'));h.n('store',2,'medx',med())
+    h.at('lobby',5,2,'gx1',foes('They were told to stay','trooper','marksman','trooper'));h.at('stairsx',4,3,'gx2',foes('Somebody left the alarm on','drone','sentry','shock','drone'));h.at('files',4,3,'filex',sc('foodtable','A table, all set out for a party'));h.n('files',[1,5],'shx',sc('shelves','Files'));h.at('store',4,3,'gx3',foes('The ones on the storeroom door','enforcer','marksman','trooper','trooper'));h.e('store',4,'stock',sc('heap','Blankets. Four hundred. And a case of plain medicine',art='blankets',use='Take it'));h.n('store',2,'medx',med())
     g=a.floor('gant','Number four','council',14,12,height=3.2,dark={});g.room('room',2,2,9,7);g.door(6,9,'out',way('The passage'));g.start('room',4,5,0);g.at('room',3,2,'gantx',body('jovian','m',4,doing='sit',called='Mr. Gant'));g.n('room',[6],'cot',sc('bunks','A very small bed'));g.at('room',7,3,'joanx',body('terran','f',5,doing='stand',called='Battling Joan'),d=3)
     HELP=lambda x,t:[flag(x),val('chores',1),goal('tomas2',ifValue={'chores':'four'}),toast(t,'',ifNot='allb'),flag('allb',ifValue={'chores':'four'}),toast('That is everybody','Except for the bunks. Pip is down here somewhere',ifFlag='allb')]
     a.script(r'''
@@ -43,7 +43,7 @@ She's got your scarf wound round her face, and she's lying on her side. She's bi
 ! HELP('hb1','The woman by the pump')
 @ bump lowb.h2 goal=stairs2 not=hb2
 # Bartholomew
-"I thought that I'd be all right," says Bartholomew. "I'm only on the *scrapings*." His lips are the color of slate. He's folded up his spoon in a handkerchief. "I can hear my wife," he says. "I've not been able to hear her for eleven years. I *knew* there was a reason." He looks up at you, and his face cracks. "She's so cross," says Bartholomew. "She's so *cross* with me. It's lovely."
+"I thought that I'd be all right," says Bartholomew. "I'm only on the *scrapings*." His lips are the color of slate. He's folded up his spoon in a handkerchief. "I can hear my wife," he says. "I've not been able to hear her for eleven years. I *knew* there was a reason." He looks up at you, and his face cracks. "She's so mad," says Bartholomew. "She's so *mad* at me. It's lovely."
 ! HELP('hb2','Bartholomew')
 @ bump lowb.h3 goal=stairs2 not=hb3
 # Two under one blanket
@@ -126,7 +126,7 @@ He's got your dent.
 # Halcyon House
 It's all dark. It's got its nice clean smell. They've left the clock going.
 
-"Who's *there*?" says somebody, on the stairs. His voice cracks. "I've got orders! I've got to shoot!" He's shaking so much that you can hear his buttons. They've been cut off as well. Nobody's told them. They've been sat in here in the dark for two days, guarding a cupboard, thinking that they'd got the 'flu.
+"Who's *there*?" says somebody, on the stairs. His voice cracks. "I've got orders! I've got to shoot!" He's shaking so much that you can hear his buttons. They've been cut off as well. Nobody's told them. They've been sat in here in the dark for two days, guarding a cupboard, thinking that they'd got the flu.
 @ bump housex.out goal=gant2
 ! goto('town','d_office')
 @ last housex.out
@@ -190,7 +190,7 @@ It takes you a while to get him to let go. You do the fingers, one by one. You'v
 
 And there's a knock. It's an old woman, with a broken nose, and a cardigan on. She's got a pillow under her arm. She isn't shaking at all. She stopped twenty-six years ago. "I've done three on this floor," says Battling Joan. "Is this the next one?" She looks at Mr. Gant. She hitches up her skirt. And she sits down on his chest.
 
-"There," says Joan. "Nobody's going anywhere. You cry all you like, my duck. I'm fourteen stone."
+"There," says Joan. "Nobody's going anywhere. You cry all you like, my dear. I'm two hundred pounds."
 # Number four
 You carry the baby home, inside your apron. He wakes up, about halfway. He looks at you. He looks at the whale's light, going along the wall. He puts up his hand, and he gets hold of your nose, and he hangs on.
 

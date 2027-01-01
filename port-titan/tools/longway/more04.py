@@ -3,13 +3,13 @@ from more import detour
 def add(a):
     detour(a,'find',(('crush','The hatch has gone. Get out through the old net tunnels'),('crush2','There is a lamp, up ahead'),('crush3','Get up to the shelf')),to=('break','crush4','hole'))
     f=ice(a,'crush4','The net tunnels, coming down',48,28,dict(hole=(2,12,6,5),first=(11,10,8,8),store=(12,3,7,4),cross=(23,11,8,7),pump=(22,3,8,5),deep=(22,21,9,5),last=(35,11,9,8)),[(8,13,3,2),(14,7,2,3),(19,13,4,2),(25,8,2,3),(25,18,2,3),(31,14,4,2)],('hole',1,2,1),view='mine',height=3.2,fps=True,dark={},quake={},tough=.75)
-    f.w_('hole',2,'hole',sc('glass','The Wren\'s side. She has a hole in it'));f.at('first',3,3,'m1',foes('The blasting has driven them mad','mole','mole','dog'));f.at('store',3,2,'osk',who('osk',doing='sit'));f.at('store',1,1,'rk',sc('rocks','The roof'));f.at('pump',4,2,'twins',body('neptunian','f',1,'talk',p('neptunian','m',1),called='Two from the lamp room'));f.at('deep',4,2,'m2',foes('They are running from something','rabbit','dog','mole','rabbit','dog'));f.at('deep',7,3,'man4',body('jovian','m',4,doing='sit',called='A man with a lunch box'));f.at('cross',4,3,'x',mark());f.at('last',4,2,'m3',foes('Halcyon\'s drills, with nobody driving them','drone','sentry','drone','drone'));f.e('last',4,'up',sc('elevator','A shaft, and a ladder',use='Climb'));f.n('cross',5,'med',med())
+    f.w_('hole',2,'hole',sc('hole',"The Wren's side. She has a hole in it"));f.at('first',3,3,'m1',foes('The blasting has driven them mad','mole','mole','dog'));f.at('store',3,2,'osk',who('osk',doing='sit'));f.at('store',1,1,'rk',sc('rocks','The roof'));f.at('pump',4,2,'twins',body('neptunian','f',1,'talk',p('neptunian','m',1),called='Two from the lamp room'));f.at('deep',4,2,'m2',foes('They are running from something','rabbit','dog','mole','rabbit','dog'));f.at('deep',7,3,'man4',body('jovian','m',4,doing='sit',called='A man with a lunch box'));f.at('cross',4,3,'x',mark());f.at('last',4,2,'m3',foes('Halcyon\'s drills, with nobody driving them','drone','sentry','drone','drone'));f.e('last',4,'up',sc('elevator','A shaft, and a ladder',use='Climb'));f.n('cross',5,'med',med())
     a.script(r'''
 @ enter crush4 once
 # The Wren
 You're on the floor. You're on the *wall*. She's gone over.
 
-There's water round your boots, and there's a hole in her side that you could drive a tram through, and there's ice on the other side of it, and it's *moving*. The hatch has gone. Somebody was blowing a horn. You know whose horn that is.
+There's water round your boots, and there's a hole in her side that you could drive a streetcar through, and there's ice on the other side of it, and it's *moving*. The hatch has gone. Somebody was blowing a horn. You know whose horn that is.
 
 You were only resting them.
 # The old net tunnels
@@ -66,7 +66,7 @@ There's half of the tunnel on him. You get your hands under. You *heave*. You've
 
 It doesn't even creak.
 # A man with a lunch box
-"You want to get along," says the man. He's got a nice, slow voice. "There's some kids up there, aren't there? I can hear them. My lad's one of them. He's the one with the ears." He opens up the box. He looks inside it. "It's cheese," he says. And he holds the other half out to you. "You have it. You'll want something in you."
+"You want to get along," says the man. He's got a nice, slow voice. "There's some kids up there, aren't there? I can hear them. My boy's one of them. He's the one with the ears." He opens up the box. He looks inside it. "It's cheese," he says. And he holds the other half out to you. "You have it. You'll want something in you."
 ? A man with a lunch box
 There's a noise, in the roof. It's all along, from one end to the other.
 - Take it. Stay a minute => c4_stay, people+3

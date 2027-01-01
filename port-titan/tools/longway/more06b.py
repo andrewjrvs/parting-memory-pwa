@@ -2,7 +2,7 @@ from places import *
 from more import detour
 def add(a):
     detour(a,'bed4',(('coal6','The range is low. Hob has gone to lie down for ten minutes. Get the coal in'),('men6','There is somebody in the yard'),('hide6','They want what you owe'),('hob6','Somebody had better tell Hob')))
-    k=a.F['kitchen'];k.at('yard',2,3,'yard6',mark());k.s_('yard',3,'coal6x',sc('crates','Coal. It is only a small sack',use='Lift it'))
+    k=a.F['kitchen'];k.at('yard',2,3,'yard6',mark());k.s_('yard',3,'coal6x',sc('sack','Coal. It is only a small sack',art='coal',use='Lift it'))
     a.script(r'''
 @ bump kitchen.coal6x goal=coal6 once
 # The coal
@@ -57,7 +57,7 @@ He's sitting on the step. Pip's brought him a bowl. He's got it on his knees, an
 
 "They'd only want to see," says the man.
 ! goal('hob6'), heal
-> Hob | He is in the scullery door. He has been there for some time
+> Hob | He is in the back kitchen door. He has been there for some time
 @ bump kitchen.hob goal=hob6 once
 # Hob Tarn
 Hob's got something in his hand. He's wiped it. He's holding it out to the man with the anchor. It's a watch. It's a big old silver one. It's got *H.T. from his Shipmates* on the back.

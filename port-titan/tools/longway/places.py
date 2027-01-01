@@ -39,35 +39,38 @@ def town(a,lines={},id='town',name='Underlight',queue=3,doors=(),sign='COMFORT F
     man('merrow',lambda k,w:f.at('walk',1,4,k,w),who('merrow',doing='point'))
     man('ada',lambda k,w:f.n('low',18,k,w),who('ada','shop',sign='PELL. ROPE, TIN, ODDMENTS'))
     man('wim',lambda k,w:f.at('low',21,1,k,w),who('wim',doing='carry'))
-    f.dress('square',sc('plant','Kelp, in a tub'),sc('plant','Kelp, in a tub'),sc('bench','A bench'));f.dress('top',sc('crates','Oil barrels'),sc('banner','Halcyon. Sleep well'),sc('crates','Nets'),sc('plant','Kelp, in a tub'))
-    f.dress('low',sc('crates','Nets'),sc('bench','A bench'));f.dress('walk',sc('bench','A bench with a view'));f.dress('west',sc('cones','Somebody is mending the pipes'),sc('crates','Empty bottles, small ones, a great many'))
+    f.dress('square',sc('plant','Kelp, in a tub'),sc('plant','Kelp, in a tub'),sc('seat','A bench'));f.dress('top',sc('crates','Oil barrels'),sc('banner','Halcyon. Sleep well'),sc('crates','Nets'),sc('plant','Kelp, in a tub'))
+    f.dress('low',sc('crates','Nets'),sc('seat','A bench'));f.dress('walk',sc('seat','A bench with a view'));f.dress('west',sc('cones','Somebody is mending the pipes'),sc('crates','Empty bottles, small ones, a great many'))
     f.dress('alley',sc('rocks','Ice, where the roof has come in a little'))
     return f
 def kitchen(a,id='kitchen',upstairs=False,name="Hob's kitchen",**data):
     f=a.floor(id,name,'council',24,18,height=4,**data);f.room('main',2,2,13,9).room('scullery',17,2,5,5).room('yard',17,9,5,6);f.hall(15,4,2,1).hall(19,7,1,2)
-    f.door(8,11,'out',way('The door to the street'));f.door(16,4,'swing',door('The scullery door'));f.start('main',6,7,0)
+    f.door(8,11,'out',way('The door to the street'));f.door(16,4,'swing',door('The back kitchen door'));f.start('main',6,7,0)
     f.n('main',[3,4,5],'stove',sc('stove','The range. It has not been out for nineteen years'));f.n('main',[9,10],'shelves',sc('shelves','Bowls. None of them match'))
-    f.at('main',3,4,'table',sc('foodtable','A long table'));f.at('main',9,4,'table2',sc('foodtable','A long table'));f.n('scullery',2,'sink',sc('station','The sink'));f.e('scullery',3,'sacks',sc('crates','Flour'));f.s_('yard',1,'bins',sc('bins','The bins'))
-    f.w_('main',2,'chair',sc('cafe','A chair, pulled out a little. Nobody sits in it'))
+    f.at('main',3,4,'table',sc('foodtable','A long table'));f.at('main',9,4,'table2',sc('foodtable','A long table'));f.n('scullery',2,'sink',sc('sink','The sink'));f.e('scullery',3,'sacks',sc('crates','Flour'));f.s_('yard',1,'bins',sc('bins','The trash cans'))
+    f.w_('main',2,'chair',sc('chair','A chair, pulled out a little. Nobody sits in it'))
     if upstairs:f.door(1,8,'stairs',way('The stairs'))
     return f
 def hall(a,id='hall',name="The whalers' hall",**data):
     f=a.floor(id,name,'council',30,22,height=7,**data);f.room('main',2,3,22,13).room('back',25,5,3,5);f.hall(24,7,1,1);f.door(12,16,'out',way('The door to the street'));f.start('main',10,11,0)
-    f.n('main',[2,19],'flags',sc('flags','The flags of boats that came home'));f.n('main',[6,15],'banner',sc('banner','Names. They go up further than you can read'));f.at('main',10,1,'bones',sc('statue','The jaw of a whale. You could park a boat in it'))
+    f.n('main',[2,19],'flags',sc('flags','The flags of boats that came home'));f.n('main',[6,15],'banner',sc('banner','Names. They go up further than you can read'));f.at('main',10,1,'bones',sc('jaw','The jaw of a whale. You could park a boat in it'))
     for i,(x,z) in enumerate(((3,4),(3,8),(17,4),(17,8))):f.at('main',x,z,'bench%d'%i,body('neptunian','m',4,'banquet',p('jovian','f',4),p('neptunian','f',2),p('terran','m',2)) if i%2==0 else sc('banquet','A table, cut all over with names'))
     f.at('main',10,6,'fire',sc('fire','A fire, in the middle of the floor, the way they like it'));f.e('back',2,'kegs',sc('crates','Barrels'))
     return f
 def clinic(a,id='clinic',name='The clinic',**data):
     f=a.floor(id,name,'ward',28,18,height=4,**data);f.room('ward',2,2,15,7).room('corridor',2,10,24,2).room('office',18,2,7,7).room('store',2,13,6,3);f.door(9,9,'wardd',door('The ward'));f.door(21,9,'officed',door('Dr. Sool'));f.door(4,12,'stored',door('The dispensary',locked=True,rating=35))
-    f.door(26,11,'out',way('The door to the street'));f.start('corridor',20,1,3);f.n('ward',[1,4,7],'beds',sc('bunks','A bed, made very tight'));f.n('ward',13,'med',med('The dressings trolley'));f.at('office',3,3,'desk',sc('desk','A tidy desk'));f.n('office',[1,2],'books',sc('shelves','Books. They have been read'));f.w_('store',1,'glass',sc('shelves','Small blue glasses, in rows'))
+    f.door(26,11,'out',way('The door to the street'));f.start('corridor',20,1,3);f.n('ward',[1,4,7],'beds',sc('bunks','A bed, made very tight'));f.n('ward',13,'med',med('The bandage cart'));f.at('office',3,3,'desk',sc('desk','A tidy desk'));f.n('office',[1,2],'books',sc('shelves','Books. They have been read'));f.w_('store',1,'glass',sc('shelves','Small blue glasses, in rows'))
     return f
 def chapel(a,id='chapel',name='The chapel',**data):
-    f=a.floor(id,name,'comet',20,24,height=8,**data);f.room('nave',4,3,12,16).room('porch',8,20,4,2);f.hall(9,19,2,1);f.door(9,22,'out',way('The door to the street'));f.start('porch',2,0,0);f.at('nave',5,2,'whale',sc('statue','A whale, carved out of the ice it hangs in. It has been touched so often that it has no face'))
+    f=a.floor(id,name,'comet',20,24,height=8,**data);f.room('nave',4,3,12,16).room('porch',8,20,4,2);f.hall(9,19,2,1);f.door(9,22,'out',way('The door to the street'));f.start('porch',2,0,0);f.at('nave',5,2,'whale',sc('icewhale','A whale, carved out of the ice it hangs in. It has been touched so often that it has no face'))
     for j in(6,9,12):
-        f.at('nave',2,j,'pew%d'%j,sc('banquet','Pews'));f.at('nave',8,j,'pewb%d'%j,sc('banquet','Pews'))
+        f.at('nave',2,j,'pew%d'%j,sc('pews','Pews'));f.at('nave',8,j,'pewb%d'%j,sc('pews','Pews'))
     f.n('nave',[1,9],'glass',sc('banner','Blue glass, with the sea behind it'));return f
 def school(a,id='school',name='The school',**data):
     f=a.floor(id,name,'council',22,16,height=4,**data);f.room('class',2,2,14,8).room('coats',17,4,3,5);f.hall(16,6,1,1);f.door(8,10,'out',way('The door to the street'));f.start('class',6,6,0);f.n('class',[5,6],'board',sc('board','Drawings of whales. Every one of them is smiling'));f.n('class',[1,12],'books',sc('shelves','Books'));f.at('class',3,4,'t1',sc('foodtable','A small table'));f.at('class',9,4,'t2',sc('foodtable','A small table'));f.at('class',12,2,'globe',sc('globe','A globe of Enceladus. Somebody has drawn the town on the inside'));return f
+def boat(f,x,z,name,what,model,**k):
+    """A boat that lies at a quay. She takes up two tiles."""
+    f.at('quay' if 'quay' in f.rooms else 'dock',x,z,name,ship(what,model=model,**k));f.at('quay' if 'quay' in f.rooms else 'dock',x+1,z,name)
 def locks(a,id='locks',name='The locks',ships=True,**data):
     f=a.floor(id,name,'underlight',40,24,height=7,whales=data.pop('whales',[dict(at=[20,30],up=-8,size=1.4,ring=14)]),**data);f.room('quay',3,4,24,13,'.').room('shed',29,4,8,7).room('pump',29,13,8,5);f.hall(27,7,2,1).hall(27,15,2,1);f.view_edge(3,17,24,2);f.door(14,3,'out',way('The way up to the town'));f.start('quay',11,1,2)
     f.door(28,7,'shedd',door('The net shed'));f.door(28,15,'pumpd',door('The pump house'))
@@ -75,9 +78,9 @@ def locks(a,id='locks',name='The locks',ships=True,**data):
     f.at('quay',3,8,'pool',sc('pool','The moon pool. It goes down for ever'));f.at('quay',18,4,'oil',sc('fuel','Oil'));f.at('quay',19,9,'oil2',sc('fuel','Oil'));f.n('shed',[1,2,5],'nets',sc('crates','Nets'));f.n('pump',[2,3],'pumps',sc('drive','The pumps. If they stop, so does the town'));f.e('pump',3,'board',sc('station','The lock board'));f.n('quay',[2,20],'bell',sc('banner','The tide board'));return f
 def office(a,id='office',name='Halcyon House',**data):
     f=a.floor(id,name,'salon',28,18,height=6,**data);f.room('lobby',2,8,14,7).room('room',17,3,9,9).room('books',2,2,13,4);f.door(8,15,'out',way('The door to the street'));f.door(16,10,'aulddoor',door('The Director'));f.door(8,7,'booksdoor',door('Accounts')) ;f.hall(8,6,1,1);f.start('lobby',6,5,0)
-    f.at('lobby',9,2,'desk',body('saturnian','f',6,'desk',sign='HALCYON'));f.w_('lobby',2,'pic',sc('picsaturn','A painting of the rings, seen from a yacht'));f.dress('lobby',sc('plant','A real fern'),sc('exhibit','The first bottle ever filled'),sc('bench','A very comfortable bench'));f.at('room',4,2,'big',sc('desk',"The Director's desk. There is nothing on it"));f.n('room',[1,7],'rb',sc('shelves','Ledgers, bound in blue'));f.n('books',[1,2,3,9,10,11],'acc',sc('shelves','Ledgers, bound in blue'));return f
+    f.at('lobby',9,2,'desk',body('saturnian','f',6,'desk',sign='HALCYON'));f.w_('lobby',2,'pic',sc('picsaturn','A painting of the rings, seen from a yacht'));f.dress('lobby',sc('plant','A real fern'),sc('exhibit','The first bottle ever filled'),sc('seat','A very comfortable bench'));f.at('room',4,2,'big',sc('desk',"The Director's desk. There is nothing on it"));f.n('room',[1,7],'rb',sc('shelves','Ledgers, bound in blue'));f.n('books',[1,2,3,9,10,11],'acc',sc('shelves','Ledgers, bound in blue'));return f
 def flat(a,id='flat',name='Your room',**data):
-    f=a.floor(id,name,'council',14,12,height=3.5,**data);f.room('room',2,2,9,7);f.door(6,9,'out',way('The stairs down to the street'));f.start('room',4,5,0);f.n('room',1,'bed',sc('bunks','Your bed'));f.n('room',7,'shelf',sc('shelves','What you came with'));f.at('room',6,3,'table',sc('foodtable','A table, by the window'));return f
+    f=a.floor(id,name,'council',14,12,height=3.5,**{'outside':dict(sky='underlight',passing=dict(kind='bubbles',speed=.5)),'whales':[dict(at=[6,-9],up=3,size=1.3,ring=6,speed=.6),dict(at=[10,-13],up=6,size=1.6,ring=9,speed=.5,color='#bff0e0')],**data});f.room('room',2,2,9,7);f.door(6,9,'out',way('The stairs down to the street'));f.start('room',4,5,0);f.n('room',1,'bed',sc('bunks','Your bed'));f.n('room',4,'pane',sc('pane','Your window. It has the sea in it'));f.n('room',7,'shelf',sc('shelves','What you came with'));f.at('room',6,3,'table',sc('foodtable','A table, by the window'));return f
 
 CLOSED=dict(d_hall="It's shut. Somebody inside is singing, and somebody else is asking them not to.",d_chapel="It's shut. The bell rope has been tied up out of the wind.",d_office="The glass doors stay as they are. They know who works here, and who doesn't.",d_kitchen="There's no handle. There's a light under it.",d_school="It's shut. There's a chalk whale on the step, and a smaller one behind it.",d_flats="It's shut. So, by the sound of it, is everybody in there.",d_clinic="A card says BACK SOON, in a neat, slanting hand.",d_locks="The wheel won't turn. The tide's wrong.")
 def streets(a,open,town='town',closed={}):
@@ -97,8 +100,18 @@ def deck(a,id,name,whales=None,**data):
     """The open deck of a whaler, with the sea on both sides. bow, waist and stern."""
     f=a.floor(id,name,data.pop('view','abyss'),36,15,height=data.pop('height',6),whales=whales or [dict(at=[18,-6],up=-3,size=1.6,ring=10,speed=.7),dict(at=[24,22],up=-7,size=1.3,ring=9,speed=.6,color='#bff0e0')],**data)
     f.room('stern',2,4,8,7).room('waist',11,3,13,9,'.').room('bow',25,5,8,5);f.hall(10,6,1,3);f.hall(24,6,1,3);f.view_edge(11,1,13,2);f.view_edge(11,12,13,2)
-    f.at('stern',2,3,'helm',sc('helm','The wheel'),d=1);f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1);return f
-def wren(a,id='deck2',name='The Wren',whales=None,quay=None,**data):
-    """The inside of the Wren: the aft cabin, the passage and the wheelhouse."""
-    f=a.floor(id,name,'wren',26,13,height=3.5,**({'whales':whales} if whales else {}),**data);f.room('aft',2,4,7,5).room('bridge',17,3,6,7);f.hall(9,6,8,1);f.door(16,6,'cabin',door('The wheelhouse'));f.start('aft',1,2,1)
-    f.n('aft',[1,2],'bunks',sc('bunks','Your bunks'));f.e('aft',0,'galley',sc('stove','The galley stove, with a pot tied to it'));f.w_('bridge',1,'map',sc('board','A chart of Saturn, and a postcard of a beach'));f.n('bridge',2,'radio',sc('station','The radio'));f.hall(12,5,1,1);f.put(12,5,'glass',sc('glass','A window, and a seat'),2);f.door(1,6,'out',way('The hatch'));a.last(id,'out',goto(*quay) if quay else S('The hatch',"There's a great deal of nothing on the other side of it."));return f
+    f.at('stern',2,3,'helm',sc('helm','The wheel'),d=3);f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1);return f
+ICE=dict(sky='abyss',below='#0a2430',passing=dict(kind='ice',speed=2.2))
+SNOW=dict(sky='abyss',below='#0a2430',passing=dict(kind='snow',speed=-.5))
+SEA=[dict(at=[36,5],up=-1,size=1.2,ring=9,speed=.8),dict(at=[10,-10],up=5,size=1.6,ring=9,speed=.6),dict(at=[14,19],up=3,size=1.3,ring=8,speed=.7,color='#bff0e0')]
+def wren(a,id='deck2',name='The Wren',whales=None,quay=None,outside=None,hatch="There's a great deal of nothing on the other side of it.",**data):
+    """The inside of the Wren, as she is in the other stories too (WREN in data.js, which goes one row further up): hold, bunks, galley, chart nook and bridge, with one long passage through them."""
+    f=a.floor(id,name,data.pop('view','wren'),28,9,height=3.5,**({'whales':whales} if whales else {}),**({'outside':outside} if outside else {}),**data)
+    f.room('hold',2,2,3,5).room('bunks',7,2,3,5).room('galley',12,2,3,5).room('chart',17,2,1,5).room('bridge',17,3,3,3);f.hall(5,4,12,1);f.start('hold',1,2,1);f.door(3,7,'out',way('The hatch'))
+    f.at('hold',0,2,'engine',sc('drive','The engine'),d=1);f.n('hold',0,'fuel',sc('fuel','Fuel tanks'));f.s_('hold',2,'medw',med())
+    f.n('bunks',[0,2],'bunks',sc('bunks','Your bunks'));f.n('bunks',1,'glass',sc('glass','A window, and a seat'));f.s_('bunks',1,'glass');f.s_('bunks',2,'bunks')
+    f.n('galley',0,'galley',sc('stove','The galley stove, with a pot tied to it'));f.n('galley',1,'glass');f.n('galley',2,'books',sc('shelves','Books and tins'));f.s_('galley',0,'tablew',sc('cafe','The table'));f.s_('galley',1,'glass')
+    f.n('chart',0,'radio',sc('station','The radio'));f.s_('chart',0,'map',sc('board','A chart of Saturn, and a postcard of a beach'));f.e('bridge',[0,2],'bow',sc('bow','The bow window'))
+    a.last(id,'out',goto(*quay) if quay else S('The hatch',hatch))
+    for k,t,x in(('engine','The engine',"She runs on one part hydrogen and two parts bad language. There's a spoon jammed in the housing. If you take it out, she stops."),('tablew','The table',"It's bolted down. So are the chairs. The cups aren't, and there are two of them left.")):a.last(id,k,S(t,x))
+    return f

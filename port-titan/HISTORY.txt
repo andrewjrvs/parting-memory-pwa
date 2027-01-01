@@ -1073,3 +1073,11 @@ Change on 2027-01-01: a third story in the library, The Long Way Up: twelve acts
 - New for any story, and explained at the top of stories.js: "habit" (game/habit.js), the steps "part", "return", "card" and "habit", "fair", "whales" on a floor, "lost" and
   "size" on a character, "captain" on a mini-game, and the surroundings underlight, abyss and ward.
 - tools/playthrough.mjs plays a story by itself from act to act and says where it gets stuck. It faces things that stand against a wall, and --pick says which answers it likes.
+
+Change on 2027-01-01: real windows, and about fifty plain things to put on a floor (game/things.js).
+- The places glass, pane and bow, and the front of a helm, leave out the wall behind them where the grid has "~" there. "outside" on a floor says what is seen through them, and
+  is explained at the top of stories.js. kit.py opens the walls behind the windows of The Long Way Up by itself (look_out).
+- THINGS in data.js lists the new places: doors, stairs, hatches, lockers, sinks, lamps, ropes and so on. Before, The Long Way Up used the window seat for most of them.
+- The Wren is one ship now. The crew's own deck (WREN in data.js), act 5 of Brotherhood and every Wren in The Long Way Up have the same rooms, with window seats in the bunks and the
+  galley. In The Long Way Up the wheel faces the bow, as in Brotherhood.
+- The Long Way Up is in American English now: cookies, flashlights, sidewalks, stoves, elevators.

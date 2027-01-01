@@ -4,7 +4,7 @@ def add(a):
     detour(a,'sign',(('champ','Lorne says that they are asking for you, at the pit'),('round5','Get up. There is another one'),('tin5','Get back to the bunk'),('tin5b','Pip is asleep'),('drain5','There is a pipe, behind the scraping yard. It runs warm'),('deep5','Follow the pipe'),('back5','Get out of there')))
     r=a.floor('pit5','The pit, on a Saturday','arcade',18,16,height=5);r.room('ring',3,3,11,9);r.door(8,12,'out',way('The ladder'));r.start('ring',5,6,0);r.n('ring',[2,3,7,8],'crowd',body('neptunian','m',4,'stands',p('jovian','f',4),p('terran','m',2),p('uranian','f',2)));r.at('ring',5,4,'mid',mark());r.at('ring',1,7,'corner',body('terran','m',5,doing='sit',called='A man with a sponge'))
     d=ice(a,'drain','The warm pipe',44,24,dict(mouth=(2,9,5,5),bend=(10,7,7,8),sump=(20,3,8,6),wide=(20,14,9,7),grille=(33,8,8,7)),[(7,11,3,2),(17,8,3,1),(17,13,3,2),(28,5,2,5),(30,9,3,2),(29,16,2,2),(30,11,1,7)],('mouth',1,2,1),view='mine',height=2.8,fps=True,dark={})
-    d.w_('mouth',2,'out',sc('glass','The way that you crawled in',use='Crawl out'));d.at('bend',3,3,'rats',foes('They live on what comes down the pipe','dog','dog','rabbit','dog'));d.at('sump',3,2,'pj',sc('crates','White pajamas. There are a great many. They have all been folded') if False else sc('rocks','White pajamas. A great heap of them, all wet through',use='Look'));d.at('sump',6,3,'band',sc('exhibit','Something white, on a string',use='Look'));d.at('wide',4,3,'guard5',foes('Somebody else has found the pipe','raider','raider') if False else foes('Somebody else has found the pipe','brawler','breaker','brawler'));d.e('grille',3,'gr5',sc('bars','A grating. There is light on the other side, and music',use='Look through'))
+    d.w_('mouth',2,'out',sc('hole','The way that you crawled in',use='Crawl out'));d.at('bend',3,3,'rats',foes('They live on what comes down the pipe','dog','dog','rabbit','dog'));d.at('sump',3,2,'pj',sc('crates','White pajamas. There are a great many. They have all been folded') if False else sc('heap','White pajamas. A great heap of them, all wet through',art='white',use='Look'));d.at('sump',6,3,'band',sc('exhibit','Something white, on a string',use='Look'));d.at('wide',4,3,'guard5',foes('Somebody else has found the pipe','raider','raider') if False else foes('Somebody else has found the pipe','brawler','breaker','brawler'));d.e('grille',3,'gr5',sc('grate','A grating. There is light on the other side, and music',use='Look through'))
     a.script(r'''
 @ bump low.lorne goal=champ once
 # Lorne
@@ -20,7 +20,7 @@ There's two hundred of them. They've paid. They've brought their sandwiches.
 
 Somebody throws a pie. It's a Captain's Pie. It's got the roof on.
 # The pit
-And it's odd. You stand there, with gravy running down inside your collar. You're looking for the shame. You know that it ought to be somewhere about. And all you can find is somebody doing sums. *There's five of them. That's five. That's enough to get to Tuesday.*
+And it's odd. You stand there, with gravy running down inside your collar. You're looking for the shame. You know that it ought to be somewhere about. And all you can find is somebody doing math. *There's five of them. That's five. That's enough to get to Tuesday.*
 @ last pit5.out
 # The ladder
 They've taken it up. They'll put it back when they're done.
@@ -140,7 +140,7 @@ You've no idea how long you were there. You had your arm through, up to the shou
 
 You don't know what that place is. You never thought to ask. You didn't think, *why would there be Hush in the tea?* You only thought, *those lucky, lucky people.* You thought, *what would I have to do, to get in there?*
 
-And there's a pair of white shoes stops in front of you. They wait. And a voice says, quite kindly, "There's another one got its arm in the drain." And somebody turns on the hot tap.
+And there's a pair of white shoes stops in front of you. They wait. And a voice says, quite kindly, "There's another one got its arm in the drain." And somebody turns on the hot water.
 ! goal('back5'), sound('door')
 @ last drain.gr5
 # A grating

@@ -17,6 +17,7 @@ game/               the game itself, in the order it loads
   body.js             weight, follow-through, breathing and leg muscles of a player's own model
   models.js           people, weapons and objects as 3D models; animations, hair and cloth, stances
   world.js            what a floor looks like: walls, furniture, people, the view outside, the overhead map
+  things.js           windows with the world behind them, and plain things such as doors, stairs, lockers and lamps
   crew.js             the crew, their gear and their skills
   story.js            terminals, walking about, and the story engine (acts, floors, events, steps)
   fights.js           fights on the grid, and the Holo program

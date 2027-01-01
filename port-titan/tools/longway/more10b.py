@@ -3,7 +3,7 @@ from more import detour
 def add(a):
     detour(a,'watch10',(('calm10','There is a light in the water. Go to the rail'),('old10','Captain Marrack has gone to fetch the lance'),('mind10','Halcyon left something behind to look after him. Clear the deck'),('deck10b','It has gone all over the deck. Get a brush'),('hob10b','Hob has stopped'),('bed10b','You had better get below')),to=('ship2','ship5','dag5'))
     d=deck(a,'ship5','The Resolute, in a flat calm',whales=[dict(at=[17,15],up=-4,size=2.2,ring=1,speed=.02,color='#8fb0c8')],dark={})
-    d.at('bow',2,1,'gun5',sc('borer','The lance'));d.w_('stern',1,'below',sc('glass','The captain\'s cabin'));d.at('bow',5,2,'mar5',who('marrack',doing='stand'),d=1);d.at('waist',2,2,'dag5',who('dag',doing='stand'));d.at('waist',10,6,'rill5',who('rill',doing='stand'));d.at('waist',4,7,'hob5',who('hob',doing='work'),d=0);d.at('waist',7,5,'rope5',sc('elevator','The diving frame'));d.at('waist',8,7,'rail5',mark());d.at('waist',9,7,'rail5')
+    d.at('bow',2,1,'gun5',sc('lance','The lance'));d.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));d.at('bow',5,2,'mar5',who('marrack',doing='stand'),d=1);d.at('waist',2,2,'dag5',who('dag',doing='stand'));d.at('waist',10,6,'rill5',who('rill',doing='stand'));d.at('waist',4,7,'hob5',who('hob',doing='work'),d=0);d.at('waist',7,5,'rope5',sc('gantry','The diving frame'));d.at('waist',8,7,'rail5',mark());d.at('waist',9,7,'rail5')
     for n,x,z in(('s5a',3,4),('s5b',6,2),('s5c',10,4)):d.at('waist',x,z,n,sc('pool','A pool of blue. It is about an inch deep',use='Scrub'))
     SCRUB=lambda x:[flag(x),sound('soft'),val('chores',1),goal('hob10b',ifValue={'chores':'three'})]
     a.script(r'''
@@ -40,7 +40,7 @@ He's got the galley bucket. He's forgotten what he came out for.
 # The rail
 He's an old one. He's the biggest that you've ever seen up close. He's lying on his side, just under the keel, and they've moored him. There's a chain round the root of his tail. There's an iron float at the end of it, as big as a cottage, painted blue.
 
-And there's a tap. They've let it into him, just back of the fin, where the lights are. It's brass. It's got a nice little wheel on it. There's a hose runs off, to a tank. It's got HALCYON on the side, and a number. 11.
+And there's a valve. They've let it into him, just back of the fin, where the lights are. It's brass. It's got a nice little wheel on it. There's a hose runs off, to a tank. It's got HALCYON on the side, and a number. 11.
 
 He's alive. The lamps go along him, one, and one, and one. They're hardly blue at all.
 # The rail
@@ -54,7 +54,7 @@ It comes up through the boards. It isn't a song. You've heard the song. It's one
 ? The rail
 He's got an eye. It's about as big as a dinner plate. He's rolled over a bit, so as to see who it is this time.
 - "We've got to cut him loose." => bp_loose, people+2
-- "Shut off the tap." => bp_tap, people+2
+- "Shut off the valve." => bp_tap, people+2
 - Look away => bp_away, honesty-2
 # The rail {if=bp_loose}
 "He'd sink," says Captain Marrack. She's come up behind you. "There's nothing left in him to hold him up. He'd go down alive. It's two miles. It'd take him an hour or more."
@@ -79,7 +79,7 @@ You've got a brush. You've tied a rag over your mouth. You push it toward the si
 ! SCRUB('s5a')
 @ last ship5.s5b goal=deck10b not=s5b
 # The deck
-"Don't breathe in," says Rill. He's pinned up his nose with a clothes peg. He's crying. "Just don't breathe *in*."
+"Don't breathe in," says Rill. He's pinned up his nose with a clothespin. He's crying. "Just don't breathe *in*."
 
 It's gone in at the cracks between your fingers. It's so warm. They've been raw for a week, with the cold, and the salt, and they've just stopped hurting. All ten of them. It was that quick. It's only on the *outside*. You wouldn't have to do anything. You'd only have to go on scrubbing, and not put any gloves on.
 ? The deck
@@ -152,5 +152,5 @@ You go below. You shut the hatch. You get up again, in ten minutes, and you bolt
    goal('mind10'),sound('alarm'),
    fight('They left something to look after him','drone','sentry','drone','shock'),
    S('The Resolute',"That's the last of them. It went up against the tank. You see the seam go. You see it open, all down the side, just like a mouth.\n\nIt comes over the rail in one piece. It's as high as your waist. It's two years of him. It's blue. It lights up everybody's face from underneath. It knocks Dag's leg out from under her, and it goes right down the deck, and it comes back, and it stops. It's so *quiet*.\n\nIt's the whole ship. You're standing in it."),
-   S('The Resolute',"Nobody moves.\n\nThere are nine people on that deck. There's you. There's Hob. There's the cook's boy, who's six weeks clean. There's two of the Tuesday lot, down by the pumps, with their arms held up out of it, like ladies crossing a river.\n\n\"*Brushes*,\" says Dag. She's sitting in it. Her voice has gone right up. \"Brushes! Get it off! Get it over the *side*! Don't anyone lick your bloody *lips*!\""),
+   S('The Resolute',"Nobody moves.\n\nThere are nine people on that deck. There's you. There's Hob. There's the cook's boy, who's six weeks clean. There's two of the Tuesday lot, down by the pumps, with their arms held up out of it, like ladies crossing a river.\n\n\"*Brushes*,\" says Dag. She's sitting in it. Her voice has gone right up. \"Brushes! Get it off! Get it over the *side*! Don't anyone lick your damn *lips*!\""),
    val('chores',0,how='set'),goal('deck10b'),heal])

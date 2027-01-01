@@ -157,8 +157,9 @@ function viewSky(id){
 }
 function setView(id){
   viewSet=id;const v=VIEWS[id],col=(c,t)=>t?c.setRGB(...t):c.setHex(0xffffff);
-  for(const[p,k]of[[worldSky,1],[arenaSky,1.25]]){p.sky.material=viewSky(id);p.stars.visible=v.stars>0;p.stars.material.opacity=v.stars;
-    const pl=p.planet,sun=v.planet==='sun';pl.visible=id==='saturn'||sun;pl.material.map=sun?glowTex:planetTex;pl.material.blending=sun?THREE.AdditiveBlending:THREE.NormalBlending;pl.material.color.setHex(sun?0xffe0b0:0xffffff);pl.material.needsUpdate=true;pl.position.set(...(v.at||[150,170,-260]));pl.scale.setScalar(v.size||230);
+  const air=skyNow(id),stars=VIEWS[air].stars; // what is outside can be another sky than the one of the rooms
+  for(const[p,k]of[[worldSky,1],[arenaSky,1.25]]){p.sky.material=viewSky(air);p.stars.visible=stars>0;p.stars.material.opacity=stars;
+    const pl=p.planet,sun=v.planet==='sun';pl.visible=air==='saturn'||sun;pl.material.map=sun?glowTex:planetTex;pl.material.blending=sun?THREE.AdditiveBlending:THREE.NormalBlending;pl.material.color.setHex(sun?0xffe0b0:0xffffff);pl.material.needsUpdate=true;pl.position.set(...(v.at||[150,170,-260]));pl.scale.setScalar(v.size||230);
     p.hemi.color.setHex(v.hemi[0]);p.hemi.groundColor.setHex(v.hemi[1]);p.hemi.intensity=v.hemi[2]*k;p.sun.color.setHex(v.sun[0]);p.sun.intensity=v.sun[1]*(k>1?1.5:1);}
   world.fog.color.setHex(v.fog);world.fog.near=v.near||6;world.fog.far=v.far||62;groundM.color.setHex(id==='wreck'?0x8494a8:id==='venus'||id==='garden'?0xb0a8a0:id==='earth'?0xd8d8d8:id==='uranus'?0xa2a4a6:0xffffff);wallM.color.setHex(id==='winter'?0x9ab09a:id==='wreck'?0x7f90a4:id==='venus'||id==='earth'?0xdcdcdc:id==='uranus'?0xb4b6b8:0xffffff);wallM.map=viewPlates(id)[0];roofM.color.setHex(v.roof||0x8a8a90);roofM.emissive.setHex(v.roof?0x140c06:0x15161c);
   for(const[m,k]of arenaGround){col(m.color,v.tint);m.color.multiplyScalar(k);}
@@ -238,7 +239,7 @@ function makeFloor(fl){
     if(L){(m.marks[c]=m.marks[c]||[]).push(K(x,z));
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
-        if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
+        if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,use:String(L.use||'').slice(0,40),cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
         else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,...PT_OUTFIT.colors(L),place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
@@ -248,7 +249,7 @@ function makeFloor(fl){
   for(const p of m.props.values())if(p.type==='scenery'&&p.place in PT_DATA.PAST)p.back=((p.dir|0)+2)%4;
   // A tilde has neither floor nor wall: an edge with a railing and the view. A comma is floor with a roof over it. A letter has one too if the floor beside it does, unless something tall stands there.
   const at=(x,z)=>(rows[z]||'')[x]||'#';
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.kind==='mark'&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&near.includes(',')&&!near.includes('.')?1:0;}
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.kind==='mark'&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&(near.includes(',')||WINDOWS.includes(L.place))&&!near.includes('.')?1:0;}
   return m;
 }
 /* Places: a stall, a table, a work area with cones and so on, so that the people on a floor have something to do there (PT_DATA.PLACES).
@@ -305,6 +306,7 @@ const menuBoards=()=>menuTex||(menuTex=canvasTex(1024,224,(g,W,H)=>{
 function placeSet(g,place,name,art){
   const b=(c,x,y,z,w,h,d,k)=>add(g,G.box,pm(c,k),x,y,z,w,h,d),y=(c,x,yy,z,r,h,k)=>add(g,G.cyl,pm(c,k),x,yy,z,r,h,r);
   const sign=(x,yy,z,w,bg,fg)=>{if(!name)return;const s=signMesh(name,w,bg,fg);s.position.set(x,yy,z);g.add(s);};
+  if(THINGS[place])return thing(g,place,name,art,b,y);
   // a chair that can stand anywhere, turned a degrees. draw is its stand-in, and fourLegs what that stands on
   const chairOf=(model,draw)=>(x,z,a)=>{const h=modelOr(g,model,draw);h.position.set(x,0,z);h.rotation.y=a*Math.PI/180;},fourLegs=(c,col,x,z,t)=>{for(const[i,j]of[[-x,-z],[x,-z],[-x,z],[x,z]])add(c,G.box,pm(col),i,.3,j,t,.6,t);};
   const chair=chairOf('cafechair',c=>{add(c,G.box,pm(0x394760),0,.62,0,.62,.08,.6);add(c,G.box,pm(0x394760),0,1.05,-.28,.62,.75,.07);fourLegs(c,0x8a94a8,.25,.24,.06);});
@@ -574,7 +576,7 @@ function danceRig(root){
 }
 // A place made of many little boxes is drawn as one shape with its colours painted on, which is much quicker when a room is full of them. shine is the colour of
 // what glows by itself, whatever the light. Only a colour is painted on: a part with a picture, or that can be seen through, stays as it is.
-const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider','shelves','chandelier','rail','queue','shop','carpet','flags','cones','racks','ringmat','bench','press'];
+const BAKED={},BAKE=['bunks','bars','banner','target','board','fuel','drill','window','ropes','stands','burrow','barrier','helm','bow','drive','glass','station','pods','towel','parasol','palm','surfboards','fastfood','foodtable','bins','divider','shelves','chandelier','rail','queue','shop','carpet','flags','cones','racks','ringmat','bench','press',...PT_DATA.THINGS];
 const paintM=side=>{const m=lam(0xffffff,{vertexColors:true,side});m.customProgramCacheKey=()=>'paint';m.onBeforeCompile=s=>{
   s.vertexShader='attribute vec3 shine;varying vec3 vShine;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvShine=shine;');
   s.fragmentShader='varying vec3 vShine;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vShine;');};return m;};
@@ -614,7 +616,7 @@ function placeMesh(c,p){
   else furnish(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
   // a chair at the controls turns with whoever sits in it, or its back would hide them
   if(p.type==='person'&&p.place==='helm')set.children.filter(h=>h.userData.own==='pilotseat').reverse().slice(0,1+p.with.length).forEach((h,i)=>{h.rotation.y=SPOTS.helm[i][2]*Math.PI/180;});
-  if(BAKE.includes(p.place))bake(set,p.place+(viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
+  if(BAKE.includes(p.place))bake(set,p.place+(THINGS[p.place]?[viewSet,p.art,map&&map.data&&map.data.height,windowBehind].join():viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
@@ -712,10 +714,10 @@ function shipTraffic(){
   all.slice(1).forEach((k,i)=>{const far=26+i*17,y=15+i*7.5,way=i%2?-1:1,sp=(wet?3:6.5)+i*1.8,L=240,side=i%4<2,start=i*97;put(k,1.7+i*.35,h=>{const u=((time*sp+start)%L)-L/2;if(side)h.position.set(W/2+u*way,y,i%3?-far:H+far);else h.position.set(i%3?W+far:-far,y,H/2+u*way);h.rotation.set(0,side?(way>0?0:Math.PI):(way>0?-Math.PI/2:Math.PI/2),0);});});
 }
 // Tiles with neither floor nor wall: a drop to the clouds, the water or the stars, with a railing where the floor ends
-function openEdges(W,H,open){
-  const c=new THREE.Color(VIEWS[viewSet].below||'#050915'),sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),bas(c.getHex()));sea.rotation.x=-Math.PI/2;sea.position.set(W/2*CELL,-.12,H/2*CELL);floorG.add(sea);
-  const ks=[];open.forEach((v,k)=>{if(v)ks.push(k);});const im=new THREE.InstancedMesh(G.box,bas(c.getHex()),ks.length),d=new THREE.Object3D();ks.forEach((k,i)=>{d.position.set(k%W*CELL,-.03,(k/W|0)*CELL);d.scale.set(CELL,.1,CELL);d.updateMatrix();im.setMatrixAt(i,d.matrix);});floorG.add(im);
-  const edges=[];for(const k of ks)for(let i=0;i<4;i++){const x=k%W+DX[i],z=(k/W|0)+DZ[i];if(x<0||z<0||x>=W||z>=H||map.g[z][x]===1)continue;edges.push([(k%W+DX[i]*.53)*CELL,((k/W|0)+DZ[i]*.53)*CELL,!!DX[i]]);}
+function openEdges(W,H,open,slim){
+  const o=lookOut(),far=!!(o.sky||o.below),c=new THREE.Color(/^#[0-9a-f]{6}$/i.test(o.below||'')?o.below:VIEWS[skyNow(viewSet)].below||'#050915');const sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),bas(c.getHex()));if(far)sea.material.fog=false;sea.rotation.x=-Math.PI/2;sea.position.set(W/2*CELL,-.12,H/2*CELL);floorG.add(sea);
+  const ks=[];open.forEach((v,k)=>{if(v||slim.has(k))ks.push(k);});const im=new THREE.InstancedMesh(G.box,bas(c.getHex(),{fog:!far}),ks.length),d=new THREE.Object3D();ks.forEach((k,i)=>{d.position.set(k%W*CELL,-.03,(k/W|0)*CELL);d.scale.set(CELL,.1,CELL);d.updateMatrix();im.setMatrixAt(i,d.matrix);});floorG.add(im);
+  const win=new Set(windowsHere().map(w=>(w.z*W+w.x)+':'+(w.c*W+w.a))),edges=[];for(const k of ks)if(open[k])for(let i=0;i<4;i++){const x=k%W+DX[i],z=(k/W|0)+DZ[i];if(win.has((z*W+x)+':'+k)||x<0||z<0||x>=W||z>=H||map.g[z][x]===1)continue;edges.push([(k%W+DX[i]*.53)*CELL,((k/W|0)+DZ[i]*.53)*CELL,!!DX[i]]);}
   if(!edges.length)return;const bars=[[1.1,.1,.14,0],[.62,.05,.06,0],[.08,.16,.3,0]],rail=new THREE.InstancedMesh(G.box,steelM,edges.length*7);let n=0;
   const put=(x,y,z,w,h,p,turn)=>{d.position.set(x,y,z);d.scale.set(turn?p:w,h,turn?w:p);d.updateMatrix();rail.setMatrixAt(n++,d.matrix);};
   for(const[x,z,turn]of edges){for(const[y,h,p]of bars)put(x,y,z,CELL,h,p,turn);for(const o of[-1.95,-.65,.65,1.95])put(x+(turn?0:o),.55,z+(turn?o:0),.08,1.1,.08,turn);}floorG.add(rail);
@@ -810,11 +812,12 @@ function buildWorld(){
   const W=map.W,H=map.H,plate=viewPlates(viewSet)[1],t=plate.clone();t.needsUpdate=true;t.repeat.set(W+out,H+out);
   const // light falls on corners, so ground that is lit by a lamp needs a corner every half tile
     seg=darkOn?2:0,fl=new THREE.Mesh(new THREE.PlaneGeometry((W+out)*CELL,(H+out)*CELL,(W+out)*seg||1,(H+out)*seg||1),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
-  if(shore)coastline(W,H,open,wall);else if(airy)openEdges(W,H,open);
-  const TOP=clamp(+((map.data||{}).height)||3.5,3.5,10);
+  const TOP=clamp(+((map.data||{}).height)||3.5,3.5,10),slim=windowHoles(TOP);
+  if(shore)coastline(W,H,open,wall);else if(airy)openEdges(W,H,open,slim);outside();
   // beside a part with a higher ceiling, the wall has a second storey on top
   const tall=Array.isArray((map.data||{}).tall)&&!!map.data.tall.length,blocks=[];
   if(!shore)for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(wall(x,z)){let up=TOP;if(tall)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)up=Math.max(up,topAt(x+i,z+j));
+    const thin=slim.get(z*W+x);if(thin!=null){const e=CELL/2-.2;blocks.push([x*CELL-DX[thin]*e,TOP/2,z*CELL-DZ[thin]*e,DX[thin]?.4:CELL,TOP,DX[thin]?CELL:.4]);continue;}
     const edge=x===0||z===0||x===W-1||z===H-1,h=up>TOP?TOP:edge?Math.max(5,TOP+.3):TOP;blocks.push([x*CELL,h/2,z*CELL,CELL,h,CELL]);if(up>TOP)blocks.push([x*CELL,(TOP+up+.3)/2,z*CELL,CELL,up+.3-TOP,CELL]);}
   if(tall)for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=topAt(x,z);if(t<=TOP||wall(x,z))continue;for(let i=0;i<4;i++){const u=x+DX[i],v=z+DZ[i];if(u<0||v<0||u>=W||v>=H||wall(u,v))continue;const o=topAt(u,v);if(o<t)blocks.push([(x+DX[i]*.54)*CELL,(o+t+.3)/2,(z+DZ[i]*.54)*CELL,DX[i]?.32:CELL,t+.3-o,DX[i]?CELL:.32]);}}
   const im=new THREE.InstancedMesh(G.box,wallM,blocks.length),d=new THREE.Object3D();
