@@ -912,6 +912,18 @@ function look(){
       if(end>far)break;t=end;const d=tx<tz?sx>0?1:3:sz>0?2:0;if(shelfAt(k,d))break;
       if(tx<tz){x+=sx;tx+=ix;}else{z+=sz;tz+=iz;}if(x<0||z<0||x>=W||z>=H)break;}}
 }
+/* The crew remembers a place. Each act has floors of its own, so the town of act two is another floor than the town of act one, and a floor at night is another one than by day.
+   What counts is the plan: floors of one size whose open tiles are nearly all the same are one place, whatever they are called. What was seen on one is then on the map of the
+   others, except where a wall has come or gone. run.known keeps the places of the acts before: {W, H, t}, with a digit in t for each tile: 1 for seen and 2 for open, added up. */
+const planOf=m=>({W:m.W,H:m.H,t:Array.from(m.seen,(s,k)=>(s?1:0)+(m.g[k/m.W|0][k%m.W]===1?0:2)).join('')});
+function samePlace(a,b){if(a.W!==b.W||a.H!==b.H||a.t.length!==b.t.length)return false;let both=0,any=0;for(let i=0;i<a.t.length;i++){const p=a.t[i]>'1',q=b.t[i]>'1';if(p||q)any++;if(p&&q)both++;}return any>0&&both>=any*.95;}
+// Puts on the map of floor m what the crew has seen of the same place before.
+function recall(m){const now=planOf(m);for(const o of(run.known||[]).concat(Object.values(run.floors).filter(f=>f!==m&&f.W===m.W&&f.H===m.H).map(planOf)))if(samePlace(o,now))for(let k=0;k<now.t.length;k++)if(o.t[k]&1&&(o.t[k]^now.t[k])<2)m.seen[k]=1;}
+// Before the floors of an act are let go
+function keepPlaces(){
+  const all=run.known=(run.known||[]).slice();
+  for(const m of Object.values(run.floors)){if(!m.seen.some(v=>v))continue;recall(m);const p=planOf(m),i=all.findIndex(o=>samePlace(o,p));if(i<0)all.push(p);else all[i]=p;}
+}
 // Marks what the crew sees from here, and the tiles right around them, and draws the small map. Answers with the spots that the story leads to (spots()), for whoever needs them too.
 function reveal(){
   const s=map.seen,W=map.W,H=map.H;
