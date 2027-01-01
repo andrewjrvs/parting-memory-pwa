@@ -330,8 +330,11 @@ function needChar(h,retry){
     if(!g){c.from='download';const r=await fetch(c.url);if(!r.ok)throw new Error('The model for '+c.name+' could not be downloaded.');text=await r.text();g=await parseModel(text,c.file);modelStore.put(c.key,text);for(let r=c.rev-1;r>0;r--)modelStore.drop(P.id+'-'+r+'-'+c.file);}
     // a bundled model made without animations borrows the ones its pack.json lists under anims
     await breathe();if(!g.animations.length&&c.def.anims)await lendAnims(g,Object.keys(c.def.anims),c.def.anims);
+    // one whose only way to wait is a warm-up learns to stand still too, for a story
+    if(c.def.anims&&[].concat(c.def.anims.wait||[]).every(n=>FIDGET.test(n))){await breathe();await lendAnims(g,['wait'],{wait:['fold_arms']}).catch(()=>{});}
     await breathe();await arms;const lay=await Promise.race([dyes,new Promise(r=>setTimeout(r,3000))]);if(lay)lay(g.scene);Object.assign(c,{gltf:g},modelInfo(g,c.def));farShapes(c,g.scene);AHEAD.look(g.scene);return true;}catch(e){c.failed=String(e&&e.message||e);return false;}finally{delete charLoads[key];}})());
 }
+const FIDGET=/stretch|warm|scratch/i;
 const ACTS={wait:['fold_arms','stretch','wait','warmup','warm_up','scratch'],ready_gun:['fire'],ready_swing:['ready_swing','holding_a_sword_at_the_ready'],walk:['walk','run'],attack_shoot:['attack_shoot','fire_a_gun'],attack_throw:['pitch_baseball'],attack_swing:['attack_swing','swing_a_two_handed_sword'],hit:['hit_to_stomach'],down:['fall'],celebrate:['cheer','bow','clap','dance_04','dance_06']};
 const ACT_OLD={wait:['idle','stand'],ready_gun:['ready'],attack_shoot:['attack_shoot_far','attack'],attack_throw:['attach_throw'],hit:['hurt']};
 const ANIM={wait:/wait|idle|stand|breath|fold|stretch|warm/i,ready_gun:/aim|rais|ready(?!.?swing)/i,walk:/walk|run|jog/i,attack_shoot:/shoot|fir(e|ing)/i,attack_throw:/throw|toss|grenade|lob|pitch/i,attack_swing:/swing|slash|sword|sab(er|re)|melee|punch|strike|stab/i,hit:/hit|hurt|damage|react|impact/i,down:/down|fall|die|death|dying|knock/i,celebrate:/cheer|bow|clap|danc|celebrat|victory/i};
@@ -849,7 +852,7 @@ function buildModel(h){
   const rest=()=>{if(tale){if(tale.act!==now)tellNext();return;}const list=find(want);
     if(!list){if(c.rest)play(c.rest,'frozen');else shot=null;return;}
     // someone at a place in a story (calm) leaves out the stretching and warming up that the crew does between turns
-    if(want==='wait'&&h.calm){const quiet=list.filter(k=>!/stretch|warm|scratch/i.test(k.name));play((quiet.length?quiet:list)[0],quiet.length?'loop':'frozen');return;}
+    if(want==='wait'&&h.calm){let quiet=list.filter(k=>!FIDGET.test(k.name));if(!quiet.length)quiet=c.gltf.animations.filter(k=>k.name==='fold_arms');play((quiet.length?quiet:list)[0],quiet.length?'loop':'frozen');return;}
     if(want==='wait'&&h.still){play(list[0],'frozen');return;}
     if(list.length<2){play(list[0],'loop');return;}
     if(cyc&&cyc===now&&cycWant===want)return;
@@ -987,7 +990,7 @@ let myShip='wren';const craft=()=>PT_DATA.CRAFT[myShip]||PT_DATA.CRAFT.wren;
 // A story can word a line for a crew of one: {several|alone}, as in "{We're|I'm} on {our|my} way". {count} is the size of the crew as a word. Somebody
 // who waits elsewhere for a while (run.away) still counts, and before there is a crew the words for several are shown.
 const crewSize=()=>party.length+((run&&run.away)||[]).length,COUNTS=['','one','two','three','four','five','six'];
-const forCrew=t=>t.includes('{')?t.replace(/\{(captain|next|back|crew)\}/g,(m,w)=>crewWord(w)).replace(/\{count\}/g,COUNTS[crewSize()]||'several').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,several,alone)=>crewSize()===1?alone:several):t;
+const forCrew=t=>t.includes('{')?t.replace(/\{(captain|next|back|crew)\}/g,(m,w)=>crewWord(w)).replace(/\{([Tt])aken (\d{1,4})\}/g,takenWords).replace(/\{count\}/g,COUNTS[crewSize()]||'several').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,several,alone)=>crewSize()===1?alone:several):t;
 const named=t=>{if(typeof t!=='string')return t;t=forCrew(t);return myShip==='wren'||craft().own?t:t.replace(/\bWren\b/g,craft().name);};
 const SHIP_FILES={wren:'wren.gltf.json',corvette:'corvette.gltf.json'},SHIP_MODEL={},shipUsed={},shipHolders=[];
 function buildShip(hc,tc,kind){const g=new THREE.Group();g.userData.ship={hc,tc,kind:kind||myShip,own:!kind};shipHolders.push(g);fillShip(g);return g;}

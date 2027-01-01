@@ -5,7 +5,7 @@ the third tile of the north wall and faces into the room. Events and steps use t
 An Act holds floors, goals and events. Of the events for one thing the first that fits runs, so what is special comes before what is usual."""
 import random
 D=((0,-1),(1,0),(0,1),(-1,0))
-WALLED={'window','fastfood','bins','stall','shop','racks','shelves','bench','crates','flags','stands','bunks','banner','target','stove','board','station','pods','picsaturn','picvenus','picadmiral','piccomet','picroses','pane','painted','mirror','locker','drawers','reels','sink','hole','hatch','lift','clock','crack','patch','drape','slate','coats','shelf','grate','steps'}
+WALLED={'window','fastfood','bins','stall','shop','racks','shelves','bottles','leaflet','boarded','bench','crates','flags','stands','bunks','banner','target','stove','board','station','pods','picsaturn','picvenus','picadmiral','piccomet','picroses','pane','painted','mirror','locker','drawers','reels','sink','hole','hatch','lift','clock','crack','patch','drape','slate','coats','shelf','grate','steps'}
 WINDOWS={'glass','pane','helm','bow'}
 OVER={'flood','chandelier','carpet','ringmat','light','arch'}
 LETTERS=[c for c in 'ABCDEFGHIJKLMNOPQRTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+/:;<=>?@^_|'+'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐő']
@@ -16,6 +16,7 @@ def who(w,place=None,*near,**k):
     if place:o['place']=place
     if near:o['with']=[dict(who=n) if isinstance(n,str) else n for n in near]
     return o
+def bed(race,gender,figure=1,doing='sleep',name='Somebody in a bunk',use='Look in the bunk',**k): return body(race,gender,figure,'bunks',doing=doing,name=name,use=use,**k)     # somebody in a bed
 def p(race,gender,figure=1,**k): return dict(race=race,gender=gender,figure=figure,**k)     # somebody without a name
 def body(race,gender,figure=1,place=None,*near,**k):
     o=dict(kind='prop',look='person',**p(race,gender,figure),**k)
@@ -60,7 +61,7 @@ def add(i,n,**k): return val(i,n,**k)
 # ---------- a floor ----------
 class Floor:
     def __init__(s,id,name,view,w,h,**data):
-        s.id,s.name,s.view,s.w,s.h,s.data=id,name,view,w,h,data;s.g=[['#']*w for _ in range(h)];s.rooms={};s.L={};s.N={};s.free=list(LETTERS);s.rnd=random.Random(id);s.far=set()
+        s.id,s.name,s.view,s.w,s.h,s.data=id,name,view,w,h,data;s.g=[['#']*w for _ in range(h)];s.rooms={};s.L={};s.N={};s.free=list(LETTERS);s.rnd=random.Random(id);s.far=set();s.many={}
     def room(s,name,x,z,w,h,c=','):
         assert x>0 and z>0 and x+w<s.w and z+h<s.h,(s.id,name,'outside the map')
         s.rooms[name]=(x,z,w,h)
@@ -83,6 +84,12 @@ class Floor:
             return s.put(x,z,name+'@'+str(d),dict({k:v for k,v in s.L[c].items() if k!='dir'}),d)
         ok=s.g[z][x] in '.,' or s.L[c]['kind']=='door' or s.L[c]['kind']=='terminal'
         assert ok,(s.id,name,x,z,'is taken by',s.g[z][x]);s.g[z][x]=c;return s
+    def moor(s,room,i,name,what,n=1):
+        """A boat in the water, along the south edge of a room that is open there (floors with "water")."""
+        x,z,w,h=s.rooms[room]
+        for k in range(n):
+            assert s.g[z+h][x+i+k]=='~',(s.id,name,'is not in the water');s.g[z+h][x+i+k]='.';s.put(x+i+k,z+h,name,what if k==0 else None,0 if what['look']!='ship' and k==0 else None)
+        return s
     def _along(s,room,side,i,name,what):
         x,z,w,h=s.rooms[room]
         for k in ([i] if isinstance(i,int) else i):
@@ -95,6 +102,13 @@ class Floor:
     def e(s,room,i,name,what=None):return s._along(room,'e',i,name,what)
     def at(s,room,i,j,name,what=None,d=2):
         x,z,w,h=s.rooms[room];return s.put(x+i,z+j,name,what,d)
+    def shut(s,room,*names):
+        """Fills a room in again, with its door and what is in it."""
+        x,z,w,h=s.rooms.pop(room);cs=[s.N[n] for n in names]
+        for j in range(s.h):
+            for i in range(s.w):
+                if s.g[j][i] in cs or x<=i<x+w and z<=j<z+h:s.g[j][i]='#'
+        for n in names:del s.L[s.N.pop(n)]
     def start(s,room,i,j,d):
         x,z,w,h=s.rooms[room];return s.put(x+i,z+j,'S',dict(kind='start',dir=d))
     def door(s,x,z,name,what):return s.put(x,z,name,what)
@@ -137,6 +151,11 @@ class Floor:
                 s.g[z+j][x+i]=was;s.N,s.L,s.free=keep
             else:raise AssertionError((s.id,room,'has no room for',t.get('name') or t.get('who') or t))
         return s
+    def sleepers(s,room,spots,name,*who):
+        """Somebody different in each of several beds along the north wall. Events for the name are for all of them, and for name0, name1 and so on for one."""
+        s.many[name]=[name+str(i) for i in range(len(spots))]
+        for i,(x,w) in enumerate(zip(spots,who,strict=True)):s.n(room,x,name+str(i),w)
+        return s
     def key(s,n):
         assert n in s.N,(s.id,'has nothing called',n);return s.N[n]
     def look_out(s):
@@ -156,11 +175,12 @@ class Floor:
                 X,Z=x+a,z+b
                 if 0<=X<s.w and 0<=Z<s.h and s.g[Z][X]=='#' and all(solid(X+i,Z+j) for i in(-1,0,1) for j in(-1,0,1)):s.g[Z][X]='~';q.append((X,Z))
     def out(s):
+        for f in s.data.pop('late',[]):f(s)                                       # what goes wherever there is room left
         bad=s.lost();assert not bad,(s.id,'nobody can get to',bad[:6])
         for z in range(s.h):
             for x in range(s.w):
                 l=s.L.get(s.g[z][x])
-                if l and l.get('place') in WALLED and l['kind']=='prop':
+                if l and l.get('place') in WALLED|{'frontdoor'} and l['kind']=='prop':
                     a,b=D[(l['dir']+2)%4];assert s.g[z+b][x+a]=='#',(s.id,l.get('name') or l.get('who'),x,z,'has no wall behind it')
         s.look_out()
         L={}
@@ -201,6 +221,7 @@ class Act:
     def out(s):
         gs={g['id'] for g in s.goals};ev=[]
         for floor,when,key,do,k in s.E+s.late:
+          for key in (s.F[floor].many.get(key,[key]) if floor else [key]):
             e=dict(when=when,**k)
             if when in('bump','step','win','meet','terminal','shot'):e['key']=s.F[floor].key(key);e['floor']=floor
             elif key:e['key']=key

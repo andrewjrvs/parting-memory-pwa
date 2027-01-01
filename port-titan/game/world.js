@@ -265,7 +265,7 @@ const SPOTS={mat:[[0,0,0,'stand']],talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'
   towel:[[-.95,0,0,'stand'],[.95,0,0,'stand']],parasol:[[-.95,.1,0,'sit'],[.95,.1,0,'sit']],beachvolley:[[-1.5,2.4,180,'stand'],[1.6,5.2,180,'stand'],[1.5,-2.4,0,'stand'],[-1.6,-5.2,0,'stand']],surfboards:[[1.4,.9,-20,'stand'],[-1.3,1.1,30,'stand']],
   dance:[[0,.45,180,'dance'],[0,-.45,0,'follow'],[0,.45,180,'dance'],[0,-.45,0,'follow']],banquet:[[-1.3,0,90,'dine'],[1.3,0,-90,'dine'],[0,-1.3,0,'dine'],[0,1.3,180,'dine']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']],
   // aboard a ship
-  helm:[[.95,.62,240,'sit'],[-.95,.62,120,'sit']],bow:[[.3,-.1,180,'stand'],[-1,.1,165,'stand']],glass:[[-.75,-1.02,0,'sit'],[.75,-1.02,0,'sit']],bunks:[[1,.28,0,'sleep',.84],[-1,.28,0,'sleep',.84]],stove:[[.1,.05,180,'work'],[-1.3,.1,160,'stand']],
+  helm:[[.95,.62,240,'sit'],[-.95,.62,120,'sit']],bow:[[.3,-.1,180,'stand'],[-1,.1,165,'stand']],longtable:[[-.9,-1.12,0,'dine'],[.9,-1.12,0,'dine'],[-.9,1.12,180,'dine'],[.9,1.12,180,'dine']],glass:[[-.75,-1.02,0,'sit'],[.75,-1.02,0,'sit']],chair:[[0,0,0,'sit']],bars:[[0,-1,0,'sit']],bunks:[[1,.28,0,'sleep',.84],[-1,.28,0,'sleep',.84]],stove:[[.1,.05,180,'work'],[-1.3,.1,160,'stand']],
   globe:[[0,1.85,180,'work'],[-1.85,0,90,'stand']],shelves:[[.5,-.45,15,'read'],[-1,-.4,40,'read']],drive:[[.1,1.9,180,'work'],[1.5,1.75,205,'work']],fuel:[[.8,1.7,205,'work']],station:[[0,.3,180,'work'],[1.3,.3,190,'stand']],pods:[[.4,.05,180,'work']]};
 // Someone in a story with "anim" does one of its animations, or a list of them in turn, instead of what the place asks for. The step anim changes it for everyone with a
 // letter, and run.anims remembers that: {"floor:letter": {id, at}}, at being the moment it began, so that they all move together. Returns false if there is nothing to do.
@@ -476,8 +476,8 @@ function placeSet(g,place,name,art){
   else if(place==='rocks'){modelOr(g,'rockpile',simple(()=>{for(let i=0;i<22;i++){const a=i*2.4,r=.3+(i%8)*.22,k=1.05-(i%4)*.13;const m=add(g,G.oct,pm([0x6a5242,0x57443a,0x7c6250][i%3]),Math.cos(a)*r*.9,.3+(1-r/2)*2.7*((i%5)/4),Math.sin(a)*r*.9,k,k*.85,k);m.rotation.set(i*1.3,i*.7,i);}for(const[x,r]of[[-.9,.5],[.7,-.65]]){const m=b(0x6a4a30,x,1.5,.8,.26,3.2,.26);m.rotation.z=r;}}));}
   else if(place==='light'){const top=clamp(+((map&&map.data||{}).height)||3.5,3.5,10);b(0xfff2c0,0,top-.08,0,.9,.1,.9,'bas');for(const[r,o]of[[1.9,.55],[1.2,.5]]){const d=disc(0xffeaa0,r,o);d.position.y=.05;g.add(d);}const e=new THREE.Mesh(new THREE.RingGeometry(1.72,1.86,32),bas(0xffe08a,{transparent:true,opacity:.8,depthWrite:false}));e.rotation.x=-Math.PI/2;e.position.y=.06;g.add(e);
     const m=new THREE.Mesh(new THREE.CylinderGeometry(.35,1.8,top-.1,24,1,true),bas(0xffeaa8,{transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));m.position.y=top/2;g.add(m);}
-  else if(place==='bunks'){for(const x of[-1,1]){for(const i of[-.8,.8])for(const z of[-1.65,.3])b(0x5a6272,x+i,1.05,z,.07,2.1,.07);for(const yy of[.5,1.6]){b(0x3a404c,x,yy,-.68,1.6,.08,1.96);b(0x8a919e,x,yy+.1,-.68,1.5,.14,1.86);b(0x5c2430,x,yy+.18,-.35,1.52,.06,1.2);b(0xd8dce2,x,yy+.22,-1.34,.9,.12,.38);}for(let i=0;i<3;i++)b(0x5a6272,x+.8,.55+i*.45,.02,.05,.05,.5);}b(0x3a404c,0,.25,-1.5,.36,.5,.5);b(0x101218,-1,.12,.55,.42,.2,.3);b(0x101218,1,.12,.55,.42,.2,.3);}
-  else if(place==='bars'){for(let i=0;i<13;i++)y(0x9aa4b4,-1.95+i*.325,1.7,0,.045,3.4);for(const yy of[.12,1.2,3.36])b(0x6a7484,0,yy,0,4,.12,.14);}
+  else if(place==='bunks'){for(const x of[-1,1]){for(const i of[-.8,.8])for(const z of[-1.65,.3])b(0x5a6272,x+i,1.05,z,.07,2.1,.07);for(const yy of[.5,1.6]){b(0x3a404c,x,yy,-.68,1.6,.08,1.96);b(0x8a919e,x,yy+.1,-.68,1.5,.14,1.86);b(0x5c2430,x,yy+.18,-.35,1.52,.06,1.2);b(0xd8dce2,x,yy+.22,-1.34,.9,.12,.38);}for(let i=0;i<3;i++)b(0x5a6272,x+.8,.55+i*.45,.02,.05,.05,.5);}b(0x3a404c,0,.25,-1.5,.36,.5,.5);b(0x101218,-1,.12,.55,.42,.2,.3);b(0x101218,1,.12,.55,.42,.2,.3);if(art==='hump'){const o=add(g,G.ball,pm(0x5c2430),1,.72,-.45,.42,.26,.62);o.rotation.y=.25;}}
+  else if(place==='bars'){if(art==='cage'){for(const s of[-1,1]){for(let i=0;i<6;i++)y(0x9aa4b4,s*1.95,1.7,-.3-i*.32,.045,3.4);for(const yy of[.12,3.36])b(0x6a7484,s*1.95,yy,-.95,.12,.12,1.9);}b(0x5a4a38,0,.3,-1.05,.9,.6,.7);b(0x3a2c22,0,.1,-.35,.26,.2,.26);b(0xffd890,0,.34,-.35,.2,.28,.2,'bas');}for(let i=0;i<13;i++)y(0x9aa4b4,-1.95+i*.325,1.7,0,.045,3.4);for(const yy of[.12,1.2,3.36])b(0x6a7484,0,yy,0,4,.12,.14);}
   else if(place==='banner'){for(const x of[-1.15,1.15]){b(0xa8acb8,x,3.28,-1.72,1.3,.07,.1);b(0x7a1222,x,1.95,-1.74,1.15,2.6,.05);b(0x4a0a16,x,.66,-1.74,1.15,.08,.06);const o=new THREE.Mesh(new THREE.TorusGeometry(.33,.05,8,28),pm(0xdfe6ee));o.position.set(x,2.3,-1.68);g.add(o);b(0xdfe6ee,x,2.3,-1.68,.06,1.15,.05);b(0xdfe6ee,x,1.35,-1.68,.55,.05,.04);}}
   else if(place==='fire'){for(let i=0;i<7;i++){const a=i*2.4,m=b([0x2a2624,0x3a302a,0x1c1a1a][i%3],Math.cos(a)*.7,.16,Math.sin(a)*.6,.9,.26,.34);m.rotation.set(.2*(i%3),a,.25);}const fl=[];for(let i=0;i<9;i++){const a=i*2.4,r=.18+i*.1,m=add(g,G.cone,pm([0xff7a1a,0xffb83a,0xffe08a][i%3],'bas'),Math.cos(a)*r*1.3,.8,Math.sin(a)*r*1.3,.42,1.5,.42);fl.push(m);}const s=glow(0xff7a2a,7.5,.75);s.position.y=1.5;g.add(s);const d=disc(0xff6a1a,3.4,.4);d.position.y=.04;g.add(d);
     turners.push(()=>{fl.forEach((m,i)=>{const k=.75+.35*Math.sin(time*(6+i*.7)+i*2);m.scale.y=(2.7-(i%3)*.5)*k;m.position.y=m.scale.y*.45;});s.material.opacity=.6+.2*Math.sin(time*9+g.id);});}
@@ -503,20 +503,45 @@ function placeSet(g,place,name,art){
   else if(place==='surfboards'){for(let i=0;i<4;i++){const c=[0xf4d040,0x3fb0c8,0xe8603a,0xf4f0e4][i],o=add(g,G.ball,pm(c),-1.2+i*.8,1.35,-.35,.3,1.35,.05);o.rotation.x=-.12;const s=b([0xe8603a,0xf4f0e4,0xf4f0e4,0x2f6fb8][i],-1.2+i*.8,1.35,-.3,.05,2.2,.02);s.rotation.x=-.12;}b(0x9a7448,0,1.1,-.5,3.5,.09,.09);for(const x of[-1.7,1.7])b(0x9a7448,x,.75,-.5,.1,1.5,.1);}
   else if(place==='lifeguard'){for(const x of[-.8,.8])for(const z of[-.7,.7])b(0xf0ead8,x,1,z,.12,2,.12);b(0xd83a2e,0,2.04,0,2.1,.12,1.9);b(0xf4f0e4,0,2.62,-.85,2,1.1,.08);for(const x of[-.98,.98])b(0xf4f0e4,x,2.5,0,.06,.08,1.7);b(0xd83a2e,0,3.9,-.1,2.5,.1,2.3);for(const x of[-.98,.98])for(const z of[-.8,.8])b(0xf0ead8,x,3,z,.08,1.8,.08);for(let i=0;i<5;i++)b(0xf0ead8,0,.35+i*.38,1.25-i*.1,.9,.07,.12);y(0xf4f0e4,1.2,3.2,-.9,.03,2.4);const f=b(0xf4c430,1.6,4.15,-.9,.8,.5,.02);turners.push(()=>{f.rotation.y=.18*Math.sin(time*3);});}
   else if(place==='arch'){for(const x of[-1.75,1.75]){y(0x8a663e,x,1.6,0,.13,3.2);y(0xd8c49a,x,2.9,0,.15,.12);}b(0x9a7448,0,3.15,0,4.1,.55,.12);sign(0,3.15,.08,3.6,'#7a5430','#fff2d0');const back=name&&signMesh(name,3.6,'#7a5430','#fff2d0');if(back){back.position.set(0,3.15,-.08);back.rotation.y=Math.PI;g.add(back);}}
+  else if(place==='mat'&&art==='bedroll'){b(0x6a5a48,0,.05,0,1.2,.1,2.7);b(0xb8b0a0,0,.15,-1.1,.8,.12,.4);}
   else if(place==='mat'){const c=[0x2f8f8a,0x8a5aa8,0xc8674a,0x4a78b8,0x7a9a48,0xb84a78][g.id%6];b(c,0,.012,0,1.15,.024,3.1);b(0xffffff,0,.0125,1.4,1.15,.025,.05);b(0xffffff,0,.0125,-1.4,1.15,.025,.05);if(g.id%3===0){y(0xd8e4e8,1.25,.17,1.1,.075,.34);y(0x2a3a44,1.25,.37,1.1,.045,.06);}else if(g.id%3===1)b(0x9a7a5a,-1.25,.1,1.1,.4,.2,.26);}
   else if(place==='exhibit'){b(0x20283a,0,.5,0,1.5,1,1.1);b(0xd9a441,0,1.02,0,1.6,.06,1.2);add(g,G.box,lam(0xbfe8ff,{transparent:true,opacity:.2,depthWrite:false}),0,1.55,0,1.4,1,1.0);y(0xd9a441,0,1.12,0,.5,.12);add(g,G.ball,pm(0x7fc4ff),0,1.5,0,.26);sign(0,.55,.56,1.4,'#0c1018','#ffd9a0');const s=glow(0xffe2a0,2.4,.5);s.position.set(0,1.7,0);g.add(s);}
 }
 // What people do with their bodies: [bone, direction] in their own frame, x to their left and z forward. The rest of the skeleton keeps breathing.
-const LIMB={ra:/right.?arm$/i,rf:/right.?fore.?arm$/i,la:/left.?arm$/i,lf:/left.?fore.?arm$/i,rl:/right.?up.?leg$/i,rk:/right.?leg$/i,ll:/left.?up.?leg$/i,lk:/left.?leg$/i,rh:/right.?hand$/i,lh:/left.?hand$/i};
+const LIMB={ra:/right.?arm$/i,rf:/right.?fore.?arm$/i,la:/left.?arm$/i,lf:/left.?fore.?arm$/i,rl:/right.?up.?leg$/i,rk:/right.?leg$/i,ll:/left.?up.?leg$/i,lk:/left.?leg$/i,rh:/right.?hand$/i,lh:/left.?hand$/i,sp:/spine$/i,nk:/neck$/i};
 // A dancer's hands have places to be instead: [upper arm, where the wrist goes, where the elbow points]. One hand holds the partner's, out to the side; the other is on the partner's back, or shoulder.
+const CURL=[['rl',[-.04,-.5,.85]],['rk',[0,-.8,-.6]],['ll',[.04,-.4,.9]],['lk',[0,-.8,-.6]],['ra',[-.1,-.7,.7]],['rf',[.2,.75,.5]],['la',[.1,-.6,.75]],['lf',[-.2,.7,.5]]];
+const GROUND=[['rl',[-.16,-.04,1]],['rk',[-.06,-.1,1]],['ll',[.14,.46,1]],['lk',[.02,-.46,.9]]];
 const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24,1.2,.56],[-1,-.35,-.1]]]},follow:{dance:true,reach:[['ra',[-.56,1.38,.33],[-.5,-1,-.1]],['la',[.27,1.44,.46],[1,-.5,-.1]]]},yield:{kneel:true,b:[['rl',[-.16,-1,.12]],['rk',[-.02,-.1,-1]],['ll',[.16,-1,.12]],['lk',[.02,-.1,-1]],['ra',[-.95,.35,.05]],['rf',[.75,.7,-.15]],['la',[.95,.35,.05]],['lf',[-.75,.7,-.15]]]},sit:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['ra',[-.18,-.9,.35]],['rf',[.18,-.12,1]],['la',[.18,-.9,.35]],['lf',[-.18,-.12,1]]]},
   // at a laid table: well back in the chair, with both wrists on the edge of the cloth. Here the places are measured from the middle of the seat
   dine:{sit:true,back:-.03,table:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]]],reach:[['ra',[-.13,1.1,.4],[-1,-.8,-.5]],['la',[.12,1.1,.36],[1,-.8,-.5]]],hands:[['rh',[.5,-.1,1]],['lh',[-1,-.1,.7]]]},
   work:{b:[['ra',[-.22,-.85,.4]],['rf',[.2,-.12,1]],['la',[.22,-.85,.4]],['lf',[-.2,-.05,1]]]},read:{book:true,b:[['ra',[-.2,-.8,.42]],['rf',[.28,.3,1]],['la',[.2,-.8,.42]],['lf',[-.28,.3,1]]]},
   // flat on the back, under a blanket. They lie with their feet at the spot, and placeMesh() turns them over
-  sleep:{lie:true,b:[['rl',[-.05,-1,.03]],['rk',[0,-1,-.02]],['ll',[.05,-1,.03]],['lk',[0,-1,-.02]],['ra',[-.3,-1,.05]],['rf',[.45,-.75,.4]],['la',[.3,-1,.05]],['lf',[-.45,-.75,.4]]]},carry:{box:true,b:[['ra',[-.2,-.8,.55]],['rf',[.1,.02,1]],['la',[.2,-.8,.55]],['lf',[-.1,.02,1]]]},point:{b:[['ra',[-.3,.75,.6]],['rf',[-.1,.85,.5]]]}};
+  sleep:{lie:true,b:[['rl',[-.05,-1,.03]],['rk',[0,-1,-.02]],['ll',[.05,-1,.03]],['lk',[0,-1,-.02]],['ra',[-.3,-1,.05]],['rf',[.45,-.75,.4]],['la',[.3,-1,.05]],['lf',[-.45,-.75,.4]]]},curl:{lie:true,side:true,b:CURL},
+  // the dead do not breathe, and they have gone pale. The blanket comes up to the chin
+  dead:{lie:true,dead:true,b:[['rl',[-.05,-1,.03]],['rk',[0,-1,-.02]],['ll',[.05,-1,.03]],['lk',[0,-1,-.02]],['ra',[-.25,-1,.1]],['rf',[.5,-.1,.45]],['la',[.25,-1,.1]],['lf',[-.5,-.2,.5]]]},deadcurl:{lie:true,side:true,dead:true,b:CURL},
+  // asleep in a chair, with their head down on the desk in front of them
+  slump:{sit:true,stool:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['sp',[0,.55,.85]],['ra',[-.35,-.25,.9]],['rf',[.75,.1,.5]],['la',[.35,-.25,.9]],['lf',[-.75,.1,.5]]]},// in a chair, or on a box where there is none, and asleep
+  nod:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['sp',[0,1,.22]],['nk',[.1,.45,.8]],['ra',[-.16,-1,.2]],['rf',[.3,-.5,.8]],['la',[.16,-1,.2]],['lf',[-.3,-.5,.8]]]},
+  ground:{ground:true,b:GROUND.concat([['ra',[-.3,-.85,.3]],['rf',[.25,-.35,1]],['la',[.3,-.85,.3]],['lf',[-.25,-.35,1]]])},
+  doze:{ground:true,b:GROUND.concat([['sp',[.05,1,.3]],['nk',[.12,.4,.8]],['ra',[-.2,-1,.15]],['rf',[.35,-.5,.8]],['la',[.2,-1,.15]],['lf',[-.35,-.5,.8]]])},
+  // the hands go from one of these to the next
+  talk:{keys:[[['ra',[-.25,-1,.12]],['rf',[.35,-.1,1]],['la',[.25,-1,.12]],['lf',[-.4,-.15,1]]],[['ra',[-.42,-.85,.25]],['rf',[-.25,.45,1]],['la',[.3,-.95,.12]],['lf',[-.3,-.2,1]]],[['ra',[-.42,-.85,.3]],['rf',[-.35,.15,1]],['la',[.42,-.85,.3]],['lf',[.35,.15,1]]],
+    [['ra',[-.3,-.9,.2]],['rf',[.3,.05,1]],['la',[.4,-.8,.35]],['lf',[.15,.6,.9]]],[['ra',[-.35,-.7,.55]],['rf',[-.1,.9,.6]],['la',[.25,-1,.1]],['lf',[-.45,-.1,1]]]]},
+  cradle:{bundle:true,b:[['ra',[-.3,-.9,.25]],['rf',[.85,.12,.6]],['la',[.3,-.9,.25]],['lf',[-.75,.3,.65]]]},carry:{box:true,b:[['ra',[-.2,-.8,.55]],['rf',[.1,.02,1]],['la',[.2,-.8,.55]],['lf',[-.1,.02,1]]]},point:{b:[['ra',[-.3,.75,.6]],['rf',[-.1,.85,.5]]]}};
+// A blanket over somebody in bed: a sheet of small squares that lies on the body, and on the mattress on both sides. y runs from the feet to the chin, and z is up.
+const QUILT=new THREE.MeshLambertMaterial({color:0x7a4a50,flatShading:true,side:THREE.DoubleSide}),QUILTS=new Map();
+function quilt(top,side,size){
+  const key=[Math.round(top*20),side,Math.round(size*10)].join();if(QUILTS.has(key))return QUILTS.get(key);const low=side?.08:-.2,geo=new THREE.PlaneGeometry(1.36,top-low,14,16),p=geo.attributes.position,k=size/1.15;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i)+(top+low)/2,u=(y-low)/(top-low),c=side?.14:0,w=(side?.66:.56)*k,wide=Math.pow(Math.max(0,Math.cos(clamp((x-c)/w,-1,1)*Math.PI/2)),.45),
+      end=Math.min(1,u*(side?6:14)),high=side?.55+.04*Math.sin(u*Math.PI)-.1*u:.3+.17*Math.max(0,1-Math.abs(u-.1)/.18);
+    p.setXYZ(i,x,y,-.11+wide*end*high*k+.012*Math.sin(x*17+y*9));}
+  geo.computeVertexNormals();QUILTS.set(key,geo);return geo;
+}
+// Takes the warmth out of somebody's colors. The materials are theirs alone after this.
+function pale(g){g.traverse(o=>{if(!o.isMesh||!o.material)return;const cold=m=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;if(c.color)c.color.multiply(new THREE.Color(.72,.84,1));if(c.emissive)c.emissive.add(new THREE.Color(.05,.07,.1));return c;};o.material=Array.isArray(o.material)?o.material.map(cold):cold(o.material);});}
 function holdPose(b,doing,inner,seat){
-  const D=DO[doing],m=D&&mixers.find(x=>x.g===b.g);if(!m)return;m.mixer.update(0);const fix=[];b.g.updateWorldMatrix(true,true);const W=b.g.getWorldQuaternion(new THREE.Quaternion()),up=o=>o.getWorldPosition(new THREE.Vector3());let bones=(D.b||[]).slice(),rise=0,ahead=0;
+  const D=DO[doing],m=D&&mixers.find(x=>x.g===b.g);if(!m)return;m.mixer.update(0);const fix=[];if(D.side){b.g.rotation.y=Math.PI/2;b.g.position.z=.12;}if(D.dead){m.mixer.timeScale=0;pale(b.g);}b.g.updateWorldMatrix(true,true);const W=b.g.getWorldQuaternion(new THREE.Quaternion()),up=o=>o.getWorldPosition(new THREE.Vector3());let bones=(D.b||[]).slice(),rise=0,ahead=0;
   // the seat is one height and people are many: put everybody's hips on it, whatever their legs, let short legs hang and stretch long ones forward
   if(D.sit){const T=findBone(b.g,LIMB.rl),K=T&&T.children.find(x=>x.isBone),F=K&&K.children.find(x=>x.isBone);if(F){const y0=inner.getWorldPosition(new THREE.Vector3()).y,t=up(T),k=up(K),f=up(F),thigh=t.distanceTo(k),shin=k.distanceTo(f),sole=Math.max(.04,f.y-y0),top=seat+thigh*.3;
     rise=top-(t.y-y0);ahead=Math.max(0,.4-thigh);const drop=clamp((top-thigh*.08-sole)/shin,.45,1),out=Math.sqrt(1-drop*drop);bones=D.b.map(([q,d])=>q==='rk'||q==='lk'?[q,[d[0],-drop,Math.max(.05,out)]]:[q,d]);
@@ -525,18 +550,27 @@ function holdPose(b,doing,inner,seat){
     if((m.cloth||[]).filter(c=>c.sit()).length)bones=bones.map(([q,d])=>q==='rl'||q==='ll'?[q,[-d[0]*.4,d[1],d[2]]]:[q,d]);}}
   // on both knees: down by the length of the shins
   if(D.kneel){const T=findBone(b.g,LIMB.rl),K=T&&T.children.find(x=>x.isBone);if(K)rise=.09*b.g.scale.y-(up(K).y-inner.getWorldPosition(new THREE.Vector3()).y);}
+  // on the ground: the hips as far up as they are thick
+  if(D.ground){const T=findBone(b.g,LIMB.rl);if(T)rise=.12*b.g.scale.y-(up(T).y-inner.getWorldPosition(new THREE.Vector3()).y);}
   for(const[k,to,el]of D.reach||[]){const S=findBone(b.g,LIMB[k]),E=S&&S.children.find(x=>x.isBone),H=E&&E.children.find(x=>x.isBone);if(!H)continue;const s=b.g.worldToLocal(up(S)),e=b.g.worldToLocal(up(E)),h=b.g.worldToLocal(up(H)),l1=s.distanceTo(e),l2=e.distanceTo(h);
     const v=(D.table?b.g.worldToLocal(inner.localToWorld(new THREE.Vector3(to[0],to[1]-rise,to[2]-ahead))):new THREE.Vector3(...to)).sub(s),d=Math.min(v.length(),(l1+l2)*.985);v.normalize();const c=clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1),q=new THREE.Vector3(...el);q.addScaledVector(v,-q.dot(v)).normalize();const u=v.clone().multiplyScalar(c*l1).addScaledVector(q,Math.sqrt(1-c*c)*l1);
     bones.push([k,u.toArray()],[k[0]+'f',v.multiplyScalar(d).sub(u).toArray()]);}
   bones.push(...D.hands||[]);
-  for(const[k,d]of bones){const bone=findBone(b.g,LIMB[k]),kid=bone&&bone.children.find(x=>x.isBone);if(!kid)continue;const a=kid.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize(),t=new THREE.Vector3(...d).normalize().applyQuaternion(W),r=new THREE.Quaternion().setFromUnitVectors(a,t),p=bone.parent.getWorldQuaternion(new THREE.Quaternion());
-    bone.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p));bone.updateWorldMatrix(false,true);fix.push([bone,bone.quaternion.clone()]);}
+  const aim=(k,d)=>{const bone=findBone(b.g,LIMB[k]),kid=bone&&bone.children.find(x=>x.isBone);if(!kid)return null;const a=kid.getWorldPosition(new THREE.Vector3()).sub(bone.getWorldPosition(new THREE.Vector3())).normalize(),t=new THREE.Vector3(...d).normalize().applyQuaternion(W),r=new THREE.Quaternion().setFromUnitVectors(a,t),p=bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    bone.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p));bone.updateWorldMatrix(false,true);return[bone,bone.quaternion.clone()];};
+  for(const[k,d]of bones){const r=aim(k,d);if(r)fix.push(r);}
+  // every set of places for the arms is worked out once, and then the arms go round them at a pace of their own
+  const turns=(D.keys||[]).map(set=>set.map(([k,d])=>aim(k,d)).filter(Boolean)),from=Math.random()*40;let said=0;
+  if(turns.length)turns[0].forEach(([o,r])=>fix.push([o,r.clone()]));
+  const gesture=dt=>{said+=dt;const t=(from+said)/1.5,n=Math.floor(t),at=i=>turns[(i*7+(i>>2))%turns.length],a=at(n),z=at(n+1),e=ease(clamp((t-n)*1.9,0,1));fix.forEach((f,i)=>{if(a[i]&&z[i])f[1].copy(a[i][1]).slerp(z[i][1],e);});};
   b.g.position.y+=rise;b.g.position.z+=ahead;if(D.box){const o=add(inner,G.box,pm(0x7a6a54),0,1.32,.62,.62,.5,.5);o.rotation.y=.06;}
+  if(D.bundle){const o=add(inner,G.ball,pm(0x6e5a52),.02,1.3,.3,.25,.13,.14);o.rotation.z=.25;add(inner,G.ball,pm(0x8a766a),.2,1.38,.31,.12,.11,.12);}
+  if(D.stool)add(inner,G.box,pm(0x5a4636),0,.3,-.02,.6,.52,.55);
   if(D.book){const at=['rf','lf'].map(k=>{const E=findBone(b.g,LIMB[k]),H=E&&E.children.find(x=>x.isBone);return H&&inner.worldToLocal(up(H));});if(at[0]&&at[1]){const o=new THREE.Group();o.position.copy(at[0]).add(at[1]).multiplyScalar(.5);o.position.y+=.08;o.position.z+=.12;o.rotation.x=-.75;inner.add(o);
     for(const s of[-1,1]){const h=new THREE.Group();h.rotation.z=s*.16;o.add(h);add(h,G.box,pm(0x8c3a2a),s*.13,0,0,.27,.02,.36);add(h,G.box,pm(0xf0ece0),s*.125,.02,0,.24,.03,.32);}}}
-  if(D.lie){const S=findBone(b.g,LIMB.la),top=(S?S.getWorldPosition(new THREE.Vector3()).applyMatrix4(inner.matrixWorld.clone().invert()).y:1.4)-.3;add(inner,G.cyl,pm(0x7a3240),0,top/2+.07,-.02,.39,top-.14,.21);}
+  if(D.lie){const S=findBone(b.g,LIMB.la),top=(S?S.getWorldPosition(new THREE.Vector3()).applyMatrix4(inner.matrixWorld.clone().invert()).y:1.4)-(D.dead?.02:.3);inner.add(new THREE.Mesh(quilt(top,!!D.side,b.g.scale.x),QUILT));}
   const rig=D.dance&&danceRig(b.g);if(rig){m.slow=3;inner.userData.rig=rig;}const was=m.after;// legs first when they sit, so that the clothes fall over them as they are
-  m.after=dt=>{if(D.sit)for(const[o,r]of fix)o.quaternion.copy(r);if(was)was(dt);for(const[o,r]of fix)o.quaternion.copy(r);if(rig)rig.keep();};
+  m.after=dt=>{if(turns.length)gesture(dt);if(D.sit)for(const[o,r]of fix)o.quaternion.copy(r);if(was)was(dt);for(const[o,r]of fix)o.quaternion.copy(r);if(rig)rig.keep();};
 }
 /* The waltz. Where a dancer's body is depends only on the time, so where each foot has to land can be worked out ahead: on the spot the
    body will be over halfway through the time it stands on that foot. A foot stays where it landed until it is its turn again, and the leg
@@ -587,7 +621,7 @@ function bake(g,key){
   const walk=o=>{if(o.userData.own)return;const m=o.material;if(o.isMesh&&!o.isSkinnedMesh&&m&&!m.map&&!m.transparent&&m.fog&&(m.isMeshLambertMaterial||m.isMeshBasicMaterial)){const c=m.isMeshBasicMaterial?[NIGHT,m.color]:[m.color,m.emissive];by[m.side].push([o,c]);look+=','+c[0].getHex()+'.'+c[1].getHex();}o.children.forEach(walk);};g.children.forEach(walk);
   const shapes=BAKED[look]||(BAKED[look]=by.map(list=>{if(!list.length)return null;
     const parts=list.map(([o])=>(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld))),n=parts.reduce((n,q)=>n+q.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Uint8Array(n*3),S=new Uint8Array(n*3);let at=0;
-    parts.forEach((q,i)=>{P.set(q.attributes.position.array,at);N.set(q.attributes.normal.array,at);const[c,e]=list[i][1].map(c=>c.toArray().map(v=>Math.round(v*255)));for(const end=at+q.attributes.position.array.length;at<end;at+=3){C.set(c,at);S.set(e,at);}});
+    parts.forEach((q,i)=>{P.set(q.attributes.position.array,at);N.set(q.attributes.normal.array,at);const[c,e]=list[i][1].map(c=>c.toArray().map(v=>Math.round(v*255)));const own=list[i][0].material.vertexColors&&q.attributes.color;if(own)own.array.forEach((v,j)=>{C[at+j]=Math.round(v*255);});for(const end=at+q.attributes.position.array.length;at<end;at+=3){if(!own)C.set(c,at);S.set(e,at);}});
     const b=new THREE.BufferGeometry();for(const[name,a,whole]of[['position',P],['normal',N],['color',C,true],['shine',S,true]])b.setAttribute(name,new THREE.BufferAttribute(a,3,!!whole));return b;}));
   for(const l of by)for(const[o]of l)o.parent.remove(o);shapes.forEach((b,i)=>{if(b)g.add(new THREE.Mesh(b,PAINT[i]));});
 }
@@ -613,10 +647,10 @@ function placeMesh(c,p){
   const set=new THREE.Group(),d=p.dir==null?2:p.dir&3,dir=facing(d);set.rotation.y=dir;c.add(set);
   // a rail that backs onto an open edge is the railing that openEdges() puts there: no second one, and the people stand up to it
   const bx=placeK%map.W-DX[d],bz=(placeK/map.W|0)-DZ[d];if(p.place==='rail'&&placeK>=0&&bx>=0&&bz>=0&&bx<map.W&&bz<map.H&&map.open[bz*map.W+bx])set.translateZ(-.28);
-  else furnish(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.name,p.art);
+  else furnish(set,p.place,p.type==='person'?(PT_DATA.SIGNED.includes(p.place)?p.sign||'':''):p.sign||p.name,p.art);
   // a chair at the controls turns with whoever sits in it, or its back would hide them
   if(p.type==='person'&&p.place==='helm')set.children.filter(h=>h.userData.own==='pilotseat').reverse().slice(0,1+p.with.length).forEach((h,i)=>{h.rotation.y=SPOTS.helm[i][2]*Math.PI/180;});
-  if(BAKE.includes(p.place))bake(set,p.place+(THINGS[p.place]?[viewSet,p.art,map&&map.data&&map.data.height,windowBehind].join():viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
+  if(BAKE.includes(p.place))bake(set,p.place+(THINGS[p.place]?[viewSet,p.art,map&&map.data&&map.data.height,windowBehind].join():viewSet==='kestrel'||viewSet==='wren'?viewSet:'')+(p.art&&!THINGS[p.place]?','+p.art:'')+(p.place==='foodtable'&&placeK>=0?topAt(placeK%map.W,placeK/map.W|0):p.place==='chandelier'?map.data&&map.data.height||'':''));if(JOIN[p.place])join(set,p.place);if(p.type!=='person'||KIT&&!KIT.near.has(placeK))return;
   const spots=PT_DATA.ARCADES[p.place]?arcadeSpots(p.place,p.art):SPOTS[p.place]||SPOTS.talk,redo=[],again=[],crowd=[];if(p.place==='dance'){
     // each couple turns on the spot, and two couples also go round each other. That round is one clock for the whole tile (c.id, and never n, which
     // is each couple's own), or one couple would catch the other up. The circle is wide enough for two ball gowns, .97 from the hips to the hem.
@@ -627,7 +661,7 @@ function placeMesh(c,p){
   if(p.place==='beachvolley'){turners.push(BEACHBALL.rally(set,crowd));set.userData.moves=true;}
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=c.userData.out||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
-  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;if(DO[doing]&&DO[doing].lie)g.rotation.x=-Math.PI/2;set.add(g);crowd.push(g);
+  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;let[x,z,a,usual,up]=spots[i];const doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;if(DO[doing]&&DO[doing].lie){g.rotation.x=-Math.PI/2;if(p.place==='mat'){g.position.z=1.15;up=.1;g.position.y=up;}}set.add(g);crowd.push(g);
     const as=()=>personLook(who,{calm:true});
     const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15*(as().size||1));g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
@@ -685,9 +719,11 @@ function propMesh(p){
   else if(p.type==='sci'||p.type==='person'){
     // A person can be drawn as one of the bundled character models: race, gender and figure (look 1 to 4) in the floor legend.
     // Or as one of the story's characters: who. That is looked up each time, since a story can change a character's look.
-    const whoNow=()=>personLook(castOf(p.who)||MODEL_PACK[p.race]?p:{gender:'f',figure:3});
+    const whoNow=()=>personLook(castOf(p.who)||MODEL_PACK[p.race]?p:{gender:'f',figure:3},{calm:true}),doing=PT_DATA.DOING[p.doing]&&DO[p.doing]&&!DO[p.doing].lie&&!DO[p.doing].stool?p.doing:'',low=doing&&(DO[doing].sit||DO[doing].ground),here=placeK;
     let who=whoNow();const put=()=>{if(c.userData.out)return;c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');
-      c.userData.still=doAnim(b,p,p,c.id);b.g.position.y=c.userData.still?clamp(+p.raise||0,0,4):0;if(c.userData.still)c.rotation.y=facing(p.dir==null?2:p.dir);};put();c.userData.reanim=put;
+      c.userData.still=doAnim(b,p,p,c.id);b.g.position.y=c.userData.still?clamp(+p.raise||0,0,4):0;if(c.userData.still)c.rotation.y=facing(p.dir==null?2:p.dir);
+      // what they do with their hands. Whoever sits stays facing one way, on a box unless it is the floor
+      else if(doing){if(low){c.userData.still=true;c.rotation.y=p.dir==null?propFacing(here):facing(p.dir);}c.updateWorldMatrix(true,true);holdPose(b,doing,c,.5);if(DO[doing].sit)add(c,G.box,pm(0x6a5038),0,.24,-.06,.66,.48,.6);}};put();c.userData.reanim=put;
     needNear(c,whoNow).then(ok=>{if(ok&&c.parent)put();});leaves(c,c,whoNow,put);c.userData.face=true;
     c.userData.recast=()=>{who=whoNow();put();};}
   return c;
@@ -722,6 +758,28 @@ function openEdges(W,H,open,slim){
   if(!edges.length)return;const bars=[[1.1,.1,.14,0],[.62,.05,.06,0],[.08,.16,.3,0]],rail=new THREE.InstancedMesh(G.box,steelM,edges.length*7);let n=0;
   const put=(x,y,z,w,h,p,turn)=>{d.position.set(x,y,z);d.scale.set(turn?p:w,h,turn?w:p);d.updateMatrix();rail.setMatrixAt(n++,d.matrix);};
   for(const[x,z,turn]of edges){for(const[y,h,p]of bars)put(x,y,z,CELL,h,p,turn);for(const o of[-1.95,-.65,.65,1.95])put(x+(turn?0:o),.55,z+(turn?o:0),.08,1.1,.08,turn);}floorG.add(rail);
+}
+/* A harbor ("water" on a floor: how far down the sea is). The water lies lower than the floor, which ends in a stone edge, and boats beside an open edge float in it. */
+const waterDepth=()=>clamp(+((map.data||{}).water)||0,0,4);
+const afloat=k=>{const p=map.props.get(k);if(!p||!map.open||!waterDepth()||!(p.type==='ship'||p.type==='parked'||p.place==='rowboat'))return false;const x=k%map.W,z=k/map.W|0;return[0,1,2,3].some(i=>map.open[(z+DZ[i])*map.W+x+DX[i]]);};
+// the ground plane of the whole map, without the tiles that are water
+function quayFloor(W,H,seg){const g=new THREE.PlaneGeometry(W*CELL,H*CELL,W*seg,H*seg),ix=[],n=W*seg,old=g.index.array;for(let i=0;i<n*H*seg;i++){const k=((i/n|0)/seg|0)*W+((i%n)/seg|0);if(!map.open[k]&&!afloat(k))for(let j=0;j<6;j++)ix.push(old[i*6+j]);}g.setIndex(ix);return g;}
+function harbor(W,H,open,deep){
+  const tex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#14596c';g.fillRect(0,0,w,h);for(let i=0;i<120;i++){const x=(i*97)%w,y=(i*61)%h,l=14+(i*37)%40;g.strokeStyle=i%3?'rgba(120,220,224,.3)':'rgba(4,36,52,.4)';g.lineWidth=1+i%3;for(const d of[0,-w]){g.beginPath();g.moveTo(x+d,y);g.quadraticCurveTo(x+d+l/2,y-6,x+d+l,y);g.stroke();}}});tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(70,70);
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(700,700),bas(0xffffff,{map:tex}));sea.rotation.x=-Math.PI/2;sea.position.set(W/2*CELL,-deep,H/2*CELL);sea.userData.moves=true;floorG.add(sea);turners.push(()=>{tex.offset.set(time*.006,Math.sin(time*.35)*.01);sea.position.y=-deep+Math.sin(time*.9)*.03;});
+  const wet=k=>!!open[k]||afloat(k),edge=[],rails=[],d=new THREE.Object3D();
+  for(let k=0;k<W*H;k++){if(wet(k))continue;const x=k%W,z=k/W|0;let by=false;for(let i=0;i<4;i++){const u=x+DX[i],v=z+DZ[i];if(u<0||v<0||u>=W||v>=H||!wet(v*W+u))continue;by=true;if(map.g[z][x]!==1&&open[v*W+u])rails.push([x+DX[i]*.47,z+DZ[i]*.47,!!DX[i]]);}if(by)edge.push(k);}
+  const wall=new THREE.InstancedMesh(G.box,lam(0x3c6470),edge.length),lip=new THREE.InstancedMesh(G.box,lam(0x86aab2),edge.length);edge.forEach((k,i)=>{d.position.set(k%W*CELL,-deep/2-.32,(k/W|0)*CELL);d.scale.set(CELL,deep+.6,CELL);d.updateMatrix();wall.setMatrixAt(i,d.matrix);d.position.y=-.13;d.scale.set(CELL+.12,.24,CELL+.12);d.updateMatrix();lip.setMatrixAt(i,d.matrix);});floorG.add(wall,lip);
+  const bars=[[1.1,.08,.1],[.6,.04,.05]],rail=new THREE.InstancedMesh(G.box,steelM,rails.length*5);let n=0;const put=(x,y,z,w,h,p,turn)=>{d.position.set(x,y,z);d.scale.set(turn?p:w,h,turn?w:p);d.updateMatrix();rail.setMatrixAt(n++,d.matrix);};
+  for(const[x,z,turn]of rails){for(const[y,h,p]of bars)put(x*CELL,y,z*CELL,CELL,h,p,turn);for(const o of[-1.95,0,1.95])put(x*CELL+(turn?0:o),.55,z*CELL+(turn?o:0),.08,1.1,.08,turn);}floorG.add(rail);
+}
+// A ship in the harbor: out from the edge and down in the water, with a plank across, and it rides a little.
+function moorShip(p,k){
+  const W=map.W,x=k%W,z=k/W|0,i=[0,1,2,3].find(i=>{const q=(z-DZ[i])*W+x-DX[i];return map.g[z-DZ[i]]&&map.g[z-DZ[i]][x-DX[i]]!==1&&!map.props.has(q)||false;});if(i==null)return;const m=p.mesh,deep=waterDepth(),at=m.position.clone();m.userData.moves=true;
+  at.x+=DX[i]*1.1;at.z+=DZ[i]*1.1;const turn=m.rotation.z,sway=()=>{m.position.set(at.x,-deep-.12+Math.sin(time*.8+x)*.06,at.z);m.rotation.z=turn+Math.sin(time*.6+x)*.008;};sway();turners.push(sway);
+  const g=new THREE.Group(),cx=m.position.x-DX[i]*1.1,cz=m.position.z-DZ[i]*1.1;g.position.set(cx,0,cz);g.rotation.y=facing(i);floorG.add(g);
+  const plank=add(g,G.box,pm(0x9a7a4c),0,.16,-1.5,1,.08,2.2);plank.rotation.x=-.12;for(let j=0;j<5;j++)add(plank,G.box,pm(0x6a5236),0,.7,-.4+j*.2,.9,.5,.03);
+  for(const s of[-1,1]){add(g,G.cyl,pm(0x2c343c),s*2.6,.24,-2.35,.17,.48,.17);add(g,G.cyl,pm(0x2c343c),s*2.6,.5,-2.35,.25,.09,.25);const r=add(g,G.cyl,pm(0xb8a67c),s*2.6,-.05,-1.5,.035,1.9,.035);r.rotation.x=Math.PI/2+.45;}
 }
 /* A beach. The sea lies along the sides of the map that are nothing but open edge (~), with waves that run up the sand and back. Walls are dunes with grass. */
 function coastline(W,H,open,wall){
@@ -819,9 +877,9 @@ function buildWorld(){
   const open=map.open||[],airy=open.some(v=>v),shore=!!VIEWS[viewSet].shore,out=shore?60:airy?0:30,wall=(x,z)=>map.g[z][x]===1&&!open[z*map.W+x];
   const W=map.W,H=map.H,plate=viewPlates(viewSet)[1],t=plate.clone();t.needsUpdate=true;t.repeat.set(W+out,H+out);
   const // light falls on corners, so ground that is lit by a lamp needs a corner every half tile
-    seg=darkOn?2:0,fl=new THREE.Mesh(new THREE.PlaneGeometry((W+out)*CELL,(H+out)*CELL,(W+out)*seg||1,(H+out)*seg||1),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);
+    seg=darkOn?2:0,fl=new THREE.Mesh(new THREE.PlaneGeometry((W+out)*CELL,(H+out)*CELL,(W+out)*seg||1,(H+out)*seg||1),groundM);if(groundM.map)groundM.map.dispose();groundM.map=t;fl.rotation.x=-Math.PI/2;fl.position.set((W-1)/2*CELL,0,(H-1)/2*CELL);floorG.add(fl);const deep=airy&&!shore?waterDepth():0;if(deep)fl.geometry=quayFloor(W,H,seg||1);
   const TOP=clamp(+((map.data||{}).height)||3.5,3.5,10),slim=windowHoles(TOP);
-  if(shore)coastline(W,H,open,wall);else if(airy)openEdges(W,H,open,slim);outside();
+  if(shore)coastline(W,H,open,wall);else if(deep)harbor(W,H,open,deep);else if(airy)openEdges(W,H,open,slim);outside();
   // beside a part with a higher ceiling, the wall has a second storey on top
   const tall=Array.isArray((map.data||{}).tall)&&!!map.data.tall.length,blocks=[];
   if(!shore)for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(wall(x,z)){let up=TOP;if(tall)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)up=Math.max(up,topAt(x+i,z+j));
@@ -845,7 +903,7 @@ function buildWorld(){
   for(const c in map.marks||{}){const L=((map.data||{}).legend||{})[c];if(L&&L.kind==='mark'&&PT_DATA.OVER.includes(L.place))for(const k of map.marks[c]){const g=new THREE.Group();g.position.set(k%W*CELL,0,(k/W|0)*CELL);g.rotation.y=facing(L.dir==null?2:L.dir);floorG.add(g);if(L.place==='light')turners.push(()=>{const on=cond(L)&&isLit(L);if(on!==g.visible)g.visible=on;});furnish(g,L.place,String(L.sign||'').slice(0,40));}}
   const done=new Set();
   for(const[k,p]of map.props){if(done.has(p))continue;done.add(p);
-    if(p.type==='ship'||p.type==='parked'){p.mesh=buildShip(0x8a90a0,0xa0522d,p.model);floorShips.push(p.mesh);if(p.model)wantShip(p.model);const cs=p.cells||[[1,1],[2,1]],ax=cs.reduce((a,c)=>a+c[0],0)/cs.length,az=cs.reduce((a,c)=>a+c[1],0)/cs.length;p.mesh.position.set(ax*CELL,0,az*CELL);if(cs.length>1&&cs[0][0]===cs[1][0])p.mesh.rotation.y=Math.PI/2;if((p.dir|0)>1)p.mesh.rotation.y+=Math.PI;p.mesh.scale.setScalar(cs.length===1?.5:p.model?.75:1);floorG.add(p.mesh);continue;}
+    if(p.type==='ship'||p.type==='parked'){p.mesh=buildShip(0x8a90a0,0xa0522d,p.model);floorShips.push(p.mesh);if(p.model)wantShip(p.model);const cs=p.cells||[[1,1],[2,1]],ax=cs.reduce((a,c)=>a+c[0],0)/cs.length,az=cs.reduce((a,c)=>a+c[1],0)/cs.length;p.mesh.position.set(ax*CELL,0,az*CELL);if(cs.length>1&&cs[0][0]===cs[1][0])p.mesh.rotation.y=Math.PI/2;if((p.dir|0)>1)p.mesh.rotation.y+=Math.PI;p.mesh.scale.setScalar(cs.length===1?.5:p.model?.75:1);floorG.add(p.mesh);if(afloat(k))moorShip(p,k);continue;}
     if(p.type==='wallterm'){
       // a screen on every side of this wall tile that faces open floor
       const x=k%W,z=k/W|0,g=new THREE.Group(),n=run&&STORY?unread():0;p.screens=[];

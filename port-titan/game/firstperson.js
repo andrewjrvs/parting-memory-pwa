@@ -707,7 +707,7 @@ function fpMap(){
   for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))M.dot(f.x/CELL,f.z/CELL,f.big?4:2.7,'#ff4a4a');
   M.arrow(X,Z,-fp.yaw,6,4,4.5);
 }
-function fpClear(){if(!fp)return;habitEnd();party.forEach(derive);for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
+function fpClear(){if(!fp)return;habitEnd();party.forEach(derive);for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();if(floorG)for(const g of fpHung())floorG.remove(g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
 function fpClose(){const on=isRoam();fpClear();document.body.classList.remove('fps','roam');if(on&&map&&state==='explore'){reveal();drawParty();}}
 // The outline of each weapon from the side, seen in its model by tools/silhouettes.py: how high it is when it is 100 wide, and its path.
 const FPSHAPE={pistol:[66,'M79 65 80 62 75 45 73 43 62 45 57 40 54 34 30 31 29 25 0 24 0 13 22 12 27 14 33 11 34 10 33 1 45 0 52 0 57 2 69 2 86 0 89 13 97 15 98 20 97 31 91 33 90 37 100 61 80 66 79 66 79 65ZM64 41 68 40 66 35 59 34 57 38 61 42 64 41Z'],
@@ -841,7 +841,8 @@ function roamTake(i){const h=party[i];run.lead=i;fp.own=[h.weapon,h.wi];fpTake(i
 function roamOwn(){const F=fp;if(!F.own||!F.h)return;[F.h.weapon,F.h.wi]=F.own;F.h.bare=handsOnly(F.h);for(const h of party)h.hp=h.hp>0?Math.max(1,Math.round(h.hp)):0;derive(F.h);}
 function roamSolids(){fp.stale=false;fp.solids=fpSolids(fp.top);fp.nearK=-1;fp.tile=-1;}
 // The floor is built again when doors change. What belongs to the view is taken off it first, and put back on the new one.
-function roamHang(on){const F=fp,all=[...F.foes.map(f=>f.g),...F.bolts.map(b=>b.m),...F.trails.map(t=>t.m),...F.drops.map(d=>d.g),...F.body?[F.body.g,F.body.flash]:[],...F.arc?[F.arc.g]:[]];for(const g of all)if(on)floorG.add(g);else floorG.remove(g);if(on)F.stale=true;}
+const fpHung=()=>{const F=fp;return[...F.foes.map(f=>f.g),...(F.bolts||[]).map(b=>b.m),...(F.trails||[]).map(t=>t.m),...(F.drops||[]).map(d=>d.g),...F.body?[F.body.g,F.body.flash]:[],...F.arc?[F.arc.g]:[]];};
+function roamHang(on){const F=fp,all=fpHung();for(const g of all)if(on)floorG.add(g);else floorG.remove(g);if(on)F.stale=true;}
 
 /* ----- the enemies on the floor ----- */
 function roamSpawn(e){const F=fp;if(!isRoam()||F.map!==map||!F.loaded)return;const l=e.group.map(k=>needChar(foeLook(k,!!e.fists),true)).filter(Boolean);if(!l.length)return roamFoes();Promise.race([Promise.all(l),wait(15)]).then(()=>{if(fp===F)roamFoes();});}
@@ -985,7 +986,9 @@ function roamNear(){
   for(const[k,p]of map.props){const o=p.back==null?0:CELL*.42,dx=k%map.W*CELL+(o&&DX[p.back]*o)-F.x,dz=(k/map.W|0)*CELL+(o&&DZ[p.back]*o)-F.z,d=Math.hypot(dx,dz)||.01;if(d>ROAM.reach)continue;const on=(dx*s+dz*c)/d;if(on<.72)continue;
     if((p.type==='scenery'||p.type==='parked'||p.type==='person')&&!(p.letter&&findEvent('bump',p.letter))&&!arcadeGames(p).length)continue;const v=d-on*3;if(!best||v<best.v)best={v,k,p};}
   if(!best)return null;const p=best.p,n=named(p.name||'')||{door:'the door',crate:'the crate',med:'the first aid cabinet',wallterm:'the terminal',lift:'the lift',person:'them'}[p.type]||'it';
-  return Object.assign(best,{text:p.use?named(p.use):roamVerb(p)+' '+n.replace(/^(The|An?) /,m=>m.toLowerCase())});
+  // of a thing that is described in more than one sentence, the first one is its name
+  const short=p.type==='person'?n:n.replace(/^(.*?\b(?!Dr\b|Mrs?\b|St\b)\w{2,})\. [A-Z].*$/,'$1');
+  return Object.assign(best,{text:p.use?named(p.use):roamVerb(p)+' '+short.replace(/^(The|An?|Your|Her|His|Their|One|Some|Something|Somebody|Another) /,m=>m.toLowerCase())});
 }
 function roamUse(){
   const F=fp,u=F.use;if(!isRoam()||F.paused||F.down||F.over||F.hot||!u||map.props.get(u.k)!==u.p)return;F.use=null;const p=u.p;

@@ -7,7 +7,7 @@ a.goal(('out','Find some'),('scrape','There is work, at the scraping yard. Take 
   ('sign','A Halcyon man is waiting, by the stairs'),('grate','It is warm by the grate'),('teo','Teo has not moved for a while'),('up','Go up'),('step','There is a light, at the corner'))
 W=[dict(at=[30,40],up=-16,size=1,ring=10,speed=.3)]
 b=ice(a,'bunk','The Low Dark',22,16,dict(room=(2,2,12,7),nook=(16,3,4,5)),[(14,5,2,1)],('room',6,3,2),height=3,fps=True,dark={});b.door(7,9,'out',way('Outside'))
-b.n('room',[1,2,4,5,8],'bunks',sc('bunks','Somebody is in it'));b.n('room',10,'mine',sc('bunks','Your bunk',use='Lie down'));b.at('room',2,4,'pip',who('pip',doing='sit'));b.at('nook',1,2,'teo',who('teo',doing='sit'));b.s_('room',1,'bucket',sc('bucket','A bucket'));b.w_('room',3,'wall',sc('board','Names'))
+b.sleepers('room',[1,2,4,5,8],'bunks',*(bed(r,g,n,'curl') for r,g,n in(('terran','f',2),('neptunian','m',4),('uranian','f',5),('jovian','m',2),('venusian','f',1))));b.n('room',10,'mine',sc('bunks','Your bunk',use='Lie down'));b.at('room',2,4,'pip',who('pip',doing='sit'));b.at('nook',1,2,'teo',who('teo',doing='sit'));b.s_('room',1,'bucket',sc('bucket','A bucket'));b.w_('room',3,'wall',sc('board','The names on the wall'))
 d=a.floor('low','The Low Dark','abyss',46,30,fps=True,dark={},height=6,whales=W)
 d.room('bunks',2,12,7,6).room('road',11,11,9,8).room('pump',12,2,8,6).room('yard',12,22,9,6).room('pit',24,20,10,7).room('stairs',36,11,8,8).room('mid',23,10,10,7).room('grate',25,2,9,5)
 for r in((9,14,2,2),(15,8,2,3),(15,19,2,3),(20,13,3,2),(21,24,3,2),(28,17,2,3),(33,13,3,2),(29,7,2,3)):d.hall(*r)

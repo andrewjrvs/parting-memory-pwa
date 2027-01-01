@@ -62,7 +62,7 @@ function fpHabitHud(set){const h=fp.h;if(!h.habit||h.habit.taken&&fp.quiet>14){h
 /* ---------- crew who leave, and come back one at a time ----------
    The step "part" sends everybody but the captain away, for as many acts as it takes, and "return" brings one of them back (or "all"). Until the last one is back the flag
    "parted" is on. Unlike "stay" and "rejoin", flying off or a new act does not bring them back. In any text {next} is the name of whoever comes back next, {back} of
-   whoever came back last, {captain} is the captain and {crew} the names of those who are here. */
+   whoever came back last, {captain} is the captain and {crew} the names of those who are here. {taken 128} is how often the habit was taken, and 128 more, in words; {Taken 128} starts with a capital. */
 const goneNow=()=>(run&&run.gone)||[];
 function crewPart(s){
   const c=captain(),l=party.filter(h=>h!==c);if(!l.length)return;run.gone=goneNow().concat(l.map(h=>({level:plevel,who:pack(h)})));party=[c];run.flags.parted=true;if(s.flag)run.flags[s.flag]=true;
@@ -73,6 +73,10 @@ function crewReturn(s){
   while(n-->0&&l.length&&party.length<PT_STORIES.LIMITS.crew){const a=l.shift(),h=hydrate(a.who),up=Math.max(0,plevel-(a.level|0));h.mx+=4*up;h.pts+=PTS.RULES.per*up;derive(h);h.hp=h.max;party.push(h);run.back=h.name;if(s.flag)run.flags[s.flag]=true;}
   run.gone=l;run.flags.parted=l.length>0;drawParty();
 }
+// How often the captain has taken it in all, in words: "{taken 128}" in a text is that many more than the game has seen.
+const SMALL='zero,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen'.split(','),TENS=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+const inWords=n=>n<20?SMALL[n]:n<100?TENS[n/10|0]+(n%10?'-'+SMALL[n%10]:''):n<1000?SMALL[n/100|0]+' hundred'+(n%100?' and '+inWords(n%100):''):String(n);
+const takenWords=(m,T,more)=>{const r=run&&run.habit||{},w=inWords(clamp((+more|0)+(r.n|0)+(r.slips|0),0,9999));return T==='T'?w[0].toUpperCase()+w.slice(1):w;};
 const crewWord=w=>w==='captain'?(captain()||{}).name||'Captain':w==='next'?((goneNow()[0]||{}).who||{}).name||'somebody':w==='back'?(run&&run.back)||'somebody':party.filter(h=>!h.cap).map(h=>h.name).join(', ').replace(/, ([^,]*)$/,' and $1')||'nobody';
 
 /* ---------- a page of plain text ----------

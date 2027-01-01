@@ -54,12 +54,25 @@ def kitchen(a,id='kitchen',upstairs=False,name="Hob's kitchen",**data):
 def hall(a,id='hall',name="The whalers' hall",**data):
     f=a.floor(id,name,'council',30,22,height=7,**data);f.room('main',2,3,22,13).room('back',25,5,3,5);f.hall(24,7,1,1);f.door(12,16,'out',way('The door to the street'));f.start('main',10,11,0)
     f.n('main',[2,19],'flags',sc('flags','The flags of boats that came home'));f.n('main',[6,15],'banner',sc('banner','Names. They go up further than you can read'));f.at('main',10,1,'bones',sc('jaw','The jaw of a whale. You could park a boat in it'))
-    for i,(x,z) in enumerate(((3,4),(3,8),(17,4),(17,8))):f.at('main',x,z,'bench%d'%i,body('neptunian','m',4,'banquet',p('jovian','f',4),p('neptunian','f',2),p('terran','m',2)) if i%2==0 else sc('banquet','A table, cut all over with names'))
+    for i,(x,z) in enumerate(((3,4),(17,4))):f.at('main',x,z,'bench%d'%i,body('neptunian','m',4,'longtable',p('jovian','f',4),p('neptunian','f',2),p('terran','m',2)))
+    # rows of long tables on both sides of the fire, with room to walk between them, and some open floor in front of the fire
+    def tables(f):
+        for j in range(2,11,2):
+            for i in (1,2,3,5,6,7,8,9,10,11,12,13,14,15,17,18,19):
+                n=(i*5+j*3)%7
+                if f.g[3+j][2+i]==',' and (i!=10 or j==4) and not(j in(4,6) and i in(9,11)) and not(j==10 and i in(12,13,14)):f.at('main',i,j,'table%d'%min(n,3),sc('longtable','A long table, cut all over with names',**({} if n>2 else dict(art='abc'[n]))))
+    f.data['late']=[tables]
     f.at('main',10,6,'fire',sc('fire','A fire, in the middle of the floor, the way they like it'));f.e('back',2,'kegs',sc('crates','Barrels'))
     return f
 def clinic(a,id='clinic',name='The clinic',**data):
     f=a.floor(id,name,'ward',28,18,height=4,**data);f.room('ward',2,2,15,7).room('corridor',2,10,24,2).room('office',18,2,7,7).room('store',2,13,6,3);f.door(9,9,'wardd',door('The ward'));f.door(21,9,'officed',door('Dr. Sool'));f.door(4,12,'stored',door('The dispensary',locked=True,rating=35))
-    f.door(26,11,'out',way('The door to the street'));f.start('corridor',20,1,3);f.n('ward',[1,4,7],'beds',sc('bunks','A bed, made very tight'));f.n('ward',13,'med',med('The bandage cart'));f.at('office',3,3,'desk',sc('desk','A tidy desk'));f.n('office',[1,2],'books',sc('shelves','Books. They have been read'));f.w_('store',1,'glass',sc('shelves','Small blue glasses, in rows'))
+    f.door(26,11,'out',way('The door to the street'));f.start('corridor',20,1,3);f.n('ward',[1,4,7],'beds',sc('bunks','A bed, made very tight'));f.n('ward',13,'med',med('The bandage cart'));f.at('office',3,3,'desk',sc('desk','A tidy desk'));f.n('office',[1,2],'books',sc('shelves','Books. They have been read'));f.w_('store',1,'glass',sc('bottles','Small blue glasses, in rows'))
+    return f
+def dispensary(f,box=None):
+    """What there is behind the locked door of the clinic. Put in last, so that the letters of the floor stay as they were for games that are under way."""
+    f.s_('store',0,'brown',sc('bottles','Brown bottles, with dust on them',art='brown'));f.s_('store',2,'book',sc('desk',"The doctor's notebook",use='Read',sign='ONE AT A TIME'));f.s_('store',5,'slips',sc('drawers','A cabinet of little drawers',use='Look'))
+    f.e('store',1,'leaflet',sc('leaflet','A leaflet from Halcyon House, pinned up',use='Read'))
+    if box:f.n('store',5,'tonic',box)
     return f
 def chapel(a,id='chapel',name='The chapel',**data):
     f=a.floor(id,name,'comet',20,24,height=8,**data);f.room('nave',4,3,12,16).room('porch',8,20,4,2);f.hall(9,19,2,1);f.door(9,22,'out',way('The door to the street'));f.start('porch',2,0,0);f.at('nave',5,2,'whale',sc('icewhale','A whale, carved out of the ice it hangs in. It has been touched so often that it has no face'))
@@ -72,9 +85,9 @@ def boat(f,x,z,name,what,model,**k):
     """A boat that lies at a quay. She takes up two tiles."""
     f.at('quay' if 'quay' in f.rooms else 'dock',x,z,name,ship(what,model=model,**k));f.at('quay' if 'quay' in f.rooms else 'dock',x+1,z,name)
 def locks(a,id='locks',name='The locks',ships=True,**data):
-    f=a.floor(id,name,'underlight',40,24,height=7,whales=data.pop('whales',[dict(at=[20,30],up=-8,size=1.4,ring=14)]),**data);f.room('quay',3,4,24,13,'.').room('shed',29,4,8,7).room('pump',29,13,8,5);f.hall(27,7,2,1).hall(27,15,2,1);f.view_edge(3,17,24,2);f.door(14,3,'out',way('The way up to the town'));f.start('quay',11,1,2)
+    f=a.floor(id,name,'underlight',40,24,height=7,water=1.3,whales=data.pop('whales',[dict(at=[20,30],up=-8,size=1.4,ring=14)]),**data);f.room('quay',3,4,24,13,'.').room('shed',29,4,8,7).room('pump',29,13,8,5);f.hall(27,7,2,1).hall(27,15,2,1);f.view_edge(3,17,24,2);f.door(14,3,'out',way('The way up to the town'));f.start('quay',11,1,2)
     f.door(28,7,'shedd',door('The net shed'));f.door(28,15,'pumpd',door('The pump house'))
-    if ships:f.at('quay',9,6,'wren',ship('The Wren'));f.at('quay',10,6,'wren')
+    if ships:f.moor('quay',7,'wren',ship('The Wren'),2)
     f.at('quay',3,8,'pool',sc('pool','The moon pool. It goes down for ever'));f.at('quay',18,4,'oil',sc('fuel','Oil'));f.at('quay',19,9,'oil2',sc('fuel','Oil'));f.n('shed',[1,2,5],'nets',sc('crates','Nets'));f.n('pump',[2,3],'pumps',sc('drive','The pumps. If they stop, so does the town'));f.e('pump',3,'board',sc('station','The lock board'));f.n('quay',[2,20],'bell',sc('banner','The tide board'));return f
 def office(a,id='office',name='Halcyon House',**data):
     f=a.floor(id,name,'salon',28,18,height=6,**data);f.room('lobby',2,8,14,7).room('room',17,3,9,9).room('books',2,2,13,4);f.door(8,15,'out',way('The door to the street'));f.door(16,10,'aulddoor',door('The Director'));f.door(8,7,'booksdoor',door('Accounts')) ;f.hall(8,6,1,1);f.start('lobby',6,5,0)
@@ -97,10 +110,11 @@ def ice(a,id,name,w,h,rooms,halls,start,view='comet',height=4,**data):
     for r in halls:f.hall(*r)
     f.start(*start);return f
 def deck(a,id,name,whales=None,**data):
-    """The open deck of a whaler, with the sea on both sides. bow, waist and stern."""
+    """The open deck of a whaler, with the sea on both sides. bow, waist and stern. She is steered from the bow, where the windows are."""
     f=a.floor(id,name,data.pop('view','abyss'),36,15,height=data.pop('height',6),whales=whales or [dict(at=[18,-6],up=-3,size=1.6,ring=10,speed=.7),dict(at=[24,22],up=-7,size=1.3,ring=9,speed=.6,color='#bff0e0')],**data)
     f.room('stern',2,4,8,7).room('waist',11,3,13,9,'.').room('bow',25,5,8,5);f.hall(10,6,1,3);f.hall(24,6,1,3);f.view_edge(11,1,13,2);f.view_edge(11,12,13,2)
-    f.at('stern',2,3,'helm',sc('helm','The wheel'),d=3);f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1);return f
+    f.e('bow',2,'helm',sc('helm','The wheel'));f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1)
+    f.e('bow',[0,1,3,4],'bow',sc('bow','The bow window'));f.at('stern',2,3,'mess',sc('longtable','A long table, bolted down, with names cut in it',art='a'));f.at('stern',3,3,'mess2',sc('longtable','A long table, bolted down, with names cut in it'));return f
 ICE=dict(sky='abyss',below='#0a2430',passing=dict(kind='ice',speed=2.2))
 SNOW=dict(sky='abyss',below='#0a2430',passing=dict(kind='snow',speed=-.5))
 SEA=[dict(at=[36,5],up=-1,size=1.2,ring=9,speed=.8),dict(at=[10,-10],up=5,size=1.6,ring=9,speed=.6),dict(at=[14,19],up=3,size=1.3,ring=8,speed=.7,color='#bff0e0')]

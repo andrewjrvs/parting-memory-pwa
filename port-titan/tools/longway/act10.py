@@ -9,11 +9,11 @@ W1=[dict(at=[18,-8],up=-5,size=1.2,ring=12,speed=.5),dict(at=[18,24],up=-9,size=
 def ship_(id,name,whales,**k):
     d=deck(a,id,name,whales=whales,**k);d.at('bow',2,1,'gun',sc('lance','The lance. She has had a new head made for it'));return d
 d=ship_('ship1','The Resolute, going down',W1);d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('waist',2,2,'dag',who('dag',doing='work'));d.at('waist',9,7,'rill',who('rill',doing='carry'));d.at('waist',5,7,'hob',who('hob',doing='work'),d=0);d.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron',use='Go in'));d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark());d.at('waist',7,5,'rope',sc('gantry','The diving frame. The rope goes down through the deck'))
-e=ship_('ship2','The Resolute, at night',W1,dark={});e.at('waist',7,5,'rope',sc('gantry','The diving frame'));e.at('stern',5,1,'hob2',who('hob',doing='sit'),d=3);e.at('bow',5,2,'marrack2',who('marrack',doing='stand'),d=1);e.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));e.at('waist',2,2,'dag2',who('dag',doing='sit'))
+e=ship_('ship2','The Resolute, at night',W1,dark={});e.at('waist',7,5,'rope',sc('gantry','The diving frame'));e.at('stern',5,1,'hob2',who('hob',doing='sit'),d=3);e.at('waist',11,8,'marrack2',who('marrack',doing='stand'),d=2);e.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));e.at('waist',2,2,'dag2',who('dag',doing='sit'))
 f=ship_('ship3','The Resolute, over the Ledge',[dict(at=[18,7],up=-14,size=3,ring=3,speed=.12,color='#ffffff')]+W1);f.at('waist',7,5,'rope',sc('gantry','The diving frame'));f.at('waist',5,6,'hob3',who('hob',doing='work'),d=1);f.at('bow',3,2,'marrack3',who('marrack',doing='work'),d=1);f.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));f.at('waist',2,2,'dag3',who('dag'));f.at('waist',9,7,'rill3',who('rill'));f.at('waist',5,3,'c1',mark());f.at('waist',10,2,'c2',mark());f.at('bow',0,2,'look',mark())
 c=a.floor('cabin','The captain\'s cabin','council',14,11,height=3);c.room('room',2,2,9,6);c.door(6,8,'out',way('The deck'));c.start('room',4,4,0);c.at('room',4,2,'marrackc',who('marrack',doing='stand'),d=2);c.n('room',[1,2],'bunk',sc('bunks','A bunk. Nobody has slept in it'));c.n('room',6,'wall',sc('board','Charts. There are nineteen of them, one on top of another'));c.at('room',7,3,'table',sc('foodtable','A table, laid for two'))
 u=ice(a,'ledge','The Deep Ledge',48,30,dict(land=(2,12,6,6),shelf=(11,10,10,10),caves=(12,3,9,5),bones=(12,22,10,5),ring=(25,8,12,13),nest=(40,11,6,7)),[(8,14,3,2),(15,8,2,2),(15,20,2,2),(21,14,4,2),(37,13,3,3)],('land',1,2,1),view='abyss',height=9,fps=True,dark={},whales=[dict(at=[31,14],up=5,size=3.2,ring=6,speed=.12,color='#ffffff'),dict(at=[31,14],up=10,size=1.3,ring=11,speed=.25),dict(at=[31,14],up=8,size=1.1,ring=13,speed=-.2,color='#bff0e0'),dict(at=[31,14],up=12,size=1.5,ring=9,speed=.18,color='#ffe0a0')])
-u.w_('land',2,'rope',sc('rope','The rope',use='Go up'));u.at('shelf',3,3,'r1',sc('rocks','Rock'));u.at('shelf',7,6,'r2',sc('rocks','Rock'));u.at('caves',4,2,'hook',sc('shrine','Something made of brass',use='Look'));u.at('bones',5,2,'wreck',sc('windlass','A windlass, off a small boat',use='Look'));u.at('bones',2,2,'rib',sc('rib','A rib. It is as tall as a door'));u.at('ring',5,6,'mid',mark());u.at('nest',3,3,'calf',sc('pool','A hollow, full of light',use='Look'))
+u.w_('land',2,'rope',sc('rope','The rope',use='Go up'));u.at('shelf',3,3,'r1',sc('rocks','The rock'));u.at('shelf',7,6,'r2',sc('rocks','Rock'));u.at('caves',4,2,'hook',sc('shrine','Something made of brass',use='Look'));u.at('bones',5,2,'wreck',sc('windlass','A windlass, off a small boat',use='Look'));u.at('bones',2,2,'rib',sc('rib','A rib. It is as tall as a door'));u.at('ring',5,6,'mid',mark());u.at('nest',3,3,'calf',sc('pool','A hollow, full of light',use='Look'))
 a.script(r'''
 @ start
 ! goal('mk1')
@@ -171,7 +171,7 @@ There's a light under the door. She doesn't sleep.
 "I'm not here," says Dag. She's got a blanket round her, and a mug. "I'm just having a sit. I happened to have a sit last time as well, only it was in the wrong place."
 @ last ship2.marrack2
 # Captain Marrack
-She's in the bow. She's asleep on her feet, with her eyes open. The bowl beside her's empty.
+She's at the rail, by herself. She's asleep on her feet, with her eyes open. The bowl beside her's empty.
 @ bump ship2.helm goal=watch10 once
 # The wheel
 Two in the morning.
