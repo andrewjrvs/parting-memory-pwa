@@ -129,7 +129,7 @@ async function withBusy(fn){keepLive();busy=true;try{await fn();}finally{if(stat
 function floorMap(fid){const ch=chapterNow(),fl=ch&&(ch.floors||[]).find(f=>f.id===fid);if(!fl)return null;return run.floors[fid]||(run.floors[fid]=makeFloor(fl));}
 function placeFloor(fid){
   const m=floorMap(fid);if(!m)return false;state='explore';site=null;document.body.classList.add('game');document.body.classList.remove('space','combat','shipfight');
-  $('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='Return to ship';$('leaveBtn').hidden=!(m.data.on&&!m.data.locked);run.loc={type:'floor',id:fid};enterLevel(m);return true;
+  $('landBtn').hidden=true;$('labels').textContent='';$('leaveBtn').textContent='Return to ship';$('leaveBtn').hidden=!(m.data.on&&!m.data.locked);run.loc={type:'floor',id:fid};recall(m);enterLevel(m);return true;
 }
 // at: a letter on that floor, such as the door the crew came through. They arrive beside it with their backs to it.
 function standBy(c){
@@ -231,7 +231,7 @@ async function changeLook(id,model){
 }
 async function startChapter(id){
   const ch=STORY.chapters.find(c=>c.id===id);if(!ch)return toast('Story error','There is no act called '+id);
-  busy=true;await fade(true);rejoin();run.chapter=id;run.floors={};run.anims={};run.goal=ch.goals&&ch.goals[0]?ch.goals[0].id:null;
+  busy=true;await fade(true);rejoin();keepPlaces();run.chapter=id;run.floors={};run.anims={};run.goal=ch.goals&&ch.goals[0]?ch.goals[0].id:null;
   {const want=ch.system&&systemDef(ch.system).id===ch.system?ch.system:(run.system||systemDef().id);if(want!==run.system||(!BODIES.length&&(systemDef(want).bodies||[]).length)){keepTh();loadSystem(want);}}
   for(const b of ch.bodies||[])if(b&&b.id&&!BODIES.find(x=>x.id===b.id)){run.bodies.push({sys:run.system,def:b});makeBody(b,true,run.th[run.system]);}
   const st=ch.start||{},fid=st.floor||(!st.space&&ch.floors&&ch.floors[0]&&ch.floors[0].id);
