@@ -2,7 +2,7 @@ from places import *
 from act11 import F10
 def END(t_,x,f=None):return [dict(t='card',text=x,button='Go on',**({'ifFlag':f} if f else {})),dict(t='end',title=t_,text='The Long Way Up is over. The Hush button is still there. It is not glowing.' if t_!='Day one' else 'The Long Way Up is over, and it starts again in the morning.',**({'ifFlag':f} if f else {}))]
 F11=F10+['apron','pip_truth','g_coal','sool_need','key_me','pan_say','ned_do','ned_dead','chose_hob','looked_hob','hob_here','hob_shove','pip_told','held_door']
-a=Act('act12','Act Twelve: The Long Way Up',start=dict(floor='walk12'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F11,values=dict(people=96,honesty=96,anger=1,chores=0),credits=200,level=11,habit=dict(n=22,day=120)),
+a=Act('act12','Act Twelve: The Long Way Up',start=dict(floor='walk12'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F11,values=dict(people=225,honesty=140,anger=1,chores=0),credits=200,level=11,habit=dict(n=22,day=120)),
   foeLooks=dict(trooper=dict(who='guard',called='A Halcyon diver'),marksman=dict(who='guardf',called='A Halcyon diver'),enforcer=dict(who='bigguard',called='A Halcyon diver')))
 a.goal(('rope12','Talk to Hob, about the rope'),('pool12','Go to the diving frame, when you are ready'),('light12','There is a light down here. It is yellow. Go and see'),('wren12','Look round the Wren'),('bell12','Find Halcyon\'s bell'),('auld12','There is somebody in there'),('calf12','It is in the pool. It is not moving'),('flask12','There is some left'),('leave12','Go back to the rope'),
   ('climb','Go up'),('year','There is somebody on the step'),('year2','There is a light under the door'))
@@ -606,8 +606,12 @@ Halcyon's gone. It took nine days, and a judge. They've got a new name over the 
 It's a smaller town than it was. There's a good few went away. They'd look at the chapel, and the two rows under the wall, and they couldn't. There's a new one come in, on the spring boat. It's green. They call it Ease.
 
 There's eleven of you, most nights. It isn't three hundred. You've got the chairs for it.
+# Underlight, a year later {if=slipped}
+You don't say how many days it is. You do know. It isn't as many as you'd hoped, and there's an eraser on the end of the pencil, and you've had to use it. You say how many it is since the last one. That's the only way that anybody here counts.
+# Underlight, a year later {not=slipped}
+It's four hundred and eighty-five days.
 # Underlight, a year later
-It's four hundred and eighty-five days. Hob's on three hundred and sixty-eight. He's got it written over the range, in chalk, and every morning he wets his thumb. Nobody mentions the other number. He did, just the once. "It wasn't a wasted nineteen years," said Hob. "I got a good few breakfasts out of it."
+Hob's on three hundred and sixty-eight. He's got it written over the range, in chalk, and every morning he wets his thumb. Nobody mentions the other number. He did, just the once. "It wasn't a wasted nineteen years," said Hob. "I got a good few breakfasts out of it."
 @ last kitchen12.hob
 # Hob Tarn
 "You've missed a bit," says Hob. He holds up the bowl, and there's you in it, upside down. He gives it you back.
@@ -788,7 +792,7 @@ You know this one. It's the only one that you've ever really had to know. Everyb
 // ------------------------------------------------------------ The white whale
 @ enter step14 once
 # The step, a year later
-Four hundred and eighty-five days. You've not had a drop. You've not wanted it.
+Three hundred and forty-five days, since the bell. You've not had a drop. You've not wanted it.
 
 You've got a boat. She's gray, and she's fast. There were nineteen of them, on Halcyon's board, and there were the agents, and there were the men who'd driven the trams. You've got a chart for each. You've had seven. You look in at the windows first. You like to see who it is.
 
@@ -844,5 +848,5 @@ You go off down Kelp Street. They're all lit. Somebody's trimmed them. You don't
 FIN_MANY=lambda:END('Many hands','You got to the bottom, and you told them that you wanted it, or you tipped it in the sea, and there were three hundred people on the other end. It still hurts. There is toast at seven.','end_many'),
 FIN_SHORT=lambda:END('A short rope','There were not very many of them, in the end, and you did some of it with your teeth. It was a short rope. It held. It still hurts. There is toast at seven.','end_short'),
 FIN_DAY=lambda:END('Day one','It is not the end. It was never going to be. It is only the smallest number there is, and everybody in that kitchen has started from it. There is toast.'),
-FIN_WHITE=lambda:END('The white whale','Four hundred and eighty-five days, and not one drop. There is more than one thing that you can hold on to until it has you. The door is not locked. It never has been.'))
+FIN_WHITE=lambda:END('The white whale','Three hundred and forty-five days since the bell, and not one drop. There is more than one thing that you can hold on to until it has you. The door is not locked. It never has been.'))
 ACT=a

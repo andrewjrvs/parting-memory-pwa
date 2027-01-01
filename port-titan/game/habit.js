@@ -54,7 +54,7 @@ async function habitAuto(u){if(habitUse(u)&&!habitClean()&&(habitNeed()>0||u.hp<
 // The same in first person. fp.calm: seconds for which the enemies are slow.
 function fpHabit(){
   if(!fp||fp.paused||fp.down||fp.over||!habitUse(fp.h))return;const{p}=habitDose(fp.h);fp.calm=10*p;tone('sine',330,660,.5,.16);tone('sine',495,990,.7,.1,.15);toast(p>.06?STORY.habit.name:'Steady again',p>.3?'Everything slows down':'',1400);}
-function fpHold(){if(!fp||fp.paused||fp.down||fp.over||!habitHold(fp.h))return;habitHeld(fp.h);}
+function fpHoldOn(){if(!fp||fp.paused||fp.down||fp.over||!habitHold(fp.h))return;habitHeld(fp.h);}
 function fpHabitHud(set){const h=fp.h;if(!h.habit||h.habit.taken&&fp.quiet>14){habitStart();party.forEach(derive);h.habit=h.habit||{};}
   set('fpHabit',habitUse(h)?STORY.habit.name+(habitOver(h)||!habitClean()&&habitNeed()>0?'!':''):'',(e,v)=>{e.hidden=!v;e.firstElementChild.textContent=v.replace('!','');e.classList.toggle('glow',v.endsWith('!'));});
   set('fpHold',habitHold(h),(e,v)=>{e.hidden=!v;});}

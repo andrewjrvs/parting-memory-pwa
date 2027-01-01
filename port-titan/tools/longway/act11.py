@@ -1,7 +1,7 @@
 from places import *
 from act10 import F9
 F10=F9+['mk_after','hb_chair','cm_bowls','cm_after','saw_hook','saw_wreck','w_hum','w_hands','w_still','saw_calf','hob_told','mk_look','mk_pin','mk_fight','h10_rope','h10_eat','h10_got']
-a=Act('act11','Act Eleven: The Bell',start=dict(floor='town'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F10,values=dict(people=84,honesty=92,anger=1,chores=0),credits=200,level=10,habit=dict(n=22,day=112)),
+a=Act('act11','Act Eleven: The Bell',start=dict(floor='town'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F10,values=dict(people=168,honesty=138,anger=1,chores=0),credits=200,level=10,habit=dict(n=22,day=112)),
   foeLooks=dict(trooper=dict(who='guard',called='A Halcyon guard'),marksman=dict(who='guardf',called='A Halcyon guard'),enforcer=dict(who='bigguard',called='A Halcyon guard'),brawler=dict(who='dag',called='Somebody you know'),breaker=dict(who='cor',called='Somebody you know')))
 a.goal(('dark','Get up to the kitchen'),('list11','Pip has a list'),('gather','Coal, blankets, a doctor, and the whalers'),('tram','There is a tram in the square. They are getting on it'),('crate','Mr. Pike has left something in the yard'),('serve','Serve the soup'),('door11','There are people at the door. Hold it'),
   ('key','It is four in the morning. Go and check the pantry'),('ned11','Ned is not in his bed. Go out and find him'),('radio11','Somebody is talking, in the kitchen'),('where','Hob has been gone for five days. Decide'),('auld11','Get down to the locks, before she goes'),('look11','Look for Hob. You know where he would go'),('pit11','Somebody is sitting at the top of the ladder'),('hobp','Go down to him'),

@@ -1065,3 +1065,11 @@ Change on 2027-01-01: weight and follow-through for a player's own model (game/b
 - addMuscles() gives a model four bones when it is read, for the lower thighs and the calves, which give by a few millimeters at a footfall. The ribcage moves as one.
 - It is for uploads and the models of a story (c.own). The game's own people move as before. BODY holds all the amounts: 0 for a "most" turns that part off.
 - bodyRig() takes its changes off again before the next frame (undo), because an animation that holds still does not set its bones again.
+
+Change on 2027-01-01: a third story in the library, The Long Way Up: twelve acts, about 100,000 words, for a crew of one to four.
+- It is made by tools/longway.py from the acts in tools/longway/ (act01.py to act12.py, and more*.py for longer ways round). Change those and not the JSON, run it from
+  port-titan, and then run tools/library.py stamp long-way-up. script.py explains the way that the texts are written, and kit.py and places.py have the rest.
+- Its mini-games are in tools/longway/games/. Its pictures are taken by tools/longway/stage.js from the sets in shots.js, with their words in pictures.json. keep.py puts them in.
+- New for any story, and explained at the top of stories.js: "habit" (game/habit.js), the steps "part", "return", "card" and "habit", "fair", "whales" on a floor, "lost" and
+  "size" on a character, "captain" on a mini-game, and the surroundings underlight, abyss and ward.
+- tools/playthrough.mjs plays a story by itself from act to act and says where it gets stuck. It faces things that stand against a wall, and --pick says which answers it likes.

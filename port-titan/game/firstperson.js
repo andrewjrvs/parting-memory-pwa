@@ -791,7 +791,7 @@ addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener(
   // on a touch screen the box shows only what to do, until a tap opens it
   $('fpTop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!e.target.closest('#fpTog'))$('fpTop').classList.toggle('open');});
   for(const[id,k]of[['fpLockT','lock'],['fpAutoT','auto'],['fpZoneT','zone']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&fp.paused)return;fpOpt[k]=!fpOpt[k];store('fp'+k,fpOpt[k]?1:0);if(fp){fp.todo=[];fp.burst=0;fp.target=null;}show();});
-  for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpHabit',fpHabit],['fpHold',fpHold],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
+  for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpHabit',fpHabit],['fpHold',fpHoldOn],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
 // Full screen, where the browser has it. An iPhone doesn't, so the button stays away there.
 {const d=document,root=d.documentElement,on=()=>d.fullscreenElement||d.webkitFullscreenElement,b=$('fsBtn');d.body.classList.toggle('canfull',!!(d.fullscreenEnabled||d.webkitFullscreenEnabled));
@@ -800,7 +800,7 @@ document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
-  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='KeyC')fpHabit();else if(c==='KeyB')fpHold();else if(c==='Escape'||c==='KeyP')fpPause();else return;
+  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='KeyC')fpHabit();else if(c==='KeyB')fpHoldOn();else if(c==='Escape'||c==='KeyP')fpPause();else return;
   e.preventDefault();
 }
 // a quick press of Q changes to the weapon before, and holding it keeps the wheel open

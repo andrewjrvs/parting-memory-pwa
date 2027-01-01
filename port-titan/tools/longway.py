@@ -14,7 +14,7 @@ L=lambda **k:[dict(id=a,**{'from':b}) for a,b in k.items()]
 V=lambda i,name,start,lo,hi,**k:dict(id=i,name=name,start=start,min=lo,max=hi,levels=L(**k))
 story=dict(kind='story',id='long-way-up',title='The Long Way Up',blurb="One night in a town under the ice, with four crates to deliver. A long story, in twelve acts. It is about addiction, and about the people who hold the rope.",start='act1',maxCrew=4,fair=True,
  habit=dict(name='Hush',tint='#8fe4ff',ifFlag='hush',clean='clean',slip='slipped',hold='people',calls=[]),
- values=[V('people','People on the rope',0,0,100,none=0,few=18,some=40,many=66),V('honesty','Honesty',50,0,100,low=0,medium=36,high=64),V('anger','Anger',0,0,10,calm=0,hot=4,white=7),V('crates','Crates',0,0,4,some=0,done=4),V('saved','Saved',0,0,3,none=0,some=1,all=3),V('held','Held',0,0,2,none=0,one=1,both=2),V('chores','Done',0,0,12,none=0,one=1,two=2,three=3,four=4,five=5,six=6,seven=7,eight=8,nine=9),V('tries','Tries',0,0,9,few=0,many=3)],
+ values=[V('people','People on the rope',0,0,320,none=0,few=50,some=120,many=215),V('honesty','Honesty',50,0,240,low=0,medium=50,high=100),V('anger','Anger',0,0,10,calm=0,hot=4,white=7),V('crates','Crates',0,0,4,some=0,done=4),V('saved','Saved',0,0,3,none=0,some=1,all=3),V('held','Held',0,0,2,none=0,one=1,both=2),V('chores','Done',0,0,12,none=0,one=1,two=2,three=3,four=4,five=5,six=6,seven=7,eight=8,nine=9),V('tries','Tries',0,0,9,few=0,many=3)],
  characters=CAST)
 try:
     import extra;extra.fill(story)

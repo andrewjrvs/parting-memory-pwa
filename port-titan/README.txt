@@ -79,6 +79,7 @@ Checks
 Run these after a change. The ones that open the game need playwright.
     node tools/test_floors.mjs                  opens every floor and starts one fight of each kind. About 3 minutes; --only WORD runs a part
     node tools/dyes.mjs --check                 whether the .dye.json files still fit. Half a minute
+    node tools/playthrough.mjs STORY            plays a story by itself and says where it gets stuck. Its first lines explain the rest, such as --from act3 --fights
     node tools/test_poker.mjs                   the rules of poker
     node tools/test_saves.mjs                   moving a save to a newer story
     node tools/test_history.mjs                 the saves of one playthrough stay together, and none is lost

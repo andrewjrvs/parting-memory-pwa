@@ -1,7 +1,7 @@
 from places import *
 from act09 import F8
 F9=F8+['hob_bad','vey_cant','inside','held_tea','had_tea','f_ada','f_ivo','f_skarn','asked9','has_ledger','lis_ally','lis_come','sp_soup','got_eleven','au_onions','pike_quits','held_dock','ivo_home','ada_home']
-a=Act('act10','Act Ten: The Hunt',start=dict(floor='ship1'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F9,values=dict(people=76,honesty=90,anger=1),credits=200,level=9,habit=dict(n=23,day=105)),
+a=Act('act10','Act Ten: The Hunt',start=dict(floor='ship1'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F9,values=dict(people=138,honesty=130,anger=1),credits=200,level=9,habit=dict(n=23,day=105)),
   foeLooks=dict(trooper=dict(who='guard',called='A Halcyon whaler'),marksman=dict(who='guardf',called='A Halcyon whaler'),enforcer=dict(who='bigguard',called='A Halcyon whaler'),brawler=dict(who='dag',called='Somebody loyal'),**{'captain-neptunian':dict(who='marrack',called='Captain Marrack')}))
 a.goal(('mk1','Captain Marrack is in the bow'),('crew10','Talk to Hob. He has brought a pan'),('cabin','Captain Marrack has asked you to come below'),('boarders','There is somebody following. Clear the deck'),('watch10','It is your watch. Go to the wheel'),('hobw','Hob cannot sleep either'),('rope10','Go to the rope, in the waist'),
   ('ledge10','Find out what she is guarding'),('back10','Go back to the rope'),('stop10','Stop Captain Marrack'),('calf10','Halcyon has come for the calf. Clear the deck'),('after10','Go to the bow'),('end10','Somebody ought to talk to Hob'))
