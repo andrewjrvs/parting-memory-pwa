@@ -52,6 +52,10 @@
 // "outside" on a floor is what is seen there: {"sky": "underlight", "below": "#0e3a4a", "passing": {"kind": "ice", "speed": 1}, "town": true}. All of it may be left out: "sky" is
 // the surroundings whose sky is used, "below" the color of what lies beneath, "passing" is ice, snow or bubbles going by, and "town" puts houses there. game/things.js draws it.
 //
+// "then" on a thing on a floor is how it looks once something has happened, with the usual conditions. A lamp that the captain can light:
+//   {"kind": "prop", "look": "scenery", "place": "lamppost", "art": "out", "name": "A lamp. It is out", "then": {"ifFlag": "lit", "art": "lit", "name": "A lamp. You lit it"}}
+// "name", "art" and "use" can change. It changes on the spot when a step or an answer turns on the flag.
+//
 // "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
 //
 // A character with "lost": "left" (or "right") has no such arm, and "size": 0.66 is how tall they stand against the usual, for a child.

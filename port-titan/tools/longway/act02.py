@@ -11,7 +11,7 @@ cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2)
 of=office(a);of.at('room',4,1,'auld',who('auld'),d=2);of.at('books',6,2,'ledger',who('ledger',doing='work'),d=2)
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',5,7,'eat1',body('uranian','m',1,'cafe',p('terran','m',2),p('jovian','m',1)));k.at('main',11,8,'brynk',who('bryn',doing='sit'),d=3)
 h=hall(a);h.at('main',4,10,'dag',who('dag','cafe','rill'))
-ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool'),d=1);ch.at('nave',6,4,'lamp',sc('lamp','A lamp, not lit yet. It is very small',art='out'))
+ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool'),d=1);ch.at('nave',6,4,'lamp',sc('lamp','A lamp, not lit yet. It is very small',art='out',then=dict(ifFlag='elke_lit',art='lit',name='A very small lamp. You lit it')))
 l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));boat(l,14,4,'boat','The Resolute','corvette');l.at('quay',16,8,'skiff',sc('rowboat','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('crates','Full barrels. They glow a little, round the lids'),sc('crates','Full barrels. They glow a little, round the lids'))
 d=deck(a,'whaler','The Resolute');d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('bow',2,1,'gun',sc('lance','The lance. It is longer than you are'));d.at('waist',2,2,'dagw',who('dag'));d.at('waist',9,7,'rillw',who('rill',doing='carry'));d.at('stern',4,2,'brynw',who('bryn',doing='stand'))
 d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark())
@@ -600,7 +600,7 @@ He can't speak. He gets both his arms round your neck, and he hangs on, and you 
 Over his shoulder, you can see Bryn.
 
 She's at the end of the pew, in her one good dress. She isn't crying. She's looking at you very steadily, with a small line between her eyes. She's remembering a tunnel. *I thought that I heard something,* she's thinking. *I told you that I heard something. And you said that it was an echo.*
-! val('honesty',-4), goal('home')
+! val('honesty',-4), flag('elke_lit'), goal('home')
 @ last chapel.osk
 # Brother Osk
 "Down to thirty-six," says Brother Osk. "You can hear the gaps. There used to be a tune."
