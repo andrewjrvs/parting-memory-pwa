@@ -18,7 +18,7 @@ w=wren(a,'wrend','The Wren, tied up',quay=('locks','wren'),whales=SEA,outside=di
 g=ice(a,'loft','The lamp loft',38,22,dict(land=(2,9,5,5),pipes=(10,7,8,8),valves=(21,3,8,7),tank=(21,13,9,6),end=(32,8,4,6)),[(7,11,3,1),(15,15,1,2),(15,16,6,1),(18,8,3,1),(25,10,2,3),(29,15,5,1),(33,14,1,2)],('land',1,2,1),view='mine',height=3.5,dark={})
 g.at('pipes',4,3,'g1',foes('The loft has its own caretakers','drone','sentry','drone'));g.at('tank',3,2,'g2',foes('Two watchmen, who know you','marksman','enforcer','drone'));g.at('valves',3,2,'engine',sc('engine','The pumps that lift the oil'));g.e('end',2,'valve',sc('valve','The valve for Kelp Street',use='Turn it'));g.at('valves',5,5,'box',crate("A lamplighter's box",potions=1,grenades=1));g.w_('land',0,'hooks',sc('crates','Wicks, and a flask of tea that has gone cold'))
 m=a.floor('nine','Number nine, Kelp Street','council',14,12,height=3.2,dark={});m.room('room',2,2,9,7);m.door(6,9,'out',way('The street'));m.start('room',4,5,0);m.n('room',[1,2],'bed',sc('bunks','Her bed'));m.at('room',2,2,'mrshall',body('neptunian','f',7,doing='sit',called='Mrs. Hall'));m.n('room',6,'gap',sc('patch','A clean square on the wall, where there was a stove'));m.at('room',6,3,'night',sc('bottle','Her bottle',use='Look at it'))
-pl=a.floor('pells',"Pell's, at the back",'council',18,14,height=3.2);pl.room('shop',2,2,13,4).room('back',2,8,13,4);pl.hall(8,6,1,2);pl.door(15,3,'out',way('The street'));pl.start('shop',11,1,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin. There are hardly any oddments'));pl.at('back',3,1,'cor',who('cor',doing='sit'));pl.n('back',10,'cooker',sc('stove','The stove. It is new. There is still a ribbon on the door'));pl.at('back',8,2,'adap',who('ada'),d=0);pl.at('back',11,2,'wimp',who('wim',doing='sit'),d=3)
+pl=a.floor('pells',"Pell's, at the back",'council',18,14,height=3.2);pl.room('shop',2,2,13,4).room('back',2,8,13,4);pl.hall(8,6,1,2);pl.door(15,3,'out',way('The street'));pl.start('shop',11,1,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin. There are hardly any oddments'));pl.n('shop',7,'till',sc('shop','PELL. ROPE, TIN, ODDMENTS'));pl.s_('shop',2,'drw',sc('drawers','Oddments. Most of the drawers are empty'));pl.s_('shop',10,'bar3',sc('barrels','Oil, by the can',art='full'));pl.at('back',3,1,'cor',who('cor',doing='sit'));pl.n('back',10,'cooker',sc('stove','The stove. It is new. There is still a ribbon on the door'));pl.at('back',8,2,'adap',who('ada'),d=0);pl.at('back',11,2,'wimp',who('wim',doing='sit'),d=3)
 a.script(r'''
 @ start
 ! card('Two months later.',button='Get up'), goal('doctor')
@@ -612,7 +612,7 @@ You've knocked the bench over. You're at the door.
 "I said I'd be there," you say, "and I'll be there."
 
 "Okay," says Bryn. {She looks at you, one more time, as she looked at the whale.|She watches you go.}
-! spend(12,"You had {had} credits on you this morning, and some of them were Bryn's.\n\nYou'd stopped at the stall, on your way to the kitchen. You'd told yourself that it was so as to be able to sit still. There are twelve left. It's what you left in the tin."), goal('kelp')
+! spend(12,"You had {had} credits on you this morning, and some of them were Bryn's.\n\nYou'd stopped at the stall, on your way to the kitchen. You'd told yourself that it was so as to be able to sit still. There are twelve left. It's what you left in the tin."), goal('kelp'), flag('kelp3')
 @ last kitchen.hob
 # Hob Tarn
 "Door's never locked," says Hob. He's stopped mentioning that he's only mentioning it.

@@ -65,6 +65,8 @@
 // "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
 //
 // A character with "lost": "left" (or "right") has no such arm, and "size": 0.66 is how tall they stand against the usual, for a child.
+// Under 0.8 they also get the build of a child: a larger head and slighter arms. "hat": true puts a felt hat on them.
+// "then" on a thing can be a list, and with "who" and "doing" somebody is there: {"ifGoal": "bench", "who": "teo", "doing": "frozen", "art": "snowbag"}.
 //
 // A story's models are kept apart from the game's own, so a story can add to the game but not replace any of it.
 //
@@ -139,7 +141,7 @@ const listed=(raw,max)=>withId(raw).filter(m=>ID.test(m.id)).slice(0,max),filed=
 const readModels=raw=>filed(raw,LIMITS.models,m=>{const o={name:txt(m.name,40)||m.id,file:txt(m.file,300)},h=+m.height;if(h>0)o.height=Math.max(.4,Math.min(4,h));if(m.gender==='m'||m.gender==='f')o.gender=m.gender;return o;});
 const readPictures=raw=>filed(raw,LIMITS.pictures,m=>({file:txt(m.file,300),alt:txt(m.alt,300)}));
 const readMinigames=raw=>filed(raw,LIMITS.minigames,m=>({name:txt(m.name,60)||m.id,file:txt(m.file,300)}));
-const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(c.lost==='left'||c.lost==='right'?{lost:c.lost}:{}),...(c.size>=.4&&c.size<=1.4&&c.size!==1?{size:+c.size}:{}),...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
+const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(c.lost==='left'||c.lost==='right'?{lost:c.lost}:{}),...(c.size>=.4&&c.size<=1.4&&c.size!==1?{size:+c.size}:{}),...(c.hat===true?{hat:true}:{}),...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
 // How a character fights when they join the crew, with every field filled in. damage is added to what the weapon does.
 const readCombat=raw=>{const c=obj(raw)?raw:{},n=(v,d,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;
   return{weapon:typeof c.weapon==='string'&&has(D.ALLYARMS,c.weapon)?c.weapon:'pistol',health:n(c.health,22,1,200),armor:n(c.armor,1,0,10),move:n(c.move,3,1,8),damage:n(c.damage,0,0,20)};};

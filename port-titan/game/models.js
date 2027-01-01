@@ -111,7 +111,7 @@ const personLook=(w,more)=>Object.assign(castOf(w.who)||(w.crew?{...w.crew}:null
 function castOf(id){
   const c=id&&STORY&&Array.isArray(STORY.characters)&&STORY.characters.find(x=>x&&x.id===id);if(!c)return null;
   const now=run&&run.looks&&Object.prototype.hasOwnProperty.call(run.looks,id)?run.looks[id]:c.model,m=now&&Array.isArray(STORY.models)?STORY.models.find(x=>x&&x.id===now):null;
-  return{who:id,called:c.name||'',...figureOf(c),tale:m&&m.key?taleId(m):'',...(c.lost?{lost:c.lost}:{}),...(c.size?{size:c.size}:{})};
+  return{who:id,called:c.name||'',...figureOf(c),tale:m&&m.key?taleId(m):'',...(c.lost?{lost:c.lost}:{}),...(c.hat?{hat:true}:{}),...(c.size?{size:c.size}:{})};
 }
 const rigged=h=>!!(h&&(h.foe||storyModel(h)||ownModel(h)||MODEL_PACK[h.race]));
 let gltfReady=null;const mixers=[];let frameNo=0,placeNo=0;
@@ -888,7 +888,10 @@ function buildModel(h){
   const body=c.own&&c.skinned?bodyRig(m,g):null;// weight and follow-through: body.js
   let hung=0;// the frame in which hair and clothes last moved
   const lost=h.lost==='left'?findBone(m,/left.?arm$/i):h.lost==='right'?findBone(m,/right.?arm$/i):null; // an arm they no longer have
-  const after=dt=>{if(body)body.undo();shootFix(dt);if(lost)lost.scale.setScalar(.001);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;
+  if(h.hat&&head)wearHat(m,head);
+  // a child is not a small grown-up: the head is large for the body, the neck and the arms are slight
+  const child=h.size&&h.size<CHILD.under&&head?clamp((CHILD.under-h.size)/.16,.6,1):0,slight=child?[findBone(m,/left.?shoulder$/i),findBone(m,/right.?shoulder$/i)].filter(Boolean):[];
+  const after=dt=>{if(body)body.undo();shootFix(dt);if(lost)lost.scale.setScalar(.001);if(child){head.scale.setScalar(1+CHILD.head*child);for(const b of slight)b.scale.setScalar(1-CHILD.arms*child);}if(farOff)return;const back=frameNo-hung>12;hung=frameNo;
     if(body){const doing=now?keyOf(now.getClip()):'';body.update(dt,back,{off:isDown,tale:nowMode==='tale',steady:!empty&&!!brace[doing],still:doing==='wait'});}
     if(dang)dang.update(dt,back);for(const c of cloth)c.update(dt,back);};
   const shootFix=dt=>{
@@ -935,6 +938,13 @@ function buildLoading(h){
   return{g,mats:[],arms:[]};
 }
 const loadRingGeo=new THREE.TorusGeometry(.34,.014,6,40);
+// Somebody smaller than this is drawn with the build of a child. head: how much larger the head is at most, arms: how much slighter the arms are.
+const CHILD={under:.8,head:.32,arms:.14};
+// A felt hat on somebody's head ("hat": true on one of the story's characters). It hangs on the bone, so it goes wherever the head goes.
+function wearHat(m,head){
+  m.updateWorldMatrix(true,true);const top=new THREE.Box3().setFromObject(m).max.y,at=head.getWorldPosition(new THREE.Vector3()),hat=new THREE.Group(),r=(top-at.y)*.62,felt=lam(0x54402c),band=lam(0x2a2018);hat.name='hat';hat.position.set(at.x,top-r*.42,at.z+r*.12);hat.rotation.x=-.06;
+  add(hat,G.cyl,felt,0,0,0,r*1.42,r*.09,r*1.5);add(hat,G.cyl,band,0,r*.2,0,r*.9,r*.32,r*.98);add(hat,G.cyl,felt,0,r*.5,0,r*.86,r*.62,r*.94);add(hat,G.ball,felt,0,r*.8,0,r*.86,r*.2,r*.94);hat.userData.r=r;hat.updateWorldMatrix(true,true);head.attach(hat);
+}
 function buildHero(h){ensurePack(h);return packChar(h)?buildModel(h):buildLoading(h);}
 // An act can draw an enemy type as one of the bundled character models:
 // foeLooks: {trooper: {race: 'saturnian', gender: 'm', figure: 1}} in the act data (stored as a "chapter"),

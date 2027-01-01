@@ -65,7 +65,7 @@ def add(i,n,**k): return val(i,n,**k)
 # ---------- a floor ----------
 class Floor:
     def __init__(s,id,name,view,w,h,**data):
-        s.id,s.name,s.view,s.w,s.h,s.data=id,name,view,w,h,data;s.g=[['#']*w for _ in range(h)];s.rooms={};s.L={};s.N={};s.free=list(LETTERS);s.rnd=random.Random(id);s.far=set();s.many={};s.plan=None
+        s.id,s.name,s.view,s.w,s.h,s.data=id,name,view,w,h,data;s.g=[['#']*w for _ in range(h)];s.rooms={};s.L={};s.N={};s.free=list(LETTERS);s.rnd=random.Random(id);s.far=set();s.many={};s.plan=None;s.later=set()                                    # later: tiles that somebody stands in front of for a while, on purpose
     def room(s,name,x,z,w,h,c=','):
         assert x>0 and z>0 and x+w<s.w and z+h<s.h,(s.id,name,'outside the map')
         s.rooms[name]=(x,z,w,h)
@@ -135,7 +135,7 @@ class Floor:
         for z in range(s.h):
             for x in range(s.w):
                 c=s.g[z][x]
-                if c not in '#~' and (x,z) not in seen and (x,z) not in touch and s.L.get(c,{}).get('place')!='bow':out.append((c,x,z,s.L.get(c,{}).get('name') or s.L.get(c,{}).get('who','')))
+                if c not in '#~' and (x,z) not in s.later and (x,z) not in seen and (x,z) not in touch and s.L.get(c,{}).get('place')!='bow':out.append((c,x,z,s.L.get(c,{}).get('name') or s.L.get(c,{}).get('who','')))
         return out
     def dress(s,room,*things):
         """Finds a place for each thing by itself: along a wall with its back to it, or anywhere that leaves every way open. A pair (name, thing) can have events."""
