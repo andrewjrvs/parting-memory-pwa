@@ -51,11 +51,11 @@ window.PT_DATA = {
   SHIPS: {corvette: 'Army corvette', gunboat: 'Army gunboat', 'raider-mercurian': 'Mercurian ship', 'raider-venusian': 'Venusian ship', 'raider-terran': 'Terran ship', 'raider-martian': 'Martian ship', 'raider-jovian': 'Jovian ship', 'raider-saturnian': 'Saturnian ship', 'raider-uranian': 'Uranian ship', 'raider-neptunian': 'Neptunian ship'},
   // Ships the crew can fly. They start with the Wren, and the step "ship" gives them another. name takes the place of "Wren" in everything the player reads.
   // hull is her full hull. guns multiplies what each of her shots does. armor is taken off every hit on her. aim and handy add to the chance to hit and to outfly.
-  // mend multiplies repairs in a fight. len is how long her model is, and model is her file in packs/ships. deck is the floor inside her, further down here.
+  // mend multiplies repairs in a fight. len is how long her model is, and model is her file in packs/ships. deck is the floor inside her, further down here: every ship has her own.
   CRAFT: {wren: {name: 'Wren', hull: 60, guns: 1, armor: 0, aim: 0, handy: 0, mend: 1, len: 9, deck: 'WREN'},
     kestrel: {name: 'Kestrel', hull: 180, guns: 2.5, armor: 3, aim: .12, handy: .12, mend: 3, len: 13, deck: 'KESTREL'},
     // own: stories that give her to the crew name her themselves, and still speak of the Wren
-    patience: {name: 'Patience', hull: 50, guns: .8, armor: 1, aim: 0, handy: -.05, mend: 1.5, len: 9, deck: 'WREN', own: true, file: 'raider-neptunian'}},
+    patience: {name: 'Patience', hull: 50, guns: .8, armor: 1, aim: 0, handy: -.05, mend: 1.5, len: 9, deck: 'PATIENCE', own: true, file: 'raider-neptunian'}},
   // what is around a floor: "view" in the floor's data. Without one, the world the floor is on decides
   VIEWS: {saturn: 'A station over Saturn', council: 'The Council house, in wood and brass', salon: 'The best rooms of a liner', winter: 'A winter garden under the stars', wreck: 'A ship that has been dead for years', wren: 'Inside the Wren', kestrel: 'Inside the Kestrel', comet: 'On a comet', sea: 'A platform in a stormy sea', deep: 'Close to the magma', mercury: 'Mercury at sunrise', venus: 'The clouds of Venus', earth: 'A city on Earth', beach: 'A beach on Earth, by day', mars: 'The red hills of Mars', jupiter: 'The storms of Jupiter', neptune: 'The sea under Triton', mine: 'Down a mine', archive: 'Old archive tunnels', garden: 'A garden over Venus', uranus: 'A station over Uranus', umbriel: 'Outside on a dark moon', camp: 'A camp on a dark moon', studio: 'A bright studio with a wooden floor', arcade: 'An arcade, dark and full of colored light', underlight: 'A town under the ice, lit from below', abyss: 'The bottom of a dark sea', ward: 'A white hospital'},
   // Things that furnish a floor. On their own they are scenery. On a person (place), that person and up to three others (with) use them.
@@ -137,6 +137,32 @@ window.PT_DATA = {
       {at: 'T', crew: [2, 3], says: ['Sit down with us, captain', 'We are arguing about who cooks tomorrow', 'You should have heard that joke from the start']},
       {at: [19, 7], place: 'spar', crew: [2, 2], fit: ['soldier', 'ninja'], says: ['Just practice, captain. Nobody is angry', 'Best of three. Do not ask who is winning']}]},
   DOING: {stand: 'Standing', sit: 'Sitting', work: 'Busy with their hands', carry: 'Carrying a crate', dance: 'Dancing', spar: 'Fighting with fists', point: 'Pointing up', read: 'Reading a book', sleep: 'Asleep', curl: 'Asleep, curled up on one side', slump: 'Asleep at a desk', nod: 'Asleep, sitting up', ground: 'Sitting on the floor', pinned: 'Sitting on the floor, with the left arm caught under something', brace: 'Pushing something with their back', doze: 'Asleep, sitting on the floor', talk: 'Talking with their hands', cradle: 'Holding a bundle', dead: 'Dead, in bed', deadcurl: 'Dead, curled up on one side'},
+  // The inside of the Patience, a small boat that somebody built by hand. One round trip: window seats across the stern, a way past the engine on either side, a cabin round a long table
+  // with the stove against the back of the engine, and a narrow wheelhouse. patience() in tools/longway/places.py has the same rooms. notes: what furniture says here instead of the usual.
+  PATIENCE: {id: 'aboard', name: 'Inside the Patience', view: 'wren', locked: true, traffic: false, height: 3.5, notes: {bunks: 'Four bunks. Whoever is fifth gets the floor'},
+    grid: ['####~######~####~~~~~~~',
+           '##k,vf###b,vx##C~~~~~~~',
+           '~~g,,,,,,,,,,##,v#~~~~~',
+           '~~g,,D##s,TTS,,,,H~~~~~',
+           '~~g,,,,,,,,,,##nV#~~~~~',
+           '##o,+a###B,Vy###~~~~~~~',
+           '###########~###~~~~~~~~'],
+    legend: {S: {kind: 'start', dir: 3}, H: {kind: 'prop', look: 'scenery', place: 'helm', dir: 3, name: 'The controls'}, C: {kind: 'terminal', name: "The ship's computer"}, n: {kind: 'prop', look: 'scenery', place: 'globe', dir: 0, name: 'The chart table'},
+      g: {kind: 'prop', look: 'scenery', place: 'glass', dir: 1, name: 'The stern window'}, v: {kind: 'prop', look: 'scenery', place: 'glass', dir: 2, name: 'A window seat'}, V: {kind: 'prop', look: 'scenery', place: 'glass', dir: 0, name: 'A window seat'},
+      D: {kind: 'prop', look: 'scenery', place: 'drive', dir: 3, name: 'The engine'}, f: {kind: 'prop', look: 'scenery', place: 'fuel', dir: 2, name: 'Fuel tanks'}, k: {kind: 'prop', look: 'scenery', place: 'nets', dir: 2, name: 'Nets'},
+      o: {kind: 'prop', look: 'scenery', place: 'crates', dir: 0, name: 'Rope, varnish and spare planks'}, '+': {kind: 'prop', look: 'med', name: 'First aid cabinet'}, a: {kind: 'prop', look: 'scenery', place: 'bucket', dir: 0, name: 'A bucket. She leaks a little'},
+      b: {kind: 'prop', look: 'scenery', place: 'bunks', dir: 2, name: 'Bunks'}, B: {kind: 'prop', look: 'scenery', place: 'bunks', dir: 0, name: 'Bunks'}, x: {kind: 'prop', look: 'scenery', place: 'shelves', dir: 2, name: 'Books and tins'},
+      s: {kind: 'prop', look: 'scenery', place: 'stove', dir: 1, name: 'The stove, warm from the engine behind it'}, y: {kind: 'prop', look: 'scenery', place: 'sink', dir: 0, name: 'The sink'}, T: {kind: 'prop', look: 'scenery', place: 'longtable', dir: 2, name: 'The long table'}},
+    jobs: [{at: 'D', fit: ['engineer'], says: ['She only wants a little attention', 'Listen. She is nearly singing', 'Somebody built all of this by hand']},
+      {at: 'o', says: ['There is always one more plank to varnish', 'I am looking for the good rope']},
+      {at: 'f', fit: ['engineer'], says: ['Small tanks. She does not need much', 'Enough to get there. Probably enough to get back']},
+      {at: 's', says: ['The engine keeps the pot warm. Clever', 'Hold on to your bowl when she turns']},
+      {at: 'x', fit: ['scientist'], says: ['Half of these are about knots', 'Somebody has written in the margins']},
+      {at: 'n', fit: ['scientist'], says: ['These charts are nineteen years old. The planets have not moved far', 'I have marked where we are. Roughly']},
+      {at: 'g', says: ['You can see where we have been from here', 'This is the best seat on the boat']},
+      {at: 'H', says: ['She steers like a boat half her size. The other seat is yours, captain', 'All clear ahead']},
+      {at: 'b', sleep: true, says: ['Fast asleep. Best to be quiet', 'Snoring, just a little']}, {at: 'B', sleep: true, says: ['Fast asleep. Best to be quiet', 'Something about a fish, and then more snoring']},
+      {at: 'T', crew: [2, 3], says: ['Sit down with us, captain', 'Mind your elbows. There is only the one table', 'It is your turn to do the dishes, captain']}]},
   KINDS: {start: 'Start tile', prop: 'Object', door: 'Door', terminal: 'Wall terminal', foes: 'Enemies', mark: 'Marked tile'},
   SOUNDS: ['alarm', 'talk', 'pick', 'heal', 'boom', 'win', 'lose', 'fight'],
   TRIGGERS: {

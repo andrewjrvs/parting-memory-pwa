@@ -124,7 +124,7 @@ function enterSite(b){
   site=b;siteLv=1;depth=Math.max(2,Math.min(6,1+Math.ceil(plevel/2)));state='explore';document.body.classList.remove('space');$('landBtn').hidden=true;$('leaveBtn').textContent='Return to ship';$('leaveBtn').hidden=false;$('labels').textContent='';
   enterLevel(genMap(depth,siteName()));toast(map.name,'Search it, then return to the ship',3000);
 }
-/* Inside the crew's ship. From open space they can walk round her, a floor of the game's own (WREN or KESTREL in data.js: deck in CRAFT says which) and no part of the story:
+/* Inside the crew's ship. From open space they can walk round her, a floor of the game's own (WREN, KESTREL or PATIENCE in data.js: deck in CRAFT says which) and no part of the story:
    its letters never set off a story's events. run.loc stays on open space, so a save or a refresh made in here goes back to the controls. */
 const deck=()=>PT_DATA[craft().deck]||PT_DATA.WREN,aboard=()=>!!map&&(map.data===PT_DATA.WREN||map.data===deck())&&state!=='space';
 /* The crew at work on the ship: everyone but the captain, who is the player, gets one of the deck's "jobs" (data.js). They stand or sit on a tile that something fills already,
@@ -155,7 +155,7 @@ async function useAboard(p){
   else if(p.place==='station'){sfx.pick();toast(p.name,'Matter and antimatter in balance. '+hullText(),2800);}
   else if(p.place==='pods'){sfx.bump();toast(p.name,'Every light is green. Best not to lean on them',2800);}
   else if(p.place==='glass'){sfx.bump();toast(p.name,'Nothing out there for a very long way',2800);}
-  else if(p.place==='bunks'){sfx.bump();toast(p.name,'Room for the whole crew, and for a few guests',2800);}
+  else if(p.place==='bunks'){sfx.bump();toast(p.name,(deck().notes||{}).bunks||'Room for the whole crew, and for a few guests',2800);}
   else return false;return true;
 }
 $('leaveBtn').onclick=()=>{if(state!=='explore'||busy)return;if(aboard()){withBusy(takeControls);return;}if(site){const b=site;enterSpace();openPort(b);return;}const fl=map.data;if(!fl||!fl.on)return;withBusy(()=>gotoSpace(fl.on)).then(()=>{const b=BODIES.find(x=>x.id===fl.on);if(b&&state==='space')openPort(b);});};

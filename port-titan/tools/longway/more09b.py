@@ -2,7 +2,7 @@ from places import *
 from more import detour
 def add(a):
     detour(a,'home9',(('sea9','It is a week home. Somebody is calling out, back aft'),('night9b','Night two. Ask Ledger what day it is'),('hatch9','There is somebody at the hatch'),('pan9','Get something down them'),('one9','Somebody has got one'),('last9','Sit down. You have not sat down for six days')),to=('town','pat9','glass'))
-    f=wren(a,id='pat9',name='The Patience, going home',dark={},outside=dict(sky='wren'));f.n('hold',1,'ada9',who('ada',doing='sit'));f.s_('bunks',0,'ivo9',who('ivo',doing='sit'));f.s_('hold',0,'pair9',body('martian','m',1,'talk',p('uranian','f',1)));f.at('bridge',2,1,'led9',who('ledger','helm'),d=3);f.s_('galley',2,'man9',body('terran','m',4,doing='sit',called='A man in a good bathrobe'));f.at('hold',1,3,'hx',mark());f.at('hold',1,4,'hx')
+    f=patience(a,'pat9','The Patience, going home',dark={},outside=dict(sky='wren'));f.n('cabin',1,'ada9',who('ada',doing='sit'));f.n('stern',0,'ivo9',who('ivo',doing='sit'));f.s_('stern',3,'pair9',body('martian','m',1,'talk',p('uranian','f',1)));f.at('wheel',2,1,'led9',who('ledger','helm'),d=3);f.s_('cabin',1,'man9',body('terran','m',4,doing='sit',called='A man in a good bathrobe'));f.at('stern',1,3,'hx',mark(roof=True))
     a.script(r'''
 @ enter pat9 once
 # The Patience

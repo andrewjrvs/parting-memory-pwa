@@ -1153,3 +1153,9 @@ Change on 2027-01-01: a QA agent and a storyteller agent, in .claude/agents.
 - They were tried on versions from before the fixes of this day. qa_check finds the ship's wheel in mid-room, the stairs in the walkway and the green door without a wall. qa_games finds that
   nobody could win the arm-wrestling or the steering. story_changes finds the doors and stairs that came and went. Not found by a tool: a crew member's body left behind after a fight.
 - qa_games.mjs runs a mini-game by itself on a made-up clock, with a kit that only has what a game drawn on a canvas needs. One that uses the 3D scene has to be played in the game.
+
+Change on 2027-01-01: every ship the crew can fly has a floor plan of her own.
+- The Patience opened the deck of the Wren, both for "Look around the ship" and on her own floor in act 9 of The Long Way Up. She has PATIENCE in data.js now, and patience() in
+  tools/longway/places.py makes a story floor with the same rooms. One round trip: the stern, a way past the engine on either side, the cabin, and a narrow wheelhouse.
+- "notes" on a deck is what furniture says there instead of the usual (bunks only, so far).
+- A new ship in CRAFT needs a deck of her own. test_floors.mjs --only aboard fails if she has none or shares one, and goes through all of them.
