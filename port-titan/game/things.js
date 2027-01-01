@@ -72,6 +72,11 @@ const THINGS={
     if(art==='box'){for(const[c,y,h]of[[0x8a3a2c,.15,.3],[0xa84a38,.33,.07]]){const m=b(c,1.25,y,1.7,.62,h,.36);m.rotation.y=.5;}const m=b(0xc8ccd0,1.25,.42,1.7,.24,.05,.05);m.rotation.y=.5;}},
   // a slab of it that lies along three tiles, with its ends close to the middle of the tiles on both sides, so that it can lie on somebody's arm
   iceslab({g}){for(const[x,y,z,w,h,d,r,t]of[[0,1.02,-.25,3.5,1.02,1.5,0,0],[.5,2.1,-.5,2.1,.62,1.1,.14,.06],[-1.7,.25,1.45,.4,.28,.35,.7,.2],[1.5,.2,1.5,.5,.24,.4,.3,.1],[2.6,.14,1.55,.24,.17,.22,1,.2],[-2.92,.5,.02,.68,.5,.75,0,.05]]){const m=add(g,iceChunk(),ICEFALL,x,y,z,w,h,d);m.rotation.set(0,r,t);}},
+  // a table that folds, with two crossed legs at each end. The front is where whoever is to sign stands
+  writing({g,b,y,ball}){for(const x of[-.62,.62]){for(const t of[-.62,.62]){const l=b(0x4a3524,x,.46,.1,.05,1.1,.06);l.rotation.x=t;}b(0x4a3524,x,.9,.1,.06,.05,.66);}b(0x4a3524,0,.46,.1,1.24,.04,.04);b(0x7a5636,0,.95,.1,1.6,.05,.78);b(0x8f6844,0,.978,.1,1.52,.012,.7);
+    for(const[x,z,r,c]of[[.13,.08,.1,0xe4dcc4],[.1,.13,-.04,0xfaf5e6]]){const s=b(c,x,.99+(r<0?.006:0),z,.34,.008,.46);s.rotation.y=r;}for(let i=0;i<4;i++){const l=b(0x6a6878,.1+(i===3?-.04:0),1.002,-.02+i*.055,i===3?.18:.26,.003,.012);l.rotation.y=-.04;}b(0x6a6878,.14,1.002,.3,.2,.003,.008);
+    const p=y(0x14181e,.4,1.0,.2,.014,.3);p.rotation.set(Math.PI/2,0,.5);const n=y(0xd8b050,.335,1.0,.318,.01,.06);n.rotation.set(Math.PI/2,0,.5);y(0x1c2430,.56,1.02,-.08,.055,.08);
+    y(0xb08a3c,-.52,1.0,.02,.14,.05);y(0xb08a3c,-.52,1.06,.02,.1,.08);ball(0xfff0c0,-.52,1.2,.02,.1,.14,.1,'bas');y(0xb08a3c,-.52,1.35,.02,.075,.05);const s=glow(0xffc470,2,.6);s.position.set(-.52,1.22,.02);g.add(s);throbOf(s,.55,.08,2.6);},
   pane({g,b,name}){const[c,t]=trim(),hole=windowBehind;for(const x of[-1.22,1.22])b(t,x,1.9,-1.96,.14,1.96,.26);b(t,0,2.84,-1.96,2.58,.14,.26);b(t,0,.95,-1.86,2.8,.1,.42);b(c,0,1.9,-1.98,.07,1.8,.08);b(c,0,2.05,-1.98,2.4,.07,.08);
     if(hole)add(g,G.box,lam(0x9fd0ff,{transparent:true,opacity:.07,depthWrite:false}),0,1.9,-2,2.4,1.8,.02);else b(0x12202a,0,1.9,-2,2.4,1.8,.03,'bas');
     if(viewSet==='council'){b(0x6a4a2c,0,2.98,-1.84,3.3,.06,.06);for(const x of[-1.38,1.38])for(let i=0;i<3;i++)b(i%2?0x9a4438:0xa84e40,x+(i-1)*.17,1.9,-1.84-(i%2)*.05,.18,2.12,.07);}},

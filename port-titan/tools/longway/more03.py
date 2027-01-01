@@ -66,7 +66,7 @@ He's shut the door.
 "I don't want to fight you," you say.
 
 "No," says Joan. "But you're going to."
-! fight('Battling Joan, and her two nephews','brawler','brawler','breaker',fists=True)
+! fight('Battling Joan, and her two nephews','brawler','brawler','breaker',fists=True,looks=dict(brawler=man('martian','m',2,'One of her nephews'),breaker=man('terran','f',5,'Battling Joan')))
 # Battling Joan
 She went the distance. You're on your knees. She's sitting on the floor against the bed, with her legs stuck out in front of her, spitting in a cup.
 

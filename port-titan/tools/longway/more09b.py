@@ -134,7 +134,7 @@ It's ninety-eight days. You've had a whole week of it, with the noise, and the s
 "Give it to me," you say.
 
 It isn't what you meant to say. Or you don't know if it is. And he knows that voice. He's got up. He's as big as a door.
-! fight('A man who only wants the one','brawler',fists=True)
+! fight('A man who only wants the one','brawler',fists=True,looks=dict(brawler=man('terran','m',4,'A man in a good bathrobe')))
 # The Patience
 You've got it.
 

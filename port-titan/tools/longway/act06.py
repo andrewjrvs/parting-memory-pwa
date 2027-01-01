@@ -1,7 +1,7 @@
 from places import *
 from act05 import F4
 F5=F4+['pip_asleep','pit_right','sool2_tea','mitten_kept','unsigned','bread','teo_up','went_on','knocked']
-a=Act('act6','Act Six: The Worst Week',start=dict(floor='kitchen'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F5,values=dict(people=8,honesty=34,anger=2),credits=0,level=6,habit=dict(n=23,day=0),alone=True))
+a=Act('act6','Act Six: The Worst Week',start=dict(floor='kitchen'),attacks=False,broke=True,system='sol',bodies=[ENC],begin=dict(flags=F5,values=dict(people=8,honesty=34,anger=2),credits=0,level=6,habit=dict(n=23,day=0),alone=True))
 a.goal(('hob','Say it'),('bed1','Go up. There are two beds'),('night1','Get through the night'),('day2','Go down to the kitchen'),('bed2','Go back up'),('down2','Get down the stairs'),('day3','It is light. Go down'),('bed3','Go back up'),('doors3','Find the way out'),('day4','Go down. Hold on to the rail'),('bed4','Go back up'),('wren4','Go forward, to the wheel'),
   ('day5','Go down'),('bed5','Go back up'),('tunnel5','Somebody is singing'),('day6','Go down'),('teo6','Teo is not in the kitchen'),('bed7','Go to bed'),('chair','Breakfast'))
 k=kitchen(a,upstairs=True);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',6,6,'teok',who('teo',doing='sit'),d=0);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)))
@@ -16,7 +16,7 @@ s5=ice(a,'night5','The net tunnels',40,20,dict(mouth=(2,8,6,5),fork=(11,7,7,7),l
 s5.at('fork',3,2,'rub',sc('rocks','The ice'));s5.at('low',3,2,'desk5',sc('foodtable','A small table, with a book about deserts on it'));s5.at('deep',3,2,'beam5',sc('post','The prop. It is as thick as a tree'));s5.at('end',3,2,'elke',body('mercurian','f',1,size=.56,doing='sit',called='Elke Sool'),d=3)
 a.script(r'''
 @ start
-! goal('hob')
+! goal('hob'), spend(0,"You had {had} credits, before. It all went on Hush. There's some string in there. There's a spoon.",ifNot='broke5')
 # Hob Tarn
 He's got a lamp on, and a mountain of onions. It smells of bread. Your eyes are streaming, and it isn't the onions.
 

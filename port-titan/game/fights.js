@@ -416,7 +416,7 @@ async function battle(group,title,ek,fists,allies){
   const surprised=R()*100<best('ambush');if(surprised)toast('You surprise them','They lose their first turn',1800);const won=await runCombat(surprised);
   cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;habitEnd();party.forEach(h=>{h.bare=handsOnly(h);derive(h);});
   if(!won){sfx.lose();await wait(.6);await fade(true);gameOver();return false;}
-  cheering=true;units.forEach(u=>{if(u.hero)idle(u);});sfx.win();const gain=units.reduce((a,u)=>a+(u.xp||0),0);wins++;credits+=gain;toast('Victory','+'+gain+' experience, +'+gain+' credits',1600);await wait(units.some(u=>u.hero&&!u.dead&&packChar(u))?2.6:1.2);await fade(true);cheering=false;
+  cheering=true;units.forEach(u=>{if(u.hero)idle(u);});sfx.win();const gain=units.reduce((a,u)=>a+(u.xp||0),0);wins++;toast('Victory','+'+gain+' experience'+winnings(gain),1600);await wait(units.some(u=>u.hero&&!u.dead&&packChar(u))?2.6:1.2);await fade(true);cheering=false;
   {const shared=party.reduce((m,h)=>has(h,'regenall')?Math.max(m,tot(h,'regen')):m,0);party.forEach(h=>{if(h.hp<=0)h.hp=1;h.dead=false;h.hp=Math.min(h.max,h.hp+Math.max(shared,tot(h,'regen')));});}units.forEach(u=>{if(u.g)arena.remove(u.g);});units=[];$('labels').textContent='';
   state=back;document.body.classList.remove('combat');
   const up=addXp(gain);

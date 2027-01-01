@@ -59,7 +59,11 @@ function derive(h){
   h.gbonus=Math.floor((s.wit-10)/3)+(T.boom||0)+tot(h,'dmg:grenade');h.grng=3+(s.mig>=14?1:0)+tot(h,'throwRange');h.pot=15+(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2));
   if(h.edge){h.mov=Math.max(1,h.mov+h.edge.mov);h.dbonus+=h.edge.dmg;h.crit=Math.max(0,h.crit+h.edge.crit);}
 }
-function toast(t,sub,ms){t=named(t);sub=named(sub);const b=$('toast');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s);}b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
+// What a fight pays, and the words for it. An act that is "broke" has nobody in it who is paid for fighting
+const winnings=n=>{if((chapterNow()||{}).broke)return'';credits+=n;return', +'+n+' credits';};
+// Words between two asterisks are slanted, as in "It's a *good* boat". Sets the text of e, or adds to it
+function slant(e,t,more){if(!more)e.textContent='';String(t==null?'':t).split(/\*(\S(?:[^*]*\S)?)\*/).forEach((s,i)=>{if(!s)return;if(i%2){const w=document.createElement('em');w.textContent=s;e.append(w);}else e.append(s);});return e;}
+function toast(t,sub,ms){t=named(t);sub=named(sub);const b=$('toast');slant(b,t);if(sub)b.append(slant(document.createElement('small'),sub));b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
 // "tasks" on a floor: a list of {text, and any conditions}. While the crew is on that floor, the first one that fits stands in for the act's goal.
 const taskNow=()=>run&&run.loc&&run.loc.type==='floor'&&map&&map.data&&Array.isArray(map.data.tasks)&&map.data.tasks.find(t=>t&&t.text&&cond(t))||null;
 function objective(){if(site)return'Search the site. Return to the ship when ready';const here=taskNow();if(here)return named(String(here.text));
@@ -149,8 +153,8 @@ function showPicture(id){const im=$('stPic'),p=picture(id),n=++picNow;im.hidden=
 let sayOut=null;
 function say(title,paras,choices,pic,out){
   return new Promise(res=>{if(autoPlay){const i=Math.min(autoChoice,choices.length-1);return res(choices[i].off?choices.findIndex(c=>!c.off):i);}sfx.talk();
-    title=named(title);paras=paras.map(named);showPicture(pic);$('stTitle').textContent=title;const t=$('stText');t.textContent='';for(const p of paras){const e=document.createElement('p');e.textContent=p;t.append(e);}
-    const press=lateTaps(),b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';e.textContent=named(c.label||c);if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;
+    title=named(title);paras=paras.map(named);showPicture(pic);slant($('stTitle'),title);const t=$('stText');t.textContent='';for(const p of paras){t.append(slant(document.createElement('p'),p));}
+    const press=lateTaps(),b=$('stBtns');b.textContent='';choices.forEach((c,i)=>{const e=document.createElement('button');e.className=i?'go alt':'go';slant(e,named(c.label||c));if(c.note){const n=document.createElement('small');n.textContent=c.note;e.append(n);}if(c.off)e.disabled=true;
       press(e,()=>{$('story').hidden=true;res(i);});b.append(e);});
     sayOut=out?{deep:out.deep,go(){$('story').hidden=true;res(out.at);}}:null;$('story').hidden=false;$('story').scrollTop=0;});
 }

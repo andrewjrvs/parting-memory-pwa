@@ -83,7 +83,7 @@ const crewWord=w=>w==='captain'?(captain()||{}).name||'Captain':w==='next'?((gon
    The step "card", or "card" on an act: words on black, for an epigraph or the passing of a year. {"text": "...", "by": "...", "button": "..."} */
 function showCard(c){
   if(autoPlay)return Promise.resolve();
-  return new Promise(res=>{const e=$('card'),t=$('cardText');t.textContent='';for(const p of paras(c.text)){const o=document.createElement('p');o.textContent=named(p);t.append(o);}$('cardBy').textContent=named(c.by||'');$('cardBy').hidden=!c.by;
+  return new Promise(res=>{const e=$('card'),t=$('cardText');t.textContent='';for(const p of paras(c.text)){const o=document.createElement('p');slant(o,named(p));t.append(o);}$('cardBy').textContent=named(c.by||'');$('cardBy').hidden=!c.by;
     const b=$('cardGo');b.textContent=c.button||'Go on';b.onclick=()=>{b.onclick=null;e.classList.remove('on');setTimeout(()=>{e.hidden=true;res();},700);};e.hidden=false;e.offsetWidth;e.classList.add('on');setTimeout(()=>b.focus({preventScroll:true}),900);});
 }
 

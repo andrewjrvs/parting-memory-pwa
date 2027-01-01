@@ -58,7 +58,8 @@ function loadSystem(id){
 const ship={x:0,z:0,hull:60,max:60,mesh:buildShip(),moves:0,since:0};ship.mesh.scale.setScalar(.17);space.add(ship.mesh);
 // Puts the crew in one of the ships in CRAFT, with a whole hull. Everything that shows their own ship is drawn again.
 function setCraft(id){myShip=PT_DATA.CRAFT[id]?id:'wren';ship.max=ship.hull=craft().hull;for(const h of shipHolders)if(h.userData.ship.own){h.userData.ship.kind=myShip;fillShip(h);}if(!SHIP_MODEL[myShip])wantShip(myShip);}
-const bodyAt=(x,z)=>BODIES.find(b=>b.x===x&&b.z===z),bodyById=id=>BODIES.find(b=>b.id===id);
+// Two worlds can pass over the same tile. The one that the story goes to is the one to land on then.
+const bodyAt=(x,z)=>{const l=BODIES.filter(b=>b.x===x&&b.z===z);return l.length>1&&state==='space'&&spots().find(b=>l.includes(b))||l[0];},bodyById=id=>BODIES.find(b=>b.id===id);
 function drawSpace(){
   const c=$('map').getContext('2d'),u=112/(2*SR+1);c.clearRect(0,0,112,112);c.fillStyle='#070b18';c.fillRect(0,0,112,112);
   const dot=(x,z,col,sz)=>{c.fillStyle=col;c.fillRect((x+SR)*u+u/2-sz/2,(z+SR)*u+u/2-sz/2,sz,sz);};

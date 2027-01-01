@@ -110,7 +110,7 @@ async function defend(s){
   if(state!=='fps')return;
   // a story can set the pay itself, and then there is no experience
   const set=s.reward!=null&&s.reward!=='',gain=won&&!set?Math.round(waves.flat().reduce((a,k)=>a+FOES[k].xp,0)*FPS.share):0,pay=set?Math.max(0,s.reward|0):gain;
-  if(won){wins++;credits+=pay;toast(name+' holds',set?pay?'+'+pay+' credits':'':'+'+gain+' experience, +'+gain+' credits',2200);await wait(1.8);}
+  if(won){wins++;if(set)credits+=pay;toast(name+' holds',set?pay?'+'+pay+' credits':'':'+'+gain+' experience'+winnings(gain),2200);await wait(1.8);}
   await fpLeave(from,gain,()=>{if(won&&s.flag)run.flags[s.flag]=true;});
 }
 // One of the crew against one opponent, on the floor they are on, round the tile lettered "at". True if the crew won.
@@ -400,7 +400,7 @@ function fpEye(){
 
 /* ----- enemies ----- */
 function fpFoe(kind,fists=!!fp.bare){
-  const F=FOES[kind],b=buildFoe(kind,fists),look=foeLook(kind,fists)||{},hp=Math.round(F.hp*FPS.hp),drone=isDrone(kind);brighten(b.g,F.model==='mech'?'mech':look.race);
+  const F=FOES[kind],b=buildFoe(kind,fists),look=foeLook(kind,fists)||{},hp=Math.round(F.hp*FPS.hp),drone=isDrone(kind);brighten(b.g,F.model==='mech'&&(look.foe||!look.race)?'mech':look.race);
   const bare=isBare(kind,fists),far=F.rng>1&&!bare;
   return{kind,name:F.name,g:b.g,mats:b.mats,pose:b.pose||(()=>{}),pace:b.pace||(()=>{}),stun:0,hp,max:hp,armor:F.armor,bare,kx:0,kz:0,away:0,dmg:bare&&!F.bare&&F.model==='soldier'?F.dmg.map(n=>Math.max(2,Math.round(n*.75))):F.dmg,crit:F.crit,pierce:F.pierce||0,rng:far?F.rng:1,x:0,z:0,ox:(R()-.5)*1.7,oz:(R()-.5)*1.7,yaw:0,
     r:F.model==='mech'?.8:F.model==='beast'?.65:drone?.55:.45,lo:drone?1.15:0,hi:drone?2.05:F.h*F.scale,speed:1.3+F.mov*.65,far,range:F.rng*FPS.range,stop:.5+R()*.4,hunter:drone||F.model==='beast',

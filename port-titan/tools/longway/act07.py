@@ -1,7 +1,7 @@
 from places import *
 from act06 import F5
 F6=F5+['said_help','n1','w_toast','s2a','s2b','s2c','s2_dont','d3a','d3b','d3c','d3d','w4_dontknow','e_no','heard_song','t6_mirrin','promised_teo','n7','b_yes','clean','seven']
-a=Act('act7','Act Seven: Day One, Again',start=dict(floor='kitchen'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F6,values=dict(people=20,honesty=58,anger=2),credits=0,level=6,habit=dict(n=23,day=7),alone=True),
+a=Act('act7','Act Seven: Day One, Again',start=dict(floor='kitchen'),attacks=False,broke=True,system='sol',bodies=[ENC],begin=dict(flags=F6,values=dict(people=20,honesty=58,anger=2),credits=0,level=6,habit=dict(n=23,day=7),alone=True),
   foeLooks=dict(trooper=dict(who='raider',called='Somebody with a crowbar'),marksman=dict(who='guard',called='A Halcyon man'),enforcer=dict(who='bigguard',called='A Halcyon man')))
 a.goal(('bowls','There are dishes. There are always dishes. Talk to Hob'),('crates','Fetch three crates of onions, from the locks'),('home7','Take the onions back to the kitchen'),('door7','There is somebody at the yard door'),('meet','It is Tuesday. Sit down at the long table, by Hob'),('roof','They are mending the school. They are short of a pair of hands'),('beam','Help with the beam'),
   ('ticket','Teo is at the table. He has his hat on'),('see','Walk with Teo as far as the fountain'),('bench','There is somebody on the bench, by the fountain'),('coat7','Go up to the room over the kitchen'),('tell','Go down to the kitchen'),('lamp','They are lighting a lamp for Teo'),('stepup','There is somebody on the step'),('list','Sit down, and write it'))

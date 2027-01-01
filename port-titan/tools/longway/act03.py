@@ -32,7 +32,7 @@ There's one drop left in the bottle. You've held it up to the light, and turned 
 You take it.
 
 And it does what it does now, which is that nothing happens at all. The draft stops. Your hands stop. You feel quite ordinary. You feel precisely as you used to feel, every day of your life, for free.
-! habit(take=True), sound('heal')
+! habit(take=True), sound('heal'), spend(12,"You go through your pockets. You do it every morning.\n\nTwo months ago you had {had} credits. Halcyon gives you the first of the day, for your picture. You'd been paying for the others. There are twelve left.")
 @ last flat.cards
 # The wall
 You took the drawings down. They kept looking at you. There's one corner of green crayon left under the pin: *FREIND.*
@@ -612,7 +612,7 @@ You've knocked the bench over. You're at the door.
 "I said I'd be there," you say, "and I'll be there."
 
 "Okay," says Bryn. {She looks at you, one more time, as she looked at the whale.|She watches you go.}
-! goal('kelp')
+! spend(12,"You had {had} credits on you this morning, and some of them were Bryn's.\n\nYou'd stopped at the stall, on your way to the kitchen. You'd told yourself that it was so as to be able to sit still. There are twelve left. It's what you left in the tin."), goal('kelp')
 @ last kitchen.hob
 # Hob Tarn
 "Door's never locked," says Hob. He's stopped mentioning that he's only mentioning it.

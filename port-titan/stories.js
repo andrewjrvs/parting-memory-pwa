@@ -43,6 +43,9 @@
 // taking it puts the count of days back to one and turns on the flag "slip". "Hold on" is the other button then: one of the calls, worth more the higher the value "hold" is.
 // The step {"t": "habit", "take": true, "day": 30} changes it in the story, and "habit": {"n": 9} in an act's "begin" says how far it had gone.
 //
+// "looks" on a "fight" step says how its enemies are drawn, by kind, in place of the act's own "foeLooks": {"trooper": {"who": "guard", "called": "A friend"}}. {"me": true} looks like the captain.
+// An act with "broke": true gives experience for a fight, but no credits. The step {"t": "spend", "left": 12, "text": "You had {had} credits. ..."} takes what the crew carries, and what is
+// in the account, down to what is left, and says where it went. It does nothing if they have no more than that. "pay" with "hand" goes to what they carry, not to the account.
 // The step "part" sends everybody but the captain away until "return" brings them back one by one, over as many acts as it takes. "alone": true in "begin" starts an act like that.
 // Text can say {captain}, {crew}, {next} (who comes back next) and {back} (who came back last). The step "card", and "card" on an act, show words on a black page.
 //
@@ -57,7 +60,7 @@
 // "name", "art" and "use" can change, and "place" turns it, or a person, into another piece of scenery. It changes on the spot when a step or an answer turns on the flag.
 //
 // "only" on a thing on a floor is when it is there at all, with the same conditions: {"kind": "prop", "look": "person", "who": "sool", "only": {"ifGoal": "sool"}} is there only
-// while that is the goal. It comes and goes on the spot with the goal, or with the flag. A "remove" step takes it away for good, whether it is there or not.
+// while that is the goal. "ifGoal" can be a list of goals here. It comes and goes on the spot with the goal, or with the flag. A "remove" step takes it away for good, whether it is there or not.
 //
 // "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
 //

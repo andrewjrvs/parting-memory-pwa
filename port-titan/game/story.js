@@ -19,7 +19,7 @@ let termOut=null;
 function termScreen(title,lines,buttons,deep=2){
   return new Promise(res=>{
     const press=lateTaps();
-    $('tmTitle').textContent=named(title);const t=$('tmText');t.textContent='';for(const l of lines){const p=document.createElement('p');if(l&&l.dim){p.className='dim';p.textContent=named(l.dim);}else p.textContent=named(l);t.append(p);}
+    slant($('tmTitle'),named(title));const t=$('tmText');t.textContent='';for(const l of lines){const p=document.createElement('p');if(l&&l.dim){p.className='dim';slant(p,named(l.dim));}else slant(p,named(l));t.append(p);}
     const b=$('tmBtns');b.textContent='';for(const[label,val,off]of buttons){const e=document.createElement('button');e.className=val==='back'||val==='off'?'go alt':'go';e.textContent=named(label);if(off)e.disabled=true;press(e,()=>res(val));b.append(e);}
     termOut={deep,go(){if(!--this.deep)$('term').hidden=true;res(buttons[buttons.length-1][1]);}};$('term').hidden=false;$('term').scrollTop=0;BACK.sync();});
 }
@@ -171,7 +171,7 @@ async function runSteps(steps){
       if(cs.every(c=>c.off))cs[0]=os[0].label;
       const o=os[await say(s.title||'',paras(s.text),cs,s.picture)];if(o.flag){run.flags[o.flag]=true;refreshDoors();}
       if(o.add&&typeof o.add==='object')for(const k of Object.keys(o.add))changeValue(k,o.add[k]);}}
-    else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);if(g.length&&isRoam()){if(!await roamFight(g,s))return;}else if(g.length&&!await battle(g,s.title,undefined,!!s.fists,s.allies))return;}
+    else if(s.t==='fight'){const g=(s.group||[]).filter(k=>FOES[k]);fightLooks=s.looks&&typeof s.looks==='object'?s.looks:null;let won=true;try{if(g.length)won=isRoam()?await roamFight(g,s):await battle(g,s.title,undefined,!!s.fists,s.allies);}finally{fightLooks=null;}if(!won)return;}
     else if(s.t==='shipfight'){const i=ENEMIES.findIndex(e=>e.ship===s.ship);if(!await shipFight(i<0?0:i,{title:s.title,mend:s.mend}))return;}
     else if(s.t==='ship'){if(PT_DATA.CRAFT[s.id]){setCraft(s.id);drawParty();if(!s.quiet){sfx.win();toast('The '+craft().name+' is yours','Hull '+ship.max+(craft().guns>1?', and guns that hit '+craft().guns+' times as hard':''),4200);}}else toast('Story error','There is no ship called '+s.id);}
     else if(s.t==='blockade')await runBlockade(s);
@@ -206,6 +206,8 @@ async function runSteps(steps){
     else if(s.t==='heal'){party.forEach(h=>{h.hp=h.max;});sfx.heal();drawParty();}
     else if(s.t==='toast')toast(s.title||'',s.text||'',3400);
     else if(s.t==='message'){const id=s.id||('msg'+(inbox().length+1));if(!inbox().some(m=>m.id===id)){inbox().push({id,from:s.from||'',subject:s.subject||'',text:s.text||'',flag:s.flag||'',read:false});updateMail();if(!s.quiet){sfx.pick();toast('New message',(s.from?'From '+s.from+'. ':'')+'Read it at any terminal',3600);}}}
+    else if(s.t==='spend'){const left=Math.max(0,s.left|0),had=credits;bank=0;if(had>left){credits=left;drawParty();if(s.text)await say(s.title||'Your money',paras(s.text.replace(/\{had\}/g,had)),['Continue']);toast('You have '+(left?left+' credits':'no credits')+' left','You had '+had,3400);}}
+    else if(s.t==='pay'&&s.hand){const n=s.amount|0;if(n){credits=Math.max(0,credits+n);drawParty();if(!s.quiet){sfx.pick();toast((n>0?'+':'')+n+' credits',s.note||'',3400);}}}
     else if(s.t==='pay'){const n=s.amount|0;if(n){bank=Math.max(0,bank+n);if(!s.quiet){sfx.pick();toast(n>0?'Account credited':'Account charged',(n>0?'+':'')+n+' credits'+(s.note?'. '+s.note:''),3400);}}}
     else if(s.t==='look')await changeLook(s.who,s.model);
     else if(s.t==='anim')changeAnim(s.floor,s.at,s.anim);
@@ -215,7 +217,7 @@ async function runSteps(steps){
     else if(s.t==='system'){await fade(true);keepTh();loadSystem(s.id);ship.x=0;ship.z=0;enterSpace(s.at||null);await fade(false);toast(systemDef(run.system).name,'A new sky',3000);autosave();}
     else if(s.t==='chapter'){await startChapter(s.id);return;}
     else if(s.t==='end'){state='won';dropLive();document.body.classList.remove('game','space','combat','shipfight');$('landBtn').hidden=true;$('leaveBtn').hidden=true;$('winTitle').textContent=s.title||'The end';
-      $('winInfo').textContent=(s.text?paras(named(s.text)).join(' ')+' ':'')+named('{Your crew|You}')+' reached level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.');$('win').hidden=false;$('win').classList.toggle('lost',!!s.lost);if(s.lost)sfx.boom();else sfx.win();return;}
+      slant($('winInfo'),(s.text?paras(named(s.text)).join(' ')+' ':'')+named('{Your crew|You}')+' reached level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.'));$('win').hidden=false;$('win').classList.toggle('lost',!!s.lost);if(s.lost)sfx.boom();else sfx.win();return;}
   }
 }
 // The step cavein: the crew is thrown back from whatever has the letter, and then the roof comes down on it. The step turns on its flag, and "then" on the thing says what lies there
