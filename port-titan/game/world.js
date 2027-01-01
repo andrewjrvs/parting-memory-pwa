@@ -249,7 +249,7 @@ function makeFloor(fl){
   for(const p of m.props.values())if(p.type==='scenery'&&p.place in PT_DATA.PAST)p.back=((p.dir|0)+2)%4;
   // A tilde has neither floor nor wall: an edge with a railing and the view. A comma is floor with a roof over it. A letter has one too if the floor beside it does, unless something tall stands there.
   const at=(x,z)=>(rows[z]||'')[x]||'#';
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.kind==='mark'&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&(near.includes(',')||WINDOWS.includes(L.place))&&!near.includes('.')?1:0;}
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&(near.includes(',')||WINDOWS.includes(L.place))&&!near.includes('.')?1:0;}
   return m;
 }
 /* Places: a stall, a table, a work area with cones and so on, so that the people on a floor have something to do there (PT_DATA.PLACES).
@@ -262,7 +262,7 @@ const SPOTS={mat:[[0,0,0,'stand']],talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'
   cafe:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[1.5,-1.35,-50,'stand']],window:[[0,-.7,0,'work']],spar:[[0,.85,180,'spar'],[0,-.85,0,'spar']],writing:[[0,-.72,0,'stand'],[1.25,-.4,-40,'stand']],desk:[[0,-.85,0,'work'],[1.2,1.3,200,'stand'],[-1.5,-.6,40,'stand']],bench:[[-.65,-.25,0,'sit'],[.55,-.25,0,'sit'],[1.6,.5,-60,'stand']],
   cones:[[-.35,-.1,20,'work'],[.95,-.55,-60,'stand'],[-1.2,-1.1,60,'carry']],queue:[[-1.3,0,90,'stand'],[-.2,.08,90,'stand'],[.85,-.05,90,'stand'],[1.5,-1.4,-120,'stand']],crates:[[.45,.75,15,'carry'],[-1.1,.9,60,'stand']],press:[[0,-.75,0,'work'],[1.25,-.55,-30,'stand']],plant:[[.9,.8,0,'stand']],flags:[[.6,.4,0,'stand']],exhibit:[[1.35,.9,-140,'stand'],[-1.3,.95,140,'stand']],
   racks:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],stands:[[-1.15,-.05,0,'sit',.05],[.2,-.85,0,'sit',.6],[1.2,-.05,0,'sit',.05],[-.75,-1.5,0,'sit',1.15]],rail:[[-.8,-.75,180,'stand'],[.7,-.8,165,'stand'],[1.6,-.2,-120,'stand']],
-  towel:[[-.95,0,0,'stand'],[.95,0,0,'stand']],parasol:[[-.95,.1,0,'sit'],[.95,.1,0,'sit']],beachvolley:[[-1.5,2.4,180,'stand'],[1.6,5.2,180,'stand'],[1.5,-2.4,0,'stand'],[-1.6,-5.2,0,'stand']],surfboards:[[1.4,.9,-20,'stand'],[-1.3,1.1,30,'stand']],
+  towel:[[-.95,0,0,'stand'],[.95,0,0,'stand']],parasol:[[-.95,.1,0,'sit'],[.95,.1,0,'sit']],seat:[[0,-.3,0,'sit']],beachvolley:[[-1.5,2.4,180,'stand'],[1.6,5.2,180,'stand'],[1.5,-2.4,0,'stand'],[-1.6,-5.2,0,'stand']],surfboards:[[1.4,.9,-20,'stand'],[-1.3,1.1,30,'stand']],
   dance:[[0,.45,180,'dance'],[0,-.45,0,'follow'],[0,.45,180,'dance'],[0,-.45,0,'follow']],banquet:[[-1.3,0,90,'dine'],[1.3,0,-90,'dine'],[0,-1.3,0,'dine'],[0,1.3,180,'dine']],piano:[[0,1.15,180,'sit'],[1.5,-.9,-120,'stand']],fountain:[[1.6,.9,-120,'stand'],[-1.6,.9,120,'stand']],statue:[[1.4,1.2,-140,'stand'],[-1.4,1.2,140,'stand']],
   // aboard a ship
   helm:[[.95,.62,240,'sit'],[-.95,.62,120,'sit']],bow:[[.3,-.1,180,'stand'],[-1,.1,165,'stand']],longtable:[[-.9,-1.12,0,'dine'],[.9,-1.12,0,'dine'],[-.9,1.12,180,'dine'],[.9,1.12,180,'dine']],glass:[[-.75,-1.02,0,'sit'],[.75,-1.02,0,'sit']],chair:[[0,0,0,'sit']],bars:[[0,-1,0,'sit']],bunks:[[1,.28,0,'sleep',.84],[-1,.28,0,'sleep',.84]],stove:[[.1,.05,180,'work'],[-1.3,.1,160,'stand']],
@@ -329,6 +329,8 @@ function placeSet(g,place,name,art){
     sign(0,.55,.95,1.9,'#1a1420','#ffd070');y(0xb8c0cc,-1.0,1.25,.42,.3,.5);y(0xb8c0cc,-.35,1.19,.42,.26,.38);for(let i=0;i<4;i++)y(0xe8e0d0,.35+i*.32,1.07,.55,.12,.14);const s=glow(0xffb45a,3.4,.55);s.position.set(0,2.5,.2);g.add(s);b(0xffd9a0,0,2.72,.1,1.2,.06,.12,'bas');}
   else if(place==='shop'){b(0x2b3650,0,1.75,-1.55,3.6,3.5,.3);const col=[0xc8452e,0x4fa0ff,0xffc04a,0x5fc08a,0xb07aff,0xf0e6d0];for(let r=0;r<3;r++){b(0x8a94a8,0,.75+r*.72,-1.25,3.4,.06,.42);for(let i=0;i<8;i++)b(col[(i*5+r*2)%6],-1.45+i*.41,.75+r*.72+.05+(.14+((i*7+r)%3)*.05),-1.25,.24,.28+((i*7+r)%3)*.1,.24);}
     b(0x394760,.35,.5,.35,2.5,1,.7);b(0xc8d0e0,.35,1.04,.35,2.65,.08,.85);sign(0,3.2,-1.38,3.2,'#0c1830','#7fe4ff');b(0xffc04a,-.5,1.2,.4,.3,.24,.3);b(0x5fc08a,.0,1.17,.42,.22,.18,.22);for(let i=0;i<3;i++){y(0x8a94a8,1.2+i*.14,1.35,.3+i*.05,.012,.55);b([0xc8452e,0x4fa0ff,0xffc04a][i],1.31+i*.14,1.55,.3+i*.05,.22,.14,.01);}
+    // somebody who is too short for the counter stands on a box, and does the accounts
+    if(art==='accounts'){b(0x8a623c,.35,.15,-.55,.8,.3,.62);b(0x6a4a2c,.35,.15,-.235,.82,.06,.02);b(0x8c3a2a,.42,1.1,.3,.66,.03,.44);for(const s of[-1,1]){const q=b(0xf4efe0,.42+s*.155,1.13,.3,.3,.03,.4);q.rotation.z=s*.07;for(let i=0;i<4;i++)b(0x3a4656,.42+s*.155,1.155,.16+i*.085,.2,.006,.016);}b(0xd89a30,.85,1.1,.34,.03,.03,.3).rotation.y=.5;}
     const s=glow(0x7fd4ff,3.4,.4);s.position.set(0,2.5,-.9);g.add(s);}
   else if(place==='cafe'){modelOr(g,'cafetable',simple(()=>{y(0x8a94a8,0,.48,0,.07,.95);y(0x20283a,0,.04,0,.42,.07);y(0xd8dde8,0,.98,0,.78,.07);for(const[x,z]of[[-.38,.12],[.36,-.1],[.02,-.4]]){y(0xf4f4f4,x,1.08,z,.075,.14);}}));chair(-1.05,0,90);chair(1.05,0,-90);chair(0,-1.05,0);}
   else if(place==='fastfood'){ // side by side these make one long counter too
@@ -537,6 +539,8 @@ const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24
   sleep:{lie:true,b:[['rl',[-.05,-1,.03]],['rk',[0,-1,-.02]],['ll',[.05,-1,.03]],['lk',[0,-1,-.02]],['ra',[-.3,-1,.05]],['rf',[.45,-.75,.4]],['la',[.3,-1,.05]],['lf',[-.45,-.75,.4]]]},curl:{lie:true,side:true,b:CURL},
   // the dead do not breathe, and they have gone pale. The blanket comes up to the chin
   dead:{lie:true,dead:true,b:[['rl',[-.05,-1,.03]],['rk',[0,-1,-.02]],['ll',[.05,-1,.03]],['lk',[0,-1,-.02]],['ra',[-.25,-1,.1]],['rf',[.5,-.1,.45]],['la',[.25,-1,.1]],['lf',[-.5,-.2,.5]]]},deadcurl:{lie:true,side:true,dead:true,b:CURL},
+  // sitting up, with their head down on one side and the hands in the lap, and it has snowed on them
+  frozen:{sit:true,dead:true,snow:true,b:[['rl',[-.28,-.08,1]],['rk',[-.08,-1,.05]],['ll',[.28,-.08,1]],['lk',[.08,-1,.05]],['sp',[0,1,.06]],['nk',[.12,.8,.5]],['ra',[-.12,-1,.16]],['rf',[.42,-.3,.9]],['la',[.12,-1,.16]],['lf',[-.42,-.3,.9]]]},
   // asleep in a chair, with their head down on the desk in front of them
   slump:{sit:true,stool:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['sp',[0,.55,.85]],['ra',[-.35,-.25,.9]],['rf',[.75,.1,.5]],['la',[.35,-.25,.9]],['lf',[-.75,.1,.5]]]},// in a chair, or on a box where there is none, and asleep
   nod:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['sp',[0,1,.22]],['nk',[.1,.45,.8]],['ra',[-.16,-1,.2]],['rf',[.3,-.5,.8]],['la',[.16,-1,.2]],['lf',[-.3,-.5,.8]]]},
@@ -585,6 +589,9 @@ function holdPose(b,doing,inner,seat){
   const gesture=dt=>{said+=dt;const t=(from+said)/1.5,n=Math.floor(t),at=i=>turns[(i*7+(i>>2))%turns.length],a=at(n),z=at(n+1),e=ease(clamp((t-n)*1.9,0,1));fix.forEach((f,i)=>{if(a[i]&&z[i])f[1].copy(a[i][1]).slerp(z[i][1],e);});};
   b.g.position.y+=rise;b.g.position.z+=ahead;if(D.box){const o=add(inner,G.box,pm(0x7a6a54),0,1.32,.62,.62,.5,.5);o.rotation.y=.06;}
   if(D.bundle){const o=add(inner,G.ball,pm(0x6e5a52),.02,1.3,.3,.25,.13,.14);o.rotation.z=.25;add(inner,G.ball,pm(0x8a766a),.2,1.38,.31,.12,.11,.12);}
+  if(D.snow){b.g.updateWorldMatrix(true,true);const snow=pm(0xe4edf4),lay=(k,l)=>{const o=findBone(b.g,LIMB[k]),p=o&&inner.worldToLocal(up(o));if(p)for(const[x,y,z,w,h,d]of l)add(inner,G.ball,snow,p.x+x,p.y+y,p.z+z,w,h,d);};
+    lay('ra',[[.05,.065,0,.085,.03,.09],[-.01,.05,.02,.055,.025,.07],[.11,.085,-.02,.05,.025,.07]]);lay('la',[[-.05,.065,0,.085,.03,.09],[.01,.05,.02,.055,.025,.07],[-.11,.085,-.02,.05,.025,.07]]);lay('rk',[[0,.085,-.05,.06,.025,.09]]);lay('lk',[[0,.085,-.05,.06,.025,.09]]);
+    const hat=b.g.getObjectByName('hat'),r=hat&&hat.userData.r;if(r){add(hat,G.ball,snow,0,r*.93,0,r*.8,r*.16,r*.88);add(hat,G.cyl,snow,0,r*.07,0,r*1.3,r*.06,r*1.38);}}
   if(D.stool)add(inner,G.box,pm(0x5a4636),0,.3,-.02,.6,.52,.55);
   if(D.book){const at=['rf','lf'].map(k=>{const E=findBone(b.g,LIMB[k]),H=E&&E.children.find(x=>x.isBone);return H&&inner.worldToLocal(up(H));});if(at[0]&&at[1]){const o=new THREE.Group();o.position.copy(at[0]).add(at[1]).multiplyScalar(.5);o.position.y+=.08;o.position.z+=.12;o.rotation.x=-.75;inner.add(o);
     for(const s of[-1,1]){const h=new THREE.Group();h.rotation.z=s*.16;o.add(h);add(h,G.box,pm(0x8c3a2a),s*.13,0,0,.27,.02,.36);add(h,G.box,pm(0xf0ece0),s*.125,.02,0,.24,.03,.32);}}}
@@ -681,7 +688,7 @@ function placeMesh(c,p){
   if(p.place==='beachvolley'){turners.push(BEACHBALL.rally(set,crowd));set.userData.moves=true;}
   turners.push(()=>{const x=c.position.x-wCam.position.x,z=c.position.z-wCam.position.z,far=c.userData.out||Math.hypot(x,z)>46||-Math.sin(pos.yaw)*x-Math.cos(pos.yaw)*z<-6;for(const g of crowd)g.visible=!far;
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
-  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;let[x,z,a,usual,up]=spots[i];const doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;if(DO[doing]&&DO[doing].lie){g.rotation.x=-Math.PI/2;if(p.place==='mat'){g.position.z=1.15;up=.1;g.position.y=up;}}set.add(g);crowd.push(g);
+  [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;let[x,z,a,usual,up]=spots[i];if(!i&&p.place==='shop'&&p.art==='accounts')up=.3;const doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;if(DO[doing]&&DO[doing].lie){g.rotation.x=-Math.PI/2;if(p.place==='mat'){g.position.z=1.15;up=.1;g.position.y=up;}}set.add(g);crowd.push(g);
     const as=()=>personLook(who,{calm:true});
     const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15*(as().size||1));g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
@@ -740,7 +747,7 @@ function propMesh(p){
     // A person can be drawn as one of the bundled character models: race, gender and figure (look 1 to 4) in the floor legend.
     // Or as one of the story's characters: who. That is looked up each time, since a story can change a character's look.
     const whoNow=()=>personLook(castOf(p.who)||MODEL_PACK[p.race]?p:{gender:'f',figure:3},{calm:true}),doing=PT_DATA.DOING[p.doing]&&DO[p.doing]&&!DO[p.doing].lie&&!DO[p.doing].stool?p.doing:'',low=doing&&(DO[doing].sit||DO[doing].ground),here=placeK;
-    let who=whoNow();const put=()=>{if(c.userData.out)return;c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15);if(b.pose)b.pose('wait');
+    let who=whoNow();const put=()=>{if(c.userData.out)return;c.clear();const b=buildHero(who);c.add(b.g);b.g.scale.setScalar(1.15*(who.size||1));if(b.pose)b.pose('wait');
       c.userData.still=doAnim(b,p,p,c.id);b.g.position.y=c.userData.still?clamp(+p.raise||0,0,4):0;if(c.userData.still)c.rotation.y=facing(p.dir==null?2:p.dir);
       // what they do with their hands. Whoever sits stays facing one way, on a box unless it is the floor
       else if(doing){if(low){c.userData.still=true;c.rotation.y=p.dir==null?propFacing(here):facing(p.dir);}c.updateWorldMatrix(true,true);holdPose(b,doing,c,.5);if(DO[doing].sit)add(c,G.box,pm(0x6a5038),0,.24,-.06,.66,.48,.6);}};put();c.userData.reanim=put;
@@ -888,11 +895,12 @@ function comeAndGo(m){
   if(m.away)for(const[k,p]of[...m.away])if(due(p.only)&&!m.props.has(k)&&!(m===map&&kk(pos.x,pos.z)===k)){m.away.delete(k);m.props.set(k,p);changed=true;}
   return changed;
 }
-// "then" on a thing says how it looks once something has happened, such as a lamp that has been lit. Answers whether anything on this floor changed.
+// "then" on a thing says how it looks once something has happened, such as a lamp that has been lit. It can be a list, and the first that fits counts. With "who" and "doing",
+// somebody is there, such as on a bench that was empty. Answers whether anything on this floor changed.
 function thenLooks(){
-  let changed=comeAndGo(map);if(map&&map.data)for(const p of new Set(map.props.values())){const t=p.then;if(!t||typeof t!=='object')continue;
-    const on=!!cond(t);if(!p.before)p.before={name:p.name,art:p.art,use:p.use,type:p.type,place:p.place};if(on===!!p.changed)continue;changed=true;
-    Object.assign(p,p.before);if(on)for(const k of['name','art','use'])if(typeof t[k]==='string')p[k]=t[k].slice(0,k==='use'?40:200);if(on&&PT_DATA.PLACES[t.place])Object.assign(p,{type:'scenery',place:t.place});p.changed=on;}
+  let changed=comeAndGo(map);if(map&&map.data)for(const p of new Set(map.props.values())){const all=p.then;if(!all||typeof all!=='object')continue;
+    const t=[].concat(all).find(o=>o&&cond(o)),on=!!t;if(!p.before)p.before={name:p.name,art:p.art,use:p.use,type:p.type,place:p.place,who:p.who,doing:p.doing};if((t||null)===(p.changed||null))continue;changed=true;
+    Object.assign(p,p.before);if(on&&t.who&&castOf(t.who))Object.assign(p,{type:'person',who:t.who,doing:t.doing,with:p.with||[]});if(on)for(const k of['name','art','use'])if(typeof t[k]==='string')p[k]=t[k].slice(0,k==='use'?40:200);if(on&&PT_DATA.PLACES[t.place])Object.assign(p,{type:'scenery',place:t.place});p.changed=t;}
   return changed;
 }
 function buildWorld(){
