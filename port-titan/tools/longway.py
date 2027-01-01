@@ -7,6 +7,9 @@ HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE/'longway'));sys.
 from places import CAST
 OUT=HERE.parent/'stories'/'long-way-up';OUT.mkdir(exist_ok=True)
 acts=[importlib.import_module(f.stem).ACT for f in sorted((HERE/'longway').glob('act*.py'))]
+for f in sorted((HERE/'longway').glob('more*.py')):
+    if f.stem!='more':
+        m=importlib.import_module(f.stem);a=next(a for a in acts if a.id=='act%d'%int(f.stem[4:]));n,l=len(a.E),len(a.late);m.add(a);a.E[:]=a.E[n:]+a.E[:n];a.late[:]=a.late[l:]+a.late[:l]
 L=lambda **k:[dict(id=a,**{'from':b}) for a,b in k.items()]
 V=lambda i,name,start,lo,hi,**k:dict(id=i,name=name,start=start,min=lo,max=hi,levels=L(**k))
 story=dict(kind='story',id='long-way-up',title='The Long Way Up',blurb="One night in a town under the ice, with four crates to deliver. A long story, in twelve acts. It is about addiction, and about the people who hold the rope.",start='act1',maxCrew=4,fair=True,
