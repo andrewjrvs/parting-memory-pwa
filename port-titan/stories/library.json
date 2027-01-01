@@ -329,8 +329,8 @@
    "title": "The Long Way Up",
    "blurb": "One night in a town under the ice, with four crates to deliver. A long story, in twelve acts. It is about addiction, and about the people who hold the rope.",
    "folder": "long-way-up",
-   "version": "13d5163a37418b47a264a4790e8158a136e6785c",
-   "bytes": 592880,
+   "version": "c5c89498f5d7add88adf98600c715bd5cf31e3ed",
+   "bytes": 641849,
    "models": [
     {
      "file": "minigames/arm.js",
