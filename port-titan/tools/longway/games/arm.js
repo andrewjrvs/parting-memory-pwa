@@ -15,7 +15,7 @@ PT_MINIGAME(kit=>{
     if(!done){t+=dt;hit=Math.max(0,hit-dt*(mash?7:3));
       if(mash){n=Math.max(0,n-dt*(.06+.04*hard)*ease);for(;B.taps.length;B.taps.pop()){n+=.06;hit=1;kit.tone('sine',150+n*160,210+n*200,.07,.12);}}
       else{on=t/beat%1;n-=dt*(.04+.01*hard)*ease;
-        for(;B.taps.length;B.taps.pop()){const k=on,good=(k>.64||k<.14)&&t-last>beat*.6;mine++;last=t;if(good){n+=.17;hit=1;kit.tone('sine',200+n*120,320+n*160,.12,.2);}else{n-=.1*ease;kit.tone('square',110,80,.1,.08);}}}
+        for(;B.taps.length;B.taps.pop()){const k=on,good=(k>.64||k<.14)&&t-last>beat*.6;mine++;if(good){last=t;n+=.17;hit=1;kit.tone('sine',200+n*120,320+n*160,.12,.2);}else{n-=.1*ease;if(mine%8===0)B.say('One tap, when the ring is small',3);kit.tone('square',110,80,.1,.08);}}}
       n=Math.max(-.8,Math.min(1,n));if(n>=1){done=true;kit.tone('sine',330,495,.5,.2);B.finish(mash?S.art==='wheel'?'She\'s holding':'It\'s open':'You win');}}
     (mash?S.art==='wheel'?wheel:hatch:arms)(x);
     if(mash){const w=B.w*.7;g.fillStyle='#26323c';g.fillRect(x-w/2,y+46,w,14);g.fillStyle='#ffd070';g.fillRect(x-w/2,y+46,w*n,14);g.globalAlpha=.3+hit*.6;g.beginPath();g.arc(x,y-8,30+hit*12,0,7);g.fill();g.globalAlpha=1;B.text('Tap',x,y-8,18,'#10161c');B.text(foe,x,y+84,17,'#a8c4f0');}

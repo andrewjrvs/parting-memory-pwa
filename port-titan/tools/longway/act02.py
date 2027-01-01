@@ -2,23 +2,25 @@ from places import *
 a=Act('act2','Act Two: The Good Season',start=dict(floor='flat'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=['hush','metteo','stay1','told_ask','saidready','pickcards','lied_sool','saved_merrow','saved_rill','saved_school'],values=dict(people=24,honesty=46),credits=150,level=4,habit=dict(n=3,day=0)),
   foeLooks=dict(brawler=man('terran','m',2,'A docker'),breaker=man('jovian','m',2,'A large docker'),trooper=dict(who='raider'),marksman=dict(who='raiderw'),enforcer=dict(who='raiderf'),**{'captain-neptunian':dict(who='skarn')}))
 a.goal(('clinic','Dr. Sool wants to look at you. Go to the clinic'),('auld','Director Auld has asked to see you, at Halcyon House'),('hire','The whalers sail at four. Go to the locks'),('deck','Talk to Captain Marrack, in the bow'),('board','Raiders! Clear the deck'),('bow','Go back to the bow'),
-  ('bryn','Find Bryn. You said that you would meet her'),('escort','Fly the oil up to Saturn. Bryn is on the Wren, at the locks'),('wheel','Go forward to the wheel'),('ragged','Halcyon wants the raiders gone. Take the boat from the locks'),('camp','Clear out the raiders'),('skarn','Find Skarn'),
+  ('bryn','Find Bryn. You said that you would meet her. The harbor clerk may know where'),('escort','Fly the oil up to Saturn. Bryn is on the Wren, at the locks'),('wheel','Go forward to the wheel'),('ragged','Halcyon wants the raiders gone. Take the boat from the locks'),('camp','Clear out the raiders'),('skarn','Find Skarn'),
   ('button','Hob is having some sort of evening. Go to the kitchen'),('speech','They are lighting a lamp for Elke. Go to the chapel'),('home','Go home'))
 STREET=dict(d_flats='flat',d_clinic='clinic',d_office='office',d_kitchen='kitchen',d_hall='hall',d_chapel='chapel',d_locks='locks')
-fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','Letters, and a drawing of you holding up the sea'))
-t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='FEEL LIKE YOURSELF AGAIN');t.at('square',12,5,'teo',who('teo','bench'),d=3) if False else t.at('square',12,5,'teo',who('teo','talk','rill'))
-cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2);dispensary(cl,crate('A wooden box, packed with straw',potions=3))
+fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','Letters, and a drawing of you holding up the sea',art='letters'))
+t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='FEEL LIKE YOURSELF AGAIN');t.at('square',12,5,'teo',who('teo','talk',p('jovian','m',1)))
+cl=clinic(a);cl.at('office',3,1,'sool',who('sool',only=dict(ifNot='lampnight')),d=2);dispensary(cl,crate('A wooden box, packed with straw',potions=3))
 of=office(a);of.at('room',4,1,'auld',who('auld'),d=2);of.at('books',6,2,'ledger',who('ledger',doing='work'),d=2)
-k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',5,7,'eat1',body('uranian','m',1,'cafe',p('terran','m',2),p('jovian','m',1)));k.at('main',11,8,'brynk',who('bryn',doing='sit'),d=3)
+k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',5,7,'eat1',body('uranian','m',1,'cafe',p('terran','m',2),p('jovian','m',1)));k.at('main',11,8,'brynk',who('bryn',doing='sit',only=dict(ifGoal='bryn')),d=3)
+DO=dict(only=dict(ifGoal=['button','speech','home']));k.at('main',5,2,'jar',sc('bottle','A jam jar, with buttons in it',art='buttons',**DO),d=2);k.at('main',7,2,'cake',sc('cake',"A cake. Dag made it, and nobody has had any",**DO),d=2)
+for i,(r,x) in enumerate((('main',6),('main',7),('main',8))):k.n(r,x,'chains%d'%i,sc('paperchain','Paper chains',**DO))
 h=hall(a);h.at('main',3,10,'dag',who('dag','longtable','rill'))
-ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool'),d=1);ch.at('nave',6,4,'lamp',sc('lamp','A lamp, not lit yet. It is very small',art='out',then=dict(ifFlag='elke_lit',art='lit',name='A very small lamp. You lit it')))
-l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.moor('quay',12,'boat',ship('The Resolute',model='corvette'),2);l.moor('quay',18,'skiff',sc('rowboat','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('crates','Full barrels. They glow a little, round the lids'),sc('crates','Full barrels. They glow a little, round the lids'))
+ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool',only=dict(ifGoal=['speech','home'])),d=1);ch.at('nave',6,4,'lamp',sc('lamp','A lamp, not lit yet. It is very small',art='out',then=dict(ifFlag='elke_lit',art='lit',name='A very small lamp. You lit it')))
+l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.moor('quay',12,'boat',ship('The Resolute',model='corvette'),2);l.moor('quay',18,'skiff',sc('rowboat','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('barrels','Full barrels. They glow a little, round the lids',art='full'),sc('barrels','Full barrels. They glow a little, round the lids',art='full'))
 d=deck(a,'whaler','The Resolute');d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('bow',2,1,'gun',sc('lance','The lance. It is longer than you are'));d.at('waist',2,2,'dagw',who('dag'));d.at('waist',9,7,'rillw',who('rill',doing='carry'));d.at('stern',4,2,'brynw',who('bryn',doing='stand'))
 d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark())
-w=wren(a,'wrend','The Wren, going up',whales=SEA[:1],outside=dict(ICE,passing=dict(kind='ice',speed=-2.2)));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.n('hold',[1,2],'barrels',sc('crates','Oil. Forty barrels. It is like having the sun in the hold'));w.s_('hold',0,'barrels')
+w=wren(a,'wrend','The Wren, going up',whales=SEA[:1],outside=dict(ICE,passing=dict(kind='ice',speed=-2.2)));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.n('hold',[1,2],'barrels',sc('barrels','Oil. Forty barrels. It is like having the sun in the hold',art='full'));w.s_('hold',0,'barrels')
 c=ice(a,'ragged','The Ragged Ice',46,26,dict(mouth=(2,11,6,5),first=(11,9,9,9),store=(12,2,7,5),sick=(23,15,10,8),second=(23,4,10,8),end=(36,7,8,10)),[(8,13,3,1),(15,7,1,2),(20,13,3,1),(21,10,2,1),(21,10,1,4),(27,12,1,3),(33,8,3,1),(33,18,1,1)],('mouth',1,2,1),attacks=False)
 c.at('first',5,4,'g1',foes('Raiders at the first fire','trooper','marksman','trooper','enforcer'));c.at('second',6,4,'g2',foes('The ones who can still stand','enforcer','trooper','marksman','trooper'));c.at('first',2,2,'fire',sc('fire','A fire, made of oars'));c.at('end',2,4,'g3',foes('Skarn, and whoever is left','captain-neptunian','trooper','enforcer','marksman',boss=True));c.at('end',5,4,'skarn',who('skarn',doing='sit',only=dict(ifGoal='skarn')),d=3)
-c.n('store',[1,2,4],'loot',sc('crates','Empty barrels. They have been scraped out with spoons'));c.at('store',5,3,'box',crate('A tin box',potions=2,credits=40));c.sleepers('sick',[1,2,8],'bed',*(bed(r,'m',n,'curl',use='Look') for r,n in(('jovian',5),('neptunian',4),('terran',2))));c.at('sick',5,4,'child',body('neptunian','f',1,doing='sit'));c.n('end',6,'wall',sc('board','Names, scratched in the ice, with a line through most of them'))
+c.n('store',[1,2,4],'loot',sc('barrels','Empty barrels. They have been scraped out with spoons'));c.at('store',5,3,'box',crate('A tin box',potions=2,credits=40));c.sleepers('sick',[1,2,8],'bed',*(bed(r,'m',n,'curl',use='Look') for r,n in(('jovian',5),('neptunian',4),('terran',2))));c.at('sick',5,4,'child',body('neptunian','f',1,doing='sit'));c.n('end',6,'wall',sc('board','Names, scratched in the ice, with a line through most of them',art='names'))
 count=lambda:None
 a.script(r'''
 @ start
@@ -91,7 +93,14 @@ There's a line at the white stall now. It's a cheerful line. They know each othe
 "What do they want to sell a stove for?" says Old Ivo.
 
 They both look over at the white stall. Then they both look at the board.
-@ last town.merrow
+@ last town.merrow not=hunted
+# Merrow
+"Thirty-seven," says Merrow.
+
+It was forty-one, in the autumn. You say so.
+
+"It was," says Merrow.
+@ last town.merrow if=hunted
 # Merrow
 "Thirty-six," says Merrow.
 
@@ -249,6 +258,9 @@ You had been about to. But somebody laughs, out in the lobby, and you remember t
 @ bump locks.mae once
 # The harbor clerk
 "One night, was it?" says the harbor clerk. She's finished the hat. She's started on a very small jacket.
+@ last locks.mae goal=bryn
+# The harbor clerk
+"If it's your Bryn that you're after, she's at Hob's," says the harbor clerk. She doesn't look up from her knitting. "She's got a lot of papers with her. She's been there since ten."
 @ last locks.mae
 # The harbor clerk
 "The *Resolute*'s the one with the teeth on it," she says. "You'll smell her."
@@ -343,7 +355,7 @@ She lets you. Then she goes stiff, and she leans back, and she looks up at you. 
 You put your hand up to your face, and she's right.
 # Captain Marrack
 "That's a hundred and ten barrels," says Captain Marrack. She wipes her hands. She's looking over the side, at the dark where there used to be a street. You'd say that she hated it, if you were feeling anything. "I've done that three hundred and six times," she says. "And I have done it every single time without a drop of that muck in me. I want you to think about that, mascot. I want you to think about which one of us is the monster."
-! val('people',-2), goto('locks'), pay(400,'Halcyon. Escort, one voyage'), goal('bryn')
+! val('people',-2), goto('locks'), pay(400,'Halcyon. Escort, one voyage'), flag('hunted'), goal('bryn')
 # The locks
 You were going to meet Bryn somewhere. After. She'd said where. You stand on the quay, for a while, with four hundred credits in your pocket, and wait to remember.
 @ last whaler.marrack
@@ -382,9 +394,6 @@ Hob has stopped, with a bench under each arm. He doesn't say anything. He looks 
 Two lamps, and you have to go outside and stand in the street for a bit.
 ! goal('escort')
 > The next day | The oil goes up to Saturn. Bryn is on the Wren, at the locks
-@ last kitchen.brynk
-# Bryn
-"I'm just finishing my soup," says Bryn.
 
 // ------------------------------------------------------------ the escort
 @ bump locks.wren goal=escort once
@@ -440,7 +449,7 @@ She does the landing by herself. It's a beautiful landing. It's the best that yo
 
 You tell her so, a few days later. She says, "You were asleep for that one, too."
 ! val('people',-3), goto('locks'), pay(350,'Halcyon. Forty barrels to Saturn, less one'), goal('ragged')
-> The raiders | Halcyon has found out where they live. There is a boat at the end of the quay
+> The Constance | She is stuck under the shelf, and somebody in her is knocking
 
 // ------------------------------------------------------------ the raiders
 @ bump locks.skiff goal=ragged once
@@ -478,7 +487,7 @@ It's like hitting washing. They're so light. You step over one of them, and he's
 # A girl with a bucket
 She's about ten. She's holding a bucket for a man in a bunk, and she's very matter-of-fact about it.
 
-"They're not raiders," she tells you. "They're just sick. They worked on the boats, and they had the drops for their hands. And then the drops got dear." She rinses the cloth. "They only go out when it gets to the screaming," she says. "You get used to it. I do my math."
+"They're not raiders," she tells you. "They're just sick. They worked on the boats, and they had the drops for their hands. And then the drops got expensive." She rinses the cloth. "They only go out when it gets to the screaming," she says. "You get used to it. I do my math."
 ? A girl with a bucket
 "Are you sick?" says the girl. She's looking at your hands.
 - "No." => girl_no, honesty-3
@@ -573,7 +582,7 @@ He doesn't shake it. He turns it over, and he looks at the palm, like a man read
 Something in his face comes undone, and is done up again. "That's the truest thing that anybody's said in here tonight," says Hob. "And that's counting mine." He closes your fingers. "Door's never locked," he says.
 # Hob Tarn
 "Have some cake," says Hob. "Go on. Be the first."
-! goal('speech')
+! flag('lampnight'), goal('speech')
 > The thirtieth | They are lighting a lamp for Elke, in the chapel
 @ last kitchen.hob
 # Hob Tarn
@@ -584,10 +593,20 @@ There's a clean napkin on it. He does that every morning. You've seen him.
 @ last kitchen.party
 # The long table
 "My cousin was on it," says a whaler. "You'd never have known. Not till she'd sold the door."
-@ last kitchen.eat1
+@ last kitchen.eat1 not=lampnight
+# The long table
+"Is it always this?" says the man from Halcyon House, looking into his bowl.
+
+"It's always this," says everybody.
+@ last kitchen.eat1 if=lampnight
 # The long table
 "What's he counting, then?" says the man from Halcyon House, looking at the jar. "Is it a raffle?"
-@ last hall.dag
+@ last hall.dag not=hunted
+# Dag and Rill
+"Thirty-seven whales," says Rill. "We've had four since you came. That's a good season." He doesn't say it as though it were good.
+
+"You eat the season you've got," says Dag.
+@ last hall.dag if=hunted
 # Dag and Rill
 "Thirty-six whales," says Rill. "We've had five since you came. That's a good season." He doesn't say it as though it were good.
 
@@ -634,19 +653,34 @@ Over his shoulder, you can see Bryn.
 
 She's at the end of the pew, in her one good dress. She isn't crying. She's looking at you very steadily, with a small line between her eyes. She's remembering a tunnel. *I thought that I heard something,* she's thinking. *I told you that I heard something. And you said that it was an echo.*
 ! val('honesty',-4), flag('elke_lit'), goal('home')
-@ last chapel.osk
+@ last chapel.osk not=hunted
+# Brother Osk
+"Down to thirty-seven," says Brother Osk. "You can hear the gaps. There used to be a tune."
+@ last chapel.osk if=hunted
 # Brother Osk
 "Down to thirty-six," says Brother Osk. "You can hear the gaps. There used to be a tune."
-@ last chapel.soolc
+@ last chapel.soolc not=elke_lit
+# Dr. Sool
+"Brother Osk has the taper," says Dr. Sool. He's holding on to the end of the pew. "Whenever you're ready. There isn't any hurry."
+@ last chapel.soolc if=elke_lit
 # Dr. Sool
 "She used to hold that up to the window, for them to see," says Dr. Sool. He means the mitten. "She'd lost the other one. She thought that one of them might have it."
 @ last chapel.lamp
 # A very small lamp
 ELKE SOOL, it says on the bracket. SIX AND THREE QUARTERS. You read it twice. You'd thought that it might say something else.
-@ last chapel.crowd
+@ last chapel.crowd not=elke_lit goal=speech
+# Mourners
+They've all turned round. Somebody starts to clap, and somebody else stops him.
+@ last chapel.crowd not=elke_lit
+# Mourners
+"Have you come to sing?" says a woman. "We only do the low part. Somebody's got to, now."
+@ last chapel.crowd if=elke_lit
 # Mourners
 "Lovely words," says a woman, and she squeezes your hand. "You've such a gift."
-@ last chapel.crowd2
+@ last chapel.crowd2 not=elke_lit
+# Miss Fenn
+Miss Fenn has brought the register with her. "I read it out, in here," she says. "All twenty. Nobody minds."
+@ last chapel.crowd2 if=elke_lit
 # Miss Fenn
 Miss Fenn has chalk on her good black sleeve. "I tapped her on the head, going in," she says to nobody. "I did count. I counted going in."
 @ last chapel.whale

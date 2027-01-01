@@ -4,8 +4,9 @@ def add(a):
     detour(a,'ragged',(('cons','A whaler is stuck fast, under the shelf. Take the harbor boat'),('hold2','Get through the Constance, to whoever is knocking'),('knock2','Open the hatch'),('ropes2','Get them back to the boat'),('dock2','Somebody is stealing the oil. It is all coming out on to the quay'),('bryn3','Bryn is on the quay, by the clerk')))
     c=a.floor('constance','The Constance, under the shelf','wreck',46,26,fps=True,dark={},height=3.6,tough=.8);c.room('stern',2,10,7,6).room('galley',13,4,8,6).room('hold',13,14,10,8).room('bunks',25,3,9,6).room('engine',27,12,9,8).room('bow',39,9,5,7)
     for r in((9,12,9,2),(16,10,2,4),(21,6,4,2),(23,16,4,2),(30,9,2,3),(36,13,3,2)):c.hall(*r)
-    c.start('stern',1,2,1);c.w_('stern',2,'boat',sc('hole','The hole that you came in by',use='Go back to the boat'));c.at('galley',3,2,'tablec',sc('foodtable','A table. It has been laid for supper'));c.n('galley',[1,6],'stovec',sc('stove','The stove. It is full of ice'));c.at('hold',4,3,'nest',foes('They have come up through the hull','mole','dog','dog','mole'));c.at('hold',8,6,'barrels',sc('fuel','Oil'));c.sleepers('bunks',[1,2,4,5,7],'five',bed('terran','m',1,'dead'),bed('terran','f',4,'dead'),bed('jovian','m',5,'dead'),bed('neptunian','f',2,'deadcurl'),bed('terran','m',2,'dead'));c.s_('bunks',3,'log',sc('desk',"The first mate's desk",use='Read'));c.at('engine',4,3,'nest2',foes('There are more of them, in the warm','dog','rabbit','mole','dog','rabbit'));c.n('engine',6,'box',crate('The engineer\'s locker',potions=2,credits=60));c.e('bow',3,'hatch',sc('hatch','A hatch. Somebody is knocking on the other side',use='Lift it'));c.s_('hold',1,'med',med())
-    l=a.F['locks'];l.at('quay',12,7,'thieves',mark());l.at('quay',16,5,'bryn3m',mark())
+    c.start('stern',1,2,1);c.w_('stern',2,'boat',sc('hole','The hole that you came in by',use='Go back to the boat'));c.at('galley',3,2,'tablec',sc('longtable','A table. It has been laid for supper',art='a'));c.n('galley',[1,6],'stovec',sc('stove','The stove. It is full of ice',art='ice'));c.at('hold',4,3,'nest',foes('They have come up through the hull','mole','dog','dog','mole'));c.at('hold',8,6,'barrels',sc('fuel','Oil'));c.sleepers('bunks',[1,2,4,5,7],'five',bed('terran','m',1,'dead'),bed('terran','f',4,'dead'),bed('jovian','m',5,'dead'),bed('neptunian','f',2,'deadcurl'),bed('terran','m',2,'dead'));c.s_('bunks',3,'log',sc('desk',"The first mate's desk",use='Read'));c.at('engine',4,3,'nest2',foes('There are more of them, in the warm','dog','rabbit','mole','dog','rabbit'));c.n('engine',6,'box',crate('The engineer\'s locker',potions=2,credits=60));c.e('bow',3,'hatch',sc('hatch','A hatch. Somebody is knocking on the other side',use='Lift it'));c.s_('hold',1,'med',med())
+    l=a.F['locks'];N=dict(only=dict(ifGoal='dock2'));l.at('quay',12,7,'thieves',body('terran','m',2,'talk',p('jovian','m',2),p('neptunian','m',2),called='Dockers',**N));l.at('quay',14,7,'thief4',body('terran','m',1,doing='carry',called='A docker',**N),d=1);l.at('quay',13,9,'loot5',sc('fuel','Oil, off the Resolute. It is half way up a plank',**N))
+    l.at('quay',12,8,'pike3',who('pike',only=dict(ifGoal='bryn3')),d=0);l.at('quay',8,4,'bryn3m',who('bryn',doing='stand',only=dict(ifGoal='bryn3')),d=2)
     a.script(r'''
 @ bump locks.skiff goal=cons once
 # The good winter
@@ -108,11 +109,11 @@ She looks for quite some time. And then she looks at you.
 
 You give her a nice smile. You didn't know what else to do with it.
 ! goto('locks','skiff'), goal('dock2'), pay(200,'The Constance. Two hands, saved')
-@ step locks.thieves goal=dock2 once
+@ bump locks.thieves goal=dock2 once
 # The quay
 It's the next night, or else it's the one after that. They run into each other. They were all such good nights.
 
-There's a lorry on the quay that hasn't got any lights. There are five men, rolling Halcyon barrels up a plank. They're not raiders. They're only dockers, and they've got scarves over their faces, and one of them's wearing his bedroom slippers.
+There's a truck up on the ramp that hasn't got any lights. There are five men, rolling Halcyon barrels up a plank. They're not raiders. They're only dockers, and they've got scarves over their faces, and one of them's wearing his bedroom slippers.
 
 "Oh, *hell*," says the one in the slippers. "It's the *captain*."
 ? The quay
@@ -123,7 +124,7 @@ And you've got such a lot of evening left.
 - Say nothing, and roll up your sleeves => dock_fight, people-4, anger+1
 ! fight('Five dockers','brawler','brawler','breaker','brawler','brawler',fists=True,ifFlag='dock_fight')
 # The quay {if=dock_home}
-He goes. They all go. They leave the barrels. He turns round, at the top of the ramp. "She's got a bad chest," he says. "My missis. It was only for the one. I was never going to *sell* it." You give him a wave.
+He goes. They all go. They leave the barrels. He turns round, at the top of the ramp. "She's got a bad chest," he says. "My wife. It was only for the one. I was never going to *sell* it." You give him a wave.
 
 And then you stand there, by yourself. You've got your fists shut. You hadn't known that you'd shut them. You feel like someone who's been sent home from a party.
 # The quay {if=dock_fight}
@@ -133,10 +134,16 @@ The one in the slippers is sitting against a bollard, holding his mouth. One of 
 
 You did see.
 # The quay
-"That's the stuff," says Mr. Pike. He's come out from behind a crane, with a little book. "Director Auld will be so pleased. That's nine for the week." He counts it out into your hand, and there's a blue one on the top. "With her compliments," says Mr. Pike.
+"That's the stuff," says somebody. He's come out from behind a crane, in a very good coat, with a little book. "Pike," he says. "Halcyon House. Director Auld will be so pleased. That's nine for the week." He counts it out into your hand, and there's a little blue bottle on the top. "With her compliments," says Mr. Pike.
 ! pay(120,'Halcyon. Vigilance'), goal('bryn3'), val('tries',0,how='set')
 > Bryn | She has been standing by the clerk's desk. She saw that
-@ step locks.bryn3m goal=bryn3 once
+@ last locks.pike3
+# Mr. Pike
+"Lovely work," says Mr. Pike. He's writing it down. "Really lovely."
+@ last locks.thief4
+# A docker
+He's got a barrel in his arms. He sees you, and he stands quite still, as if that might help.
+@ bump locks.bryn3m goal=bryn3 once
 # Bryn
 She's got a bandage. She's brought it down from the boat. She's holding it in both hands. "You're bleeding," says Bryn. "You've been bleeding since *yesterday*. It's all down the ladder."
 
@@ -144,7 +151,7 @@ She's got a bandage. She's brought it down from the boat. She's holding it in bo
 
 "Doesn't it *hurt*?"
 # Bryn
-You think about it. You want to tell her. It's such good news. You want to take her by the shoulders. *It doesn't hurt,* you want to say. *None of it. There was a boy in a bunk, and I stepped over his hand. It doesn't hurt, and it doesn't hurt, and I don't think that it's ever going to again.*
+You think about it. You want to tell her. It's such good news. You want to take her by the shoulders. *It doesn't hurt,* you want to say. *None of it. There was a boy asking for his brother, and I looked for the place, and it was empty. It doesn't hurt, and it doesn't hurt, and I don't think that it's ever going to again.*
 
 "It's only a scratch," you say.
 

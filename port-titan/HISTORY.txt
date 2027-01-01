@@ -1137,6 +1137,9 @@ Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from
   Before, a screen with "Play again" came up after a game that was won, which looked like a loss. In the breathing game your own breath is drawn inside the ring, and a light fills for each breath.
 - A comma in the settings of a mini-game belongs to the words before it unless "name=" comes after it. Before, the rest of the words was dropped.
 - A ship battle of a story with "mend" is matched to the size of the crew, and a lost one can be tried again, a little easier each time, or passed over. Before, it ended the game.
+- In Underlight (town() in tools/longway/places.py) the street lamps and the small things stand on fixed tiles in every act (STREET_THINGS, and spare() in kit.py, which leaves a thing out where the act
+  needs the tile). lamps="text" puts the lamps out. Before, they were laid out anew in each act, and the lamps were gone after the first.
+- New things: barrels, nets, sacks, bowls, blueglass, icerocks, paperchain. New "art": fountain frozen, stove ice, bottle buttons, stall blue and cart, board drawings, letters and names.
 
 Change on 2027-01-01: the player can sit down on any free seat and look around from there, in every story (game/sit.js).
 - Facing a free seat, or close to one in first person, there is a button "Sit down" (X). A finger, the mouse or the arrow keys turn the view, and "Stand up", X, Escape or the Back button ends it.

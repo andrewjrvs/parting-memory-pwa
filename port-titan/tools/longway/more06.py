@@ -3,7 +3,7 @@ from more import detour
 def add(a):
     detour(a,'teo6',(('bed6','Go back up. It is only the sixth night'),('town6','It is the Night of the Lamps. Somebody is waving'),('two6','Get past them'),('last6','There is one more'),('wake6','Wake up')))
     a.goals[:]=[g for g in a.goals]
-    f=town(a,'',id='night6',name='The Night of the Lamps',queue=0,whales=[dict(at=[22,34],up=-9,size=3,ring=7,speed=.5,color='#ffe0a0'),dict(at=[46,14],up=-6,size=2.4,ring=6,speed=.6)],tough=.8)
+    f=town(a,'',id='night6',name='The Night of the Lamps',lamps='It is out, for tonight',queue=0,whales=[dict(at=[22,34],up=-9,size=3,ring=7,speed=.5,color='#ffe0a0'),dict(at=[46,14],up=-6,size=2.4,ring=6,speed=.6)],tough=.8)
     f.at('square',4,6,'pegd',who('peg',doing='dance'));f.at('square',11,5,'wimd',who('wim',doing='dance'));f.at('square',2,3,'rilld',who('rill',doing='dance'));f.at('square',12,2,'hobd',who('hob',doing='dance'));f.at('walk',3,11,'wave',mark());f.at('square',8,7,'you1',mark());f.at('low',14,1,'you2',mark());f.at('west',2,5,'you3',mark());f.n('square',7,'stalld',sc('stall','FREE. FREE. FREE. FREE'))
     g=a.floor('pool6','The bottom of the street','ward',20,18,height=5,dark={});g.room('in',3,3,13,11);g.start('in',6,9,0);g.at('in',6,3,'me',mark());g.n('in',6,'bed',sc('bunks','Your bed, with somebody in it',art='hump',use='Look'))
     a.script(r'''

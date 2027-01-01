@@ -5,7 +5,7 @@ the third tile of the north wall and faces into the room. Events and steps use t
 An Act holds floors, goals and events. Of the events for one thing the first that fits runs, so what is special comes before what is usual."""
 import random
 D=((0,-1),(1,0),(0,1),(-1,0))
-WALLED={'window','fastfood','bins','stall','shop','racks','shelves','bottles','leaflet','boarded','bench','crates','flags','stands','bunks','banner','target','stove','board','station','pods','picsaturn','picvenus','picadmiral','piccomet','picroses','pane','painted','mirror','locker','drawers','reels','sink','hole','hatch','lift','clock','crack','patch','drape','slate','coats','shelf','grate','steps'}
+WALLED={'window','fastfood','bins','stall','shop','racks','shelves','bottles','leaflet','boarded','bench','crates','flags','stands','bunks','banner','target','stove','board','station','pods','picsaturn','picvenus','picadmiral','piccomet','picroses','pane','painted','mirror','locker','drawers','reels','sink','hole','hatch','lift','clock','crack','patch','drape','slate','coats','shelf','grate','steps','barrels','nets','sacks','bowls','blueglass'}
 WINDOWS={'glass','pane','helm','bow'}
 OVER={'flood','chandelier','carpet','ringmat','light','arch'}
 LETTERS=[c for c in 'ABCDEFGHIJKLMNOPQRTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+/:;<=>?@^_|'+'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐő']
@@ -158,6 +158,13 @@ class Floor:
                 s.g[z+j][x+i]=was;s.N,s.L,s.free=keep
             else:raise AssertionError((s.id,room,'has no room for',t.get('name') or t.get('who') or t))
         return s
+    def spare(s,x,z,what,d=2,name=None):
+        """A thing in a place of its own, if nothing else is there and every way stays open."""
+        if s.g[z][x] not in '.,':return
+        was=s.g[z][x];base=len(s.lost());keep=(dict(s.N),dict(s.L),list(s.free));name=name or 'spare~%d~%d'%(x,z)
+        if what['place'] in WALLED and s.g[z-D[d][1]][x-D[d][0]]!='#':print(s.id,x,z,'no wall',what['name'])
+        s.put(x,z,name,dict(what),d)
+        if len(s.lost())>base:s.g[z][x]=was;s.N,s.L,s.free=keep
     def sleepers(s,room,spots,name,*who):
         """Somebody different in each of several beds along the north wall. Events for the name are for all of them, and for name0, name1 and so on for one."""
         s.many[name]=[name+str(i) for i in range(len(spots))]
