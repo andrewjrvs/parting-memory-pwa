@@ -31,6 +31,9 @@ try {
     await f.click('summary'); await f.fill('#seed', ''); await f.fill('#max_tokens', '400'); await f.fill('#user', 'Tell me a very long story about a ship.'); await f.click('#go'); await f.waitForFunction(() => $('out').children.length === 3 && $('out').firstChild.firstChild.textContent.length > 30, null, { timeout: 60000 }); await f.click('#go'); await idle(); assert.match(await f.textContent('.reply'), /Stopped by you/);
     // too much text is said so, and it goes on working
     await f.fill('#user', 'ship '.repeat(1500)); await f.click('#go'); await idle(); assert.match(await f.textContent('#say'), /too long/); await f.fill('#user', 'Hello'); await f.fill('#max_tokens', '10'); await f.click('#go'); await idle(); assert.equal((await texts()).length, 4);
+    // another model is chosen on the page, if its file is in FOLDER: it says its size, comes down, and answers
+    const at = await f.evaluate(() => L.MODELS.map(m => [m.id, m.url.split('/').pop(), m.bytes])), more = at.slice(1).find(m => fs.existsSync(path.join(folder, m[1])));
+    if (more) { await f.selectOption('#model', more[0]); await f.waitForFunction(() => /^Download/.test($('go').textContent)); await snap('ask-model'); assert.match(await f.textContent('#go'), new RegExp(Math.round((more[2] + 10126184) / 1e6) + ' MB')); await f.click('#go'); await idle(); await f.click('#go'); await f.waitForFunction(() => $('out').children.length === 5, null, { timeout: 60000 }); await idle(); console.log(await f.textContent('.reply')); await snap('ask-answer'); }
   }
   assert.deepEqual(errors, []); console.log('Everything is as it should be.');
 } catch (e) { console.log(errors.join('\n')); await snap('failed'); console.error(e); process.exitCode = 1; }
