@@ -106,7 +106,7 @@ body.combat #camBar{display:flex}
 body.combat #pad{display:none}body.combat #acts{display:flex}
 body.space #bTL,body.space #bTR{visibility:hidden}
 body.shipfight #bottom,body.shipfight #map{display:none}
-#landBtn{pointer-events:auto}
+#landBtn,#sitBtn{pointer-events:auto}#sitBtn{min-height:46px;background:var(--panel)}
 #shipBtn{pointer-events:auto;display:none}body.space #shipBtn{display:block}
 .plab{position:absolute;transform:translate(-50%,-150%);font-size:12px;font-weight:700;letter-spacing:.04em;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap;color:#cfe0ff}
 #shipUI{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;gap:8px;padding:26px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));background:linear-gradient(to top,rgba(7,10,20,.96) 78%,rgba(7,10,20,0))}
@@ -132,10 +132,10 @@ body.fps #bottom,body.fps #info,body.fps #leaveBtn,body.fps #tryBtn{display:none
 body.fps #top{z-index:2;justify-content:flex-end;pointer-events:none}
 body.fps #map{opacity:.88}body.ring #map,body.touch.ring #menuBtn,body.touch.ring #fsBtn,body.touch.ring #fpLook{visibility:hidden}
 body.roam #fpTop .hb{display:none}body.roam #fpTop #fpPost{font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:0}
-#fpUse{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:min(300px,60vw);min-height:48px;padding:6px 16px;border-radius:6px;border:1px solid var(--amber);background:var(--panel);font-weight:700;font-size:15px;line-height:1.2;pointer-events:auto;touch-action:none}
+#fpUse,#fpSit{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:min(300px,60vw);min-height:48px;padding:6px 16px;border-radius:6px;border:1px solid var(--amber);background:var(--panel);font-weight:700;font-size:15px;line-height:1.2;pointer-events:auto;touch-action:none}
 .f2[hidden]{display:none}
-#fpUse[hidden]{display:none}#fpUse kbd{font:500 12px var(--body);opacity:.8;margin-right:8px;padding:1px 6px;border:1px solid var(--line);border-radius:3px}body.touch #fpUse kbd{display:none}
-@media (max-width:480px){#fpUse{top:52%;margin-top:26px}}
+#fpSit{margin-top:58px}#fpUse[hidden],#fpSit[hidden]{display:none}#fpUse kbd,#fpSit kbd{font:500 12px var(--body);opacity:.8;margin-right:8px;padding:1px 6px;border:1px solid var(--line);border-radius:3px}body.touch #fpUse kbd,body.touch #fpSit kbd{display:none}
+@media (max-width:480px){#fpUse,#fpSit{top:52%;margin-top:26px}#fpSit{margin-top:84px}}
 body.fps #toast{top:21%;font-size:clamp(18px,5vw,28px)}
 #fpPad{position:absolute;inset:0;pointer-events:auto;touch-action:none}
 #fpHurt{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 90px 24px rgba(255,40,30,.75)}
@@ -245,6 +245,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
     <div id="fpHurt"></div><div id="fpFrom"></div>
     <div id="fpZone" hidden></div><div id="fpCross"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2v7M13 17v7M2 13h7M17 13h7"/><path class="x" d="M5 5l5 5M21 5l-5 5M5 21l5-5M21 21l-5-5"/></svg></div>
     <button id="fpUse" hidden><kbd>E</kbd><span></span></button>
+    <button id="fpSit" hidden><kbd>X</kbd><span>Sit down</span></button>
     <div id="fpTop"><b id="fpPost"></b><div class="hb"><i id="fpPostBar"></i></div><span id="fpWave"></span><div id="fpTog"><button id="fpLockT">Auto lock</button><button id="fpAutoT">Auto fire</button><button id="fpZoneT">Zone</button></div></div>
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
@@ -260,6 +261,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
     <div id="party"></div>
     <div id="ctl">
       <div id="hint"></div>
+      <button id="sitBtn" class="mini" aria-keyshortcuts="X" hidden>Sit down</button>
       <button id="landBtn" class="mini" hidden>Land</button>
       <button id="shipBtn" class="mini">Look around the ship</button>
       <div id="pad">
@@ -476,7 +478,12 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 /* The model viewer: the turntable fills the screen, and the controls sit under it, or beside it on a phone held sideways. */
 .vw{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column}
 .vw[hidden]{display:none}
-body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer #term{visibility:hidden}
+body.viewer #hud,body.joined #hud{display:none}
+/* sitting down (game/sit.js): nothing but the view, and the way back up */
+body.seated #top,body.seated #bottom,body.seated #fp,body.seated #labels{display:none}
+#sit{position:fixed;inset:0;z-index:3;touch-action:none;cursor:grab;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:16px 16px calc(22px + env(safe-area-inset-bottom))}#sit:active{cursor:grabbing}#sit[hidden]{display:none}
+#sitMsg{font-size:15px;text-shadow:0 1px 3px #000,0 0 8px #000;pointer-events:none}#sitUp{min-height:48px;padding:0 22px;background:var(--panel)}
+body.viewer #settings,body.viewer #term{visibility:hidden}
 .vwStage{flex:1;min-height:0;position:relative;touch-action:none;cursor:grab}
 .vwStage:active{cursor:grabbing}
 .vwTop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
@@ -523,6 +530,7 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
     <div class="vwOpts"><button id="joWho">Someone else</button><button id="joSlow" aria-pressed="false" aria-label="Slow motion">Slow</button><button id="joPause" aria-pressed="false">Pause</button></div>
   </div>
 </div>
+<div id="sit" role="dialog" aria-label="Sitting down" hidden><div id="sitMsg" role="status"></div><button id="sitUp" class="mini" aria-keyshortcuts="X">Stand up</button></div>
 <div class="screen mid" id="story" hidden>
   <img id="stPic" alt="" hidden>
   <h2 id="stTitle"></h2>
@@ -681,6 +689,7 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
 <script src="game/create.js"></script>
 <script src="game/viewer.js"></script>
 <script src="game/join.js"></script>
+<script src="game/sit.js"></script>
 <script src="game/saves.js"></script>
 <script src="game/frame.js"></script>
 </body>

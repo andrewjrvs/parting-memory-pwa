@@ -801,7 +801,7 @@ document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
-  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='KeyC')fpHabit();else if(c==='KeyB')fpHoldOn();else if(c==='Escape'||c==='KeyP')fpPause();else return;
+  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyX'&&fp.roam)SIT.down();else if(c==='KeyH')fpDrink();else if(c==='KeyC')fpHabit();else if(c==='KeyB')fpHoldOn();else if(c==='Escape'||c==='KeyP')fpPause();else return;
   e.preventDefault();
 }
 // a quick press of Q changes to the weapon before, and holding it keeps the wheel open
