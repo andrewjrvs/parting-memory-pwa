@@ -17,7 +17,7 @@ main>div{display:grid;gap:14px;align-content:start;min-width:0}
 section{display:grid;gap:12px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-width:0}
 h2{margin:0;font-size:16px;color:var(--amber)}p{margin:0;overflow-wrap:anywhere}.hint{font-size:14px;opacity:.8}.bad{color:var(--red)}
 label.f{display:grid;gap:4px;font-size:14px}
-input,textarea{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:4px;border:1px solid var(--line);background:#0a0e1a;font-size:16px}
+input,select,textarea{width:100%;min-width:0;min-height:44px;padding:8px;border-radius:4px;border:1px solid var(--line);background:#0a0e1a;font-size:16px}
 textarea{resize:vertical;line-height:1.4}
 .btn{min-height:44px;padding:4px 14px;border-radius:5px;border:1px solid var(--line);background:#182036}
 .btn.go{border-color:var(--cyan);background:#12465a;font-weight:700;width:100%;min-height:50px}
@@ -35,6 +35,7 @@ progress{width:100%;accent-color:var(--amber)}
 <header id="top" hidden><h1>Ask the model</h1><a href="./">Back to the game</a></header>
 <main>
   <section>
+    <label class="f">Model<select id="model"></select></label>
     <label class="f">System: who it is, and the rules<textarea id="system" rows="4"></textarea></label>
     <div id="samples"></div>
     <div class="row"><button class="btn" id="more">Add a sample exchange</button></div>
@@ -56,7 +57,7 @@ progress{width:100%;accent-color:var(--amber)}
 <script>
 'use strict';
 /* Three boxes that go to the model as they are, and what it writes, as it is. Opened from the settings of the game (openAsk in game/saves.js) or by its address.
-   The model and the graphics chip are the ones chosen in the settings. */
+   The model is the one chosen in the settings, and can be changed here too. The graphics chip is ticked there. */
 const $=id=>document.getElementById(id),L=PT_LLM,{el}=PT_SHARED,KEEP='portTitan.ask',BOXES=['system','user','assistant'];
 const FRESH={system:'You are Edward, a dock worker on a space station. You hung four hundred flags for a ceremony, and now you have to take them all down. You are tired and grumpy. You answer in one short sentence.',user:"Hi, how's it going?",assistant:''};
 // key, label, least, most, step
@@ -82,15 +83,19 @@ const draw=()=>{drawSamples();for(const k of[...BOXES,...NUMS.map(n=>n[0])])$(k)
 for(const k of[...BOXES,...NUMS.map(n=>n[0])])$(k).oninput=()=>{kept[k]=$(k).value;save();told();};
 $('reset').onclick=()=>{kept={};save();draw();};
 const MB=n=>Math.round(n/1e6)+' MB',ms=n=>Math.round(n).toLocaleString('en-US')+' ms',tell=t=>{$('say').textContent=t;$('say').hidden=!t;};
-async function button(){here=await L.ready(L.model());$('go').disabled=false;$('go').textContent=here?'Send':'Download '+L.model().name+' ('+MB(L.size())+')';}
+async function button(){
+  const all=await Promise.all(L.MODELS.map(m=>L.ready(m)));here=all[L.MODELS.indexOf(L.model())];
+  $('model').replaceChildren(...L.MODELS.map((m,i)=>{const o=el('option','',m.name+(all[i]?'':', '+MB(L.size(m))+' to download'));o.value=m.id;return o;}));$('model').value=L.model().id;$('model').disabled=false;
+  $('go').disabled=false;$('go').textContent=here?'Send':'Download '+L.model().name+' ('+MB(L.size())+')';}
+$('model').onchange=()=>{L.pick($('model').value);tell('');button();};
 async function fetchIt(){
-  const stop=new AbortController();$('go').hidden=true;$('dl').hidden=false;$('dlSay').textContent='Starting…';$('dlStop').onclick=()=>stop.abort();
+  const stop=new AbortController();$('model').disabled=$('go').hidden=true;$('dl').hidden=false;$('dlSay').textContent='Starting…';$('dlStop').onclick=()=>stop.abort();
   try{await L.download((n,all)=>{$('dlBar').value=n/all;$('dlSay').textContent=MB(n)+' of '+MB(all)+'. Keep this page open.';},stop.signal);tell('The model is ready.');}catch(e){tell(stop.signal.aborted?'The download was cancelled.':e&&e.message||'It could not be downloaded.');}
   $('go').hidden=false;$('dl').hidden=true;await button();
 }
 $('go').onclick=async()=>{
   if(busy)return busy.abort();if(!here)return fetchIt();
-  const stop=busy=new AbortController(),text=prompt(),first=lead(),opts=how();$('go').textContent='Stop';tell('Loading the model…');$('right').scrollIntoView({block:'start'});
+  const stop=busy=new AbortController(),text=prompt(),first=lead(),opts=how();$('model').disabled=true;$('go').textContent='Stop';tell('Loading the model…');$('right').scrollIntoView({block:'start'});
   const d=el('article','reply'),t=el('p','t',first),time=el('p','hint');d.append(t,time);let began=0,load=0,fail='';
   try{const t0=performance.now();await L.load();load=performance.now()-t0;if(!stop.signal.aborted){tell('');$('out').prepend(d);time.textContent='Writing…';began=performance.now();
     const all=await L.raw(text,opts,s=>{t.textContent=first+s;},stop.signal);if(!all.trim()&&!stop.signal.aborted)t.textContent=(first+' (it added nothing)').trim();}

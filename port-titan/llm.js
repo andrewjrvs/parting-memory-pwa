@@ -6,7 +6,10 @@
 window.PT_LLM=(()=>{
 'use strict';
 const MODELS=[{id:'smollm2-135m',name:'SmolLM2 135M',about:'The small one. Quick, but often odd.',bytes:144811072,url:'https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/9e6855bc4be717fca1ef21360a1db4b29d5c559a/SmolLM2-135M-Instruct-Q8_0.gguf'},
-  {id:'smollm2-360m',name:'SmolLM2 360M',about:'Makes more sense, but takes about two to three times as long to answer. For a newer phone or a computer.',bytes:386404960,url:'https://huggingface.co/unsloth/SmolLM2-360M-Instruct-GGUF/resolve/391ed11137586e383b1be0fab9acf01d282c2e11/SmolLM2-360M-Instruct-Q8_0.gguf'}];
+  {id:'smollm2-360m',name:'SmolLM2 360M',about:'Makes more sense, but takes about two to three times as long to answer. For a newer phone or a computer.',bytes:386404960,url:'https://huggingface.co/unsloth/SmolLM2-360M-Instruct-GGUF/resolve/391ed11137586e383b1be0fab9acf01d282c2e11/SmolLM2-360M-Instruct-Q8_0.gguf'},
+  // These two were trained for their small size (QAD).
+  {id:'lfm25-350m',name:'LFM2.5 350M',about:'Newer, and made for phones. Simple conversation.',bytes:219312832,url:'https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-QAD-Q4_0.gguf'},
+  {id:'lfm25-1.2b',name:'LFM2.5 1.2B',about:'The best talker here, but slow. It needs a lot of memory, and may close the page on an older phone.',bytes:695755488,url:'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf'}];
 // llama.cpp for the browser (llm/wllama.js) needs one of these two. The second is for browsers without the newest WebAssembly features, such as Safari.
 // They come with the model, not with the game, and are used only if their contents have this key (keyOf in stories.js). Both must be of the version of llm/wllama.js.
 const ENGINES={main:{bytes:10126184,key:'4479bbad00e1d88b434c846313ceac3e47b4fb96',url:'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm'},

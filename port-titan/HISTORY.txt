@@ -1057,3 +1057,5 @@ Change on 2026-12-31: the game no longer uses the language model. The settings k
 - Gone: COMMENTS in game/story.js, "dynamic" and what belonged to it on a step "say", the step "comments", their fields in the story editor, comment() in llm.js, and replies.html.
 - A story or a saved game that still has them works, and shows the text of the step (GONE and unsaid() in stories.js).
 - PT_LLM.raw stops waiting as soon as it is told to, also for a graphics chip that hangs.
+
+Change on 2027-01-01: LFM2.5 350M and 1.2B from Liquid AI can be tried out too, in the settings and with "Ask the model", where the model can now be chosen as well. Only for trying out: the game uses no model.
