@@ -60,7 +60,7 @@ It's you. It's you at the party. It's got the good coat on, and it's got a garla
 ! goal('two6')
 > Somebody in your coat | They are between you and the clinic
 @ step night6.you1 goal=two6 once
-! fight('The one from the party','enforcer','trooper','enforcer'), heal
+! fight('The one from the party','enforcer','trooper','enforcer',looks={k:dict(me=True,called='Somebody in your coat') for k in('brawler','breaker','trooper','enforcer','marksman')}), heal
 # The one from the party
 It doesn't bleed. It only goes on smiling. "You'll be sorry," it says. "They *loved* me. Nobody in this whole town's ever going to look at you like that again. Do you know what they see, when they look at you? They see somebody that they've got to be careful with." It coughs. It sounds just like you. "You'll be so *dull*," it says.
 
@@ -68,7 +68,7 @@ You don't say anything. It's quite right.
 ! goal('last6')
 > The low street | There is another one, in the gutter
 @ step night6.you2 goal=last6 not=y2
-! fight('The one from the pit','brawler','breaker','brawler','brawler'), heal
+! fight('The one from the pit','brawler','breaker','brawler','brawler',looks={k:dict(me=True,called='Somebody in your coat') for k in('brawler','breaker','trooper','enforcer','marksman')}), heal
 # The one from the pit
 This one's got no shoes on. It fights like a rat. It bites. It's crying the whole time, and it never lets go of what it's got in its left hand. When you get the hand open, it's a mitten.
 
@@ -94,7 +94,7 @@ There's a bed, with the sheet pulled up. And there's one of you beside it, on a 
 
 "I'm not going to fight you," it says. "I'm only going to *wait*. I'm very good at it. I can do ten years. I can do nineteen."
 @ step pool6.me goal=wake6 once
-! fight('The one on the chair','enforcer','marksman','breaker','enforcer')
+! fight('The one on the chair','enforcer','marksman','breaker','enforcer',looks={k:dict(me=True,called='Somebody in your coat') for k in('brawler','breaker','trooper','enforcer','marksman')})
 # The one on the chair
 You put it down, and it gets up. You put it down. It straightens the chair, and it sits. It hasn't got a mark on it.
 

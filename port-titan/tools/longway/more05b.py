@@ -1,21 +1,24 @@
 from places import *
 from more import detour
 def add(a):
-    detour(a,'grate',(('sell5','There is a man in a Halcyon cap. He has a tray'),('tray5','Sell five, and you may keep one. Try the top of the stairs'),('count5','Go back. He will want to count it'),('caps5','He has brought some friends')))
+    detour(a,'grate',(('sell5','There is a man with a Halcyon badge. He has a tray'),('tray5','Sell five, and you may keep one. Try the top of the stairs'),('count5','Go back. He will want to count it'),('caps5','He has brought some friends')))
     t=a.floor('stair5','The top of the stairs','underlight',34,16,height=5,dark={},whales=[]);t.room('street',3,5,28,6);t.start('street',2,4,1);t.w_('street',2,'down',sc('stepsdown','Ninety-one stairs, going down',use='Go down'));t.at('street',8,2,'c1',body('neptunian','m',4,doing='stand',called='A whaler with a bad hand'));t.at('street',13,4,'c2',body('terran','f',2,doing='carry',called='A woman with a package'));t.at('street',18,1,'c3',body('terran','m',1,doing='stand',called='A boy with a crowbar'));t.at('street',23,3,'c4',body('uranian','m',5,doing='sit',called='Somebody that you know'));t.n('street',[4,14,24],'posters',sc('banner','Your own face. It has been out in the rain'));t.dress('street',sc('shelves','Bottles'),sc('seat','A bench'))
+    a.F['low'].at('stairs',4,5,'cap5',body('saturnian','m',6,doing='stand',name='A man with a badge',only=dict(ifGoal=['sell5','tray5','count5','caps5'])),d=3)
+    # for a game that was saved before the money was taken at the start of the act
+    for f in a.F:a.late.append((None,'enter',f,[flag('broke5'),spend(0,"You put your hand in your pocket. You'd had {had} credits. You've been carrying the number about in your head, like a tune.\n\nThere's some string in there. There's a spoon. It went on Hush. It went weeks ago. You'd only gone on counting it.")],dict(ifNot='broke5')))
     SOLD=lambda x:[gone(dict(t5a='c1',t5b='c2',t5c='c3',t5d='c4')[x]),flag(x),val('chores',1),sound('pick'),goal('count5',ifValue={'chores':'four'}),toast('That is one','',ifNot='allt'),flag('allt',ifValue={'chores':'four'}),toast('That is four','There is one left on the tray, and there is you',ifFlag='allt')]
     a.script(r'''
-@ bump low.pike goal=sell5 once
-# A man in a cap
-It isn't Mr. Pike. It's the same cap. He's younger, and he's got a better coat on.
+@ bump low.cap5 goal=sell5 once
+# A man with a badge
+It isn't Mr. Pike. It's the same badge. He's younger, and he's got a better pair of boots.
 
-"You used to be somebody," he says. "Didn't you? It's all right. I don't want your autograph." He's got a tray, with a strap to it. There's five on it. "We've got a gap. It's the top of the stairs. They don't like to come all the way down, the new ones, and they don't like to be seen at the stall. They want somebody that they can trust." He's looking at your feet. "You've got a trustworthy sort of a face," says the man in the cap. "Under all that."
-# A man in a cap
+"You used to be somebody," he says. "Didn't you? It's all right. I don't want your autograph." He's got a tray, with a strap to it. There's five on it. "We've got a gap. It's the top of the stairs. They don't like to come all the way down, the new ones, and they don't like to be seen at the stall. They want somebody that they can trust." He's looking at your feet. "You've got a trustworthy sort of a face," says the man with the badge. "Under all that."
+# A man with a badge
 "Five of them, at six credits. You bring me down the thirty, and you keep the next one."
 
 You've got the strap over your neck already. It's the first thing that you've carried in a month. They're clinking. They're *right there*. They're about four inches from your chin.
 
-"I can count," says the man in the cap.
+"I can count," says the man with the badge.
 ! goal('tray5'), val('chores',0,how='set'), goto('stair5','down')
 @ enter stair5 once
 # The top of the stairs
@@ -23,7 +26,7 @@ It's so *bright*. It's only the back end of Kelp Street, at night. You have to p
 
 You're up there on the wall. They've got you in threes. HE HELD UP THE SEA. They've gone gray, and there's a corner hanging off. Somebody's drawn you a mustache. And there's people go by, with shopping, and they look at the wall, and they look at you, and not one of them so much as slows down.
 @ last stair5.down goal=count5
-! goto('low','pike')
+! goto('low','cap5')
 @ last stair5.down
 # Ninety-one stairs
 He can count.
@@ -105,23 +108,23 @@ He puts the coins on the tray. He's very careful not to touch your fingers. He t
 There's nobody there now.
 ! gone('c%d')
 '''%(i,i) for i in(1,2,3,4))+r'''
-@ bump low.pike goal=count5 once
-# A man in a cap
-"That's four," says the man in the cap. He runs his thumb along the tray. "I gave you five."
+@ bump low.cap5 goal=count5 once
+# A man with a badge
+"That's four," says the man with the badge. He runs his thumb along the tray. "I gave you five."
 
 You'd got as far as the sixtieth stair. You'd held out as far as that. You'd had it in your hand, and you'd thought, *I'll only carry it.*
 
 "I've only had the one," you say. "You *said* that I could have the one. It's just that I had it first."
-# A man in a cap
-"Oh, dear, oh dear," says the man in the cap. He isn't mad. He looks at his watch. He whistles, through his fingers.
+# A man with a badge
+"Oh, dear, oh dear," says the man with the badge. He isn't mad. He looks at his watch. He whistles, through his fingers.
 ! goal('caps5')
 > He has brought some friends | They are coming down the stairs
-@ bump low.pike goal=caps5 once
-! fight('Two caps, and a boot','trooper','trooper',fists=True)
+@ bump low.cap5 goal=caps5 once
+! fight('Two friends of his, and a boot','trooper','trooper',fists=True)
 # The low road
 It doesn't matter if you win, or you don't. There are always two more, up at the top, having a smoke.
 
-They take your shirt. They don't want it. It's so that you'll know. And the man in the cap crouches down, with his coat held up out of the wet, and he says into your ear, "You could have been such an *advertisement*." And he puts one down on the ice, just by your nose. It's a full one. "That's for your trouble," he says. "Same time tomorrow?"
+They take your shirt. They don't want it. It's so that you'll know. And the man with the badge crouches down, with his coat held up out of the wet, and he says into your ear, "You could have been such an *advertisement*." And he puts one down on the ice, just by your nose. It's a full one. "That's for your trouble," he says. "Same time tomorrow?"
 
 You lie there. You hear them go up. You count all ninety-one.
 # The low road

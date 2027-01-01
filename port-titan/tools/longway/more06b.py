@@ -47,7 +47,7 @@ They look at you. There's quite a long silence.
 You'd have liked it to have been *before* he touched her. You lie there and you think about it, that night, and for a good few more. It was about four seconds. It's a long time, four seconds, when you're ten.
 # The yard
 "I've got to take *something* back," says the one with the anchor. He's wretched. "You don't know what they're like. They've got my girl's name on a bit of paper."
-! fight('Three who have got to take something back','brawler','breaker','brawler',fists=True)
+! fight('Three who have got to take something back','brawler','breaker','brawler',fists=True,looks=dict(brawler=man('martian','m',2,'A man with a pickaxe handle'),breaker=man('jovian','m',2,'The one in front')))
 # The yard
 You don't know how you did it. You don't think that you did. You'd got hold of his leg, and you just hadn't let go.
 

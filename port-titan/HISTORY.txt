@@ -1126,3 +1126,10 @@ Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from
   again at what has come, gone or changed.
 - "@ early" in the act files is what somebody says until their own scene, one event for each goal before it, so that nobody uses the line from after their talk. Dr. Sool, Skarn, Mr. Pike at the
   locks and Captain Marrack in the net shed are there only for their talk.
+- Mr. Pike is the noble now, with the place "writing" (a folding table with a lamp, paper and a pen), and comes only to have the paper signed. The man with the badge after him is somebody else.
+  "ifGoal" in "only" can be a list.
+- Words between asterisks are slanted on screen (slant() in game/crew.js). Before, the asterisks themselves were shown.
+- Money in The Long Way Up goes to the hand (pay with "hand"), since nobody there has an account. The step "spend" takes it again and says where it went: at the start of act 3, after supper in act 3,
+  and at the start of act 5. A game saved later in act 5 loses it on the next floor. Acts 5 to 7 are "broke": fights give no credits. Hob pays wages at the start of act 8.
+- "looks" on a fight step says how the enemies of that fight are drawn. In The Long Way Up nobody is the old blocky soldier any more, and a mech that stands for a person (breaker) is drawn as one.
+- Two worlds can pass over the same tile in space. The story's one is landed on then (bodyAt() in game/space.js). Before, it could not be reached until they had moved apart.

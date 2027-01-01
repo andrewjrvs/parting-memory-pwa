@@ -941,17 +941,18 @@ function buildHero(h){ensurePack(h);return packChar(h)?buildModel(h):buildLoadin
 // or as one of the story's characters, name included: {captain: {who: 'leader'}}.
 // fists: this fight is a fist fight, so people put their weapons away. Mechs without a tool to fight with always punch.
 // duelLook: how the one opponent of a duel is drawn, in place of the act's own looks.
-let duelLook=null;
+// fightLooks: how the enemies of one fight are drawn, by kind, from "looks" on its step. {me: true} is somebody who looks like the captain.
+let duelLook=null,fightLooks=null;
 const isBare=(kind,fists)=>{const F=FOES[kind];return!!F&&(!!F.bare||F.model==='mech'&&F.rng===1||!!fists&&F.model==='soldier');};
 function foeLook(kind,fists=fistFight){
-  const ch=STORY&&run&&STORY.chapters.find(c=>c.id===run.chapter),F=FOES[kind];let L=duelLook||ch&&ch.foeLooks&&ch.foeLooks[kind];if(!F)return null;if(F.look&&!(L&&(L.race||L.who)))L=F.look;const bare=isBare(kind,fists);
-  const cast=L&&castOf(L.who),weapon=kind==='marksman'?'rifle':F.rng<=1?'saber':'pistol';
+  const ch=STORY&&run&&STORY.chapters.find(c=>c.id===run.chapter),F=FOES[kind];let L=duelLook||fightLooks&&fightLooks[kind]||ch&&ch.foeLooks&&ch.foeLooks[kind];if(!F)return null;if(F.look&&!(L&&(L.race||L.who||L.me)))L=F.look;const bare=isBare(kind,fists);
+  const me=L&&L.me&&party[0],cast=me?{race:me.race,gender:me.gender,look:me.look,custom:me.custom,...PT_OUTFIT.colors(me),called:'You'}:L&&castOf(L.who),weapon=kind==='marksman'?'rifle':F.rng<=1?'saber':'pistol';
   if(!cast&&(!L||!MODEL_PACK[L.race]))return F.char?{race:F.race||'',foe:F.char,bare,unarmed:!F.captain,weapon:F.rng<=1?'saber':'pistol',still:true}:null;
-  return Object.assign(cast||figureOf(L),{bare,weapon,still:true});
+  return Object.assign(cast||figureOf(L),L.called&&{called:L.called},{bare,weapon,still:true});
 }
 function buildFoe(kind,fists=fistFight){
   const F=FOES[kind],g=new THREE.Group(),mats=[];let arms=[];
-  {const who=foeLook(kind,fists);if(who){ensurePack(who);if(packChar(who)){const b=buildHero(who);b.g.scale.setScalar(F.scale);
+  {const who=foeLook(kind,fists);if(who){ensurePack(who);if(packChar(who)){const b=buildHero(who);b.g.scale.setScalar(F.model==='mech'&&!who.foe?1.35:F.scale);
     // a drone has no skeleton, so it takes the plain moves; the glow is its thruster
     if(who.foe&&F.model==='drone'){const s=glow(0x4fe0ff,1.1,.45);s.position.y=1.07;b.g.add(s);return{g:b.g,mats:b.mats,arms:[]};}
     return{g:b.g,mats:b.mats,arms:[],pose:b.pose,pace:b.pace};}}}

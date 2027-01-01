@@ -1,8 +1,8 @@
 from places import *
 from act04 import F3
 F4=F3+['merrow_list','shoes_off','ear_mended','ear_found','walks','saw_drills','gotit1','kids_out','saw_got','crewleft','parted2','b_sorry','bryn_lost','burned_proof']
-a=Act('act5','Act Five: The Bottom',start=dict(floor='bunk'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F4,values=dict(people=2,honesty=18,anger=2),credits=0,level=6,habit=dict(n=18,day=0),alone=True),
-  foeLooks=dict(brawler=dict(who='dag',called='A man with something to say'),enforcer=dict(who='raiderf',called='A man with something to say')))
+a=Act('act5','Act Five: The Bottom',start=dict(floor='bunk'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F4,values=dict(people=2,honesty=18,anger=2),credits=0,level=6,habit=dict(n=18,day=0),alone=True),broke=True,
+  foeLooks=dict(trooper=dict(who='guard',called='One of his friends'),brawler=man('martian','m',2,'Somebody from the low road'),breaker=man('jovian','m',2,'Somebody large, from the low road'),enforcer=dict(who='raiderf',called='A man with his coat off')))
 a.goal(('out','Find some'),('scrape','There is work, at the scraping yard. Take the low road'),('tank','Get into the tank'),('home1','Go back to the bunk'),('pit','Lorne has a job for you, at the pit'),('floor','Get up. That is what they pay for'),('sool','Somebody is asking for you, at the pump'),('coat','Go and see Lorne, by the pit'),
   ('sign','A Halcyon man is waiting, by the stairs'),('grate','It is warm by the grate'),('teo','Teo has not moved for a while'),('up','Go up'),('step','There is a light, at the corner'))
 W=[dict(at=[30,40],up=-16,size=1,ring=10,speed=.3)]
@@ -11,7 +11,7 @@ b.sleepers('room',[1,2,4,5,8],'bunks',*(bed(r,g,n,'curl') for r,g,n in(('terran'
 d=a.floor('low','The Low Dark','abyss',46,30,fps=True,dark={},height=6,whales=W);d.plan='low'
 d.room('bunks',2,12,7,6).room('road',11,11,9,8).room('pump',12,2,8,6).room('yard',12,22,9,6).room('pit',24,20,10,7).room('stairs',36,11,8,8).room('mid',23,10,10,7).room('grate',25,2,9,5)
 for r in((9,14,2,2),(15,8,2,3),(15,19,2,3),(20,13,3,2),(21,24,3,2),(28,17,2,3),(33,13,3,2),(29,7,2,3)):d.hall(*r)
-d.start('bunks',2,2,1);d.w_('bunks',2,'inn',sc('hole','The way in to the bunks',use='Go in'));d.s_('yard',4,'yardd',sc('tank','The scraping yard. There is a tank with a hole in the side',use='Climb in'));d.n('pump',4,'pumpx',sc('pump','A pump. It is the only water down here'));d.at('pump',3,2,'sool',who('sool',only=dict(ifGoal='sool')),d=2);d.e('pit',3,'pitd',sc('stepsdown','The pit',art='ladder',use='Go down'));d.at('pit',4,1,'lorne',body('neptunian','m',4,'desk',sign='ANYTHING',called='Lorne'));d.at('stairs',4,3,'pike',who('pike'),d=3);d.e('stairs',4,'up',sc('steps','The stairs up to the town',use='Go up'));d.n('grate',4,'gr',sc('grate','A grate, in the wall. There is warm air coming out',use='Sit under it'))
+d.start('bunks',2,2,1);d.w_('bunks',2,'inn',sc('hole','The way in to the bunks',use='Go in'));d.s_('yard',4,'yardd',sc('tank','The scraping yard. There is a tank with a hole in the side',use='Climb in'));d.n('pump',4,'pumpx',sc('pump','A pump. It is the only water down here'));d.at('pump',3,2,'sool',who('sool',only=dict(ifGoal='sool')),d=2);d.e('pit',3,'pitd',sc('stepsdown','The pit',art='ladder',use='Go down'));d.at('pit',4,1,'lorne',body('neptunian','m',4,'desk',sign='ANYTHING',called='Lorne'));d.at('stairs',4,3,'pike',who('pike','writing',only=dict(ifGoal='sign')),d=3);d.e('stairs',4,'up',sc('steps','The stairs up to the town',use='Go up'));d.n('grate',4,'gr',sc('grate','A grate, in the wall. There is warm air coming out',use='Sit under it'))
 d.at('mid',5,3,'folk',body('neptunian','m',4,'talk',p('terran','f',1),p('jovian','m',1)));d.at('road',2,2,'r1',sc('rocks','Ice'));d.at('road',6,5,'r2',sc('rocks','Ice'));d.at('mid',2,5,'r3',sc('rocks','Ice'));d.at('road',5,2,'man',body('uranian','m',7,doing='sit'));d.at('stairs',2,6,'skarnm',body('neptunian','f',4,doing='sit')) if False else None
 t=ice(a,'tank','Inside the tank',24,12,dict(a=(2,3,5,5),b=(9,2,6,8),c=(17,3,5,5)),[(7,5,2,1),(15,5,2,1)],('a',1,2,1),view='deep',height=3,fps=True,dark={});t.w_('a',2,'out',sc('hole','The hole that you came in by',use='Climb out'));t.n('b',1,'s1',sc('crystals','A seam. It is still wet',use='Scrape it'));t.s_('b',4,'s2',sc('crystals','A seam. It is still wet',use='Scrape it'));t.n('c',3,'s3',sc('crystals','A seam. It is still wet',use='Scrape it'));t.at('b',4,1,'scraper',body('terran','m',1,doing='work'))
 r=a.floor('pitx','The pit','arcade',18,16,height=5);r.room('ring',3,3,11,9);r.door(8,12,'out',way('The ladder'));r.start('ring',5,6,0);r.n('ring',[2,3,7,8],'crowd',body('neptunian','m',4,'stands',p('jovian','f',4),p('terran','m',2),p('uranian','m',1)));r.at('ring',5,2,'man',body('jovian','m',4,doing='spar') if False else who('dag') if False else body('jovian','m',4,called='The caller'),d=2)
@@ -19,7 +19,7 @@ u=town(a,'',id='top',name='Underlight, late',queue=0,dark={});u.at('square',5,2,
 kd=ice(a,'kstep',"Hob's kitchen, the step",14,12,dict(st=(2,3,9,6)),[],('st',4,4,0),view='underlight',height=5);kd.door(6,2,'door',way("A green door, with a light under it"));kd.w_('st',2,'bins',sc('bins','The trash cans'));kd.e('st',3,'bench',sc('doorstep','A step'));kd.n('st',1,'pail',sc('bucket','Onion skins, in a bucket',art='onion'))
 a.script(r'''
 @ start
-! card('Nine weeks later.',button='Wake up'), goal('out')
+! card('Nine weeks later.',button='Wake up'), goal('out'), flag('broke5')
 # The Low Dark
 There's a part of Underlight that isn't on the map in the harbor. It's underneath, and round the back. They dug it out for the first pumps, and then they got better pumps. The whales' light doesn't come this far. It comes up under everybody else.
 
@@ -32,6 +32,7 @@ Skarn kept it for you. She'd said that she would. She didn't crow about it. She 
 You're awake. That's how you know that it's gone.
 
 It isn't even for the quiet, now. You can't remember when you last had any quiet. It's just so as to be able to stand up.
+! spend(0,"You had {had} credits, when you came down the steps. It all went on Hush. It lasted for eleven days, and after that it was your boots.\n\nThere's some string in there. There's a spoon.")
 @ last bunk.bunks
 # A bunk
 Somebody's lying with their face to the wall. They're awake. Everybody's awake.
@@ -181,7 +182,7 @@ You know them. There's one who bought you a drink. There's one who cried on your
 "THE ONE WHO HELD UP THE SEA!" shouts the man in the middle. They roar. "A CREDIT A GO! AND ALL FOR CHARITY!"
 
 The first one's got his sleeves rolled up. He's abig, slow kid with a red beard. You don't know him. But he's got a little shoe hanging round his neck, on a string. It's a very small one. He's brought it to show you.
-! fight('A man with something to say','brawler',fists=True,allies=[])
+! fight('A man with something to say','brawler',fists=True,allies=[],looks=dict(brawler=man('terran','m',2,'A kid with a red beard')))
 # The pit
 "Get up," they're saying. Your ears are full of bees. "Get up. Get up." And somebody's laughing, and then all at once he isn't.
 
@@ -256,9 +257,6 @@ He takes a long time to answer.
 > By the stairs | There is a man with a clipboard
 
 // ------------------------------------------------------------ the paper
-@ last low.pike
-# Mr. Pike
-"Mind how you go," says Mr. Pike.
 @ bump low.pike goal=sign once
 # Mr. Pike
 "I did knock," says Mr. Pike. He's holding a handkerchief over his nose. He's brought a folding table, and a lamp, and a pen. "I won't keep you. It's merely a formality. There's to be a little inquiry, about the school. They've found a *hole*."

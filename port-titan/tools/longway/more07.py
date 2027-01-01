@@ -146,7 +146,7 @@ There's somebody asleep on it, with his face to the wall, and his knees up. You'
 x
 '''.replace("@ last town.d_lockz\n# x\nx\n",''),BREAD=BREAD,
   CR7=lambda:[S('By the stairs',"There's a crate come down on a rope. It's blue, with ribbons. It's the week's. And there are four big fellows in Halcyon caps, and there's a line already, forty or fifty of them, and somebody's pushed somebody.\n\n\"One each!\" one of the caps is shouting. \"It's one *each*! Who's got the money? No money, no-\" He's got the woman from the pump by the scarf."),
-   fight('Four in Halcyon caps','trooper','breaker','trooper','enforcer'),
+   fight('Four in Halcyon caps','trooper','breaker','trooper','enforcer',looks=dict(trooper=dict(who='guard',called='A Halcyon man'),breaker=dict(who='bigguard',called='A large Halcyon man'),enforcer=dict(who='bigguard',called='A Halcyon man'))),
    S('By the stairs',"They've run. They've left the crate.\n\nIt's just sitting there. It's got its lid off. There's forty-eight. There's nobody between you and it. And there are fifty people, all round you, in the dark, and not one of them's making a sound. They're looking at the crate, and they're looking at you. They want to see what *you'll* do."),
    ask('The crate',"You could tip it down the drain. They'd be on their knees after it. They'd lick the ice. You would have.",
      opt('Walk away. Don\'t touch it. Keep on walking','crate_walk',add=dict(people=2,honesty=2)),opt('Tip it down the drain','crate_tip',add=dict(people=-3,anger=1)),opt('"Somebody hold on to me."','crate_hold',add=dict(people=5,honesty=5))),

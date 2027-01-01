@@ -259,7 +259,7 @@ function makeFloor(fl){
    A spot is [x, z, the way they face in degrees, what they do]. The first is for the person the crew talks to. */
 const SPOTS={mat:[[0,0,0,'stand']],talk:[[-.75,0,80,'stand'],[.75,.1,-85,'stand'],[0,-.95,0,'stand'],[.1,1.05,180,'stand']],stall:[[0,-.75,0,'work'],[-1.15,1.45,165,'stand'],[1.2,1.5,195,'stand'],[-1.55,-.7,20,'stand']],shop:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],
   fastfood:[[-.2,-.35,0,'work'],[.75,1.75,180,'stand'],[-.75,1.85,165,'stand'],[1.4,-.75,-30,'work']],foodtable:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[0,1.05,180,'sit']],
-  cafe:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[1.5,-1.35,-50,'stand']],window:[[0,-.7,0,'work']],spar:[[0,.85,180,'spar'],[0,-.85,0,'spar']],desk:[[0,-.85,0,'work'],[1.2,1.3,200,'stand'],[-1.5,-.6,40,'stand']],bench:[[-.65,-.25,0,'sit'],[.55,-.25,0,'sit'],[1.6,.5,-60,'stand']],
+  cafe:[[-1.05,0,90,'sit'],[1.05,0,-90,'sit'],[0,-1.05,0,'sit'],[1.5,-1.35,-50,'stand']],window:[[0,-.7,0,'work']],spar:[[0,.85,180,'spar'],[0,-.85,0,'spar']],writing:[[0,-.72,0,'stand'],[1.25,-.4,-40,'stand']],desk:[[0,-.85,0,'work'],[1.2,1.3,200,'stand'],[-1.5,-.6,40,'stand']],bench:[[-.65,-.25,0,'sit'],[.55,-.25,0,'sit'],[1.6,.5,-60,'stand']],
   cones:[[-.35,-.1,20,'work'],[.95,-.55,-60,'stand'],[-1.2,-1.1,60,'carry']],queue:[[-1.3,0,90,'stand'],[-.2,.08,90,'stand'],[.85,-.05,90,'stand'],[1.5,-1.4,-120,'stand']],crates:[[.45,.75,15,'carry'],[-1.1,.9,60,'stand']],press:[[0,-.75,0,'work'],[1.25,-.55,-30,'stand']],plant:[[.9,.8,0,'stand']],flags:[[.6,.4,0,'stand']],exhibit:[[1.35,.9,-140,'stand'],[-1.3,.95,140,'stand']],
   racks:[[.35,-.55,0,'work'],[-1.2,1.4,150,'stand'],[1.3,1.45,200,'stand']],stands:[[-1.15,-.05,0,'sit',.05],[.2,-.85,0,'sit',.6],[1.2,-.05,0,'sit',.05],[-.75,-1.5,0,'sit',1.15]],rail:[[-.8,-.75,180,'stand'],[.7,-.8,165,'stand'],[1.6,-.2,-120,'stand']],
   towel:[[-.95,0,0,'stand'],[.95,0,0,'stand']],parasol:[[-.95,.1,0,'sit'],[.95,.1,0,'sit']],beachvolley:[[-1.5,2.4,180,'stand'],[1.6,5.2,180,'stand'],[1.5,-2.4,0,'stand'],[-1.6,-5.2,0,'stand']],surfboards:[[1.4,.9,-20,'stand'],[-1.3,1.1,30,'stand']],
@@ -866,9 +866,9 @@ async function comeBack(c){
 // "only" on a thing says when it is there at all, such as somebody who comes for one talk. Until then it is kept in m.away, which a saved game counts as still to come.
 // Nobody is put where the captain stands: they come the next time this is asked. Answers whether anything changed.
 function comeAndGo(m){
-  let changed=false;if(!m||!m.data)return changed;const off=k=>{const p=m.props.get(k);(m.away||(m.away=new Map())).set(k,p);m.props.delete(k);changed=true;};
-  for(const[k,p]of[...m.props])if(p.only&&typeof p.only==='object'&&!cond(p.only))off(k);
-  if(m.away)for(const[k,p]of[...m.away])if(cond(p.only)&&!m.props.has(k)&&!(m===map&&kk(pos.x,pos.z)===k)){m.away.delete(k);m.props.set(k,p);changed=true;}
+  let changed=false;if(!m||!m.data)return changed;const due=t=>Array.isArray(t.ifGoal)?t.ifGoal.includes(run.goal)&&cond({...t,ifGoal:''}):cond(t),off=k=>{const p=m.props.get(k);(m.away||(m.away=new Map())).set(k,p);m.props.delete(k);changed=true;};
+  for(const[k,p]of[...m.props])if(p.only&&typeof p.only==='object'&&!due(p.only))off(k);
+  if(m.away)for(const[k,p]of[...m.away])if(due(p.only)&&!m.props.has(k)&&!(m===map&&kk(pos.x,pos.z)===k)){m.away.delete(k);m.props.set(k,p);changed=true;}
   return changed;
 }
 // "then" on a thing says how it looks once something has happened, such as a lamp that has been lit. Answers whether anything on this floor changed.

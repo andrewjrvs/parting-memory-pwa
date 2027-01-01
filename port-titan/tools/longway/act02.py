@@ -1,6 +1,6 @@
 from places import *
 a=Act('act2','Act Two: The Good Season',start=dict(floor='flat'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=['hush','metteo','stay1','told_ask','saidready','pickcards','lied_sool','saved_merrow','saved_rill','saved_school'],values=dict(people=24,honesty=46),credits=150,level=4,habit=dict(n=3,day=0)),
-  foeLooks=dict(trooper=dict(who='raider'),marksman=dict(who='raiderw'),enforcer=dict(who='raiderf'),**{'captain-neptunian':dict(who='skarn')}))
+  foeLooks=dict(brawler=man('terran','m',2,'A docker'),breaker=man('jovian','m',2,'A large docker'),trooper=dict(who='raider'),marksman=dict(who='raiderw'),enforcer=dict(who='raiderf'),**{'captain-neptunian':dict(who='skarn')}))
 a.goal(('clinic','Dr. Sool wants to look at you. Go to the clinic'),('auld','Director Auld has asked to see you, at Halcyon House'),('hire','The whalers sail at four. Go to the locks'),('deck','Talk to Captain Marrack, in the bow'),('board','Raiders! Clear the deck'),('bow','Go back to the bow'),
   ('bryn','Find Bryn. You said that you would meet her'),('escort','Fly the oil up to Saturn. Bryn is on the Wren, at the locks'),('wheel','Go forward to the wheel'),('ragged','Halcyon wants the raiders gone. Take the boat from the locks'),('camp','Clear out the raiders'),('skarn','Find Skarn'),
   ('button','Hob is having some sort of evening. Go to the kitchen'),('speech','They are lighting a lamp for Elke. Go to the chapel'),('home','Go home'))

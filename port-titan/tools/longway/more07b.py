@@ -104,7 +104,7 @@ There's a noise. It's Teo's teeth. You look round at him, and his face has gone 
 "How are you doing this," says Teo, very slowly, "without a-"
 
 And he hits the man with the teacup.
-! fight('Two on the night round','trooper','enforcer',allies=['teo'],fists=True), heal
+! fight('Two on the night round','trooper','enforcer',allies=['teo'],fists=True,looks=dict(trooper=dict(who='guard',called='The one with the lantern'),enforcer=dict(who='bigguard',called='The one with the cart'))), heal
 # The corner of the low road
 He'd kept hold of it. He'd hit a man in the face with a teacup, and the cup's in four pieces, and there's blood all down his cuff. And he's standing there, and he's got his fist shut, and it's in there. He can't open his hand. He's frightened to.
 

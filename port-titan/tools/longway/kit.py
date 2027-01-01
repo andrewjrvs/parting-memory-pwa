@@ -38,6 +38,7 @@ def off(n,**k): return dict(t='flag',name=n,value=False,**k)
 def toast(title,text='',**k): return dict(t='toast',title=title,text=text,**k)
 def sound(n,**k): return dict(t='sound',name=n,**k)
 def cavein(at,flag,**k): return dict(t='cavein',at=at,flag=flag,**k)                       # the roof comes down on it: give the thing a "then" with a place
+def man(race,gender,figure,called): return dict(race=race,gender=gender,figure=figure,called=called)                # how an enemy is drawn (foeLooks of an act, looks of a fight)
 def fight(title,*group,**k): return dict(t='fight',title=title,group=list(group),**k)
 def spawn(at,title,*group,**k): return dict(t='spawn',at=at,title=title,group=list(group),**k)
 def ask(title,text,*options,**k): return dict(t='choice',title=title,text=text,options=list(options),**k)
@@ -52,7 +53,8 @@ def msg(i,who,subject,text,**k): return dict(t='message',id=i,subject=subject,te
 def card(text,by=None,button=None,**k): return dict(t='card',text=text,**({'by':by} if by else {}),**({'button':button} if button else {}),**k)
 def habit(**k): return dict(t='habit',**k)
 def game(g,title,text='',settings='',**k): return dict(t='minigame',game=g,title=title,captain=True,**({'text':text} if text else {}),**({'settings':settings} if settings else {}),**k)
-def pay(n,note,**k): return dict(t='pay',amount=n,note=note,**k)
+def pay(n,note,**k): return dict(t='pay',amount=n,note=note,hand=True,**k)                # there is no bank in this story
+def spend(left,text,title='Your pockets',**k): return dict(t='spend',left=left,title=title,text=text,**k)
 heal=dict(t='heal')
 def back(**k): return dict(t='return',**k)
 def part(**k): return dict(t='part',**k)

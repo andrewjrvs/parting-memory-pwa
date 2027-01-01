@@ -2,7 +2,7 @@ from places import *
 from act07 import F6
 F7=F6+['do_onions','on1','on2','say_shoe','dag_yes','tk_joke','go_walk','teo_dead','shout_hob','h_sit','eu_fifty','st_dayone','wrote_elke','hasbook']
 sp=lambda at:dict(t='space',at=at)
-a=Act('act8','Act Eight: The List',start=dict(floor='kitchen'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F7,values=dict(people=62,honesty=95,anger=1),credits=80,level=7,habit=dict(n=23,day=38),alone=True),
+a=Act('act8','Act Eight: The List',start=dict(floor='kitchen'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F7,values=dict(people=62,honesty=95,anger=1),credits=0,level=7,habit=dict(n=23,day=38),alone=True),
   foeLooks=dict(trooper=dict(who='raider',called='Claim-jumper'),marksman=dict(who='raiderw',called='Claim-jumper'),enforcer=dict(who='bigguard',called='Halcyon man'),brawler=dict(who='raiderf',called='A friend of his')))
 a.goal(('wim8','Wim Pell is first. He will be at the shop, on the low street'),('hall8','Mr. Hall. Number nine, Kelp Street'),('ship8','You need a boat. Ask at the whalers\' hall'),('boat8','Captain Marrack is in the net shed, at the locks'),('list','Mars, Venus, Earth, Ceres, and Ganymede, by Jupiter. In any order'),
   ('mars2','Keep them off the yard'),('mars3','Talk to Tamsin Roe'),('venus2','Find Mirrin. Listen for her'),('gany2','Go down to the stores'),('gany3','Go back up to Dr. Voss'),('earth2','Somebody is washing a plane, across the field'),('ceres2','Win the truth off Ostrander'),('home8','That is all five. Go home, to Enceladus'),('lorne8','Lorne has the thing that you sold him. He is at the whalers\' hall'),('sool8','Dr. Sool. He lives in the lodging house now'))
@@ -39,6 +39,9 @@ a.script(r'''
 It's two sheets. You've folded it so often that it's coming apart along the creases.
 
 You've had it in your pocket for a week. You've been going to start on Monday. This morning Hob came down, and he took the broom out of your hand, and he held the door open, and he stood there, letting the heat out. "It's Wednesday," said Hob.
+
+There was an envelope in your coat, when you put it on. It says WAGES on it. "That's for the pans," said Hob. He was looking at the ceiling. "You'll want it, where you're going. Don't you thank me."
+! pay(80,'Wages, for the pans')
 @ last kitchen.out
 ! goto('town','d_kitchen')
 @ last kitchen.hob
@@ -738,7 +741,7 @@ They hold out a clean handkerchief. You take it.
 # Lorne
 "I wondered when," says Lorne. He puts down his hand. He takes a cigar box out of his coat. He's been carrying it about with him for four months.
 
-"I've come to buy it back," you tell him. You've got eleven credits.
+"I've come to buy it back," you tell him. You've got what's left of your wages in your hand.
 
 "It's not for sale," says Lorne. "I told you that when I bought it." And he opens your hand, and he puts it in. It's very small, and it's red. "I've done a lot of business in my life," he says. "I've never had anything *look* at me before."
 ! flag('has_mitten'), goal('sool8')
