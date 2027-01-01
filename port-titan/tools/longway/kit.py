@@ -172,8 +172,8 @@ class Act:
     def step(s,floor,key,*do,**k):s.on(floor,'step',key,*do,**k)
     def win(s,floor,key,*do,**k):s.on(floor,'win',key,*do,**k)
     def script(s,text,**names):
-        import kit,places,script
-        for when,floor,key,do,k in script.read(text,{**vars(places),**vars(kit),'a':s,**names}):
+        import sys,kit,places,script
+        for when,floor,key,do,k in script.read(text,{**vars(places),**vars(kit),**sys._getframe(1).f_globals,'a':s,**names}):
             if when=='last':s.last(floor,key,*do,**k)
             elif when=='start':s.start(*do)
             else:s.on(floor,when,key,*do,**k)

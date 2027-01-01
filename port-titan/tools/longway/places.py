@@ -98,7 +98,7 @@ def deck(a,id,name,whales=None,**data):
     f=a.floor(id,name,data.pop('view','abyss'),36,15,height=data.pop('height',6),whales=whales or [dict(at=[18,-6],up=-3,size=1.6,ring=10,speed=.7),dict(at=[24,22],up=-7,size=1.3,ring=9,speed=.6,color='#bff0e0')],**data)
     f.room('stern',2,4,8,7).room('waist',11,3,13,9,'.').room('bow',25,5,8,5);f.hall(10,6,1,3);f.hall(24,6,1,3);f.view_edge(11,1,13,2);f.view_edge(11,12,13,2)
     f.at('stern',2,3,'helm',sc('helm','The wheel'),d=1);f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1);return f
-def wren(a,id='deck2',name='The Wren',whales=None,**data):
+def wren(a,id='deck2',name='The Wren',whales=None,quay=None,**data):
     """The inside of the Wren: the aft cabin, the passage and the wheelhouse."""
     f=a.floor(id,name,'wren',26,13,height=3.5,**({'whales':whales} if whales else {}),**data);f.room('aft',2,4,7,5).room('bridge',17,3,6,7);f.hall(9,6,8,1);f.door(16,6,'cabin',door('The wheelhouse'));f.start('aft',1,2,1)
-    f.n('aft',[1,2],'bunks',sc('bunks','Your bunks'));f.e('aft',0,'galley',sc('stove','The galley stove, with a pot tied to it'));f.w_('bridge',1,'map',sc('board','A chart of Saturn, and a postcard of a beach'));f.n('bridge',2,'radio',sc('station','The radio'));f.hall(12,5,1,1);f.put(12,5,'glass',sc('glass','A window, and a seat'),2);return f
+    f.n('aft',[1,2],'bunks',sc('bunks','Your bunks'));f.e('aft',0,'galley',sc('stove','The galley stove, with a pot tied to it'));f.w_('bridge',1,'map',sc('board','A chart of Saturn, and a postcard of a beach'));f.n('bridge',2,'radio',sc('station','The radio'));f.hall(12,5,1,1);f.put(12,5,'glass',sc('glass','A window, and a seat'),2);f.door(1,6,'out',way('The hatch'));a.last(id,'out',goto(*quay) if quay else S('The hatch',"There's a great deal of nothing on the other side of it."));return f
