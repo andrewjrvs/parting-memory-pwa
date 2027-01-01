@@ -46,7 +46,20 @@
 // An act with "begin" can be picked as the place to start: {"flags": [...], "values": {...}, "looks": {who: model}, "credits": 250, "level": 3}
 // is what the crew is taken to have done before it. readBegin() checks it.
 //
+// "habit" is something the captain takes, and may stop taking (game/habit.js). It puts one more button in every fight while its conditions hold:
+//   "habit": {"name": "Hush", "tint": "#8fe4ff", "ifFlag": "hush", "clean": "stopped", "slip": "slipped", "hold": "people", "calls": [{"title": "Hob", "text": "Breathe out.", "ifFlag": "met"}]}
+// Each time it does less, and the captain is worse without it. Once the flag "clean" is on they have stopped: the button stays, glows in bad moments and works as it did at first, but
+// taking it puts the count of days back to one and turns on the flag "slip". "Hold on" is the other button then: one of the calls, worth more the higher the value "hold" is.
+// The step {"t": "habit", "take": true, "day": 30} changes it in the story, and "habit": {"n": 9} in an act's "begin" says how far it had gone.
+//
+// The step "part" sends everybody but the captain away until "return" brings them back one by one, over as many acts as it takes. "alone": true in "begin" starts an act like that.
+// Text can say {captain}, {crew}, {next} (who comes back next) and {back} (who came back last). The step "card", and "card" on an act, show words on a black page.
+//
+// "fair": true makes fights smaller for a small crew. "whales" on a floor puts some in the water around it: [{"at": [10, -4], "up": 14, "size": 1, "ring": 14, "color": "#9fe4ff"}]
+//
 // "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
+//
+// A character with "lost": "left" (or "right") has no such arm, and "size": 0.66 is how tall they stand against the usual, for a child.
 //
 // A story's models are kept apart from the game's own, so a story can add to the game but not replace any of it.
 //
@@ -57,7 +70,7 @@
 window.PT_STORIES=(()=>{
 'use strict';
 const D=window.PT_DATA,M=window.PT_MOVES,MB=1048576;
-const LIMITS={zip:300*MB,save:700*MB,json:4*MB,saveJson:16*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:60,values:40,levels:10,acts:100,floors:60,side:60,group:12,crew:6,allies:4,pictures:60,picture:8*MB,minigames:12,minigame:2*MB};
+const LIMITS={zip:300*MB,save:700*MB,json:4*MB,saveJson:16*MB,model:60*MB,all:300*MB,entries:2000,models:40,characters:100,values:40,levels:10,acts:100,floors:60,side:60,group:12,crew:6,allies:4,pictures:120,picture:8*MB,minigames:12,minigame:2*MB};
 const ID=/^[a-z0-9-]{1,40}$/i,KEY=/^[0-9a-f]{40}$/,FILE='story-file-';
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v),list=v=>Array.isArray(v)?v:[],txt=(v,n)=>String(v==null?'':v).slice(0,n);
 const oops=m=>{throw new Error(m);};
@@ -121,7 +134,7 @@ const listed=(raw,max)=>withId(raw).filter(m=>ID.test(m.id)).slice(0,max),filed=
 const readModels=raw=>filed(raw,LIMITS.models,m=>{const o={name:txt(m.name,40)||m.id,file:txt(m.file,300)},h=+m.height;if(h>0)o.height=Math.max(.4,Math.min(4,h));if(m.gender==='m'||m.gender==='f')o.gender=m.gender;return o;});
 const readPictures=raw=>filed(raw,LIMITS.pictures,m=>({file:txt(m.file,300),alt:txt(m.alt,300)}));
 const readMinigames=raw=>filed(raw,LIMITS.minigames,m=>({name:txt(m.name,60)||m.id,file:txt(m.file,300)}));
-const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
+const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(c.lost==='left'||c.lost==='right'?{lost:c.lost}:{}),...(c.size>=.4&&c.size<=1.4&&c.size!==1?{size:+c.size}:{}),...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
 // What a language model is told about a character (llm.js). Only what is filled in is kept.
 // How a character fights when they join the crew, with every field filled in. damage is added to what the weapon does.
 const readCombat=raw=>{const c=obj(raw)?raw:{},n=(v,d,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;
@@ -141,7 +154,9 @@ const levelOf=(d,n)=>d.levels.reduce((a,l)=>n>=l.from?l:a,d.levels[0]).id;
 const wants=w=>(Array.isArray(w)?w:[w]).filter(x=>typeof x==='string');
 // How a crew that starts at this act arrives, as if it had played the acts before: flags that are on, global values, looks, credits, level, and what they carry.
 const readBegin=raw=>{const b=obj(raw)?raw:{},nums=o=>Object.fromEntries(Object.entries(obj(o)?o:{}).filter(([,v])=>typeof v==='number')),n=(v,d,hi)=>Math.max(d,Math.min(hi,Math.round(+v)||d));
-  return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20),items:wants(b.items||[]).slice(0,40),potions:n(b.potions,0,99),grenades:n(b.grenades,0,99)};};
+  return{flags:wants(b.flags||[]),values:nums(b.values),looks:Object.fromEntries(Object.entries(obj(b.looks)?b.looks:{}).filter(([,v])=>typeof v==='string')),credits:n(b.credits,0,1e6),level:n(b.level,1,20),items:wants(b.items||[]).slice(0,40),potions:n(b.potions,0,99),grenades:n(b.grenades,0,99),...(b.alone===true?{alone:true}:{}),...(obj(b.habit)?{habit:{n:n(b.habit.n,0,999),day:n(b.habit.day,0,99999)}}:{})};};
+// What the captain of a story takes (see "habit" at the top). tint as a number, for the 3D scene.
+const readHabit=raw=>{const t=/^#[0-9a-f]{6}$/i.test(raw.tint||'')?parseInt(raw.tint.slice(1),16):typeof raw.tint==='number'?raw.tint&0xffffff:0x8fe4ff,o={...raw,name:txt(raw.name,20)||'Habit',tint:t};o.calls=list(raw.calls).filter(c=>obj(c)&&c.text).slice(0,60);return o;};
 // How many people a crew can have in this story, the captain included.
 const crewMax=st=>{const n=st&&st.maxCrew;return typeof n==='number'&&n>=1?Math.min(LIMITS.crew,Math.floor(n)):4;};
 // A floor's map and letters. named is the floor whose name goes in a message, since what "ships" holds for another ship has none of its own.
@@ -167,6 +182,7 @@ function clean(raw){
     for(const f of c.floors){cleanFloor(f,f);if(f.ships!=null){const o=obj(f.ships)?f.ships:{};f.ships={};for(const k in o)if(has(D.CRAFT,k)&&obj(o[k])){f.ships[k]=o[k];cleanFloor(o[k],f);}}}
     c.events=list(c.events).filter(obj);for(const e of c.events){e.do=list(e.do).filter(s=>obj(s)&&has(D.STEPS,s.t));for(const s of e.do)setAllies(s);for(const s of e.do)if(s.options!=null)s.options=list(s.options).filter(obj);}}
   if(st.systems!=null)st.systems=withId(st.systems).slice(0,20);for(const y of st.systems||[]){y.bodies=withId(y.bodies).slice(0,40);for(const b of y.bodies)if(b.moons!=null)b.moons=withId(b.moons);if(y.suns!=null)y.suns=list(y.suns).filter(obj);}
+  if(obj(st.habit))st.habit=readHabit(st.habit);else delete st.habit;
   if(st.models!=null)st.models=readModels(st.models);if(st.pictures!=null)st.pictures=readPictures(st.pictures);if(st.minigames!=null)st.minigames=readMinigames(st.minigames);if(st.characters!=null)st.characters=readCast(st.characters);if(st.values!=null)st.values=readValues(st.values);
   if(st.poses!=null)st.poses=M.readPoses(st.poses);if(st.animations!=null)st.animations=M.readAnims(st.animations);
   return st;
@@ -299,7 +315,7 @@ async function storyOut(st,get,lost){
 const SAVE='port-titan-save',OWN=/^m[a-z0-9]{1,30}$/;
 // The id of an uploaded crew model comes from the file, so uploading it again brings back characters whose copy was lost.
 function ownId(u){let h=2166136261;for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);return'm'+(h>>>0).toString(36)+u.length.toString(36);}
-const crewIn=g=>[...list(g.party),...list(obj(g.run)&&g.run.away).map(a=>obj(a)&&a.who)].filter(obj);
+const crewIn=g=>[...list(g.party),...[...list(obj(g.run)&&g.run.away),...list(obj(g.run)&&g.run.gone)].map(a=>obj(a)&&a.who)].filter(obj);
 // get(key) gives the ArrayBuffer of a story's model or picture, own(id) gives {name, data} of an uploaded crew model. Returns {zip, lost}.
 async function writeSave(g,get,own){
   const lost=[],files=await storyOut(g.story,get,lost),crewModels=[],save=Object.assign({},g),story={};delete save.story;delete save.id;

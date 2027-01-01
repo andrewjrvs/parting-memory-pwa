@@ -315,7 +315,8 @@ async function runMinigame(s){
   if(s.at&&!at){toast('Story error','The mini-game needs something lettered '+s.at+' on this floor');return;}
   if(state!=='explore'||!run.loc||run.loc.type!=='floor')return;if(autoPlay){if(s.flag)run.flags[s.flag]=true;return;}
   let code;try{code=new TextDecoder('utf-8',{fatal:true}).decode(TALES.files.get(g.key)||(await DB.get('packs',PTF.FILE+g.key)).data);}catch(e){toast(title,'The file for this mini-game is not in this browser',3200);return;}
-  let i=0;if(party.length>1)i=await say(title,paras(s.text).concat('Who plays?'),party.map(h=>({label:h.name,note:RACES[h.race].label+', agility '+h.st.agi+', might '+h.st.mig+', aim '+h.st.aim})));
+  let i=0;if(s.captain)i=Math.max(0,party.findIndex(h=>h.cap));
+  if(party.length>1&&!s.captain)i=await say(title,paras(s.text).concat('Who plays?'),party.map(h=>({label:h.name,note:RACES[h.race].label+', agility '+h.st.agi+', might '+h.st.mig+', aim '+h.st.aim})));
   else if(s.text)await say(title,paras(s.text),['Play']);
   // The frame is told about whoever plays and how far this story is, and draws only the few people nearest to the place, to save memory on a phone.
   const h=party[i],W=map.W,k0=at?at[0]:kk(pos.x,pos.z),far=k=>Math.hypot(k%W-k0%W,(k/W|0)-(k0/W|0)),near=[];let n=0;for(const[k,o]of[...map.props].filter(([k,o])=>o.type==='person'&&k!==k0).sort((a,b)=>far(a[0])-far(b[0]))){if(n>=4)break;near.push(k);n+=1+(o.with||[]).length;}
@@ -326,7 +327,7 @@ async function runMinigame(s){
     o={code,box,file:minigameFile,data:{save,near,at:at?k0:null,settings:PT_MINIGAMES.settings(s.settings),own:own?{id:h.custom,name:own.name,data:own.data}:null}};G=await PT_MINIGAMES.host(o);
     for(;;){
       const going=G.play();box.classList.remove('wait');await fade(false);end=await going;if(end.left)break;if(end.broken)throw new Error(end.broken);
-      if(end.won&&s.flag)run.flags[s.flag]=true;const pay=end.won&&s.reward>0&&!run.flags[paid]?s.reward|0:0;if(pay){run.flags[paid]=true;credits+=pay;}
+      if(end.won&&s.flag)run.flags[s.flag]=true;const pay=end.won&&s.reward>0&&!run.flags[paid]?s.reward|0:0;if(pay){run.flags[paid]=true;credits+=pay;}if(s.single){await fade(true);break;}
       const more=await say(end.title||(end.won?'You win':'Better luck next time'),paras(end.text).concat(pay?'You are given '+pay+' credits.':[]),['Play again','Go on']);await fade(true);if(more)break;
     }
   }catch(e){if(!e.left){$('fade').classList.add('on');box.hidden=true;await say(title,['The mini-game stopped working. That is a fault in this story, and nothing of yours was lost.',String(e.message||e)],['Go on']);}}

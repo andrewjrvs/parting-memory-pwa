@@ -322,7 +322,7 @@ function startStory(st,members,lv,from=$('teamAct').hidden?'':$('teamActs').valu
   $('fade').classList.add('on');show(null);document.body.classList.add('game');state='explore';
   // Starting at a later act: the crew is taken to have done what its "begin" says, and to have grown as much.
   const at=from&&STORY.chapters.find(c=>c.id===from&&c.begin);
-  if(at){const b=at.begin;for(const f of b.flags)run.flags[f]=true;for(const k in b.values)changeValue(k,b.values[k],true);for(const k in b.looks)run.looks[k]=b.looks[k];credits=b.credits;potions+=b.potions;grenades+=b.grenades;for(const i of b.items)if(foundOnly()&&GUNS[i])roamGun(i);else if(WEAPONS[i]||ARMORS[i])stash.push(i);while(plevel<b.level)addXp(30*plevel-xp);party.forEach(h=>{h.hp=h.max;});}
+  if(at){const b=at.begin;for(const f of b.flags)run.flags[f]=true;for(const k in b.values)changeValue(k,b.values[k],true);for(const k in b.looks)run.looks[k]=b.looks[k];if(b.habit)habitStep(b.habit);credits=b.credits;potions+=b.potions;grenades+=b.grenades;for(const i of b.items)if(foundOnly()&&GUNS[i])roamGun(i);else if(WEAPONS[i]||ARMORS[i])stash.push(i);while(plevel<b.level)addXp(30*plevel-xp);party.forEach(h=>{h.hp=h.max;});if(b.alone)crewPart({quiet:true});}
   return startChapter(at?from:STORY.chapters.find(c=>c.id===STORY.start)?STORY.start:STORY.chapters[0].id);
 }
 const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+' · level '+plevel;
@@ -330,7 +330,7 @@ const saveName=()=>(STORY.title||'Story')+' · '+((chapterNow()||{}).title||'')+
 const savedAnims=()=>Object.fromEntries(Object.entries(run.anims||{}).map(([k,o])=>[k,{id:o.id,at:o.at-time}]));
 function snapshot(id,name){
   const fl={};for(const fid in run.floors){const m=run.floors[fid];fl[fid]={seen:Array.from(m.seen),props:[...m.props.keys()],doors:[...m.props].filter(([k,p])=>p.type==='door').map(([k,p])=>[k,p.locked]),enc:[...m.enc].map(([k,e])=>({k,group:e.group,title:e.title,boss:e.boss,fists:e.fists,allies:e.allies,letter:e.letter}))};}
-  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,news:run.news||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
+  return{kind:'game',v:1,id,name,play:run.play,slot:run.slot,when:Date.now(),story:STORY,run:{guns:run.guns||[],drops:run.drops||[],lead:run.lead|0,inbox:run.inbox||[],drawn:run.drawn||null,news:run.news||{},chapter:run.chapter,goal:run.goal,flags:run.flags,values:run.values,looks:run.looks,anims:savedAnims(),fired:run.fired,used:run.used,sealed:run.sealed,wild:run.wild,away:run.away||[],gone:run.gone||[],back:run.back||'',habit:run.habit||null,loc:run.loc,bodies:run.bodies,system:run.system,th:(keepTh(),run.th),floors:fl},
     party:party.map(pack),stash,potions,grenades,credits,bank,plevel,xp,wins,ship:{kind:myShip,x:ship.x,z:ship.z,hull:ship.hull,max:ship.max,moves:ship.moves},pos:{x:pos.x,z:pos.z,dir:pos.dir},holo:holoCode};
 }
 function autosave(){if(trying||!run||!STORY||site||(state!=='explore'&&state!=='space'))return;DB.put('saves',snapshot(run.slot,'Autosave · '+saveName())).catch(()=>{});}
