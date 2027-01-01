@@ -716,7 +716,8 @@ function shipTraffic(){
 // Tiles with neither floor nor wall: a drop to the clouds, the water or the stars, with a railing where the floor ends
 function openEdges(W,H,open,slim){
   const o=lookOut(),far=!!(o.sky||o.below),c=new THREE.Color(/^#[0-9a-f]{6}$/i.test(o.below||'')?o.below:VIEWS[skyNow(viewSet)].below||'#050915');const sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),bas(c.getHex()));if(far)sea.material.fog=false;sea.rotation.x=-Math.PI/2;sea.position.set(W/2*CELL,-.12,H/2*CELL);floorG.add(sea);
-  const ks=[];open.forEach((v,k)=>{if(v||slim.has(k))ks.push(k);});const im=new THREE.InstancedMesh(G.box,bas(c.getHex(),{fog:!far}),ks.length),d=new THREE.Object3D();ks.forEach((k,i)=>{d.position.set(k%W*CELL,-.03,(k/W|0)*CELL);d.scale.set(CELL,.1,CELL);d.updateMatrix();im.setMatrixAt(i,d.matrix);});floorG.add(im);
+  const out=new Map([...windowsHere().map(w=>[w.c*W+w.a,w.d]),...slim]), // what is under a window starts a little behind the wall
+    ks=[];open.forEach((v,k)=>{if(v||slim.has(k))ks.push(k);});const im=new THREE.InstancedMesh(G.box,bas(c.getHex(),{fog:!far}),ks.length),d=new THREE.Object3D();ks.forEach((k,i)=>{const o=out.get(k),s=o==null?0:.1;d.position.set(k%W*CELL+(s&&DX[o]*s),-.03,(k/W|0)*CELL+(s&&DZ[o]*s));d.scale.set(CELL,.1,CELL);d.updateMatrix();im.setMatrixAt(i,d.matrix);});floorG.add(im);
   const win=new Set(windowsHere().map(w=>(w.z*W+w.x)+':'+(w.c*W+w.a))),edges=[];for(const k of ks)if(open[k])for(let i=0;i<4;i++){const x=k%W+DX[i],z=(k/W|0)+DZ[i];if(win.has((z*W+x)+':'+k)||x<0||z<0||x>=W||z>=H||map.g[z][x]===1)continue;edges.push([(k%W+DX[i]*.53)*CELL,((k/W|0)+DZ[i]*.53)*CELL,!!DX[i]]);}
   if(!edges.length)return;const bars=[[1.1,.1,.14,0],[.62,.05,.06,0],[.08,.16,.3,0]],rail=new THREE.InstancedMesh(G.box,steelM,edges.length*7);let n=0;
   const put=(x,y,z,w,h,p,turn)=>{d.position.set(x,y,z);d.scale.set(turn?p:w,h,turn?w:p);d.updateMatrix();rail.setMatrixAt(n++,d.matrix);};
