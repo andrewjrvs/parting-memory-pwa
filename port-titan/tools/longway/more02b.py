@@ -1,8 +1,8 @@
 from places import *
 from more import detour
 def add(a):
-    detour(a,'button',(('card2','Mr. Pike would like you at the school. There is to be a little opening'),('open2','Shake hands. Everybody wants to meet you'),('talk2','Get up on the box, and say a few words'),('home2b','Miss Fenn wants a word with you')))
-    s=school(a,'school2','The school, with bunting up');s.at('class',6,2,'box2',sc('mic','A box to stand on, and a microphone',use='Get up'));s.at('class',2,2,'pike2',who('pike'),d=2);s.at('class',10,2,'fenn2',who('fenn'),d=3);s.at('class',3,5,'kids2b',who('pupil1','talk','pupil2','pupil3'));s.at('class',9,5,'gant2b',body('jovian','m',4,doing='stand',called='Mr. Gant'),d=3);s.at('class',12,5,'hosk2',body('jovian','m',4,doing='stand',called='Tam Hosken'),d=3);s.e('coats',2,'stall2',sc('stall','A very small blue cart, with a striped top'))
+    detour(a,'button',(('card2','Somebody has left a card for you, with the harbor clerk'),('open2','Shake hands. Everybody wants to meet you'),('talk2','Get up on the box, and say a few words'),('home2b','Miss Fenn wants a word with you')))
+    s=school(a,'school2','The school, with bunting up');s.at('class',6,2,'box2',sc('mic','A box to stand on, and a microphone',use='Get up'));s.at('class',2,2,'pike2',who('pike'),d=2);s.at('class',10,2,'fenn2',who('fenn'),d=3);s.at('class',3,5,'kids2b',who('pupil1','talk','pupil2','pupil3'));s.at('class',9,5,'gant2b',body('jovian','m',4,doing='stand',called='Mr. Gant'),d=3);s.at('class',12,5,'hosk2',body('jovian','m',4,doing='stand',called='Tam Hosken'),d=3);s.e('coats',2,'stall2',sc('stall','A very small blue cart, with a striped top',art='cart'))
     a.script(r'''
 @ bump locks.mae goal=card2 once
 # The harbor clerk
@@ -87,7 +87,7 @@ And it's *true*. That's what's so terrible. You mean every single word of it. Th
 # The box {if=sp2_grown}
 It goes a bit quiet. Mr. Pike's looking at his shoes. "What the Captain *means*," says somebody smoothly, from beside the door, and it's Vesna Auld, in her gray coat, "is that we must all be very sensible. One drop. And only when there are tears." They laugh. They clap. She's smiling at you. There are only two of them on your breakfast tray, next day, and you didn't ever say it again.
 # The box
-They cut the ribbon. It was Pip's sort of age, the one who did it. She had the first one. They gave her a sticker.
+They cut the ribbon. She'd have been about six, the one who did it. She had the first one. They gave her a sticker.
 
 It's in the paper. You've got your hand on her head.
 ! goal('home2b')

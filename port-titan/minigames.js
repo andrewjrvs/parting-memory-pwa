@@ -17,7 +17,8 @@ const txt=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u0009\u000b-\u001f]/g,'
 // "points=7, level=2" as {points: 7, level: 2}
 function settings(s){
   const o={};if(s&&typeof s==='object'){for(const k of Object.keys(s))if(/^\w{1,30}$/.test(k)&&['string','number','boolean'].includes(typeof s[k]))o[k]=s[k];return o;}
-  for(const p of String(s||'').split(',')){const m=/^\s*(\w{1,30})\s*=\s*(.*?)\s*$/.exec(p);if(m)o[m[1]]=m[2]!==''&&isFinite(m[2])?+m[2]:m[2];}return o;
+  // a comma with no "name=" after it belongs to the words before it, as in "say=No, you are not"
+  for(const p of String(s||'').split(/,(?=\s*\w{1,30}\s*=)/)){const m=/^\s*(\w{1,30})\s*=\s*([^]*?)[\s,]*$/.exec(p);if(m)o[m[1]]=m[2]!==''&&isFinite(m[2])?+m[2]:m[2];}return o;
 }
 
 /* ---------- the game's side ---------- */

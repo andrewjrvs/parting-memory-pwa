@@ -10,7 +10,7 @@ l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',cal
 w=wren(a,'wrend','The Wren, on watch',whales=SEA,outside=dict(sky='abyss',below='#8fb8c8'));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.s_('bridge',1,'ear',sc('drape','A cloth, hung on the wall'));w.at('bridge',1,0,'chair',sc('chair',"The captain's chair",art='captain',use='Sit down'),d=1);w.at('hold',1,3,'spoons',mark())
 def shelf(id,name,**k):
     f=a.floor(id,name,'abyss',44,26,fps=True,height=7,**k);f.room('ship',2,10,6,6).room('near',11,8,9,9,'.').room('north',13,2,10,4).room('mid',23,8,9,10,'.').room('south',12,20,12,4).room('far',35,6,7,13);f.hall(8,12,3,2);f.hall(16,6,2,2);f.hall(15,17,2,3);f.hall(20,11,3,3);f.hall(22,4,2,1);f.hall(24,4,2,4);f.hall(24,18,2,4);f.hall(32,11,3,3);f.start('ship',1,2,1)
-    f.at('near',2,2,'r1',sc('rocks','Ice'));f.at('near',6,6,'r2',sc('rocks','Ice'));f.at('mid',2,6,'r3',sc('rocks','Ice'));f.at('mid',6,2,'r4',sc('rocks','Ice'));f.at('far',2,2,'r5',sc('rocks','Ice'));return f
+    f.at('near',2,2,'r1',sc('icerocks','Ice'));f.at('near',6,6,'r2',sc('icerocks','Ice'));f.at('mid',2,6,'r3',sc('icerocks','Ice'));f.at('mid',6,2,'r4',sc('icerocks','Ice'));f.at('far',2,2,'r5',sc('icerocks','Ice'));return f
 i1=shelf('shelf','The shelf, under the school',dark={},whales=[dict(at=[20,34],up=-12,size=1.6,ring=12,speed=.4)])
 i1.w_('ship',2,'hatch',sc('hatch','The Wren. Her lamp is on',use='Go aboard'));i1.n('north',5,'s1',sc('stake','The first stake',use='Look at the mark'));i1.s_('south',6,'s2',sc('stake','The second stake',use='Look at the mark'));i1.n('mid',7,'s3',sc('stake','The third stake',use='Look at the mark'));i1.at('near',4,4,'wall',sc('light','A searchlight, pointing up. You can see the bottom of the school'));i1.at('mid',4,5,'v1',mark());i1.at('far',3,8,'drillm',mark());i1.e('far',6,'drill',sc('drill','A drill, as tall as a house. It says HALCYON on it',use='Look'))
 i2=shelf('break','The shelf, coming down',quake={},dark={},tough=.7,whales=[dict(at=[30,34],up=-12,size=1.6,ring=12,speed=1.6)])
@@ -327,7 +327,7 @@ Oh, and it's good. You'd forgotten. You've been nine hours without, and it's *go
 There's the shelf, and the lamp. There are the stars. There aren't any stars. Isn't that nice, though.
 
 You've only to sit here, now, and look.
-! game('watch','The watch','Hold the left or right side to steer between the lamps. Tap when your eyes start to close.','lines=You are only resting them|There is all the time in the world|You said that you would tell somebody something|It was about a field|Ting, goes the spoon|Ting',single=True)
+! game('watch','The watch','Hold the left or right side to steer between the lamps. Tap when your eyes start to close.','lines=You are only resting them|There is all the time in the world|You said that you would tell somebody something|It was about a field|Ting, goes the spoon|Ting')
 ! card('Twenty-six minutes to six.',button='Wake up')
 ! sound('boom'), goal('find'), goto('break','hatch')
 @ last wrend.chair

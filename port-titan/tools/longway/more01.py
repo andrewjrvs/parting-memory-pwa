@@ -17,9 +17,9 @@ def add(a):
     a.script(r'''
 @ bump town.merrow goal=lamps1 once
 # Merrow
-"It's my chest," says Merrow. She's sat down on the curb. She's got the pole across her knees. "It's only that there's five left. I can do all the others. It's the stairs."
+"It's my chest," says Merrow. She's leaning on the railing, and she's holding on to the pole with both hands. "It's only that there's five left. I can do all the others. They're the ones that are furthest off."
 
-She looks up at you, sideways. She's got a great many lines round her eyes, and every one of them's from looking at something bright.
+She looks at you, sideways. She's got a great many lines round her eyes, and every one of them's from looking at something bright.
 
 "You've got a good long arm," says Merrow.
 # Merrow
@@ -36,10 +36,13 @@ It's taller than you are. There's a hook at the end, and a little brass snuffer,
 # %s
 %s
 ! LIT('%s_on')
-@ last town.%s
+@ last town.%s not=%s_on
+# A lamp
+It's out. You can't reach it, without a pole.
+@ last town.%s if=%s_on
 # A lamp
 It's one of the ones that they light every night. There's a slow gold shadow goes across it, from underneath.
-'''%(k,k,n,x,k,k) for k,n,x in PEOPLE)+r'''
+'''%(k,k,n,x,k,k,k,k,k) for k,n,x in PEOPLE)+r'''
 @ bump town.d_flats goal=cellar1 once
 # The lodging house
 There's a hole in the sidewalk. There wasn't one this morning. There's an old woman's voice coming up out of it. "Come *on*, then!" she's shouting. "Come on! I've had bigger than you for *breakfast*!"
@@ -70,7 +73,7 @@ She's seventy, if she's a day. She's got a broken nose, and a cardigan, and she'
 "Keep your guard up," says Joan.
 @ win cellar1.g2 once
 # The long cellar
-That was the last of them. You lean against the wall, and get your breath. You're frightened. You notice it, going off, like a tide. It's left your knees wet.
+That was the last of them. You lean against the wall, and get your breath. You're frightened. You notice it, going off, like a tide. It's left your knees weak.
 
 It's all right, that. It's only what it costs. You never thought about it. You never thought that there could be any other *price*.
 @ bump cellar1.tam once
