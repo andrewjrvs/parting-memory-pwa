@@ -19,15 +19,6 @@
 // How a character fights is "combat" on the character; readCombat() fills in what is left out:
 //   "combat": {"weapon": "pistol", "health": 22, "armor": 1, "move": 3, "damage": 0}
 //
-// A step "say" with "dynamic" is a side comment that a small language model may write, if the player turned that on in the settings (llm.js). Without "dynamic" its text is
-// fixed. The text is always needed: it is shown when the model is off or has nothing ready. So use it for small talk, and not where the player learns something they need.
-//   {"t": "say", "title": "The queue", "text": "...", "dynamic": true, "speaker": "the man at the front of a long queue", "situation": "The queue has not moved since this morning.",
-//    "mood": "getting frustrated about the wait", "opening": "We've been in this queue since"}
-// "opening" is where the comment starts, and the model goes on from there. It helps more than anything else. The model is also told the floor's name, where the crew comes
-// from and its value "reputation". The comments of a floor are written while it loads, for the events "bump" that would happen as things are then.
-// The step {"t": "comments", "situation": "The lights have gone out.", "mood": "frightened"} has all of them written again. Its situation is added to theirs, and its mood
-// replaces theirs, on this floor (or on "floor") from then on.
-//
 // "pictures" are images a story shows above its text: "pictures": [{"id": "ambush", "file": "pictures/ambush.jpg", "alt": "Three soldiers in a hallway"}]
 // The steps "say" and "choice" show one with "picture": "ambush". They are kept in the browser the same way as models.
 //
@@ -135,7 +126,6 @@ const readModels=raw=>filed(raw,LIMITS.models,m=>{const o={name:txt(m.name,40)||
 const readPictures=raw=>filed(raw,LIMITS.pictures,m=>({file:txt(m.file,300),alt:txt(m.alt,300)}));
 const readMinigames=raw=>filed(raw,LIMITS.minigames,m=>({name:txt(m.name,60)||m.id,file:txt(m.file,300)}));
 const readCast=raw=>listed(raw,LIMITS.characters).map(c=>({id:c.id,name:txt(c.name,40),race:c.race||'terran',gender:c.gender==='m'?'m':'f',figure:Math.max(1,Math.min(D.LOOKS.length,c.figure|0||1)),model:typeof c.model==='string'?c.model:'',...(c.lost==='left'||c.lost==='right'?{lost:c.lost}:{}),...(c.size>=.4&&c.size<=1.4&&c.size!==1?{size:+c.size}:{}),...(obj(c.combat)&&Object.keys(c.combat).length?{combat:readCombat(c.combat)}:{})}));
-// What a language model is told about a character (llm.js). Only what is filled in is kept.
 // How a character fights when they join the crew, with every field filled in. damage is added to what the weapon does.
 const readCombat=raw=>{const c=obj(raw)?raw:{},n=(v,d,lo,hi)=>typeof v==='number'&&isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;
   return{weapon:typeof c.weapon==='string'&&has(D.ALLYARMS,c.weapon)?c.weapon:'pistol',health:n(c.health,22,1,200),armor:n(c.armor,1,0,10),move:n(c.move,3,1,8),damage:n(c.damage,0,0,20)};};
@@ -168,8 +158,10 @@ function cleanFloor(f,named){
 // A story from outside may use a step or a trigger that came after this version of the game. clean() drops such a step, and an event with such a trigger never runs,
 // so without this a part of the story would do nothing, and nobody would know why. stale has the game look for its own update.
 const tooNew=m=>{throw Object.assign(new Error(m+' Go to the title screen and tap "Update and restart", or close the game and open it again. Then try again.'),{stale:true});};
+// The step "comments" and what a side comment was made from: a language model used them for a while in December 2026. A story may still have them, and they do nothing.
+const GONE=['comments'],unsaid=s=>{if(s.t==='say')for(const k of['dynamic','opening','situation','mood','speaker'])delete s[k];};
 function mustKnow(raw){
-  const odd=new Set();for(const c of list(obj(raw)&&raw.chapters))for(const e of list(obj(c)&&c.events))if(obj(e)){if(e.when&&!has(D.TRIGGERS,e.when))odd.add(e.when);for(const s of list(e.do))if(obj(s)&&s.t&&!has(D.STEPS,s.t))odd.add(s.t);}
+  const odd=new Set();for(const c of list(obj(raw)&&raw.chapters))for(const e of list(obj(c)&&c.events))if(obj(e)){if(e.when&&!has(D.TRIGGERS,e.when))odd.add(e.when);for(const s of list(e.do))if(obj(s)&&s.t&&!has(D.STEPS,s.t)&&!GONE.includes(s.t))odd.add(s.t);}
   if(odd.size)tooNew('It needs a newer version of the game, or it has a mistake in it: this version does not know '+[...odd].slice(0,5).map(t=>'"'+txt(String(t),30)+'"').join(', ')+'.');
 }
 // Returns a story that has everything the game relies on, or throws with what is wrong.
@@ -180,7 +172,7 @@ function clean(raw){
   for(const c of st.chapters){c.title=txt(c.title,120);c.start=obj(c.start)?c.start:{};if(c.begin!=null)c.begin=readBegin(c.begin);c.goals=withId(c.goals);c.bodies=withId(c.bodies).slice(0,40);if(!obj(c.foeLooks))c.foeLooks={};for(const k in c.foeLooks)if(!has(D.FOES,k)||!obj(c.foeLooks[k]))delete c.foeLooks[k];
     c.floors=withId(c.floors).slice(0,LIMITS.floors);setAllies(c);
     for(const f of c.floors){cleanFloor(f,f);if(f.ships!=null){const o=obj(f.ships)?f.ships:{};f.ships={};for(const k in o)if(has(D.CRAFT,k)&&obj(o[k])){f.ships[k]=o[k];cleanFloor(o[k],f);}}}
-    c.events=list(c.events).filter(obj);for(const e of c.events){e.do=list(e.do).filter(s=>obj(s)&&has(D.STEPS,s.t));for(const s of e.do)setAllies(s);for(const s of e.do)if(s.options!=null)s.options=list(s.options).filter(obj);}}
+    c.events=list(c.events).filter(obj);for(const e of c.events){e.do=list(e.do).filter(s=>obj(s)&&has(D.STEPS,s.t));for(const s of e.do){setAllies(s);unsaid(s);}for(const s of e.do)if(s.options!=null)s.options=list(s.options).filter(obj);}}
   if(st.systems!=null)st.systems=withId(st.systems).slice(0,20);for(const y of st.systems||[]){y.bodies=withId(y.bodies).slice(0,40);for(const b of y.bodies)if(b.moons!=null)b.moons=withId(b.moons);if(y.suns!=null)y.suns=list(y.suns).filter(obj);}
   if(obj(st.habit))st.habit=readHabit(st.habit);else delete st.habit;
   if(st.models!=null)st.models=readModels(st.models);if(st.pictures!=null)st.pictures=readPictures(st.pictures);if(st.minigames!=null)st.minigames=readMinigames(st.minigames);if(st.characters!=null)st.characters=readCast(st.characters);if(st.values!=null)st.values=readValues(st.values);

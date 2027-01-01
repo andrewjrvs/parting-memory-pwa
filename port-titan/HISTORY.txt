@@ -1052,3 +1052,16 @@ Change on 2026-12-29: the buttons of a saved game are icons.
 Change on 2026-12-29: a page to ask the model anything, ask.html: boxes for the system, user and assistant messages, sample exchanges, the options, and the reply as it comes. The settings open it with "Ask the model".
 - PT_LLM.raw sends a prompt as it stands. Nothing is tidied, turned away or tried again, unlike comment(). PT_LLM.HOW holds the game's settings for a reply, used by both.
 - Closing a page that lies over the game now really ends it. The step back in the history could call that off, and the page then went on running out of sight.
+
+Change on 2026-12-31: the game no longer uses the language model. The settings keep "Ask the model" (ask.html), with the download, the choice of model and the graphics chip.
+- Gone: COMMENTS in game/story.js, "dynamic" and what belonged to it on a step "say", the step "comments", their fields in the story editor, comment() in llm.js, and replies.html.
+- A story or a saved game that still has them works, and shows the text of the step (GONE and unsaid() in stories.js).
+- PT_LLM.raw stops waiting as soon as it is told to, also for a graphics chip that hangs.
+
+Change on 2027-01-01: LFM2.5 350M and 1.2B from Liquid AI can be tried out too, in the settings and with "Ask the model", where the model can now be chosen as well. Only for trying out: the game uses no model.
+
+Change on 2027-01-01: weight and follow-through for a player's own model (game/body.js), laid over whatever animation plays.
+- The body sinks up to about 1.5 cm at a footfall with the feet kept in place, the chest, head and free arms trail a little behind turns, and the chest breathes.
+- addMuscles() gives a model four bones when it is read, for the lower thighs and the calves, which give by a few millimeters at a footfall. The ribcage moves as one.
+- It is for uploads and the models of a story (c.own). The game's own people move as before. BODY holds all the amounts: 0 for a "most" turns that part off.
+- bodyRig() takes its changes off again before the next frame (undo), because an animation that holds still does not set its bones again.

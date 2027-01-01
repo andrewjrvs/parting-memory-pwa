@@ -14,6 +14,7 @@ index.html          the page: the layout, the styles, and the list of scripts
 game/               the game itself, in the order it loads
   core.js             small helpers, sound effects, and the tables: origins, weapons, armor, enemies
   turntable.js        what every screen with a person or a ship to look at shares: lights, deck, camera, dragging, zooming, switches
+  body.js             weight, follow-through, breathing and leg muscles of a player's own model
   models.js           people, weapons and objects as 3D models; animations, hair and cloth, stances
   world.js            what a floor looks like: walls, furniture, people, the view outside, the overhead map
   crew.js             the crew, their gear and their skills
@@ -31,10 +32,9 @@ shared.js           what the game, the editor and the arcade games share: storag
 data.js             places, enemies, arcade machines and ships, for the game and the editor
 skills.js, outfit.js, moves.js, waypoints.js, update.js
                     skills; hair and clothes colors; story animations; where to go next; moving a save to a newer story
-llm.js              side comments that a small language model writes, on the player's device: the list of models, the download, the prompt.
+llm.js              a small language model on the player's device, to try out: the list of models, the download, the settings. The game does not use it.
                     llm/ holds the library it runs on
 stories.js          the layout of a story, described at the top, and reading, checking and writing its zip
-replies.html        a page to try out side comments: change what one of Brotherhood is made from and see what the model writes
 ask.html            a page to ask the model anything: the system, user and assistant messages, and the reply as it comes
 editor.html, floors.js     the story editor and its floor editor
 blockade.js, arcade.js, poker.js, minigames.js, beachball.js     the games within the game
@@ -82,8 +82,8 @@ Run these after a change. The ones that open the game need playwright.
     node tools/test_poker.mjs                   the rules of poker
     node tools/test_saves.mjs                   moving a save to a newer story
     node tools/test_history.mjs                 the saves of one playthrough stay together, and none is lost
-    node tools/test_llm.mjs [FOLDER]            side comments, and with the model's files in FOLDER also the download and real comments
-    node tools/test_replies.mjs [FOLDER]        the page to try out comments, and with the model's files in FOLDER also the download and a real comment
+    node tools/test_llm.mjs [FOLDER]            the language model in the settings, and that the game leaves it alone. The download needs the model's files in FOLDER
+    node tools/test_ask.mjs [FOLDER]            the page to ask the model, and with FOLDER also real replies
     node tools/test_taps.mjs                    walking into a shop on a touch screen buys nothing
     node tools/test_back.mjs URL                the Back button, on the installable version
     node tools/test_update.mjs OUT_FOLDER       looking for updates, on the installable version

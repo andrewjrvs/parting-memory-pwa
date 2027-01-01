@@ -1,12 +1,15 @@
-// Comments that a small language model writes for the people in a story, on the player's own device. It is off until the player turns it on in the settings,
-// which downloads the model once. Nothing the player does is sent anywhere. Used by game/story.js (COMMENTS), game/saves.js (the settings), replies.html and ask.html.
+// A small language model on the player's own device, to try out: ask.html asks it, and the settings (drawMind in game/saves.js) download it and choose it. The game itself does not use it.
+// Nothing that is written there is sent anywhere.
 //
 // To offer another model, add it to MODELS: a .gguf that llama.cpp reads and that takes ChatML prompts (<|im_start|>), with its exact size in bytes. Name the exact revision in its address.
 // The first one is the default. A download that is not exactly that size is turned away.
 window.PT_LLM=(()=>{
 'use strict';
 const MODELS=[{id:'smollm2-135m',name:'SmolLM2 135M',about:'The small one. Quick, but often odd.',bytes:144811072,url:'https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/9e6855bc4be717fca1ef21360a1db4b29d5c559a/SmolLM2-135M-Instruct-Q8_0.gguf'},
-  {id:'smollm2-360m',name:'SmolLM2 360M',about:'Makes more sense, but takes about two to three times as long to answer. For a newer phone or a computer.',bytes:386404960,url:'https://huggingface.co/unsloth/SmolLM2-360M-Instruct-GGUF/resolve/391ed11137586e383b1be0fab9acf01d282c2e11/SmolLM2-360M-Instruct-Q8_0.gguf'}];
+  {id:'smollm2-360m',name:'SmolLM2 360M',about:'Makes more sense, but takes about two to three times as long to answer. For a newer phone or a computer.',bytes:386404960,url:'https://huggingface.co/unsloth/SmolLM2-360M-Instruct-GGUF/resolve/391ed11137586e383b1be0fab9acf01d282c2e11/SmolLM2-360M-Instruct-Q8_0.gguf'},
+  // These two were trained for their small size (QAD).
+  {id:'lfm25-350m',name:'LFM2.5 350M',about:'Newer, and made for phones. Simple conversation.',bytes:219312832,url:'https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-QAD-Q4_0.gguf'},
+  {id:'lfm25-1.2b',name:'LFM2.5 1.2B',about:'The best talker here, but slow. It needs a lot of memory, and may close the page on an older phone.',bytes:695755488,url:'https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/8ed288026e23958ad9dfa92d53ed773a8eee7125/LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf'}];
 // llama.cpp for the browser (llm/wllama.js) needs one of these two. The second is for browsers without the newest WebAssembly features, such as Safari.
 // They come with the model, not with the game, and are used only if their contents have this key (keyOf in stories.js). Both must be of the version of llm/wllama.js.
 const ENGINES={main:{bytes:10126184,key:'4479bbad00e1d88b434c846313ceac3e47b4fb96',url:'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm/wllama.wasm'},
@@ -17,7 +20,6 @@ const relaxed=()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,
 const engine=()=>!relaxed()||(!WebAssembly.Suspending&&!/Firefox\//.test(navigator.userAgent))?ENGINES.compat:ENGINES.main;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEEP))||{};}catch(e){return{};}},write=o=>{try{localStorage.setItem(KEEP,JSON.stringify({...read(),...o}));}catch(e){}};
 const model=()=>MODELS.find(m=>m.id===read().model)||MODELS[0];
-const on=()=>!!read().on,turn=v=>{write({on:!!v});if(!v)rest();};
 // Which model answers from now on.
 const pick=id=>{if(model().id!==id)rest();write({model:id});};
 const size=(m=model())=>m.bytes+engine().bytes;
@@ -51,11 +53,11 @@ async function download(tell,signal,m=model()){
 }
 // The engine goes with the last model.
 async function remove(m=model()){
-  if(m.id===model().id)turn(false);if(!window.caches)return;const c=await shelf();await c.delete(m.url);
+  if(m.id===model().id)rest();if(!window.caches)return;const c=await shelf();await c.delete(m.url);
   for(const x of MODELS)if(await c.match(x.url))return;await caches.delete(STORE);}
 
 /* ---------- the model at work ---------- */
-// It is loaded when a scene is about to need it, and leaves the memory again when nobody has spoken for a while.
+// It is loaded when it is asked something, and leaves the memory again after a while.
 let live=null,idle=0;
 const rid=o=>{URL.revokeObjectURL(o.wasm);return Promise.race([o.w.exit().catch(()=>{}),new Promise(r=>setTimeout(r,3e3))]);};
 const rest=()=>{clearTimeout(idle);const l=live;live=null;if(l)l.then(rid).catch(()=>{});};
@@ -81,56 +83,20 @@ function load(){
 }
 // The graphics chip gave no answer in time: back to the processor. What waited behind it is let go.
 const leaveGpu=()=>{setGpu(false);settle();rest();queue=Promise.resolve();};
-/* What the model is asked. o: {speaker, place, situation, crew, mood: a few words each, opening: the first words of the comment}.
-   A model this small follows examples far better than instructions, so it sees five comments first. And it stays on the subject far better when it goes on from words that are there already. */
-const plain=t=>String(t==null?'':t).replace(/<\|/g,'').replace(/\s+/g,' ').trim(),bare=t=>plain(t).replace(/^["“]+|["”]+$/g,'').trim();
-const RULES='You write what people in a space adventure say when the crew of a small ship walks past. One short sentence, in their own voice, about what is going on.';
-const EXAMPLES=[[{speaker:'a dock worker',place:'the docks of a space station',situation:'He hung four hundred flags for the ceremony.',crew:'a Terran, known for being kind',mood:'tired'},'Four hundred flags, and who do you think will take them down?'],
-  [{speaker:'an old pilot',place:'the docks of a space station',situation:'He writes down every ship that lands.',crew:'two Martians, not known yet',mood:'friendly'},'You always park a bit crooked, and I like that.'],
-  [{speaker:'a noodle seller',place:'a food stall',situation:'The big ceremony took all the customers.',crew:'a Jovian and a Terran, known for being selfish',mood:'suspicious'},"I've heard about you, so you pay before you eat."],
-  [{speaker:'a traveller',place:'a waiting room',situation:'Her ship is six hours late.',crew:'a Venusian, known for being kind',mood:'bored'},'Six hours, and I have read this ticket nine times.'],
-  [{speaker:'a guard',place:'a locked gate',situation:'Nobody may pass until the gate is mended.',crew:'a Holo and a Martian, not known yet',mood:'nervous'},"Please don't stand there, I'm nervous enough already."]];
-function prompt(o){
-  const part=(who,t)=>'<|im_start|>'+who+'\n'+t+'<|im_end|>\n',
-    ask=x=>[['Speaker',x.speaker,100],['Place',x.place,80],['What is going on',x.situation,400],['Talking to',x.crew,160],['Mood',x.mood,100]].filter(l=>plain(l[1])).map(([k,v,n])=>k+': '+plain(v).slice(0,n)).join('\n');
-  return part('system',plain(o.rules||RULES).slice(0,600))+EXAMPLES.map(([x,a])=>part('user',ask(x))+part('assistant',a)).join('')+part('user',ask(o))+'<|im_start|>assistant\n'+bare(o.opening).slice(0,80);
-}
-// The first sentence of what it wrote, or the first two if the first is very short. Empty if it is no use: cut off, out of character, from our own world, or only an echo.
-const ODD=/\b(as an ai|ai (model|assistant)|language model|assistant|chatbot|i'm sorry, but|i can(no|')t (help|assist)|user|prompt|sentence|fuck\w*|shit\w*|bitch\w*|rap(e|ed|ist)|cunt\w*|nigg\w*|fag\w*|suicid\w*|kill yourself|(19|20)\d\d|pounds|dollars|euros|tv|internet|emails?)\b/i;
-const words=t=>t.toLowerCase().replace(/[^a-z0-9' ]+/g,' ').trim();
-function tidy(raw,o={}){
-  const t=plain(String(raw||'').split('\n').find(l=>l.trim())||'').replace(/\([^)]*\)|\*[^*]*\*/g,' ').replace(/[{}"“”|]/g,'').replace(/\s+([.,!?])/g,'$1').replace(/\s+/g,' ').trim();
-  const all=t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?](?=\S))+/g)||[];let s=(all[0]||'').trim();if(s&&s.split(' ').length<4&&all[1])s+=' '+all[1].trim();
-  if(s.length<4||s.length>170||s.split(' ').length<2||/^[^a-z]*[A-Z][\w ]{0,20}:/.test(s)||/[<>#\[\]]|\d\)|(\.\.|…)$/.test(s)||ODD.test(s))return'';
-  // it has to add something to the words it was given, and not repeat an example
-  if(words(s).split(' ').length<words(bare(o.opening)).split(' ').filter(Boolean).length+2||EXAMPLES.some(x=>words(x[1])===words(s)))return'';
-  return s[0].toUpperCase()+s.slice(1);
-}
-const enough=(t,o)=>/[.!?]["”]?\s+\S/.test(t)&&tidy(t.replace(/\s+\S*$/,''),o);
 // How a reply is written, and a seed, which makes every one different.
 const HOW={temperature:.7,top_k:40,top_p:.9,min_p:.05,repeat_penalty:1.1,max_tokens:36},dice=()=>1+Math.floor(Math.random()*1e9);
 // One at a time: what is asked for later waits.
 let queue=Promise.resolve();const inTurn=fn=>{const p=queue.then(fn,fn);queue=p.catch(()=>{});return p;};
-// A sentence, or an empty text when there is none worth showing within the time (ms). The caller then shows the line that the story has. The time is long, because nobody waits for it and a slow phone may need half a minute to read the examples once.
-// tell(text, used) hears everything it wrote, for replies.html.
-async function comment(o,time=120e3,tell){
-  const stop=new AbortController(),clock=setTimeout(()=>stop.abort(),time),late=new Promise(res=>stop.signal.addEventListener('abort',()=>res('')));
-  let heard=false;const work=inTurn(async()=>{
-    let at=await load();const p=prompt(o);
-    for(let i=0;i<4&&!stop.signal.aborted;i++){
-      const lead=bare(o.opening);let t=lead;const cut=new AbortController(),end=()=>cut.abort();stop.signal.addEventListener('abort',end);
-      try{await at.w.createCompletion({prompt:p,...HOW,seed:dice(),cache_prompt:true,stream:true,abortSignal:cut.signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';if(enough(t,o))cut.abort();}});}catch(e){if(!cut.signal.aborted){if(!at.gpu||!live)throw e;setGpu(false);rest();at=await load();continue;}}
-      settle();stop.signal.removeEventListener('abort',end);const s=tidy(t,o);if(tell)tell(t.trim(),!!s);if(s&&!stop.signal.aborted)return s;
-    }
-    return'';}).catch(()=>'');
-  try{return await Promise.race([work,late]);}finally{clearTimeout(clock);if(stop.signal.aborted&&!heard&&onGpu())leaveGpu();else stir();}
+// Goes on from a prompt as it stands, and hands over all that came. hear(text) gets it as it grows. how: HOW, and a seed if it has to be the same again.
+// Once signal stops it, nobody waits for the model any longer. A graphics chip that had not said a word by then is not used again.
+async function raw(text,how,hear,signal){
+  let t='',heard=false;const once=async()=>{const at=await load();if(signal.aborted)return;clearTimeout(idle);
+    try{await at.w.createCompletion({prompt:text,...HOW,seed:dice(),...how,cache_prompt:true,stream:true,abortSignal:signal,onData(c){heard=true;t+=c.choices[0]&&c.choices[0].text||'';hear(t);}});}
+    catch(e){if(signal.aborted)return;if(at.gpu&&live){setGpu(false);rest();t='';return once();}throw e;}
+    settle();};
+  const work=inTurn(once);work.catch(()=>{});
+  try{await Promise.race([work,new Promise(r=>signal.addEventListener('abort',r))]);}finally{if(signal.aborted&&!heard&&onGpu())leaveGpu();else stir();}
+  return t;
 }
-// For ask.html: goes on from a prompt as it stands, and hands over all that came. hear(text) gets it as it grows. how: HOW, and a seed if it has to be the same again.
-const raw=(text,how,hear,signal)=>inTurn(async()=>{
-  const once=async()=>{const at=await load();let t='';clearTimeout(idle);
-    try{await at.w.createCompletion({prompt:text,...HOW,seed:dice(),...how,cache_prompt:true,stream:true,abortSignal:signal,onData(c){t+=c.choices[0]&&c.choices[0].text||'';hear(t);}});}
-    catch(e){if(!signal.aborted){if(at.gpu&&live){setGpu(false);rest();return once();}throw e;}}finally{settle();stir();}
-    return t;};
-  return once();});
-return{MODELS,model,pick,size,on,turn,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,comment,raw,prompt,tidy,RULES,HOW};
+return{MODELS,model,pick,size,ready,download,remove,load,rest,onGpu,lostGpu,useGpu,chip,raw,HOW};
 })();
