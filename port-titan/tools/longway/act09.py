@@ -539,7 +539,7 @@ He looks at the board. He looks at it for a long time. His hand comes up, and it
 "In four," says Old Ivo. He looks up at her, and he frowns. "You've moved my *bishop*," he says. "It's draughts, woman. We haven't *got* a bishop."
 
 "No," says Nan. She's crying so much that she can't see. "I wanted to see if you'd notice." {pic=draughts}
-! flag('ivo_home'), goal('home9'), flag('two_home',ifFlag='ada_home')
+! flag('ivo_home'), flag('two_home',ifFlag='ada_home')
 @ last town.nan
 # Nan and Old Ivo
 "In *three*," says Nan.

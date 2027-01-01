@@ -318,8 +318,7 @@ It goes up like a feather. It's the queerest thing. You're pushing, and there's 
 It's only ordinary. It isn't anything to put in a song. You hadn't known that it *weighed* so little, with eight.
 # The beam
 Nobody claps. Somebody hands you a hammer. "You've done that one crooked," he says, twenty minutes afterward. You have, too. {pic=roof}
-! val('people',5), habit(more=12), heal, goal('ticket'), goto('town','d_school')
-> Day by day | It is nearly a month
+! val('people',5), heal, goal('ticket'), goto('town','d_school')
 
 // ------------------------------------------------------------ the ticket
 @ bump kitchen.teok goal=ticket once
