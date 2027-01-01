@@ -90,3 +90,16 @@ Run these after a change. The ones that open the game need playwright.
     node tools/test_taps.mjs                    walking into a shop on a touch screen buys nothing
     node tools/test_back.mjs URL                the Back button, on the installable version
     node tools/test_update.mjs OUT_FOLDER       looking for updates, on the installable version
+
+
+The QA agent and the storyteller agent
+--------------------------------------
+Two agents for Claude Code that go through a story and report what is wrong. They change nothing. They are in .claude/agents, in the folder above this one: qa.md looks for what is
+broken, storyteller.md for what makes no sense, is hard to follow, or has changed by itself between two acts. Ask for one by name: "run the qa agent on long-way-up, act3".
+Where a session does not list them, have a helper read the file and do what it says. What they use can be run by hand too:
+    node tools/qa_check.mjs STORY               loose doors and stairs, controls facing a wall, what nobody can reach, rules that never come true. A second
+    node tools/qa_games.mjs STORY               pretend players go through every mini-game of a story: can it be won, and does it say how it ended? Under a minute
+    node tools/qa_photos.mjs STORY --act ACT    a picture of everything on the floors of an act, from where a player stands, with its name below
+    node tools/story_read.mjs STORY --act ACT   an act as a script to read. With --words: long sentences and British words. Gives the story away
+    node tools/story_changes.mjs STORY          what turns up, vanishes or jumps about in the same place from act to act. With --was origin/main: since that version
+qa_check.mjs and qa_games.mjs end with code 1 when something is surely wrong, so they can be used before a pull request. A new mini-game needs a player in READERS (qa_games.mjs).

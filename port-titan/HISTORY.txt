@@ -1140,3 +1140,9 @@ Change on 2027-01-01: the player can sit down on any free seat and look around f
   A new place whose people sit is in it by itself. SITS.eye is how high the eyes are above a seat.
 - The crew stays on its tile and only the camera moves, so nothing about it is in a saved game. What is seen from a seat goes on the map. In first person nobody can sit down while enemies are after the crew.
 - test_floors.mjs --only sitting checks it.
+
+Change on 2027-01-01: a QA agent and a storyteller agent, in .claude/agents.
+- README.txt says how to use them. Their tools are qa_check, qa_games, qa_photos, story_read and story_changes in tools/, and storylib.mjs holds what those share.
+- They were tried on versions from before the fixes of this day. qa_check finds the ship's wheel in mid-room, the stairs in the walkway and the green door without a wall. qa_games finds that
+  nobody could win the arm-wrestling or the steering. story_changes finds the doors and stairs that came and went. Not found by a tool: a crew member's body left behind after a fight.
+- qa_games.mjs runs a mini-game by itself on a made-up clock, with a kit that only has what a game drawn on a canvas needs. One that uses the 3D scene has to be played in the game.
