@@ -57,7 +57,21 @@ function outside(){
    One function for each of the places that data.js lists under "things". T has b and y (a box and a cylinder, as in placeSet()), ball and cone, and tip, which puts a turned box.
    Everything stands inside one tile, 4 units wide: +z is the front, and the wall behind it is at z = -2. */
 const TRIM={wren:[0x4a3626,0xa87a4c],council:[0x4a2c1c,0xb88a48],salon:[0x4a2c1c,0xc89a4a],ward:[0xe8f0f4,0xa8c0cc],kestrel:[0x8a96aa,0xe07c34],earth:[0xf0ece0,0xc8b89a],venus:[0xe8d8b8,0xb07a3c]},trim=()=>TRIM[viewSet]||[0x46545c,0x8fa8b0];
+// A piece of a fallen roof of ice, from the floor right up to what is left of the ceiling
+const ICEFALL=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,emissive:0x16303a});let iceGeo=null;
+function iceChunk(){
+  if(iceGeo)return iceGeo;iceGeo=new THREE.BoxGeometry(2,2,2,5,5,5).toNonIndexed();const P=iceGeo.attributes.position,C=new Float32Array(P.count*3),c=new THREE.Color(),a=new THREE.Color(0x35708f),w=new THREE.Color(0xb4d8e6),hash=(x,y,z,s)=>{const h=Math.sin(Math.round(x*50)*12.9+Math.round(y*50)*78.2+Math.round(z*50)*37.7+s)*43758.5;return h-Math.floor(h);};
+  // the same corner always moves the same way, so that the faces stay closed. Nothing goes outside the box it is made from, and edges are broken off more than faces
+  for(let i=0;i<P.count;i++){const v=[P.getX(i),P.getY(i),P.getZ(i)],rim=v.filter(n=>Math.abs(n)>.99).length;P.setXYZ(i,...v.map((n,q)=>Math.abs(n)>.99?n*(1-(.04+.07*rim)*hash(...v,q)):n+.24*(hash(...v,q+5)-.5)));}
+  for(let i=0;i<P.count;i+=3){const n=hash(P.getX(i),P.getY(i+1),P.getZ(i+2),9);c.copy(a).lerp(w,.1+.5*n+.25*Math.max(0,P.getY(i+1)));for(let j=0;j<3;j++)c.toArray(C,(i+j)*3);}
+  iceGeo.setAttribute('color',new THREE.BufferAttribute(C,3));iceGeo.computeVertexNormals();return iceGeo;
+}
 const THINGS={
+  // the roof, come down. art box: somebody's lunch box is beside it
+  icefall({g,b,art}){const top=clamp(+((map&&map.data||{}).height)||3.5,3.5,10);for(const[x,y,z,w,h,d,r,t]of[[-.1,top*.55,-.15,1.55,top*.68,1.35,.35,.1],[1,1,.5,.85,1.05,.8,.9,-.22],[-1.15,.45,1.15,.55,.5,.5,1.1,.3],[1.35,.3,-1.3,.5,.35,.5,.5,.2],[.3,.22,1.75,.35,.26,.28,.9,.1],[-1.75,.16,-.6,.24,.18,.26,.2,.4]]){const m=add(g,iceChunk(),ICEFALL,x,y,z,w,h,d);m.rotation.set(0,r,t);}
+    if(art==='box'){for(const[c,y,h]of[[0x8a3a2c,.15,.3],[0xa84a38,.33,.07]]){const m=b(c,1.25,y,1.7,.62,h,.36);m.rotation.y=.5;}const m=b(0xc8ccd0,1.25,.42,1.7,.24,.05,.05);m.rotation.y=.5;}},
+  // a slab of it that lies along three tiles, with its ends close to the middle of the tiles on both sides, so that it can lie on somebody's arm
+  iceslab({g}){for(const[x,y,z,w,h,d,r,t]of[[0,1.02,-.25,3.5,1.02,1.5,0,0],[.5,2.1,-.5,2.1,.62,1.1,.14,.06],[-1.7,.25,1.45,.4,.28,.35,.7,.2],[1.5,.2,1.5,.5,.24,.4,.3,.1],[2.6,.14,1.55,.24,.17,.22,1,.2],[-2.92,.5,.02,.68,.5,.75,0,.05]]){const m=add(g,iceChunk(),ICEFALL,x,y,z,w,h,d);m.rotation.set(0,r,t);}},
   pane({g,b,name}){const[c,t]=trim(),hole=windowBehind;for(const x of[-1.22,1.22])b(t,x,1.9,-1.96,.14,1.96,.26);b(t,0,2.84,-1.96,2.58,.14,.26);b(t,0,.95,-1.86,2.8,.1,.42);b(c,0,1.9,-1.98,.07,1.8,.08);b(c,0,2.05,-1.98,2.4,.07,.08);
     if(hole)add(g,G.box,lam(0x9fd0ff,{transparent:true,opacity:.07,depthWrite:false}),0,1.9,-2,2.4,1.8,.02);else b(0x12202a,0,1.9,-2,2.4,1.8,.03,'bas');
     if(viewSet==='council'){b(0x6a4a2c,0,2.98,-1.84,3.3,.06,.06);for(const x of[-1.38,1.38])for(let i=0;i<3;i++)b(i%2?0x9a4438:0xa84e40,x+(i-1)*.17,1.9,-1.84-(i%2)*.05,.18,2.12,.07);}},

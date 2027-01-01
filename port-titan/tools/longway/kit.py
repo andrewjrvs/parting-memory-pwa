@@ -37,6 +37,7 @@ def flag(n,**k): return dict(t='flag',name=n,**k)
 def off(n,**k): return dict(t='flag',name=n,value=False,**k)
 def toast(title,text='',**k): return dict(t='toast',title=title,text=text,**k)
 def sound(n,**k): return dict(t='sound',name=n,**k)
+def cavein(at,flag,**k): return dict(t='cavein',at=at,flag=flag,**k)                       # the roof comes down on it: give the thing a "then" with a place
 def fight(title,*group,**k): return dict(t='fight',title=title,group=list(group),**k)
 def spawn(at,title,*group,**k): return dict(t='spawn',at=at,title=title,group=list(group),**k)
 def ask(title,text,*options,**k): return dict(t='choice',title=title,text=text,options=list(options),**k)

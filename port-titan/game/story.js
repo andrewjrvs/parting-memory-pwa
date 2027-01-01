@@ -209,6 +209,7 @@ async function runSteps(steps){
     else if(s.t==='pay'){const n=s.amount|0;if(n){bank=Math.max(0,bank+n);if(!s.quiet){sfx.pick();toast(n>0?'Account credited':'Account charged',(n>0?'+':'')+n+' credits'+(s.note?'. '+s.note:''),3400);}}}
     else if(s.t==='look')await changeLook(s.who,s.model);
     else if(s.t==='anim')changeAnim(s.floor,s.at,s.anim);
+    else if(s.t==='cavein')await caveIn(s);
     else if(s.t==='sound'){if(sfx[s.name])sfx[s.name]();}
     else if(s.t==='seal'){if(s.body)run.sealed[s.body]=s.value!==false?(s.text||'The port is closed to you'):null;}
     else if(s.t==='system'){await fade(true);keepTh();loadSystem(s.id);ship.x=0;ship.z=0;enterSpace(s.at||null);await fade(false);toast(systemDef(run.system).name,'A new sky',3000);autosave();}
@@ -216,6 +217,21 @@ async function runSteps(steps){
     else if(s.t==='end'){state='won';dropLive();document.body.classList.remove('game','space','combat','shipfight');$('landBtn').hidden=true;$('leaveBtn').hidden=true;$('winTitle').textContent=s.title||'The end';
       $('winInfo').textContent=(s.text?paras(named(s.text)).join(' ')+' ':'')+named('{Your crew|You}')+' reached level '+plevel+' and won '+wins+(wins===1?' battle.':' battles.');$('win').hidden=false;$('win').classList.toggle('lost',!!s.lost);if(s.lost)sfx.boom();else sfx.win();return;}
   }
+}
+// The step cavein: the crew is thrown back from whatever has the letter, and then the roof comes down on it. The step turns on its flag, and "then" on the thing says what lies there
+// from then on, such as {"ifFlag": "fell", "place": "icefall", "name": "The ice"}.
+async function caveIn(s){
+  const k=((map&&map.marks||{})[s.at]||[]).find(k=>map.props.has(k));if(s.flag)run.flags[s.flag]=true;if(k==null||autoPlay||state!=='explore')return refreshDoors();
+  const tx=(k%map.W)*CELL,tz=(k/map.W|0)*CELL,F=isRoam()?fp:null,jump=n=>{jolt=Math.max(jolt,n);if(F)F.shake=Math.max(F.shake||0,n);};
+  noise(.9,.3,300);tone('sine',60,38,.9,.3);jump(.5);await wait(.45);sfx.hit();
+  if(F){ // away from it, facing it, as far as the walls let them
+    const dx=F.x-tx,dz=F.z-tz,d=Math.hypot(dx,dz)||1,far=6.2,yaw=Math.atan2(dx,dz),turn=Math.atan2(Math.sin(yaw-F.yaw),Math.cos(yaw-F.yaw)),y0=F.yaw,p0=F.pitch,x0=F.x,z0=F.z;let was=0;F.vx=F.vz=0;
+    await tween(.45,t=>{if(fp!==F)return;const e=ease(t),go=Math.max(0,far-d)*(e-was);was=e;F.x+=dx/d*go;F.z+=dz/d*go;fpPush(F,.45);F.yaw=y0+turn*e;F.pitch=p0+(.06-p0)*e;});
+  }else{const i=[0,1,2,3].find(i=>pos.x+DX[i]===k%map.W&&pos.z+DZ[i]===(k/map.W|0)),b=i==null?0:(i+2)%4,nx=pos.x+DX[b],nz=pos.z+DZ[b];
+    if(i!=null&&isOpen(nx,nz)&&!inWay(kk(nx,nz))&&!map.enc.has(kk(nx,nz))){const x0=pos.px,z0=pos.pz;await tween(.35,t=>{const e=ease(t);pos.px=x0+DX[b]*CELL*e;pos.pz=z0+DZ[b]*CELL*e;look();});pos.x=nx;pos.z=nz;reveal();}}
+  thenLooks();const m=redoProp(k);if(!m)return;
+  const top=clamp(+map.data.height||3.5,3.5,10);m.matrixAutoUpdate=true;await tween(.3,t=>{m.position.y=(top+1)*(1-t*t);});m.position.y=0;
+  sfx.boom();jump(1);for(const[x,z]of[[-1.4,1.4],[1.4,1.4],[1.4,-1.4],[-1.4,-1.4]])burst(tx+x,.4,tz+z,0xbfeaf4,26,6,.9);setTimeout(()=>{sfx.boom();jump(.5);},420);await wait(1.5);
 }
 // Draws a character with another of the story's models from now on, on every floor and in every act. No model goes back to their first look.
 // The step anim: everybody with one of these letters begins it at the same moment. Without an animation they go back to what the floor gives them.

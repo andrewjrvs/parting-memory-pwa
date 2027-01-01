@@ -4,7 +4,7 @@
 const {openGame}=require('../serve.js'),fs=require('fs'),path=require('path');
 (async()=>{
   const args=process.argv.slice(2),small=args.includes('-small'),[dir,...want]=args.filter(a=>a!=='-small');fs.mkdirSync(dir,{recursive:true});
-  const o=await openGame('DO,LIMB,holdPose,placeSet,whale,findBone,buildHero,personLook,glow,lam,bas,pm,add,ensurePack,geo:()=>G,turners,buildShip',{width:640,height:360}),p=o.page;
+  const o=await openGame('iceChunk,ICEFALL,DO,LIMB,holdPose,placeSet,whale,findBone,buildHero,personLook,glow,lam,bas,pm,add,ensurePack,geo:()=>G,turners,buildShip',{width:640,height:360}),p=o.page;
   await p.exposeFunction('keepPic',(n,d)=>fs.writeFileSync(path.join(dir,n+'.jpg'),Buffer.from(d.split(',')[1],'base64')));
   const code=fs.readFileSync(path.join(__dirname,'shots.js'),'utf8');
   const r=await p.evaluate(async([code,want,small])=>{
@@ -18,6 +18,8 @@ const {openGame}=require('../serve.js'),fs=require('fs'),path=require('path');
       get sc(){return sc;},
       box:(c,x,y,z,w,h,d,ry=0)=>{const m=new T.Mesh(g3.box,typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.y=rad(ry);m.castShadow=m.receiveShadow=true;sc.add(m);return m;},
       cyl:(c,x,y,z,r,h,r2=r)=>{const m=new T.Mesh(new T.CylinderGeometry(r2,r,h,20),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;sc.add(m);return m;},
+      // a broken piece of ice: where, half its size, and how it is turned
+      chunk:(x,y,z,w,h,d,ry=0,rz=0,rx=0)=>{const m=new T.Mesh(G.iceChunk(),Object.assign(G.ICEFALL.clone(),{color:new T.Color(0x6fa6c8)}));m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.set(rad(rx),rad(ry),rad(rz),'YXZ');m.castShadow=m.receiveShadow=true;sc.add(m);return m;},
       ball:(c,x,y,z,r,ry=r,rz=r)=>{const m=new T.Mesh(new T.SphereGeometry(1,24,16),typeof c==='object'?c:mat(c));m.position.set(x,y,z);m.scale.set(r,ry,rz);m.castShadow=m.receiveShadow=true;sc.add(m);return m;},
       tube:(c,pts,r)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),64,r,8),typeof c==='object'?c:mat(c));m.castShadow=true;sc.add(m);return m;},
       // a flat picture drawn by hand, standing at x y z

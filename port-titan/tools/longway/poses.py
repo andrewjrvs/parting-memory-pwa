@@ -2,7 +2,7 @@
 the person being a character, a name, or race, gender and figure. act4/town:wim is for one act only. THIS GIVES THE STORY AWAY."""
 POSES=dict(
  talk='school:fenn school2:fenn office:auld act2/clinic:sool office:pike chapel:osk pitx:The_caller ship3:rill line9:lis walk12:merrow',
- ground='''tunnels:merrow ragged:skarn act4/school:wim cut3:fenn cut3:osk cut3:Tam_Hosken cut3:merrow break:bryn ward4:neptunianf2 crush4:osk crush4:A_man_with_a_lunch_box
+ ground='''tunnels:merrow ragged:skarn act4/school:wim cut3:fenn cut3:osk cut3:Tam_Hosken cut3:merrow ward4:neptunianf2 crush4:osk crush4:A_man_with_a_lunch_box
   bunk:teo low:uranianm7 stair5:Somebody_that_you_know night3:cor low7:A_woman_by_the_pump low7:The_man_with_the_spoon stores:terranm1 pat9:ada ship2:hob low11:marrack
   act11/town:terranm2 act11/town:jovianf2 act11/town:neptunianm5 act11/town:venusianf1 town2:terranm2 pit11:hob lowb:The_woman_by_the_pump lowb:Bartholomew lowb:The_old_fighter''',
  doze='bunk:pip lodge:Somebody_under_a_blanket gant:Mr._Gant',

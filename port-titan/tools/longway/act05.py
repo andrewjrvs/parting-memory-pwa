@@ -204,7 +204,7 @@ You had them on the ladder. You didn't wait to get to the top.
 // ------------------------------------------------------------ the coat
 @ last low.sool
 # Dr. Sool
-He's gone back up.
+He's got a cup of tea in each hand, and he's looking at every face that goes by. He hasn't seen you. You keep it like that.
 @ bump low.sool goal=sool once
 # Dr. Sool
 He's sitting on the edge of the pump, in his good black overcoat, with his knees together, like a man waiting for a train. He's brought a flask. He's been down here every night for two weeks.
@@ -229,7 +229,7 @@ You listen to him going up the ninety-one stairs in his shirtsleeves. He stops, 
 It's a very good coat. It's still warm. You put your hands in the pockets.
 
 There's something in the left one. It's small, and it's knitted. He must have pulled it off with his glove.
-! goal('coat')
+! gone('sool'), goal('coat')
 @ bump low.pumpx goal=coat
 # The pump
 He's left the flask. He's left the cup turned over on top, to keep the dirt out.

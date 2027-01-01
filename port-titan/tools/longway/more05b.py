@@ -3,7 +3,7 @@ from more import detour
 def add(a):
     detour(a,'grate',(('sell5','There is a man in a Halcyon cap. He has a tray'),('tray5','Sell five, and you may keep one. Try the top of the stairs'),('count5','Go back. He will want to count it'),('caps5','He has brought some friends')))
     t=a.floor('stair5','The top of the stairs','underlight',34,16,height=5,dark={},whales=[]);t.room('street',3,5,28,6);t.start('street',2,4,1);t.w_('street',2,'down',sc('stepsdown','Ninety-one stairs, going down',use='Go down'));t.at('street',8,2,'c1',body('neptunian','m',4,doing='stand',called='A whaler with a bad hand'));t.at('street',13,4,'c2',body('terran','f',2,doing='carry',called='A woman with a package'));t.at('street',18,1,'c3',body('terran','m',1,doing='stand',called='A boy with a crowbar'));t.at('street',23,3,'c4',body('uranian','m',5,doing='sit',called='Somebody that you know'));t.n('street',[4,14,24],'posters',sc('banner','Your own face. It has been out in the rain'));t.dress('street',sc('shelves','Bottles'),sc('seat','A bench'))
-    SOLD=lambda x:[flag(x),val('chores',1),sound('pick'),goal('count5',ifValue={'chores':'four'}),toast('That is one','',ifNot='allt'),flag('allt',ifValue={'chores':'four'}),toast('That is four','There is one left on the tray, and there is you',ifFlag='allt')]
+    SOLD=lambda x:[gone(dict(t5a='c1',t5b='c2',t5c='c3',t5d='c4')[x]),flag(x),val('chores',1),sound('pick'),goal('count5',ifValue={'chores':'four'}),toast('That is one','',ifNot='allt'),flag('allt',ifValue={'chores':'four'}),toast('That is four','There is one left on the tray, and there is you',ifFlag='allt')]
     a.script(r'''
 @ bump low.pike goal=sell5 once
 # A man in a cap
@@ -103,7 +103,8 @@ He puts the coins on the tray. He's very careful not to touch your fingers. He t
 @ last stair5.c%d
 # The top of the stairs
 There's nobody there now.
-'''%i for i in(1,2,3,4))+r'''
+! gone('c%d')
+'''%(i,i) for i in(1,2,3,4))+r'''
 @ bump low.pike goal=count5 once
 # A man in a cap
 "That's four," says the man in the cap. He runs his thumb along the tray. "I gave you five."

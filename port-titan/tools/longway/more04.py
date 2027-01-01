@@ -3,7 +3,7 @@ from more import detour
 def add(a):
     detour(a,'find',(('crush','The hatch has gone. Get out through the old net tunnels'),('crush2','There is a lamp, up ahead'),('crush3','Get up to the shelf')),to=('break','crush4','hole'))
     f=ice(a,'crush4','The net tunnels, coming down',48,28,dict(hole=(2,12,6,5),first=(11,10,8,8),store=(12,3,7,4),cross=(23,11,8,7),pump=(22,3,8,5),deep=(22,21,9,5),last=(35,11,9,8)),[(8,13,3,2),(14,7,2,3),(19,13,4,2),(25,8,2,3),(25,18,2,3),(31,14,4,2)],('hole',1,2,1),view='mine',height=3.2,fps=True,dark={},quake={},tough=.75)
-    f.w_('hole',2,'hole',sc('hole',"The Wren's side. She has a hole in it"));f.at('first',3,3,'m1',foes('The blasting has driven them mad','mole','mole','dog'));f.at('store',3,2,'osk',who('osk',doing='sit'));f.at('store',1,1,'rk',sc('rocks','The roof'));f.at('pump',4,2,'twins',body('neptunian','f',1,'talk',p('neptunian','m',1),called='Two from the lamp room'));f.at('deep',4,2,'m2',foes('They are running from something','rabbit','dog','mole','rabbit','dog'));f.at('deep',7,3,'man4',body('jovian','m',4,doing='sit',called='A man with a lunch box'));f.at('cross',4,3,'x',mark());f.at('last',4,2,'m3',foes('Halcyon\'s drills, with nobody driving them','drone','sentry','drone','drone'));f.e('last',4,'up',sc('elevator','A shaft, and a ladder',use='Climb'));f.n('cross',5,'med',med())
+    f.w_('hole',2,'hole',sc('hole',"The Wren's side. She has a hole in it"));f.at('first',3,3,'m1',foes('The blasting has driven them mad','mole','mole','dog'));f.at('store',3,2,'osk',who('osk',doing='sit'));f.at('store',1,1,'rk',sc('rocks','The roof'));f.at('pump',4,2,'twins',body('neptunian','f',1,'talk',p('neptunian','m',1),called='Two from the lamp room'));f.at('deep',4,2,'m2',foes('They are running from something','rabbit','dog','mole','rabbit','dog'));f.at('deep',7,3,'man4',body('jovian','m',4,doing='sit',called='A man with a lunch box',then=dict(ifFlag='c4c',place='icefall',art='box',name='The ice',use='Look at it')));f.at('cross',4,3,'x',mark());f.at('last',4,2,'m3',foes('Halcyon\'s drills, with nobody driving them','drone','sentry','drone','drone'));f.e('last',4,'up',sc('elevator','A shaft, and a ladder',use='Climb'));f.n('cross',5,'med',med())
     a.script(r'''
 @ enter crush4 once
 # The Wren
@@ -51,10 +51,11 @@ They're about sixteen. They fill the lamps, on the night shift. She's got her ar
 "Blow on your hand," you tell her. "It's wherever's cold." You've no idea where you got that from. It sounds marvelous. You give them your lamp. They go off down the passage, holding it between them, and you can hear him say it: "That was the *captain*."
 
 It goes into you like a fork.
-! flag('c4b'), val('people',1)
+! flag('c4b'), val('people',1), gone('twins')
 @ last crush4.twins
 # The pump room
 They've gone.
+! gone('twins')
 @ win crush4.m2 once
 # The deep cut
 They weren't after you. They were only trying to get past. You didn't find that out until you'd done it.
@@ -75,7 +76,7 @@ There's a noise, in the roof. It's all along, from one end to the other.
 # A man with a lunch box {if=c4_stay}
 You sit down. You eat half of a cheese sandwich. He tells you the boy's name. It's Perran. He tells you that he's frightened of moths. And then he says, "Well, go *on*," as if you were the one who'd been keeping him.
 # A man with a lunch box {if=c4_run}
-"That's it," he calls out after you. "That's the way."
+"That's it," says the man. "That's the way."
 # A man with a lunch box {if=c4_say}
 He stops chewing.
 
@@ -83,10 +84,14 @@ He looks at you, for as long as it takes. You've never told it to anyone, and yo
 
 "Well," says the man. He folds up his bit of paper. He puts it back in the box, and he does up all of the clips. "You'd better go and get him, then," he says. "Hadn't you?"
 # A man with a lunch box
-You're a good way along when it comes down. You feel it in your teeth. There isn't any shout.
+And he looks up, past you, at the roof.
+
+He puts one big hand flat in the middle of your chest. He's quite gentle about it. He *shoves*.
+! cavein('man4','c4c'), flag('tam_hosken')
+# The deep cut
+There isn't any shout. There's only ice, from the floor right up to the roof.
 
 He was called Tam Hosken. He'd been there for twenty years. They only ever found the box.
-! flag('c4c'), flag('tam_hosken'), sound('boom')
 @ last crush4.man4
 # The deep cut
 There's only ice.

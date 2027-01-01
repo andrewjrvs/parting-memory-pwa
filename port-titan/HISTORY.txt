@@ -1117,3 +1117,8 @@ Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from
 - tools/longway/fixed.py adds what an act leaves out, shut and with a line of its own. A builder in places.py says which place a floor is (f.plan). It runs after the acts, so letters, and with them saves, stay as they were.
 - Stairs ("steps") are set into the wall. kit.py puts them in the wall itself, like a door, and game/things.js draws a frame round them where there is wall on both sides. art "gate" bars them.
 - PAST in data.js has the doors and hatches that hang on a wall, and cabinets, so the crew can stand on their tile. The map still marks the doors.
+- The watch (tools/longway/games/watch.js) can be won now: twelve pairs of lamps to steer between. Before, steering did nothing, and it went on for as long as somebody tapped. It ends without
+  a word, and its step has "single", so that no screen about winning or losing comes after it.
+- The step "cavein" throws the crew back from a thing and brings the roof down on it. "then" on a thing can have a "place" now, which turns it, or a person, into another piece of scenery.
+- New places icefall and iceslab (iceChunk() in game/things.js), and two more things that people do: pinned and brace (DO in game/world.js).
+- In The Long Way Up, people who have gone by the time they are spoken to again are taken off the floor.
