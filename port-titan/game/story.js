@@ -68,7 +68,7 @@ async function step(f,s){
   if(map.enc.has(k)){busy=true;await faceDir(d);return startCombat(k);}
   busy=true;sfx.step();const x0=pos.px,z0=pos.pz;
   await tween(.2,t=>{const e=ease(t);pos.px=x0+(nx*CELL-x0)*e;pos.pz=z0+(nz*CELL-z0)*e;look();});
-  pos.x=nx;pos.z=nz;busy=false;if(run)run.beat=((run.beat|0)+1)%5040;reveal();{const p=map.props.get(k);setHint(p&&p.back!=null&&p.letter&&findEvent('bump',p.letter)?'Face it and step closer to look at: '+named(p.name||'what is on it'):'');}
+  pos.x=nx;pos.z=nz;busy=false;if(run)run.beat=((run.beat|0)+1)%5040;reveal();{const p=map.props.get(k);setHint(p&&p.back!=null&&p.letter&&findEvent('bump',p.letter)?'Face it and step closer to '+(['frontdoor','hatch','lift','hole'].includes(p.place)?'try: ':'look at: ')+named(p.name||'what is on it'):'');}
   if(run&&!site&&map.marks&&map.data)for(const c in map.marks){const L=(map.data.legend||{})[c];if(L&&L.kind==='mark'&&map.marks[c].includes(k)&&(L.place!=='light'||litNow(k))){await withBusy(()=>trigger('step',c));break;}}
   await wildHere();
 }

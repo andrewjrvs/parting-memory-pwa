@@ -61,7 +61,7 @@ def add(i,n,**k): return val(i,n,**k)
 # ---------- a floor ----------
 class Floor:
     def __init__(s,id,name,view,w,h,**data):
-        s.id,s.name,s.view,s.w,s.h,s.data=id,name,view,w,h,data;s.g=[['#']*w for _ in range(h)];s.rooms={};s.L={};s.N={};s.free=list(LETTERS);s.rnd=random.Random(id);s.far=set();s.many={}
+        s.id,s.name,s.view,s.w,s.h,s.data=id,name,view,w,h,data;s.g=[['#']*w for _ in range(h)];s.rooms={};s.L={};s.N={};s.free=list(LETTERS);s.rnd=random.Random(id);s.far=set();s.many={};s.plan=None
     def room(s,name,x,z,w,h,c=','):
         assert x>0 and z>0 and x+w<s.w and z+h<s.h,(s.id,name,'outside the map')
         s.rooms[name]=(x,z,w,h)
@@ -94,7 +94,10 @@ class Floor:
         x,z,w,h=s.rooms[room]
         for k in ([i] if isinstance(i,int) else i):
             if k<0:k+=w if side in'ns' else h
-            a,b={'n':(x+k,z),'s':(x+k,z+h-1),'w':(x,z+k),'e':(x+w-1,z+k)}[side];s.put(a,b,name,what,{'n':2,'s':0,'w':1,'e':3}[side])
+            a,b={'n':(x+k,z),'s':(x+k,z+h-1),'w':(x,z+k),'e':(x+w-1,z+k)}[side]
+            if what and what.get('place')=='steps':                       # stairs are set into the wall, like a door
+                p,q={'n':(0,-1),'s':(0,1),'w':(-1,0),'e':(1,0)}[side];a+=p;b+=q;assert all(not(0<=a+u<s.w and 0<=b+v<s.h) or s.g[b+v][a+u] in '#~' for u,v in D if (u,v)!=(-p,-q)) and s.g[b][a]=='#',(s.id,name,'has no room in the wall');s.g[b][a]=s.g[b-q][a-p] if s.g[b-q][a-p] in '.,' else ','
+            s.put(a,b,name,what,{'n':2,'s':0,'w':1,'e':3}[side])
         return s
     def n(s,room,i,name,what=None):return s._along(room,'n',i,name,what)
     def s_(s,room,i,name,what=None):return s._along(room,'s',i,name,what)

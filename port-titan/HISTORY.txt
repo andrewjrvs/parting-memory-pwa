@@ -1112,3 +1112,8 @@ Change on 2027-01-01: the whalers' hall in The Long Way Up is full of long table
 - The dispensary of the clinic has shelves, notes to read and a box with potions (dispensary() in places.py). It is put in last, so that saves under way keep their letters.
 - {taken 128} in a text is how often the captain took the story's habit, and 128 more, in words (takenWords() in game/habit.js). Ledger says it.
 - kit.py now refuses a front door with no wall behind it. One stood loose in the street from act 3 on.
+
+Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from the first act to the last.
+- tools/longway/fixed.py adds what an act leaves out, shut and with a line of its own. A builder in places.py says which place a floor is (f.plan). It runs after the acts, so letters, and with them saves, stay as they were.
+- Stairs ("steps") are set into the wall. kit.py puts them in the wall itself, like a door, and game/things.js draws a frame round them where there is wall on both sides. art "gate" bars them.
+- PAST in data.js has the doors and hatches that hang on a wall, and cabinets, so the crew can stand on their tile. The map still marks the doors.

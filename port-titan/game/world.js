@@ -991,7 +991,7 @@ function reveal(){
   const COL={wallterm:'#4fe0ff',crate:'#ffb03a',med:'#5fe08a',term:'#ff7ad0',terminal:'#ff7ad0',lift:'#b07aff',sci:'#ffffff',person:'#ffffff',ship:'#4fe0ff',parked:'#8a90a0',door:'#c8d0e0',scenery:'#7a86a0'};
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=kk(x,z);if(!s[k])continue;M.tile(x,z,map.open&&map.open[k]?'#0a0d18':map.g[z][x]===1?'#5a6884':'#141a2e');
     const dot=col=>M.box(x,z,1-3/M.u,1-3/M.u,col);
-    const p=map.props.get(k);if(p&&p.back==null)dot(COL[p.type]);if(map.enc.has(k))dot('#ff4a4a');else if(litNow(k))dot('#f0e0a0');}
+    const p=map.props.get(k);if(p&&(p.back==null||['frontdoor','lift','hatch','hole'].includes(p.place)))dot(COL[p.type]);if(map.enc.has(k))dot('#ff4a4a');else if(litNow(k))dot('#f0e0a0');}
   // a window closes the gap in the wall
   for(const w of windowsHere())if(s[kk(w.x,w.z)]){const long=1-2/M.u;M.tile(w.a,w.c,'#5a6884');M.box(w.a,w.c,DX[w.d]?.4:long,DX[w.d]?long:.4,'#8fdcec');}
   const next=spots();for(const l of next)M.ring(l);
