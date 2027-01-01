@@ -134,7 +134,7 @@ You look round, through the little window. You want to have it to take with you.
 It's a hundred and twenty days since you knocked on a door. And you think that you'd never in your life been so frightened, and you hadn't ever had so much to be frightened *for*.
 # The helmet
 "Say if it talks to you," says Hob, in the trumpet. He's trying to keep his teeth still. "You tell us what it says. We'll tell it to shove off."
-! part(quiet=True), flag('gone_down'), game('dive','Down','Hold to go down. Let go when your ears hurt.','mode=down, deep=900, dark=1, white=1, lines=One bead. Two|She is coming down with you. She is keeping just out of the lamp|That is where the cage was|There is something blue on the shelf. It has buttons. You go by|The telephone has gone quiet|Nobody has ever been this far|You can hear your own blood|It is singing')
+! part(quiet=True), flag('gone_down'), game('dive','Down','Hold to go down. Let go when your ears hurt.','mode=down, deep=900, dark=1, white=1, lines=One bead. Two|She is coming down with you. She is keeping just out of the lamp|That is where the cage was|That is the shelf that he went down by|The telephone has gone quiet|Nobody has ever been this far|You can hear your own blood|It is singing')
 ! card('There is a kind of dark that has never been anything else.',button='Put your foot down'), goto('bottom','rope'), goal('light12')
 
 // ------------------------------------------------------------ the bottom

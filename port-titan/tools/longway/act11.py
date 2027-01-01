@@ -412,7 +412,7 @@ She's shaking all over. She's *furious*. She takes the pencil, and she crosses o
 # Dr. Sool
 "Ned's gone," says Dr. Sool.
 
-He's in the scullery door. "Ned. The lamplighter. He was in that corner. He had his pole with him. I turned my back to do a dressing. He's seventy-four," says Dr. Sool, "and he's got nothing on his feet."
+He's in the scullery door. "The young man off the stall. He was in that corner. He's been sitting there for three days, with that smile on. He's taken Merrow's pole. I turned my back to do a dressing. He's twenty-six," says Dr. Sool, "and he's got nothing on his feet."
 ! goal('ned11')
 @ last kitchen2.pantry
 # The pantry
@@ -431,9 +431,9 @@ He's at the end of the sea walk, at the very last one. He's got his pole up. He'
 
 "She won't take," says Ned.
 # Ned
-He sold it for eleven years. He sold you your first. He'd a family to feed, and it was a good stall, and everyone said how polite he was. And before that, he'd lit the lamps.
+He's got his paper hat on. He's got his nice white coat. He was always so clean. He'd sold it on that corner for two years, and he'd called everybody *madam*, and he'd had the one himself, every night, since about the second month, with the curtains drawn. He was on commission.
 
-"I can't leave it dark," says Ned. His lips are black. "There's people out. They'll not find the way home." You've got your coat round him. There's nothing of him at all. He's as light as a kite. "I shouldn't have sold it," says Ned. "Should I? I used to think, if I don't, then somebody will. I did think about it."
+"Mrs. Hall was on my round," says Ned. "I used to come by here at night. I saw that they were out. I thought, well, it isn't my *department*. I can't leave it dark," says Ned. His lips are black. "There's people out. They'll not find the way home." You've got your coat round him. There's nothing of him at all. He's as light as a kite. "I shouldn't have sold it," says Ned. "Should I? I used to think, if I don't, then somebody will. I did think about it."
 
 "I know you did," you say.
 ? Ned
@@ -446,7 +446,7 @@ He looks up. There's nothing there. It's as black as your hat.
 
 "Oh, that's *bonny*," says Ned.
 # Ned {if=ned_do}
-"You'll want to trim the wicks," says Ned. He shows you, with his finger and thumb. He shows you twice. "People don't," he says.
+"You've got to trim the wicks," says Ned. "She showed me. The old lady." He shows you, with his finger and thumb. He shows you twice. "People don't," he says.
 # Ned {if=ned_hold}
 He's holding on to your sleeve, with two fingers, like a child holding on to a coat in a shop.
 # The sea walk
@@ -498,7 +498,7 @@ She gets down, with her goggles up. She looks at the candles. She looks at you, 
 // ------------------------------------------------------------ where
 @ last kitchen3.pip goal=where
 # Pip
-She's drawn it up. It's all in columns. She's got one that says BETER, and it's nearly as long as the other ones. She's got a column with just a line at the top, and no name. There are thirty-one in that. At the bottom of the page there's an H, by itself, and a question mark.
+She's drawn it up. It's all in columns. She's got one that says BETER, and it's nearly as long as the other ones. She's got a column with DAD at the top. There are thirty-one in that. At the bottom of the page there's an H, by itself, and a question mark.
 @ last kitchen3.pip
 # Pip
 "Sit *down*," says Pip. "You're in the way."

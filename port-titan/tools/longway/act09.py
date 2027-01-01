@@ -489,7 +489,7 @@ And she puts it away.
 You've seen that before. You've done it. You've stood in front of the thing, with the whole of it in your hands, and folded it up small, and put it in your pocket. "You're over-tired, darling," says Vesna Auld. "We're nearly there. There's a new one. There's one more, and it's *pure*. She had it nine days ago, the white one. I only need nine days."
 
 "You'll have it by Friday," she says. "I promise." And she nods to Mr. Pike.
-! fight('Mr. Pike, and a dozen in white','captain-martian','trooper','marksman','trooper','enforcer','marksman',allies=['ledger']), heal
+! heal, fight('Mr. Pike, and a dozen in white','captain-martian','trooper','trooper','marksman','enforcer',allies=['ledger']), heal
 # Mr. Pike
 "I don't think that I'll get up," says Mr. Pike. He's lying on his back, in the white roses. He's feeling his ribs. "I've been thinking that I might hand in my notice." He looks at the glass sky. "Two of mine were in that school," says Mr. Pike. "I did tell you that. I've kept telling people. I think I was hoping that somebody would *hit* me."
 ! goal('boat9'), flag('pike_quits')
