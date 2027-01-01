@@ -63,7 +63,7 @@ He's got an eye. It's about as big as a dinner plate. He's rolled over a bit, so
 # The rail {if=bp_away}
 "*Look* at him," says Captain Marrack. She's come up behind you. She's got you by the back of the neck. She's very strong. "You drank him," she says. "I shot them, and you drank them. You can damn well look."
 # Captain Marrack
-She's taken her coat off. She's rolling up her sleeves. She's killed three hundred and six of them, and you've never seen her look sick before.
+She's taken her coat off. She's rolling up her sleeves. She's killed three hundred and five of them, and you've never seen her look sick before.
 
 "I'll want somebody to hold the lamp," says Captain Marrack.
 ! goal('old10')
@@ -148,7 +148,7 @@ You go below. You shut the hatch. You get up again, in ten minutes, and you bolt
    S('Captain Marrack',"\"I know,\" says Captain Marrack. \"I know it. It was me that taught them how. I showed them the place.\" She's found it. She's got her thumb on it. \"You sang to him,\" says Captain Marrack. \"My boy. He said it was you. He said, *the big one sings to me, Mam.* I said that he was being soft.\"\n\nShe looks up. \"Hold that lamp still,\" she says.\n\nAnd she leans."),
    S('The Bishop',"It's quick. She's very good at it. It's the only time that you ever saw it done by somebody who was sorry.\n\nThe lamps go out. They don't all go together. They go from the tail, one by one, as if there were someone walking through a house. There's thirty-four of them. You hold the light. You don't look away. The last one's just above the eye. It goes on for a good while after all the others.\n\nAnd there's that note. You'd got so used to it. You only notice when it isn't there."),
    ask('The Bishop','Rill has started it. It is only a hum. It is the one about the eel.',opt('Sing','bp_sing',add=dict(people=4)),opt("You can't. Hold the lamp",'bp_lamp',add=dict(people=1,honesty=2))),
-   S('The Resolute',"She's hanging on the rope, halfway up, with her cheek against the side of the ship. She's soaked in it to the elbows. It's the blue. It's on her face.\n\nShe's never touched a drop. She spits. \"Three hundred and seven,\" says Captain Marrack.\n\nAnd the float goes *click*."),
+   S('The Resolute',"She's hanging on the rope, halfway up, with her cheek against the side of the ship. She's soaked in it to the elbows. It's the blue. It's on her face.\n\nShe's never touched a drop. She spits. \"Three hundred and six,\" says Captain Marrack.\n\nAnd the float goes *click*."),
    goal('mind10'),sound('alarm'),
    fight('They left something to look after him','drone','sentry','drone','shock'),
    S('The Resolute',"That's the last of them. It went up against the tank. You see the seam go. You see it open, all down the side, just like a mouth.\n\nIt comes over the rail in one piece. It's as high as your waist. It's two years of him. It's blue. It lights up everybody's face from underneath. It knocks Dag's leg out from under her, and it goes right down the deck, and it comes back, and it stops. It's so *quiet*.\n\nIt's the whole ship. You're standing in it."),

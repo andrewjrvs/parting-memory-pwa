@@ -329,9 +329,259 @@
    "title": "The Long Way Up",
    "blurb": "One night in a town under the ice, with four crates to deliver. A long story, in twelve acts. It is about addiction, and about the people who hold the rope.",
    "folder": "long-way-up",
-   "version": "a960f4ebc7a988f7e236b30090907716f834a13c",
-   "bytes": 1131573,
+   "version": "91fbbd226271fee446bf1200036aa13d74f8493e",
+   "bytes": 1142609,
    "models": [
+    {
+     "file": "pictures/whales.jpg",
+     "key": "7808fe3f5c72e59338d1810a171354284259a6c6",
+     "bytes": 126463
+    },
+    {
+     "file": "pictures/marrack.jpg",
+     "key": "b0392e8cbcc2deea156d58985f6fc7103af0ba56",
+     "bytes": 120619
+    },
+    {
+     "file": "pictures/quay.jpg",
+     "key": "2b5f1c36fb3a95c5e7f1792376af5e890fd03c10",
+     "bytes": 148071
+    },
+    {
+     "file": "pictures/beam.jpg",
+     "key": "0562675ef47f11f700c54dbe95efea5800137984",
+     "bytes": 127763
+    },
+    {
+     "file": "pictures/window.jpg",
+     "key": "cc84a1e6057bb38cfc9d78ab1ddbfb0b301b86c9",
+     "bytes": 86095
+    },
+    {
+     "file": "pictures/lamps.jpg",
+     "key": "74f9c78d068c51301188fa9c550cdb2b42881ecd",
+     "bytes": 164207
+    },
+    {
+     "file": "pictures/lastlamp.jpg",
+     "key": "f5af4ee82412d7fdaf47405d95564e1ea3b12d25",
+     "bytes": 96911
+    },
+    {
+     "file": "pictures/elkelamp.jpg",
+     "key": "94f2f9b78b77bfd15709ea4736bee88e20a056cc",
+     "bytes": 149615
+    },
+    {
+     "file": "pictures/alley.jpg",
+     "key": "5af1c66b5fa060f175108903692af7a233541e40",
+     "bytes": 128387
+    },
+    {
+     "file": "pictures/saw.jpg",
+     "key": "4579e990c6506896f9a48ca6cbfe0e3f29988feb",
+     "bytes": 152523
+    },
+    {
+     "file": "pictures/wrensinks.jpg",
+     "key": "f2b2c5a912840bbd092e0afa876f0af641bc0809",
+     "bytes": 132051
+    },
+    {
+     "file": "pictures/pit.jpg",
+     "key": "20c3349f781c39a3a652ea7080841340a821fc5a",
+     "bytes": 133479
+    },
+    {
+     "file": "pictures/grate.jpg",
+     "key": "10fd75e3da84fde02b1686b861a379194970a50b",
+     "bytes": 98891
+    },
+    {
+     "file": "pictures/knock.jpg",
+     "key": "1256a4fe5120fadfbc1cdf153e7d4f5036f2d186",
+     "bytes": 97179
+    },
+    {
+     "file": "pictures/elke.jpg",
+     "key": "9623c73fac35cbc829d50e2e100f7244ddbaeadd",
+     "bytes": 146687
+    },
+    {
+     "file": "pictures/teo6.jpg",
+     "key": "60dc484f47c944db6e457d974998d5a7d4b9c12f",
+     "bytes": 126967
+    },
+    {
+     "file": "pictures/list.jpg",
+     "key": "8b8286cb57598e1b7cbfa73fd3d718cea7261163",
+     "bytes": 144399
+    },
+    {
+     "file": "pictures/roof.jpg",
+     "key": "fbc906fdec865d41d3f87846ad4445d884b9a9c2",
+     "bytes": 185227
+    },
+    {
+     "file": "pictures/teobench.jpg",
+     "key": "956b2d8ebcab71415701135c433e33610041d86a",
+     "bytes": 148803
+    },
+    {
+     "file": "pictures/mirrin.jpg",
+     "key": "786b86e4250453847abcb0a0d3565fa6f7328556",
+     "bytes": 128179
+    },
+    {
+     "file": "pictures/brynfield.jpg",
+     "key": "792813ca1d63aa3cc6920a983d57b337c34c06c9",
+     "bytes": 144575
+    },
+    {
+     "file": "pictures/soolroom.jpg",
+     "key": "7e6680c0b678e3519281ff33095d5c546902cc21",
+     "bytes": 68423
+    },
+    {
+     "file": "pictures/ledger.jpg",
+     "key": "0e30c609fc38262494c7e7ec71c1e6e0f3a305d1",
+     "bytes": 133959
+    },
+    {
+     "file": "pictures/calf.jpg",
+     "key": "2031f6c26f9871d1d67bc4b09329a8d4653b8800",
+     "bytes": 130151
+    },
+    {
+     "file": "pictures/draughts.jpg",
+     "key": "93a64a2b82dc76fa7528481f2114628fb32ccc9e",
+     "bytes": 198651
+    },
+    {
+     "file": "pictures/watch2.jpg",
+     "key": "d282a2d3697e64b1e53289c10db86bddf3132a6c",
+     "bytes": 141415
+    },
+    {
+     "file": "pictures/nest.jpg",
+     "key": "e5ded7a57e08669a8b6354e441bb8e568d12943d",
+     "bytes": 133163
+    },
+    {
+     "file": "pictures/pin.jpg",
+     "key": "51d563f59f64e99dec3edb681c30ca82633561aa",
+     "bytes": 108195
+    },
+    {
+     "file": "pictures/marrackwhale.jpg",
+     "key": "fde0a6e912023b54167ddd84d08636e622a1d47b",
+     "bytes": 133783
+    },
+    {
+     "file": "pictures/darktown.jpg",
+     "key": "33b2b870480b540b24b1a83c2b948c695b348875",
+     "bytes": 119591
+    },
+    {
+     "file": "pictures/tram.jpg",
+     "key": "c46c92a2cc2f020abe009aa518188ab4906f83d1",
+     "bytes": 185247
+    },
+    {
+     "file": "pictures/passing.jpg",
+     "key": "00df0aa0265c073c4735603343ddfdd9b48ef084",
+     "bytes": 200359
+    },
+    {
+     "file": "pictures/ned.jpg",
+     "key": "3151d203f2ec719538108cc849e49e62eafc65f2",
+     "bytes": 143163
+    },
+    {
+     "file": "pictures/radio.jpg",
+     "key": "726da3446c7d8aa9a7041943f75c4f5ba68e550d",
+     "bytes": 132115
+    },
+    {
+     "file": "pictures/stairs.jpg",
+     "key": "86a50a65d3f1ff347bb326fc8b9025d554d21210",
+     "bytes": 122943
+    },
+    {
+     "file": "pictures/dayone.jpg",
+     "key": "6932ee1779e2a1e31c7ff91008549b40d852e71f",
+     "bytes": 112591
+    },
+    {
+     "file": "pictures/bell.jpg",
+     "key": "2c405f09786c63833b62fd151319340b31b426fd",
+     "bytes": 145551
+    },
+    {
+     "file": "pictures/rope12.jpg",
+     "key": "bc992a1746cdd6779a87913a408296e6e2c17f70",
+     "bytes": 154619
+    },
+    {
+     "file": "pictures/mitten.jpg",
+     "key": "d1065a8c45bb225e3d17a460c12f06d0f1c08f2c",
+     "bytes": 128391
+    },
+    {
+     "file": "pictures/calfhome.jpg",
+     "key": "bcc46f8a861ae6e524ff572eb36ffa1c0266df68",
+     "bytes": 134903
+    },
+    {
+     "file": "pictures/soon.jpg",
+     "key": "a7f02e2edd01b7e0c689f17b259918ac35b6f18d",
+     "bytes": 83879
+    },
+    {
+     "file": "pictures/joke.jpg",
+     "key": "36cb6d713d832a7c48ceb5a7307bd3ab0f5dafd8",
+     "bytes": 154883
+    },
+    {
+     "file": "pictures/manyhands.jpg",
+     "key": "e5a7a749236836e5499556c501c63dbdbca0e49d",
+     "bytes": 218323
+    },
+    {
+     "file": "pictures/shortrope.jpg",
+     "key": "f95538c4d3d66e6df03b67ad2d0044bebc6b1f44",
+     "bytes": 192367
+    },
+    {
+     "file": "pictures/one.jpg",
+     "key": "ce0128d7821d1b9b3acdcb6856312f50ccbb2a58",
+     "bytes": 192195
+    },
+    {
+     "file": "pictures/lis.jpg",
+     "key": "3503a8e97b9b955b29f42780bb65ea8d4bf88b88",
+     "bytes": 163691
+    },
+    {
+     "file": "pictures/flea.jpg",
+     "key": "4564f4efaa6b6dc9e417fa3b7c8ecd70d800240d",
+     "bytes": 133927
+    },
+    {
+     "file": "pictures/step.jpg",
+     "key": "d0cb701e333782c8a24878dd35fef8ebb6dd97f5",
+     "bytes": 140227
+    },
+    {
+     "file": "pictures/daystep.jpg",
+     "key": "916cfa1f0e22872cd5e0d82c0514953f6041e9f4",
+     "bytes": 125103
+    },
+    {
+     "file": "pictures/knife.jpg",
+     "key": "ddd0d1d97ccda26c7a59cceed232d1990db96620",
+     "bytes": 128675
+    },
     {
      "file": "minigames/arm.js",
      "key": "e9ef06f01aa2a6ed5610d71af9a9fa0907d107ce",

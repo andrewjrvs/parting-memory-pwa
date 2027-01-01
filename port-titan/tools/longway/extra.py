@@ -8,6 +8,8 @@ def put(file,data):
     p=OUT/(file+'.json');p.parent.mkdir(parents=True,exist_ok=True);t=json.dumps({'format':'port-titan-glb','glb':base64.b64encode(data).decode()})
     if not p.exists() or p.read_text()!=t:p.write_text(t)
 def fill(st):
+    from calls import CALLS
+    st['habit']['calls']=CALLS
     common=(HERE/'games'/'common.js').read_text();st['minigames']=[]
     for g,n in GAMES.items():
         put('minigames/%s.js'%g,(common+(HERE/'games'/(g+'.js')).read_text()).encode());st['minigames'].append(dict(id=g,name=n,file='minigames/%s.js'%g))
