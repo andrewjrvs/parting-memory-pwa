@@ -652,10 +652,11 @@ You're soaked. There's a sponge on your foot. She's got her hand over her mouth,
 You're halfway to the lane when you hear the engine. You don't look back. You stand behind a hedge, like a thief, with your fingers in your ears, and you count.
 
 She bounces it twice. But she's down. You hear her, all the way from there. She's screaming like a kettle.
-! flag('peace_bryn'), VISIT('v_lane','Bryn'), sp('earth')
+! gone('bryn'), flag('peace_bryn'), VISIT('v_lane','Bryn'), sp('earth')
 @ last lane.bryn
 # A yellow plane
 She's gone round again.
+! gone('bryn')
 
 // ------------------------------------------------------------ Ceres
 @ enter bar once

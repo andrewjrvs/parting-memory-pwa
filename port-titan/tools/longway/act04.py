@@ -14,7 +14,7 @@ def shelf(id,name,**k):
 i1=shelf('shelf','The shelf, under the school',dark={},whales=[dict(at=[20,34],up=-12,size=1.6,ring=12,speed=.4)])
 i1.w_('ship',2,'hatch',sc('hatch','The Wren. Her lamp is on',use='Go aboard'));i1.n('north',5,'s1',sc('stake','The first stake',use='Look at the mark'));i1.s_('south',6,'s2',sc('stake','The second stake',use='Look at the mark'));i1.n('mid',7,'s3',sc('stake','The third stake',use='Look at the mark'));i1.at('near',4,4,'wall',sc('light','A searchlight, pointing up. You can see the bottom of the school'));i1.at('mid',4,5,'v1',mark());i1.at('far',3,8,'drillm',mark());i1.e('far',6,'drill',sc('drill','A drill, as tall as a house. It says HALCYON on it',use='Look'))
 i2=shelf('break','The shelf, coming down',quake={},dark={},tough=.7,whales=[dict(at=[30,34],up=-12,size=1.6,ring=12,speed=1.6)])
-i2.at('near',4,4,'kids2',who('fenn','talk','pupil1','pupil2','pupil3'));i2.at('mid',5,5,'wim2',who('wim',doing='carry'));i2.at('far',3,8,'bryn3',who('bryn',doing='sit'));i2.at('far',4,9,'slab',sc('rocks','A piece of the roof, as big as a bus',use='Lift it'));i2.at('far',1,8,'dag3',who('dag'));i2.at('south',5,1,'merrow2',who('merrow',doing='point'));i2.w_('ship',2,'hatch',sc('hatch','The Wren. She is leaning'))
+i2.at('near',4,4,'kids2',who('fenn','talk','pupil1','pupil2','pupil3'));i2.at('mid',5,5,'wim2',who('wim',doing='carry'));i2.at('far',3,8,'bryn3',who('bryn',doing='pinned'));i2.at('far',4,8,'slab',sc('iceslab','A piece of the roof, as big as a bus',use='Lift it'));i2.at('far',5,8,'dag3',who('dag',doing='brace'),d=1);i2.at('south',5,1,'merrow2',who('merrow',doing='point'));i2.w_('ship',2,'hatch',sc('hatch','The Wren. She is leaning'))
 c=clinic(a,'ward4','The clinic',dark={});c.at('corridor',6,0,'rows',body('neptunian','f',2,doing='sit'));c.at('corridor',12,1,'crewm',mark());c.n('ward',10,'bryn2',who('bryn2','bunks',doing='sleep'));c.at('ward',9,3,'dagc',who('dag',doing='sit'));c.at('ward',2,5,'sool',who('sool'),d=0);c.shut('store','stored','glass');c.s_('corridor',2,'nailed',sc('boarded','The dispensary door. It has been nailed up'))
 t2=town(a,'',id='morning',name='Underlight',queue=0,dark={});t2.at('walk',2,8,'line1',mark());t2.at('walk',3,8,'line1');t2.at('walk',1,8,'line1');t2.at('walk',4,8,'line1');t2.at('walk',5,8,'line1');t2.at('square',13,4,'crowd',body('neptunian','m',2,'talk',p('jovian','f',2),p('terran','m',1),p('uranian','f',5)));t2.at('walk',5,3,'hobm',who('hob'),d=3);t2.n('square',7,'stallm',who('ned','stall',sign='OPEN'))
 a.script(r'''
@@ -327,7 +327,7 @@ Oh, and it's good. You'd forgotten. You've been nine hours without, and it's *go
 There's the shelf, and the lamp. There are the stars. There aren't any stars. Isn't that nice, though.
 
 You've only to sit here, now, and look.
-! game('watch','The watch','Keep her on her heading. Keep your eyes open.','lines=You are only resting them|There is all the time in the world|You said that you would tell somebody something|It was about a field|Ting, goes the spoon|Ting')
+! game('watch','The watch','Hold the left or right side to steer between the lamps. Tap when your eyes start to close.','lines=You are only resting them|There is all the time in the world|You said that you would tell somebody something|It was about a field|Ting, goes the spoon|Ting',single=True)
 ! card('Twenty-six minutes to six.',button='Wake up')
 ! sound('boom'), goal('find'), goto('break','hatch')
 @ last wrend.chair

@@ -524,6 +524,9 @@ const DO={dance:{dance:true,reach:[['la',[.56,1.34,.33],[.5,-1,-.1]],['ra',[-.24
   slump:{sit:true,stool:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['sp',[0,.55,.85]],['ra',[-.35,-.25,.9]],['rf',[.75,.1,.5]],['la',[.35,-.25,.9]],['lf',[-.75,.1,.5]]]},// in a chair, or on a box where there is none, and asleep
   nod:{sit:true,b:[['rl',[-.12,-.08,1]],['rk',[-.02,-1,.05]],['ll',[.12,-.08,1]],['lk',[.02,-1,.05]],['sp',[0,1,.22]],['nk',[.1,.45,.8]],['ra',[-.16,-1,.2]],['rf',[.3,-.5,.8]],['la',[.16,-1,.2]],['lf',[-.3,-.5,.8]]]},
   ground:{ground:true,b:GROUND.concat([['ra',[-.3,-.85,.3]],['rf',[.25,-.35,1]],['la',[.3,-.85,.3]],['lf',[-.25,-.35,1]]])},
+  // the left arm goes out to the side and down, under whatever is there, and the other hand holds on to it
+  pinned:{ground:true,b:GROUND.concat([['sp',[.16,1,.02]],['nk',[.05,1,.25]],['ra',[-.05,-.75,.5]],['rf',[.8,-.2,.55]],['la',[.9,-.62,.1]],['lf',[1,-.42,.05]]])},
+  brace:{b:[['rl',[-.14,-1,.5]],['rk',[-.04,-1,.05]],['ll',[.16,-1,.15]],['lk',[.02,-1,-.35]],['sp',[0,1,-.12]],['ra',[-.5,-.8,-.25]],['rf',[-.2,-.6,-.5]],['la',[.5,-.8,-.25]],['lf',[.2,-.6,-.5]]]},
   doze:{ground:true,b:GROUND.concat([['sp',[.05,1,.3]],['nk',[.12,.4,.8]],['ra',[-.2,-1,.15]],['rf',[.35,-.5,.8]],['la',[.2,-1,.15]],['lf',[-.35,-.5,.8]]])},
   // the hands go from one of these to the next
   talk:{keys:[[['ra',[-.25,-1,.12]],['rf',[.35,-.1,1]],['la',[.25,-1,.12]],['lf',[-.4,-.15,1]]],[['ra',[-.42,-.85,.25]],['rf',[-.25,.45,1]],['la',[.3,-.95,.12]],['lf',[-.3,-.2,1]]],[['ra',[-.42,-.85,.3]],['rf',[-.35,.15,1]],['la',[.42,-.85,.3]],['lf',[.35,.15,1]]],
@@ -863,8 +866,8 @@ async function comeBack(c){
 // "then" on a thing says how it looks once something has happened, such as a lamp that has been lit. Answers whether anything on this floor changed.
 function thenLooks(){
   let changed=false;if(map&&map.data)for(const p of new Set(map.props.values())){const t=p.then;if(!t||typeof t!=='object')continue;
-    const on=!!cond(t);if(!p.before)p.before={name:p.name,art:p.art,use:p.use};if(on===!!p.changed)continue;changed=true;
-    Object.assign(p,p.before);if(on)for(const k of['name','art','use'])if(typeof t[k]==='string')p[k]=t[k].slice(0,k==='use'?40:200);p.changed=on;}
+    const on=!!cond(t);if(!p.before)p.before={name:p.name,art:p.art,use:p.use,type:p.type,place:p.place};if(on===!!p.changed)continue;changed=true;
+    Object.assign(p,p.before);if(on)for(const k of['name','art','use'])if(typeof t[k]==='string')p[k]=t[k].slice(0,k==='use'?40:200);if(on&&PT_DATA.PLACES[t.place])Object.assign(p,{type:'scenery',place:t.place});p.changed=on;}
   return changed;
 }
 function buildWorld(){
@@ -925,6 +928,8 @@ async function openDoor(k){const p=map.props.get(k);if(!p)return;const m=p.mesh,
   // a barred door slides sideways into the wall, and any other goes up
   if(cell){tone('square',180,90,.08,.12);noise(.6,.12,1400);}else{tone('sawtooth',70,160,.3,.14);noise(.25,.15,900);}
   if(m){m.matrixAutoUpdate=true;const x=m.position.x,z=m.position.z,r=m.rotation.y;await tween(cell?.7:.3,t=>{const s=3.6*ease(t);if(cell)m.position.set(x-Math.cos(r)*s,0,z+Math.sin(r)*s);else m.position.y=3.3*ease(t);});floorG.remove(m);if(cell)tone('square',90,50,.12,.16);}reveal();}
+// Draws one thing again, after "then" has changed it
+function redoProp(k){const p=map.props.get(k);if(!p||!floorG)return null;if(p.mesh){floorG.remove(p.mesh);const i=markers.indexOf(p.mesh);if(i>=0)markers.splice(i,1);}placeK=k;p.mesh=propMesh(p);placeK=-1;p.mesh.position.set((k%map.W)*CELL,0,(k/map.W|0)*CELL);floorG.add(p.mesh);if(isRoam())fp.stale=true;return p.mesh;}
 function refreshDoors(){if(state==='explore'&&map&&map.data&&floorG&&(thenLooks()||[...map.props.values()].some(p=>p.type==='door')))buildWorld();}
 function placeEnc(k,e){
   if(roamFloor())return roamSpawn(e);
