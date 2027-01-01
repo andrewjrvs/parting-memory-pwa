@@ -14,6 +14,7 @@ index.html          the page: the layout, the styles, and the list of scripts
 game/               the game itself, in the order it loads
   core.js             small helpers, sound effects, and the tables: origins, weapons, armor, enemies
   turntable.js        what every screen with a person or a ship to look at shares: lights, deck, camera, dragging, zooming, switches
+  body.js             weight, follow-through, breathing and leg muscles of a player's own model
   models.js           people, weapons and objects as 3D models; animations, hair and cloth, stances
   world.js            what a floor looks like: walls, furniture, people, the view outside, the overhead map
   crew.js             the crew, their gear and their skills
