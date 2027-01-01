@@ -338,7 +338,7 @@ It isn't a voice. It never was. It's every time that anyone was ever pleased to 
 She's right. It's quite quiet, in the trumpet. You could have one. You could have it, and you could save the calf as well. You'd do it *better*. You'd have steady hands. And you could go up, and they'd all be so happy. And they'd never know. Nobody in the whole world, ever, would know, except for you.
 
 You dip in the spoon. It's one of the Wren's.
-! game('breathe','Drop by drop','Breathe with the light. One drop each time. They are not for you.','title=Drop by drop, breaths=8, shake=1, lines=One. Its second lamp comes on|Two. It has got hold of your thumb|You would like one. You would like one more than you would like to live|Four|It was made for somebody who has just been born and is afraid of the dark|Six. She wants to give it. She turns her head|Seven|That is enough. It will cry')
+! game('breathe','Drop by drop','Breathe with the light. One drop each time. They are not for you.','breaths=8, shake=5, lines=One. Its second lamp comes on|Two. It has got hold of your thumb|You would like one. You would like one more than you would like to live|Four|It was made for somebody who has just been born and is afraid of the dark|Six. She wants to give it. She turns her head|Seven|That is enough. It will cry')
 # Drop by drop
 It's got six of its lamps lit.
 

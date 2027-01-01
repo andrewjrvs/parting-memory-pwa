@@ -327,7 +327,7 @@ Oh, and it's good. You'd forgotten. You've been nine hours without, and it's *go
 There's the shelf, and the lamp. There are the stars. There aren't any stars. Isn't that nice, though.
 
 You've only to sit here, now, and look.
-! game('watch','The watch','Hold the left or right side to steer between the lamps. Tap when your eyes start to close.','lines=You are only resting them|There is all the time in the world|You said that you would tell somebody something|It was about a field|Ting, goes the spoon|Ting',single=True)
+! game('watch','The watch','Hold the left or right side to steer between the lamps. Tap when your eyes start to close.','lines=You are only resting them|There is all the time in the world|You said that you would tell somebody something|It was about a field|Ting, goes the spoon|Ting')
 ! card('Twenty-six minutes to six.',button='Wake up')
 ! sound('boom'), goal('find'), goto('break','hatch')
 @ last wrend.chair

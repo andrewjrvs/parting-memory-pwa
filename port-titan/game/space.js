@@ -207,14 +207,16 @@ function shipChoice(h,f){
     for(const[id,label,sub]of opts){const b=document.createElement('button');b.textContent=label+(sub?' '+sub:'');b.disabled=sub===null;shipPress(b,()=>{box.textContent='';$('sWho').textContent='';res(id);});box.append(b);}});
 }
 // tale: a story step that starts a battle from a floor. The crew ends up where they stood, and true comes back unless the Wren is lost.
+// With mend the other ship is matched to how many of the crew can still act, and a lost battle can be tried again, a little easier each time, or passed over: no game ends there.
 // Back to where the crew stood on a floor, or to space if they were not on one.
 // Where the crew stands on a floor, and back there again. Without a place they are back on the ship.
 const standing=()=>state==='explore'&&run.loc&&run.loc.type==='floor'?{id:run.loc.id,x:pos.x,z:pos.z,dir:pos.dir}:null;
 function backTo(from){if(from&&placeFloor(from.id)){Object.assign(pos,{x:from.x,z:from.z,dir:from.dir,px:from.x*CELL,pz:from.z*CELL,yaw:-from.dir*Math.PI/2});reveal();}else enterSpace();}
 async function shipFight(force,tale){
   busy=true;const from=tale?standing():null,T=tale&&tale.title?Object.assign({},ENEMIES[force],{name:String(tale.title)}):ENEMIES[force!=null?force:pickEnemy()],tier=Math.floor(plevel/3),lower=tale&&tale.title?T.name.replace(/^The /,''):T.name.replace(/^(Army|Rust) /,w=>w.toLowerCase());
+  const fair=tale&&tale.mend?Math.min(1,.4+.15*party.filter(h=>h.hp>0).length)*Math.pow(.8,tale.tries||0):1,most=Math.round((T.hull+tier*(fair<1?4:8))*fair),bite=fair<1?tier/2:tier;
   if(tale&&tale.mend)ship.hull=ship.max;$('leaveBtn').hidden=true;
-  const f={name:T.name,hull:T.hull+tier*8,max:T.hull+tier*8,guns:T.guns,dmg:T.dmg,pref:T.pref,dodge:T.dodge||0,handy:T.handy||0,ram:T.ram||0,reach:!!T.reach,weapons:100,engines:100};
+  const f={name:T.name,hull:most,max:most,guns:T.guns,dmg:T.dmg,pref:T.pref,dodge:T.dodge||0,handy:T.handy||0,ram:T.ram||0,reach:!!T.reach,weapons:100,engines:100};
   sfx.alarm();toast(T.name,'It turns to attack',1500);await wait(.6);await fade(true);
   // the first fight with a ship waits for her model, but not for long
   if(T.ship&&!SHIP_MODEL[T.ship])await Promise.race([wantShip(T.ship),wait(8)]);
@@ -240,11 +242,16 @@ async function shipFight(force,tale){
     }
     if(out)break;
     const shots=f.weapons<=0?0:Math.max(1,Math.round(f.guns*f.weapons/100));
-    for(let i=0;i<shots&&!out;i++){const hit=R()<.62-(f.reach?.1:dRange*.1);await shoot(false,hit);if(hit){const d=Math.max(1,ri(f.dmg[0],f.dmg[1])+tier+(dRange===0?f.ram:0)-craft().armor);ship.hull-=d;slog('The '+lower+' hits you for '+d+'.');}else slog('Her shot goes wide.');if(ship.hull<=0){ship.hull=0;out='lost';}shipBars(f);drawParty();}
+    for(let i=0;i<shots&&!out;i++){const hit=R()<.62-(f.reach?.1:dRange*.1);await shoot(false,hit);if(hit){const d=Math.max(1,Math.round((ri(f.dmg[0],f.dmg[1])+bite+(dRange===0?f.ram:0))*fair)-craft().armor);ship.hull-=d;slog('The '+lower+' hits you for '+d+'.');}else slog('Her shot goes wide.');if(ship.hull<=0){ship.hull=0;out='lost';}shipBars(f);drawParty();}
     if(out)break;
     if(f.engines>0&&R()<f.engines/200){if(f.hull<f.max*.25){if(dRange===2)out='gone';else{await setRange(dRange+1);slog('She tries to pull away.');}}else if(dRange!==f.pref)await setRange(dRange+(f.pref<dRange?-1:1));}
   }
   $('sActs').textContent='';$('sWho').textContent='';let head='',sub='';if(out!=='lost'&&anyHas('shiprepair'))ship.hull=Math.min(ship.max,ship.hull+10);
+  if(out==='lost'&&tale&&tale.mend&&from){
+    await shipBoom(dYou);await fade(true);$('shipUI').hidden=true;document.body.classList.remove('shipfight');ship.hull=ship.max;backTo(from);await fade(false);
+    const on=await say(named('The Wren breaks up'),['{The crew|You} can go back to the start of the battle. Fire at her guns first: when they are at 0% she can\'t hit back. Patch the hull when it gets low.'],['Try again','Go on with the story']);
+    return on?true:shipFight(force,Object.assign({},tale,{tries:(tale.tries||0)+1}));
+  }
   if(out==='lost'){await shipBoom(dYou);await fade(true);return gameOver(named('The Wren broke up under fire'));}
   if(out==='board'){
     $('shipUI').hidden=true;document.body.classList.remove('shipfight');

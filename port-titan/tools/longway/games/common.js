@@ -7,6 +7,10 @@ const board=kit=>{
   B.text=(t,x,y,px,col='#e9f4f8',font='system-ui,sans-serif',al='center',wide=B.w-40)=>{g.font=(px>22?'600 ':'')+px+'px '+font;g.fillStyle=col;g.textAlign=al;g.textBaseline='middle';const out=[];let l='';for(const w of String(t).split(' ')){if(g.measureText(l+' '+w).width>wide&&l){out.push(l);l=w;}else l=l?l+' '+w:w;}out.push(l);out.forEach((s,i)=>g.fillText(s,x,y+(i-(out.length-1)/2)*px*1.35));};
   B.say=(t,s=4)=>{B.words=[t,s,s];};
   B.saying=dt=>{const[t,l,s]=B.words;if(!t||l<=0)return;B.words[1]-=dt;g.globalAlpha=Math.min(1,l*1.4,(s-l)*2);B.text(t,B.w/2,B.h*.2,19,'#dfeaf0','Georgia,serif');g.globalAlpha=1;};
+  // How every one of these games ends: a few words that say how it went, and then the dark. The step has "single", so the story goes on from there.
+  B.begin=()=>{B.over=null;B.words=[];B.taps.length=0;};
+  B.finish=(t,won=true)=>{if(!B.over){B.over={t,won,s:0};B.words=[];}};
+  B.ending=dt=>{const o=B.over;if(!o||!o.t)return;o.s+=dt;const a=n=>Math.max(0,Math.min(1,n)),y=B.h*.24;g.globalAlpha=a(o.s*2);g.fillStyle='rgba(4,8,12,.72)';g.fillRect(0,y-38,B.w,76);B.text(o.t,B.w/2,y,26,'#ffe2ae','Georgia,serif');g.globalAlpha=a((o.s-2.2)/.9);g.fillStyle='#000';g.fillRect(0,0,B.w,B.h);g.globalAlpha=1;if(o.s>3.2){const won=o.won;o.t='';kit.end({won,title:'',text:''});}};
   // the sea, and lights in it
   const dust=[...Array(70)].map(()=>[Math.random(),Math.random(),.4+Math.random()*1.6]);
   B.sea=(top,low,drift=0)=>{const k=g.createLinearGradient(0,0,0,B.h);k.addColorStop(0,top);k.addColorStop(1,low);g.fillStyle=k;g.fillRect(0,0,B.w,B.h);g.fillStyle='rgba(200,240,255,.35)';for(const d of dust){const y=((d[1]*B.h-drift*d[2])%B.h+B.h)%B.h;g.fillRect(d[0]*B.w+Math.sin(B.t*.3+d[1]*9)*6,y,d[2],d[2]);}};

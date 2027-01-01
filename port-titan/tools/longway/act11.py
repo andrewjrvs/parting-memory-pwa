@@ -405,7 +405,7 @@ It isn't singing. It's only talking, in quite an ordinary voice. *You've been up
 That's very clever. You hadn't thought of that one.
 
 You could. There's nineteen of them. There's Mrs. Abney. She'd had sixteen, at five o'clock, and then she didn't need the next one.
-! game('breathe','The pantry','Breathe with the light. It is only four in the morning.','title=The pantry, breaths=6, shake=.8, lines=Forty-four|It knows your name. It always knew your name|Hob would have been in the chair|In and hold it|There is somebody coughing, on the other side of the door|Forty-four')
+! game('breathe','The pantry','Breathe with the light. It is only four in the morning.','breaths=6, shake=10, lines=Forty-four|It knows your name. It always knew your name|Hob would have been in the chair|In and hold it|There is somebody coughing, on the other side of the door|Forty-four')
 ? The pantry
 You've got one in your hand. You didn't pick it up. You only noticed.
 - Open the door, and say it out loud => pan_say, honesty+6, people+3
@@ -820,7 +820,7 @@ And you turn round, to go and tell them. And they've followed you out. They're j
 # Merrow
 "Listen," says Merrow.
 ''',G11=did,
-SERVE=lambda:[game('soup','The long table','Keep the bowls moving. Do not spill the shaking ones.','n=14, shake=.7, lines=Three hundred bowls|He cannot hold the spoon. You hold it|She says that it is the best thing she ever ate. It is turnip|Next'),
+SERVE=lambda:[game('soup','The long table','Give each of them what they are holding out for. Your hands are shaking.','n=14, shake=8, lines=Three hundred bowls|He cannot hold the spoon. You hold it|She says that it is the best thing she ever ate. It is turnip|Next'),
  S("Hob's kitchen","Mostly they can't keep it down. You give it to them again.\n\nThere's a sort of way to do it. You'd seen him do it a thousand times. You had never once noticed that it was *work*. You put the spoon in their hand, and your hand round that. You look at their face, and not at the bowl. You say, \"That's it.\" It doesn't matter what you say. You say it three hundred times."),
  S('The third day',"*One,* goes the bell. And it's the next day, and it goes *one, two.* You don't sit down. And on the third day, just as he'd told you, they start wanting to die.\n\nAnd at nine o'clock that night Skarn puts her head in from the yard. \"Lot of people out there,\" says Skarn. \"They've got torches. They've heard that there's a *crate*.\""),
  goal('door11'),goto('street11','door'),
@@ -828,7 +828,7 @@ SERVE=lambda:[game('soup','The long table','Keep the bowls moving. Do not spill 
  S('The step',"They're sitting in the road, holding their heads. One of them's still got a flashlight.\n\n\"I've got a little girl,\" says one. He's just finding out what he's been doing. \"I left her by *herself*.\"\n\nYou put down your hands. They're skinned. You sit down next to him, on the curb. \"Go and get her,\" you say. \"Bring her here. It's pancakes, at seven.\" It isn't. You've got no eggs. You'll think of something."),
  S('The step',"They come in, in the end. They come in by ones and twos, looking at their feet. Skarn holds the door for them. She makes each of them wipe his boots."),
  val('people',3),heal,goal('key'),goto('kitchen2','out'),toast('The fourth night','It is four in the morning')],
-STAY=lambda:[game('soup','The sixth night','Keep the bowls moving. They are almost steady now.','n=16, shake=.35, lines=That is the one who used to run the school|Seconds|Somebody has made a joke. It is a terrible joke|Seconds'),
+STAY=lambda:[game('soup','The sixth night','Keep the bowls moving. Your hands are almost steady now.','n=16, shake=2, lines=That is the one who used to run the school|Seconds|Somebody has made a joke. It is a terrible joke|Seconds'),
  S("Hob's kitchen","It's the sixth night, and it's just as he'd said. They all feel *fine*. There's color in them. And about half past ten, one after another, they start looking for their boots.\n\n\"I'll only be a minute,\" says the big whaler. \"I'm just going to stretch my legs.\"\n\n\"No you aren't,\" you say. \"Sit down. That's it talking.\" You go and stand in front of the door. You stand there until four. There's a hundred and sixty of them, and not one gets by. You're so tired that you can see through your own hands.\n\nAnd all that while, there's Pip, drying bowls. She's got her back to you. She doesn't say a word."),
  goal('wait11'),sound('door'),toast('There is something at the door','It is not quite a knock')],
 PUT=lambda:[S('Hob\'s kitchen',"They all make way. It goes dead quiet, right to the back. There's a hundred and sixty people in there, and he's fed every one of them, and they're looking at him with his mouth open, and his bandages hanging off.\n\nNobody says a word. And the old schoolmaster gets up. He's been flat on his back since Monday. He gets up, and he pulls out a chair. It's the one that nobody ever sits in.\n\n\"There you are, Hob,\" says the schoolmaster. \"We've kept it warm.\""),toast('Hob is in the chair','Sit with him')])

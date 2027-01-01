@@ -77,7 +77,7 @@ a.bump('hall','marrack',S('Captain Marrack',"\"You want a cargo home,\" says Cap
   fight('Dag, and a friend who got carried away','brawler','brawler',fists=True,allies=[],ifFlag='pickfist'),heal,
   S('Dag',"Dag sits on the floor for a while, beaming. \"That was my good side,\" she says. She shakes your hand until something clicks.",ifFlag='pickfist'),
   S('Captain Marrack',"She takes her coat off for it. Underneath there's a man's sweater, much too big, with a darn in the elbow. She puts the elbow on the table.",ifFlag='pickarm'),
-  game('arm','Arm-wrestling','','foe=Captain Marrack, hard=5',ifFlag='pickarm',flag='wonarm',single=True),
+  game('arm','Arm-wrestling','','foe=Captain Marrack, hard=5',ifFlag='pickarm',flag='wonarm'),
   S('Captain Marrack',"Your knuckles are an inch from the wood, and then they aren't any more. You don't think that she let you. You don't think that she's let anybody, ever.\n\n\"Well,\" says Captain Marrack. She rolls her sleeve down, carefully, over the darn.",ifFlag='pickarm'),
   S('The card table',"\"New money,\" says the man with the cards, and pulls out a chair with his foot.",ifFlag='pickcards'),
   dict(t='poker',title='The back room',at='pokert',names=['Lorne','Sixty','Bess'],stakes=['25','50'],ifFlag='pickcards'),

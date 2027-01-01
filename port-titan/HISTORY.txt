@@ -1133,3 +1133,7 @@ Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from
   and at the start of act 5. A game saved later in act 5 loses it on the next floor. Acts 5 to 7 are "broke": fights give no credits. Hob pays wages at the start of act 8.
 - "looks" on a fight step says how the enemies of that fight are drawn. In The Long Way Up nobody is the old blocky soldier any more, and a mech that stands for a person (breaker) is drawn as one.
 - Two worlds can pass over the same tile in space. The story's one is landed on then (bodyAt() in game/space.js). Before, it could not be reached until they had moved apart.
+- The mini-games of The Long Way Up cannot be lost, and each ends with a few words of its own before the story goes on (finish() in tools/longway/games/common.js, and "single" on every step).
+  Before, a screen with "Play again" came up after a game that was won, which looked like a loss. In the breathing game your own breath is drawn inside the ring, and a light fills for each breath.
+- A comma in the settings of a mini-game belongs to the words before it unless "name=" comes after it. Before, the rest of the words was dropped.
+- A ship battle of a story with "mend" is matched to the size of the crew, and a lost one can be tried again, a little easier each time, or passed over. Before, it ended the game.

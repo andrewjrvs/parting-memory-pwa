@@ -52,7 +52,8 @@ def lock(key,v=True,**k): return dict(t='lock',key=key,value=v,**k)
 def msg(i,who,subject,text,**k): return dict(t='message',id=i,subject=subject,text=text,**{'from':who},**k)
 def card(text,by=None,button=None,**k): return dict(t='card',text=text,**({'by':by} if by else {}),**({'button':button} if button else {}),**k)
 def habit(**k): return dict(t='habit',**k)
-def game(g,title,text='',settings='',**k): return dict(t='minigame',game=g,title=title,captain=True,**({'text':text} if text else {}),**({'settings':settings} if settings else {}),**k)
+def game(g,title,text='',settings='',**k): return dict(t='minigame',game=g,title=title,captain=True,single=True,  # the game says how it went, and the story goes on
+        **({'text':text} if text else {}),**({'settings':settings} if settings else {}),**k)
 def pay(n,note,**k): return dict(t='pay',amount=n,note=note,hand=True,**k)                # there is no bank in this story
 def spend(left,text,title='Your pockets',**k): return dict(t='spend',left=left,title=title,text=text,**k)
 heal=dict(t='heal')
