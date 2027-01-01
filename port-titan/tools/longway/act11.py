@@ -162,6 +162,9 @@ It's the bell-ringer. He came out of Brightwater with you, with one shoe on. He'
 # The chapel
 He helps you with the blankets. There are a hundred and twelve. There are the curtains, and there's the altar cloth. He takes the cloth down off the whale, and he folds it. "He won't mind," says Mr. Oake.
 ! G11('g_blank')
+@ early chapel.oake goal=dark|list11
+# A man with one shoe
+He's standing under the bell rope, with his head back. He's looking up to where it goes in through the roof. He doesn't hear you.
 @ last chapel.oake
 # Mr. Oake
 "Six o'clock," says Mr. Oake.
@@ -213,6 +216,9 @@ Every drawer's been pulled out, and turned over, and looked at underneath.
 @ last clinic.leaflet
 # Hush: some questions answered
 He's been through it with a red pencil. There isn't a great deal left. Next to *Not at all*, he's only written, *Yes.*
+@ early clinic.sool goal=dark|list11
+# Dr. Sool
+He's in there, in the dark, with his coat on. You say his name. He doesn't say anything.
 @ last clinic.sool
 # Dr. Sool
 He's packing dressings.
@@ -249,6 +255,9 @@ It's a long time. There's only the fire. And then there's a scrape, and it's the
 
 "Where's this *kitchen*, then?" he says.
 ! G11('g_hall'), val('people',3)
+@ early hall.dag goal=dark|list11
+# Dag
+She's standing in the middle of them, with her arms out. "Not now," says Dag over her shoulder. She's lost her hat. "I've *got* them. You go and see to the kitchen."
 @ last hall.dag
 # Dag
 "We've never gone in through that green door," says Dag. "We used to say that it was for *those* people."

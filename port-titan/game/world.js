@@ -240,7 +240,7 @@ function makeFloor(fl){
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
         if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,use:String(L.use||'').slice(0,40),cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
-        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,...PT_OUTFIT.colors(L),place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40),then:L.then});}
+        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,...PT_OUTFIT.colors(L),place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40),then:L.then,only:L.only});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
@@ -863,9 +863,17 @@ async function comeBack(c){
   U.out=false;for(const f of U.leaves){f.put();const ld=needChar(f.who());if(ld)ld.then(ok=>{if(ok&&c.parent)f.put();});}
   await new Promise(r=>setTimeout(r,20));
 }
+// "only" on a thing says when it is there at all, such as somebody who comes for one talk. Until then it is kept in m.away, which a saved game counts as still to come.
+// Nobody is put where the captain stands: they come the next time this is asked. Answers whether anything changed.
+function comeAndGo(m){
+  let changed=false;if(!m||!m.data)return changed;const off=k=>{const p=m.props.get(k);(m.away||(m.away=new Map())).set(k,p);m.props.delete(k);changed=true;};
+  for(const[k,p]of[...m.props])if(p.only&&typeof p.only==='object'&&!cond(p.only))off(k);
+  if(m.away)for(const[k,p]of[...m.away])if(cond(p.only)&&!m.props.has(k)&&!(m===map&&kk(pos.x,pos.z)===k)){m.away.delete(k);m.props.set(k,p);changed=true;}
+  return changed;
+}
 // "then" on a thing says how it looks once something has happened, such as a lamp that has been lit. Answers whether anything on this floor changed.
 function thenLooks(){
-  let changed=false;if(map&&map.data)for(const p of new Set(map.props.values())){const t=p.then;if(!t||typeof t!=='object')continue;
+  let changed=comeAndGo(map);if(map&&map.data)for(const p of new Set(map.props.values())){const t=p.then;if(!t||typeof t!=='object')continue;
     const on=!!cond(t);if(!p.before)p.before={name:p.name,art:p.art,use:p.use,type:p.type,place:p.place};if(on===!!p.changed)continue;changed=true;
     Object.assign(p,p.before);if(on)for(const k of['name','art','use'])if(typeof t[k]==='string')p[k]=t[k].slice(0,k==='use'?40:200);if(on&&PT_DATA.PLACES[t.place])Object.assign(p,{type:'scenery',place:t.place});p.changed=on;}
   return changed;
@@ -1007,7 +1015,7 @@ function reveal(){
 const blankFloors=new WeakMap();
 // A floor as it is now. One that the crew has not been to yet is only read, so that it does not end up in the saved game.
 function peekFloor(fid){
-  if(run.floors[fid])return run.floors[fid];const fl=((chapterNow()||{}).floors||[]).find(f=>f.id===fid);if(!fl)return null;
+  if(run.floors[fid]){if(run.floors[fid]!==map)comeAndGo(run.floors[fid]);return run.floors[fid];}const fl=((chapterNow()||{}).floors||[]).find(f=>f.id===fid);if(!fl)return null;
   if(!blankFloors.has(fl))blankFloors.set(fl,makeFloor(fl));return blankFloors.get(fl);
 }
 // The tiles that an event of this kind answers to. A searchlight is something to stay out of, never a place to go.

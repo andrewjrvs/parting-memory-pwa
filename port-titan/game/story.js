@@ -185,7 +185,7 @@ async function runSteps(steps){
     else if(s.t==='spawn'){const m=s.floor?floorMap(s.floor):map,g=(s.group||[]).filter(k=>FOES[k]);if(m&&m.marks&&g.length)for(const k of m.marks[s.at]||[]){
       if(m===map&&state==='explore')removeEnc(k);const e={group:g.slice(),title:s.title,boss:!!s.boss,fists:!!s.fists,allies:s.allies,letter:s.at};m.enc.set(k,e);if(m===map&&state==='explore')placeEnc(k,e);}
       if(m===map&&state==='explore')reveal();}
-    else if(s.t==='remove'){const m=s.floor?floorMap(s.floor):map;if(m&&m.marks)for(const k of m.marks[s.key]||[]){if(m===map&&state==='explore'){removeProp(k);removeEnc(k);}else{m.props.delete(k);m.enc.delete(k);}}
+    else if(s.t==='remove'){const m=s.floor?floorMap(s.floor):map;if(m&&m.marks)for(const k of m.marks[s.key]||[]){if(m.away)m.away.delete(k);if(m===map&&state==='explore'){removeProp(k);removeEnc(k);}else{m.props.delete(k);m.enc.delete(k);}}
       if(m===map&&state==='explore')reveal();}
     else if(s.t==='shop'){const stock=(Array.isArray(s.stock)?s.stock:[]).filter(i=>PRICE[i]);if(stock.length&&!autoPlay)await new Promise(res=>openShop({id:'shop:'+run.chapter+':'+(map&&map.id||'')+':'+(s.title||''),title:s.title,stock,done:res}));drawParty();}
     else if(s.t==='flag'){if(s.name){run.flags[s.name]=s.value!==false;refreshDoors();}}
@@ -200,7 +200,7 @@ async function runSteps(steps){
     else if(s.t==='return')crewReturn(s);
     else if(s.t==='card')await showCard(s);
     else if(s.t==='habit')habitStep(s);
-    else if(s.t==='goal'){run.goal=s.id;drawParty();const g=objective();if(g)toast('New goal',g,3000);}
+    else if(s.t==='goal'){run.goal=s.id;if(state==='explore'&&map&&map.data&&floorG&&thenLooks())buildWorld();drawParty();const g=objective();if(g)toast('New goal',g,3000);}
     else if(s.t==='goto')await gotoFloor(s.floor,s.at);
     else if(s.t==='space')await gotoSpace(s.at);
     else if(s.t==='heal'){party.forEach(h=>{h.hp=h.max;});sfx.heal();drawParty();}

@@ -196,7 +196,7 @@ class Floor:
         return dict(id=s.id,name=s.name,view=s.view,traffic=s.data.get('traffic',False),locked=True,**{k:v for k,v in s.data.items() if k not in('traffic','locked')},grid=[''.join(r) for r in s.g],legend=L)
 # ---------- an act ----------
 class Act:
-    def __init__(s,id,title,intro='',**k):s.id,s.title,s.intro,s.k=id,title,intro,k;s.F={};s.goals=[];s.E=[];s.late=[]
+    def __init__(s,id,title,intro='',**k):s.id,s.title,s.intro,s.k=id,title,intro,k;s.F={};s.goals=[];s.E=[];s.soon=[];s.late=[]
     def floor(s,*a,**k):f=Floor(*a,**k);s.F[f.id]=f;return f
     def add(s,f):s.F[f.id]=f;return f
     def goal(s,*pairs):
@@ -217,14 +217,22 @@ class Act:
         import sys,kit,places,script
         for when,floor,key,do,k in script.read(text,{**vars(places),**vars(kit),**sys._getframe(1).f_globals,'a':s,**names}):
             if when=='last':s.last(floor,key,*do,**k)
+            elif when=='early':s.soon.append((floor,key,do,k))
             elif when=='start':s.start(*do)
             else:s.on(floor,when,key,*do,**k)
+    def early(s):
+        """The "@ early" lines, one event for each goal. Worked out at the end, when the act has all of its goals."""
+        ids=[g['id'] for g in s.goals];out=[]
+        for floor,key,do,k in s.soon:
+            k=dict(k);b=k.pop('before',None);l=ids[:ids.index(b)] if b else k['ifGoal'].split('|');assert l and set(l)<=set(ids),(s.id,key,l)
+            out+=[(floor,'bump',key,do,{**k,'ifGoal':g}) for g in l]
+        return out
     def link(s,a,da,b,db,**k):
         """Two doors that lead to each other."""
         s.bump(a,da,goto(b,db),**k);s.bump(b,db,goto(a,da),**k)
     def out(s):
         gs={g['id'] for g in s.goals};ev=[]
-        for floor,when,key,do,k in s.E+s.late:
+        for floor,when,key,do,k in s.E+s.early()+s.late:
           for key in (s.F[floor].many.get(key,[key]) if floor else [key]):
             e=dict(when=when,**k)
             if when in('bump','step','win','meet','terminal','shot'):e['key']=s.F[floor].key(key);e['floor']=floor

@@ -56,6 +56,9 @@
 //   {"kind": "prop", "look": "scenery", "place": "lamppost", "art": "out", "name": "A lamp. It is out", "then": {"ifFlag": "lit", "art": "lit", "name": "A lamp. You lit it"}}
 // "name", "art" and "use" can change, and "place" turns it, or a person, into another piece of scenery. It changes on the spot when a step or an answer turns on the flag.
 //
+// "only" on a thing on a floor is when it is there at all, with the same conditions: {"kind": "prop", "look": "person", "who": "sool", "only": {"ifGoal": "sool"}} is there only
+// while that is the goal. It comes and goes on the spot with the goal, or with the flag. A "remove" step takes it away for good, whether it is there or not.
+//
 // "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
 //
 // A character with "lost": "left" (or "right") has no such arm, and "size": 0.66 is how tall they stand against the usual, for a child.

@@ -12,7 +12,7 @@ t=town(a,'peg ned merrow',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('squar
 pl=a.floor('pells',"Pell's",'council',18,10,height=3.2);pl.room('shop',2,2,13,5);pl.door(15,4,'out',way('The street'));pl.start('shop',11,2,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin'));pl.at('shop',4,2,'wim',who('wim',doing='work'),d=1);pl.at('shop',2,3,'cor',who('cor',doing='sit'),d=1);pl.n('shop',9,'gap',sc('patch','A clean square on the wall'))
 m=a.floor('nine','Number nine, Kelp Street','council',14,12,height=3.2);m.room('room',2,2,9,7);m.door(6,9,'out',way('The street'));m.start('room',4,5,0);m.n('room',[1,2],'bed',sc('bunks','Her bed. It has been made'));m.at('room',5,2,'mrhall',who('hall',doing='sit'));m.at('room',7,4,'night',sc('lamp','A lamp. It is lit'))
 h=hall(a);h.at('main',17,2,'marrack',sc('longtable','Her table'));h.at('main',3,10,'dag',who('dag','longtable','rill'));h.at('back',1,1,'lorne',body('neptunian','m',4,'cafe',p('uranian','m',1),p('jovian','f',2),called='Lorne'))
-l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('shed',4,3,'marrack',who('marrack',doing='work'));l.moor('quay',7,'boat',ship('The Patience',model='raider-neptunian',use='Go aboard'),2)
+l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('shed',4,3,'marrack',who('marrack',doing='work',only=dict(ifGoal='boat8')));l.moor('quay',7,'boat',ship('The Patience',model='raider-neptunian',use='Go aboard'),2)
 f2=flat(a,'soolroom','A room in the lodging house');f2.at('room',4,2,'sool',who('sool',doing='sit'),d=2);f2.w_('room',3,'things',sc('shelves','A jar of whale\'s teeth. A shoe. A book about deserts'))
 # Mars
 y=a.floor('yard',"Roe's Yard, Mars",'mars',30,20,height=6);y.room('yard',3,4,16,12,'.').room('office',21,6,6,6);y.hall(19,8,2,1);y.door(2,9,'boat',way('The boat'));y.start('yard',1,5,1);y.at('office',3,2,'tamsin',who('tamsin','desk',sign='ROE. SALVAGE. NO CREDIT'),d=2);y.at('yard',9,3,'wreck',sc('engine','Half of a ship'));y.at('yard',5,8,'wreck2',sc('drive','The other half'));y.at('yard',12,7,'m1',mark());y.at('yard',7,6,'m2',mark());y.dress('yard',sc('fuel','Fuel'),sc('crates','Bolts, by weight'),sc('cart','An ore cart, full of taps'));y.n('office',1,'photo',sc('board','A photograph'))
@@ -248,9 +248,6 @@ She's tied up, and her varnish is still wet. You'd better ask the captain first.
 @ last locks.boat
 # The Patience
 She's small, and she's very well made, and she leaks a little, by the feet.
-@ last locks.marrack
-# Captain Marrack
-"When I send for you," says Captain Marrack.
 @ land enceladus goal=list
 ! goto('locks','boat')
 @ land enceladus goal=home8 once

@@ -131,6 +131,9 @@ You leave him the bread. When you look back he's put it on the end of the bunk, 
 
 He never did come up. They found him in the spring. You'd told Pip that you'd seen him. You said that he was thin. She asked you what he'd said, and you told her all of it. She wrote it down.
 ! goal('crate7'), sound('alarm')
+@ early bunk7.tomas goal=carry7
+# Your bunk
+There's somebody asleep on it, with his face to the wall, and his knees up. You've still got bread to hand out.
 @ last bunk7.tomas
 # Tomas
 "Monday," says Tomas.

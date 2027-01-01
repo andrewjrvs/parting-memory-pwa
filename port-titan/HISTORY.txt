@@ -1122,3 +1122,7 @@ Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from
 - The step "cavein" throws the crew back from a thing and brings the roof down on it. "then" on a thing can have a "place" now, which turns it, or a person, into another piece of scenery.
 - New places icefall and iceslab (iceChunk() in game/things.js), and two more things that people do: pinned and brace (DO in game/world.js).
 - In The Long Way Up, people who have gone by the time they are spoken to again are taken off the floor.
+- "only" on a thing on a floor says when it is there at all (comeAndGo() in game/world.js). What is away is kept in m.away, and a save lists it with what is there. The goal step, like a flag, now looks
+  again at what has come, gone or changed.
+- "@ early" in the act files is what somebody says until their own scene, one event for each goal before it, so that nobody uses the line from after their talk. Dr. Sool, Skarn, Mr. Pike at the
+  locks and Captain Marrack in the net shed are there only for their talk.

@@ -1,6 +1,7 @@
 """A plain way to write events, so that what people say needs no quotes round it. Act.script(text, **names) reads it. One directive at the start of a line:
 
 @ bump town.teo if=metteo not=gone goal=party val=people:some|many once      when something happens (bump, last, step, win, meet, enter, start, land), with conditions
+@ early town.ned before=ned                     what somebody says until their scene, at every goal before it in the act's list (or goal=x|y, for those goals)
 # Title {if=x not=y val=.. pic=.. btn=..}      somebody speaks: the lines under it are the text, and an empty line starts a paragraph. Two # in a row without a text are an error.
 #                                              the same title as before
 ? Title {if=x}                                 a choice: the text, and then a line for each answer: - label => flag, honesty+6, anger-1
@@ -16,6 +17,7 @@ def conds(t):
         if a=='if':k['ifFlag']=b
         elif a=='not':k['ifNot']=b
         elif a=='goal':k['ifGoal']=b
+        elif a=='before':k['before']=b
         elif a=='act':k['ifAct']=b
         elif a=='val':
             for v in b.split(','):

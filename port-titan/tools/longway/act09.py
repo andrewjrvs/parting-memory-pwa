@@ -207,6 +207,9 @@ And then something comes up, from a long way down. You can see it. It's like a f
 
 "It's beads!" says Ada.
 ! flag('f_ada'), FOUND()
+@ early day9.ada goal=desk9|tea
+# A woman, sewing
+She's got her head down. She's sewing beads on to something, and humming. There's an orderly at your elbow already. "All in good time," says the orderly.
 @ last day9.ada
 # Ada Pell
 "Is he the one with the cap?" says Ada.
@@ -220,6 +223,9 @@ He's in a chair by the bed, with a rug on. Somebody's brushed his beard. He's mo
 # Old Ivo
 He isn't smiling, like the others. He's worried. He's looking at the place where the board isn't. "I had him," says Old Ivo. "I had him in four. There was somebody across from me. Is he coming back? I'd not like him to think that I'd gone."
 ! flag('f_ivo'), FOUND()
+@ early day9.ivo goal=desk9|tea
+# An old man, in a chair
+He's got a rug over his knees. He's moving one hand about, in the air, above it. He doesn't look up.
 @ last day9.ivo
 # Old Ivo
 "In four," says Old Ivo.
@@ -237,6 +243,9 @@ She's got a tooth gone. She's half the size. She looks at you out of one eye, an
 # Skarn
 "You want to go down," she says. "Everybody goes up to the desk, on the ninetieth day, and has a cake. And then they go down in the elevator. It's the end of the corridor. I've been counting. It's a hundred and sixty, since March." She opens the eye. "It never comes back up with anybody in it," says Skarn.
 ! flag('f_skarn'), FOUND()
+@ early day9.skarn goal=desk9|tea
+# The west wing
+There's somebody in there, with her face to the wall. "We don't disturb *that* one," says the orderly. He turns you round by the shoulders, ever so gently.
 @ last day9.skarn
 # Skarn
 "Don't undo it," says Skarn. "They check. You come back for me. You *come back* for me, you hear?"

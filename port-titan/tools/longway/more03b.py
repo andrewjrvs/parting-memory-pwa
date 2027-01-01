@@ -2,7 +2,7 @@ from places import *
 from more import detour
 def add(a):
     detour(a,'errands',(('pike3','Mr. Pike says that there may be something in it for you. He is at the locks'),('picket3','There are people sitting in front of the drills. He would like them moved'),('move3','Move them'),('drill3','Mr. Pike will see you right. Go back along the cut')))
-    l=a.F['locks'];l.at('quay',17,6,'pike3m',who('pike',doing='stand'),d=3)
+    l=a.F['locks'];l.at('quay',17,6,'pike3m',who('pike',doing='stand',only=dict(ifGoal='pike3')),d=3)
     f=ice(a,'cut3','The new cut',48,26,dict(land=(2,10,6,6),road=(11,8,12,10),face=(27,7,13,12),shed=(13,2,8,4),rest=(13,20,8,4)),[(8,12,3,2),(16,6,2,2),(16,18,2,2),(23,12,4,3)],('land',1,2,1),view='mine',height=6,fps=True,dark={})
     f.w_('land',2,'out',sc('rowboat','The boat, back to the locks',use='Go back'));f.at('road',5,4,'hounds3',foes('They have been living behind the spoil heap','mole','dog','mole','dog'));f.at('face',10,5,'dr3',sc('drill','A drill, as tall as a house. It says HALCYON on it'));f.at('face',10,2,'dr3b',sc('drill','Another drill'));f.at('face',6,5,'fenn3',who('fenn',doing='sit'),d=3);f.at('face',6,2,'osk3',who('osk',doing='sit'),d=3);f.at('face',6,8,'tam3',body('jovian','m',4,doing='sit',called='Tam Hosken'),d=3);f.at('face',4,10,'merrow3',who('merrow',doing='sit'),d=0);f.n('shed',2,'maps3',sc('desk','A table, with a plan on it',use='Look'));f.at('rest',4,1,'men3',body('terran','m',2,'cafe',p('jovian','m',1),p('neptunian','m',4),called='The drill crew'))
     MV=lambda x:[gone(dict(m3a='fenn3',m3b='osk3',m3c='tam3',m3d='merrow3')[x]),flag(x),val('chores',1),goal('drill3',ifValue={'chores':'four'}),toast('That is one of them','',ifNot='allm'),flag('allm',ifValue={'chores':'four'}),toast('That is all four of them','They are starting up the engines',ifFlag='allm')]
@@ -17,9 +17,6 @@ def add(a):
 
 You'd meant how many drops. He knows that you did. "Three," he says. "And one now."
 ! habit(take=True), goal('picket3'), val('chores',0,how='set'), goto('cut3','out')
-@ last locks.pike3m
-# Mr. Pike
-"I should have been a *dentist*," says Mr. Pike.
 @ enter cut3 once
 # The new cut
 It's a road. It's a great wide road, going down through the ice, with lamps along it. It wasn't here in the winter. You wouldn't have thought that they could do it so fast.

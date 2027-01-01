@@ -159,6 +159,9 @@ You stand there for an hour and ten minutes. You get all the way to the front. A
 It's all right. It's only a matter of being organized. You find a pencil, and you sit down on the rim of the fountain, and you make a list. It's a good list. They're all kind things, and they all want doing, and none of them will take a minute.
 ! goal('errands'), val('chores',0,how='set')
 > Six small errands | Lamps. Wim. Bryn's book. The Doctor. The hall. The Pells
+@ early town.ned before=ned
+# Ned, from Halcyon
+He's up on a box, with his mouth full of nails. He's hanging a picture. He waves the hammer at you.
 @ last town.ned
 # Ned, from Halcyon
 "Forty!" says Ned, and gives you a little wave.
@@ -174,6 +177,9 @@ Nobody's chatting today. They're standing very close together, with their collar
 "I'd be glad to," you tell her. And you are. You're so glad that your mouth has started to water.
 > The lamp loft | The stairs are halfway along Lamp Walk. Merrow has given you the key
 ! flag('loftok')
+@ early town.merrow before=errands
+# Merrow
+She's got her arm in a sling. She's looking up at a lamp, and then at the ladder, and then at the next lamp. "Don't mind me," says Merrow. "I'm only working it out."
 @ last town.merrow
 # Merrow
 "You're a good soul," says Merrow. She's still looking up at Kelp Street. "It'll come on in a minute," she says. "It takes a minute."
@@ -238,6 +244,9 @@ He looks up at you. His whole face opens. You held up the sea. And now you've co
 He writes it down, on his list, in capitals. CAPTIN DOING NO. 9. He puts a star.
 ! flag('wimbag')
 > Mrs. Hall | Number nine, Kelp Street. It is along the low street
+@ early town.wim before=errands
+# Wim Pell
+He's counting what's in his bag. His lips are moving. He holds up one finger, for you to wait, and he starts again.
 @ last town.wim
 # Wim Pell
 "Did you ask her if it was all right?" says Wim.
