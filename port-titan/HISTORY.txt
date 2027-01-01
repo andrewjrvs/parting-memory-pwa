@@ -1081,3 +1081,10 @@ Change on 2027-01-01: real windows, and about fifty plain things to put on a flo
 - The Wren is one ship now. The crew's own deck (WREN in data.js), act 5 of Brotherhood and every Wren in The Long Way Up have the same rooms, with window seats in the bunks and the
   galley. In The Long Way Up the wheel faces the bow, as in Brotherhood.
 - The Long Way Up is in American English now: cookies, flashlights, sidewalks, stoves, elevators.
+
+Change on 2027-01-01: the small map shows what has been on the screen. Before, it was the tiles around the crew and a strip of eight tiles ahead.
+- look() in game/world.js sends lines out from the camera over the width of the picture, up to where the fog hides everything. Walls, shut doors and SCREENS in data.js stop them. Railings,
+  windows, barred doors, people, ships and low things do not. It runs in every frame of a step or a turn, and in first person whenever the small map is drawn.
+- A new piece of furniture that is as high and as wide as a person's view goes in SCREENS.
+- Checked against the picture itself on four floors: of about 1,370 tiles with at least 8 pixels on the screen, all but one were on the map. It also marks some that had no pixel in that
+  small picture, most of them far away.
