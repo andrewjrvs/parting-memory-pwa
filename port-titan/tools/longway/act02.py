@@ -17,7 +17,7 @@ d=deck(a,'whaler','The Resolute');d.at('bow',5,2,'marrack',who('marrack',doing='
 d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark())
 w=wren(a,'wrend','The Wren, going up',whales=SEA[:1],outside=dict(ICE,passing=dict(kind='ice',speed=-2.2)));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.n('hold',[1,2],'barrels',sc('crates','Oil. Forty barrels. It is like having the sun in the hold'));w.s_('hold',0,'barrels')
 c=ice(a,'ragged','The Ragged Ice',46,26,dict(mouth=(2,11,6,5),first=(11,9,9,9),store=(12,2,7,5),sick=(23,15,10,8),second=(23,4,10,8),end=(36,7,8,10)),[(8,13,3,1),(15,7,1,2),(20,13,3,1),(21,10,2,1),(21,10,1,4),(27,12,1,3),(33,8,3,1),(33,18,1,1)],('mouth',1,2,1),attacks=False)
-c.at('first',5,4,'g1',foes('Raiders at the first fire','trooper','marksman','trooper','enforcer'));c.at('second',6,4,'g2',foes('The ones who can still stand','enforcer','trooper','marksman','trooper'));c.at('first',2,2,'fire',sc('fire','A fire, made of oars'));c.at('end',2,4,'g3',foes('Skarn, and whoever is left','captain-neptunian','trooper','enforcer','marksman',boss=True));c.at('end',5,4,'skarn',who('skarn',doing='sit'),d=3)
+c.at('first',5,4,'g1',foes('Raiders at the first fire','trooper','marksman','trooper','enforcer'));c.at('second',6,4,'g2',foes('The ones who can still stand','enforcer','trooper','marksman','trooper'));c.at('first',2,2,'fire',sc('fire','A fire, made of oars'));c.at('end',2,4,'g3',foes('Skarn, and whoever is left','captain-neptunian','trooper','enforcer','marksman',boss=True));c.at('end',5,4,'skarn',who('skarn',doing='sit',only=dict(ifGoal='skarn')),d=3)
 c.n('store',[1,2,4],'loot',sc('crates','Empty barrels. They have been scraped out with spoons'));c.at('store',5,3,'box',crate('A tin box',potions=2,credits=40));c.sleepers('sick',[1,2,8],'bed',*(bed(r,'m',n,'curl',use='Look') for r,n in(('jovian',5),('neptunian',4),('terran',2))));c.at('sick',5,4,'child',body('neptunian','f',1,doing='sit'));c.n('end',6,'wall',sc('board','Names, scratched in the ice, with a line through most of them'))
 count=lambda:None
 a.script(r'''
@@ -541,9 +541,6 @@ The girl walks at the end of the line, with her bucket. She doesn't look at you 
 Nobody in town asks what it was like. They clap. You've started to notice that they always clap at the same place.
 
 Dag catches you on the quay. "Hob's having a party," she says. "Well. A Hob sort of do. He's been sober nineteen years tonight. He said that I wasn't to make a fuss, so I've baked."
-@ last ragged.skarn
-# Skarn
-"How's the back?" says Skarn.
 
 // ------------------------------------------------------------ nineteen buttons
 @ bump kitchen.hob goal=button once

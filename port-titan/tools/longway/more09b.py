@@ -67,6 +67,9 @@ You can hear the man in the bathrobe. He's calling for somebody named Dora.
 "Yes," says Ledger. "I'd thought that it must be something like that." He doesn't turn it down. He listens to it all the way home.
 ! goal('hatch9'), sound('alarm')
 > The hatch | That is the wheel, turning
+@ early pat9.led9 goal=sea9
+# Ledger
+He's got hold of the wheel with both hands. "Not now," says Ledger. "I'm carrying a four."
 @ last pat9.led9
 # Ledger
 "It's still Tuesday," says Ledger.

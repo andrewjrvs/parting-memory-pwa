@@ -302,6 +302,9 @@ She's run out. She stands there, breathing. She wipes her nose on her cuff. She 
 
 "You take the bottom," says Dag. "If you drop it on my foot I'll not notice. If you drop it on the other one I'll kill you."
 ! goal('beam')
+@ early roof.dag before=roof
+# Dag
+She's got her back to you, and a pencil behind her ear. She's looking up at where the roof isn't. She heard you come up. She doesn't turn round.
 @ last roof.dag
 # Dag
 "Bend your *knees*," says Dag.

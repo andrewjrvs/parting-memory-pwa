@@ -251,6 +251,9 @@ You come up through the floor, and you take off the helmet.
 It's warm. It's very bright, and very clean, with a little humming noise. You could hear a pin drop.
 
 And you stop, with the water running off you. It's in the *air*. You're breathing it.
+@ early bottom.bell before=bell12
+# Halcyon's bell
+It's all lit up, like a shop, and it's humming. There are three of them outside it, with hoses, looking the other way. You'll have to go past them. You've got something else to see to first.
 @ last bottom.bell
 ! goto('inbell','out')
 @ last inbell.out goal=leave12
