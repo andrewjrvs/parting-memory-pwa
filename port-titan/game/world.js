@@ -249,7 +249,7 @@ function makeFloor(fl){
   for(const p of m.props.values())if(p.type==='scenery'&&p.place in PT_DATA.PAST)p.back=((p.dir|0)+2)%4;
   // A tilde has neither floor nor wall: an edge with a railing and the view. A comma is floor with a roof over it. A letter has one too if the floor beside it does, unless something tall stands there.
   const at=(x,z)=>(rows[z]||'')[x]||'#';
-  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.kind==='mark'&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&(near.includes(',')||WINDOWS.includes(L.place))&&!near.includes('.')?1:0;}
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z),L=lg[c],near=[at(x-1,z),at(x+1,z),at(x,z-1),at(x,z+1)];m.roof[K(x,z)]=c===','||L&&L.roof||L&&!'#.~'.includes(c)&&L.kind!=='terminal'&&!PT_DATA.TALL.includes(L.place)&&(near.includes(',')||WINDOWS.includes(L.place))&&!near.includes('.')?1:0;}
   return m;
 }
 /* Places: a stall, a table, a work area with cones and so on, so that the people on a floor have something to do there (PT_DATA.PLACES).

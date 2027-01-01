@@ -41,8 +41,8 @@ def fill(acts):
     for k in('hobc','pipc'):c.L[c.N[k]]['only']=G('lamp')
     here('act7','chapel',12,14,'nedc',who('ned'),d=0,**G('lamp'));here('act7','chapel',5,17,'lornec',body('neptunian','m',4,'talk',p('uranian','m',1),p('jovian','f',2),called='Lorne'),d=0,**G('lamp'));here('act7','chapel',13,17,'linec',body('terran','f',5,'talk',p('neptunian','m',5),p('venusian','f',1),p('terran','m',1),name='Some of them from the line',called='Somebody from the line'),d=0,**G('lamp'))
     line('act7','chapel','nedc',S('Ned',"He's holding his paper hat. He's folded it so small that it won't ever go back."));line('act7','chapel','lornec',S('Lorne',"He doesn't get up. He moves his feet, so that you can go by."));line('act7','chapel','linec',S('Somebody from the line',"They've come straight here. They've still got their blankets on."))
-    here('act9','pat9',3,6,'girl9',body('venusian','f',2,name="The girl who couldn't do her shoes up",called='The girl'),d=0,**G('hatch9'))
-    A['act9'].F['pat9'].later.add((3,7))                                        # she's at the hatch, and it can't be used while she is there
+    here('act9','pat9',3,5,'girl9',body('venusian','f',2,name="The girl who couldn't do her shoes up",called='The girl',roof=True),d=0,**G('hatch9'))
+    A['act9'].F['pat9'].later.update({(3,6),(2,5)})                                        # she's at the hatch, and it can't be used while she is there
     here('act9','day9',24,8,'ord9',body('jovian','m',3,called='An orderly',name='An orderly'),d=3);line('act9','day9','ord9',S('An orderly',"\"All in good time,\" says the orderly. He's got his hands behind his back."))
     here('act9','garden',17,12,'auld9',who('auld'),d=0,**G('auld9'));here('act9','garden',16,13,'pike9',who('pike'),d=0,**G('auld9'))
     for i,x in enumerate((14,19)):here('act9','garden',x,13,'white%d'%i,body('saturnian','m',3,'talk',p('saturnian','f',3),p('jovian','m',3),p('neptunian','m',3),called='An orderly',name='Some of the orderlies'),d=0,**G('auld9'))

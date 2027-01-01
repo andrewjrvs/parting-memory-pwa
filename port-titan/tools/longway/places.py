@@ -135,3 +135,15 @@ def wren(a,id='deck2',name='The Wren',whales=None,quay=None,outside=None,hatch="
     a.last(id,'out',goto(*quay) if quay else S('The hatch',hatch))
     for k,t,x in(('engine','The engine',"She runs on one part hydrogen and two parts bad language. There's a spoon jammed in the housing. If you take it out, she stops."),('tablew','The table',"It's bolted down. So are the chairs. The cups aren't, and there are two of them left.")):a.last(id,k,S(t,x))
     return f
+def patience(a,id,name='The Patience',outside=None,hatch="There's a great deal of nothing on the other side of it.",**data):
+    """The inside of the Patience, with the rooms of PATIENCE in data.js: the stern, a way past the engine on either side, the cabin round its long table, and the wheelhouse."""
+    f=a.floor(id,name,data.pop('view','wren'),24,8,height=3.5,**({'outside':outside} if outside else {}),**data)
+    f.room('stern',2,1,4,5).room('cabin',9,1,4,5).room('wheel',15,2,2,3);f.hall(6,2,3,1).hall(6,4,3,1).hall(8,3,1,1).hall(13,3,2,1).hall(17,3,1,1);f.start('stern',1,1,1);f.door(3,6,'out',way('The hatch',roof=True))
+    f.w_('stern',[1,2,3],'stern',sc('glass','The stern window'));f.n('stern',2,'glass',sc('glass','A window, and a seat'));f.n('stern',3,'fuel',sc('fuel','Fuel tanks'));f.at('stern',3,2,'engine',sc('drive','The engine'),d=3)
+    f.s_('stern',0,'rope',sc('crates','Rope, varnish and spare planks',roof=True));f.s_('stern',2,'medw',med())
+    f.at('cabin',-1,2,'galley',sc('stove','The galley stove, with a pot tied to it'),d=1);f.at('cabin',1,2,'tablew',sc('longtable','The long table'),d=2);f.at('cabin',2,2,'tablew');f.n('cabin',0,'bunks',sc('bunks','Your bunks'));f.s_('cabin',0,'bunks')
+    f.n('cabin',2,'glass');f.s_('cabin',2,'glass');f.n('cabin',3,'books',sc('shelves','Books and tins'));f.s_('cabin',3,'sink',sc('sink','The sink'))
+    f.n('wheel',0,'radio',sc('station','The radio'));f.s_('wheel',0,'map',sc('board','A chart of Saturn, with pencil lines all over it'));f.n('wheel',1,'glass');f.s_('wheel',1,'glass')
+    a.last(id,'out',S('The hatch',hatch))
+    for k,t,x in(('engine','The engine',"It's small, and it's older than you are. Somebody's written on the housing, in pencil: *Knock twice, and then ask nicely.*"),('tablew','The long table',"Somebody made it out of the same planks as the boat. There's a rim round the edge, so that the bowls stay on."),('sink','The sink',"It's one tap, and a plug on a bit of string.")):a.last(id,k,S(t,x))
+    return f
