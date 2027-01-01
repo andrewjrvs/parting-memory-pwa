@@ -57,6 +57,7 @@ function derive(h){
   h.dbonus=W.heals?(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2)):(W.stat==='mig'?Math.floor((s.mig-10)/2)+(T.melee||0):W.stat==='wit'?Math.floor((s.wit-10)/3)+(T.boom||0):Math.floor((s.aim-10)/3))+(h.bare?fistLevel()+brass(h):0)+tot(h,'dmg:'+(h.bare?'fists':kinOf(h.weapon)));if(!h.bare&&W.hits>1)h.dbonus=Math.round(h.dbonus/W.hits);
   h.armor=A.armor+(T.armor||0)+tot(h,'armor');h.deflect=Math.min(.75,(A.deflect||0)+tot(h,'deflect')/100);h.crit=.05+s.aim*.005+(T.crit||0)+(W.crit||0)+(W.rng>1?tot(h,'crit')/100:0);h.spd=s.agi/2+(T.init||0);
   h.gbonus=Math.floor((s.wit-10)/3)+(T.boom||0)+tot(h,'dmg:grenade');h.grng=3+(s.mig>=14?1:0)+tot(h,'throwRange');h.pot=15+(T.heal||0)+tot(h,'heal')+Math.max(0,Math.floor((s.wit-10)/2));
+  if(h.edge){h.mov=Math.max(1,h.mov+h.edge.mov);h.dbonus+=h.edge.dmg;h.crit=Math.max(0,h.crit+h.edge.crit);}
 }
 function toast(t,sub,ms){t=named(t);sub=named(sub);const b=$('toast');b.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;b.append(s);}b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),ms||2400);}
 // "tasks" on a floor: a list of {text, and any conditions}. While the crew is on that floor, the first one that fits stands in for the act's goal.
@@ -70,7 +71,7 @@ function drawParty(){
     const hb=document.createElement('div');hb.className='hb';const f=document.createElement('i');f.style.transform='scaleX('+clamp(h.hp/h.max,0,1)+')';hb.append(f);b.append(n,s,hb);if(h.pts>0&&(state==='explore'||state==='space')){const q=document.createElement('small');q.className='pt';q.textContent='+'+h.pts+' skill pts';b.append(q);}
     b.setAttribute('aria-label',h.name+', '+RACES[h.race].label+', '+h.hp+' of '+h.max+' health. Open gear and skills'+(h.pts>0?', '+h.pts+' skill points to spend':''));b.onclick=()=>openSheet(i);p.append(b);});
   if(state==='space'||state==='shipfight'){$('infoA').textContent=state==='space'?systemDef(run&&run.system).name:'Ship battle';$('infoB').textContent='Hull '+ship.hull+' / '+ship.max+' · '+credits+' credits';$('infoC').textContent=state==='space'?objective():'';}
-  else{$('infoA').textContent=(map?named(map.name):'')+(state==='combat'?' · Battle':'');$('infoB').textContent='Level '+plevel+' · '+credits+' credits · Potions '+potions+' · Grenades '+grenades;$('infoC').textContent=state==='combat'?'':objective();}
+  else{$('infoA').textContent=(map?named(map.name):'')+(state==='combat'?' · Battle':'');$('infoB').textContent='Level '+plevel+habitDay()+' · '+credits+' credits · Potions '+potions+' · Grenades '+grenades;$('infoC').textContent=state==='combat'?'':objective();}
   
 }
 function setHint(t){$('hint').textContent=t;}

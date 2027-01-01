@@ -82,6 +82,10 @@ body.combat #toast{top:calc(60px + env(safe-area-inset-top));font-size:clamp(17p
 #acts button{font-weight:700;font-size:15px;min-width:86px}
 #acts button:disabled{opacity:.38}
 #acts button[hidden]{display:none}
+#acts .habit,#fpHabit{--h:#8fe4ff;border-color:var(--h);color:var(--h)}#holdBtn,#fpHold{border-color:#ffd08a;color:#ffe2b4}
+.habit.glow,#fpHabit.glow{animation:calls 1.5s ease-in-out infinite}@keyframes calls{50%{background:color-mix(in srgb,var(--h) 38%,transparent);box-shadow:0 0 22px var(--h)}}@media (prefers-reduced-motion:reduce){.habit.glow,#fpHabit.glow{animation:none;box-shadow:0 0 16px var(--h)}}
+#card{position:fixed;inset:0;z-index:40;background:#000;color:#e9e4d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:calc(20px + env(safe-area-inset-top)) 26px calc(20px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto}#card[hidden]{display:none}
+#card>*{opacity:0;transition:opacity 1.6s}#card.on>*{opacity:1}#card.on #cardBy{transition-delay:1.1s}#card.on #cardGo{transition-delay:1.7s}#cardText{max-width:34em;font:400 clamp(19px,4.6vw,27px)/1.55 Georgia,"Times New Roman",serif}#cardText p{margin:0 0 .8em}#cardBy{margin:0;font:italic 400 17px/1.4 Georgia,serif;color:#a79f8d}#cardBy[hidden]{display:none}
 #acts button.on{border-color:var(--amber);background:rgba(255,176,58,.3)}
 #camBar{display:none;pointer-events:auto;align-items:center;gap:8px;touch-action:none}
 body.combat #camBar{display:flex}
@@ -212,6 +216,7 @@ body.touch #fpArms{position:absolute;right:var(--r);bottom:var(--b);height:30px;
 /* bottom left: the health in one line, and the potions beside it */
 body.touch #fpMe{left:var(--l);bottom:var(--b);width:var(--me);height:30px;padding:0 10px;display:flex;align-items:center;gap:9px;white-space:nowrap}body.touch #fpMe .hb{flex:1;order:1;margin:0}body.touch #fpMe span{order:2}body.touch #fpName{max-width:38%;overflow:hidden;text-overflow:ellipsis}
 body.touch #fpBtns #fpPot{position:absolute;left:calc(var(--l) + var(--me) + 8px);bottom:var(--b);height:38px;min-height:38px;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:15px}body.touch #fpPot[hidden]{display:none}body.touch #fpPot .lie{width:20px;height:20px;fill:#7dffa8}
+body.touch #fpBtns #fpHabit,body.touch #fpBtns #fpHold{position:absolute;left:calc(var(--l) - 4px);bottom:calc(var(--b) + var(--lift) + 214px);height:44px;min-width:84px}body.touch #fpBtns #fpHold{bottom:calc(var(--b) + var(--lift) + 266px)}body.touch #fpHabit[hidden],body.touch #fpHold[hidden]{display:none!important}
 body.touch #fpStick{left:calc(22px + env(safe-area-inset-left));bottom:calc(var(--b) + var(--lift) + 38px)}
 /* Held upright: the map goes in the corner with the three buttons under it, the weapons above the right stick, and the potions above the left one. */
 @media (orientation:portrait){
@@ -225,6 +230,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
 }
 @media (orientation:portrait) and (max-height:700px){body.touch.fps{--lift:0px}}
 </style>
+<div id="card" hidden><div id="cardText"></div><p id="cardBy"></p><button class="go" id="cardGo">Go on</button></div>
 <div id="arc" hidden></div>
 <div id="poker" hidden></div>
 <div id="mini" hidden><span id="miniWait" role="status"></span><button id="miniLeave" aria-label="Leave the mini-game"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
@@ -243,7 +249,7 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
     <div id="fpStick" aria-hidden="true"><i></i></div>
     <div id="fpMe"><span id="fpHp"></span><b id="fpName"></b><div class="hb"><i id="fpHpBar"></i></div></div>
     <div id="fpKit">
-      <div id="fpBtns"><button id="fpGren" aria-label="Grenade"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h7v3h5l3 8-2 1-3-6h-3v2q7 3 7 9 0 8-10 8T6 21q0-6 6-9Z"/><path d="M8 19h16M8 24h16M13 13v15M19 13v15" fill="none" stroke="#1f7a40" stroke-width="1.6"/></svg><span class="up">Grenade </span><span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot" aria-label="Potion"><svg class="lie" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 1h6v2h-1v4l5 8q1 4-3 4H6q-4 0-3-4l5-8V3H7Z"/></svg><span class="up">Potion </span><span id="fpPotN"></span><kbd>H</kbd></button><button id="fpSwap" aria-label="Weapons"><svg id="fpSwapI" class="lie" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="up">Weapons</span><kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpKickB" aria-label="Kick"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h10v11q1 3 6 4 6 1 6 6H8Z"/><path d="M8 26.500h22v2.500H8Z"/><path d="M1 10h5v2H1ZM0 16h6v2H0ZM1 22h5v2H1Z"/></svg><span class="up">Kick</span><kbd>F</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
+      <div id="fpBtns"><button id="fpGren" aria-label="Grenade"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 4h7v3h5l3 8-2 1-3-6h-3v2q7 3 7 9 0 8-10 8T6 21q0-6 6-9Z"/><path d="M8 19h16M8 24h16M13 13v15M19 13v15" fill="none" stroke="#1f7a40" stroke-width="1.6"/></svg><span class="up">Grenade </span><span id="fpGrenN"></span><kbd>G</kbd></button><button id="fpPot" aria-label="Potion"><svg class="lie" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 1h6v2h-1v4l5 8q1 4-3 4H6q-4 0-3-4l5-8V3H7Z"/></svg><span class="up">Potion </span><span id="fpPotN"></span><kbd>H</kbd></button><button id="fpHabit" class="habit" hidden><span></span><kbd>C</kbd></button><button id="fpHold" hidden>Hold on<kbd>B</kbd></button><button id="fpSwap" aria-label="Weapons"><svg id="fpSwapI" class="lie" viewBox="0 0 100 100" aria-hidden="true"></svg><span class="up">Weapons</span><kbd>Q</kbd></button><button id="fpLoad">Reload<kbd>R</kbd></button><button id="fpKickB" aria-label="Kick"><svg class="lie" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h10v11q1 3 6 4 6 1 6 6H8Z"/><path d="M8 26.500h22v2.500H8Z"/><path d="M1 10h5v2H1ZM0 16h6v2H0ZM1 22h5v2H1Z"/></svg><span class="up">Kick</span><kbd>F</kbd></button><button id="fpLook">View<kbd>V</kbd></button></div>
       <div id="fpAim" aria-hidden="true"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></i></div>
       <div id="fpArms"><span id="fpGun"></span><span id="fpAmmo"></span></div>
     </div>
@@ -276,6 +282,8 @@ body.touch #fpArms{max-width:162px}body.touch #fpGun{overflow:hidden;text-overfl
         <button id="kickBtn" hidden>Kick</button>
         <button id="grenBtn">Grenade</button>
         <button id="potBtn">Potion</button>
+        <button id="habitBtn" class="habit" hidden></button>
+        <button id="holdBtn" hidden>Hold on</button>
         <button id="hackBtn" hidden>Turn drone</button>
         <button id="rallyBtn" hidden>Second turn</button>
         <button id="revBtn" hidden>Revive</button>
@@ -666,6 +674,7 @@ body.viewer #hud,body.joined #hud{display:none}body.viewer #settings,body.viewer
 <script src="game/crew.js"></script>
 <script src="game/story.js"></script>
 <script src="game/fights.js"></script>
+<script src="game/habit.js"></script>
 <script src="game/space.js"></script>
 <script src="game/firstperson.js"></script>
 <script src="game/create.js"></script>

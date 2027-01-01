@@ -196,6 +196,10 @@ async function runSteps(steps){
       else if(!p&&s.value!==false&&L&&L.kind==='door'&&!m.enc.has(k)&&!(m===map&&kk(pos.x,pos.z)===k))m.props.set(k,{type:'door',letter:s.key,name:L.name,locked:true,stay:!!L.stay,flag:'',rating:clamp(L.rating|0,0,100)});}if(m===map)refreshDoors();}
     else if(s.t==='stay')leaveBehind(s.race,s.flag);
     else if(s.t==='rejoin')rejoin();
+    else if(s.t==='part')crewPart(s);
+    else if(s.t==='return')crewReturn(s);
+    else if(s.t==='card')await showCard(s);
+    else if(s.t==='habit')habitStep(s);
     else if(s.t==='goal'){run.goal=s.id;drawParty();const g=objective();if(g)toast('New goal',g,3000);}
     else if(s.t==='goto')await gotoFloor(s.floor,s.at);
     else if(s.t==='space')await gotoSpace(s.at);
@@ -232,7 +236,7 @@ async function startChapter(id){
   for(const b of ch.bodies||[])if(b&&b.id&&!BODIES.find(x=>x.id===b.id)){run.bodies.push({sys:run.system,def:b});makeBody(b,true,run.th[run.system]);}
   const st=ch.start||{},fid=st.floor||(!st.space&&ch.floors&&ch.floors[0]&&ch.floors[0].id);
   if(!(fid&&placeFloor(fid)))enterSpace(typeof st.space==='string'?st.space:null);
-  await roamReady();await fade(false);
+  await roamReady();const first=ch.card&&showCard(ch.card);await fade(false);if(first)await first;
   keepLive(true);await openChapter(ch);
 }
 async function openChapter(ch){

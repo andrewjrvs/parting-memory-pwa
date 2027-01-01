@@ -1,0 +1,28 @@
+"""What the captain hears on holding on, in a fight, after the seventh act. fits(): one flag that has to be on, and one that has to be off."""
+def c(title,text,on=None,off=None):return dict(title=title,text=text,**({'ifFlag':on} if on else {}),**({'ifNot':off} if off else {}))
+CALLS=[
+ c('You count','It goes: wash, rinse, rack. Then it goes: wash'),
+ c('It hurts','That is how you can tell'),
+ c('Ten minutes','You only have to do the next ten. Then you can have a look at the ones after'),
+ c('You breathe out','And then in. And then out'),
+ c('It is a wave','It goes up, and up. You have seen this one. It comes down'),
+ c('Hob','"What did you have for your breakfast?"',off='ned_dead'),
+ c('Hob','"Don\'t you start thinking. I can hear you"'),
+ c('Pip','"I\'m not being funny, but get up"'),
+ c('Pip','"I\'ve got it written down how many. Don\'t you make me rub it out"','peace_wim'),
+ c('Teo','"I\'ve told it all my jokes. Hold on to my belt"','n19_done','teo_dead'),
+ c('Teo','"You\'re a witness. I want that put down"','teo_dead','gone_down'),
+ c('Merrow','"It\'s downhill from here"','n19_done'),
+ c('Dag','"Bend your KNEES"','dag_yes'),
+ c('Dag','"There\'s EIGHT of us"'),
+ c('Bryn','You can feel where the scar is. She did not yell','peace_bryn'),
+ c('Mirrin','"That was a six. Do it again"','peace_mirrin'),
+ c('Dr. Sool','"Breathe. I am going to count, and I am very exact"','peace_sool'),
+ c('Miss Fenn','"Sit up straight. That is better"','peace_hall'),
+ c('Nurse Brandt','She goes on with her knitting. She has got one eye on you','peace_brandt'),
+ c('Ada Pell','"Don\'t you DARE let go"','ada_home'),
+ c('Old Ivo','"In four"','ivo_home'),
+ c('Posy','There is a small tug, on your wrist. It lets go. There it is again','got_eleven'),
+ c('Lis','"A little less each day. And the others stay close"','lis_ally'),
+ c('Captain Marrack','"How do you feel? Good. That\'s a good sign"','mk12'),
+ c('Ned','He did the whole of the low road. He had never been up a ladder','ned_dead')]

@@ -629,7 +629,7 @@ function fpStep(dt){
   fpTrigger(dt);
   // what the enemies walk towards when they are after the crew member
   const[tx,tz]=fpTile(F),tk=kk(tx,tz);if(tk!==F.nearK&&isOpen(tx,tz)&&(!inWay(tk)||!F.near)){F.nearK=tk;F.near=fpField([tk]);}if(!F.near)F.near=F.field;
-  if(!(F.duel&&F.rest>0))for(const f of F.foes)fpFoeStep(f,dt);F.foes=F.foes.filter(f=>f.gave||!(f.dead&&f.t>2.4));
+  if(!(F.duel&&F.rest>0)){if(F.calm>0)F.calm-=dt;const sl=F.calm>0?dt*.5:dt;for(const f of F.foes)fpFoeStep(f,sl);}F.foes=F.foes.filter(f=>f.gave||!(f.dead&&f.t>2.4));
   for(const b of F.bolts.slice())fpBoltStep(b,dt);F.bolts=F.bolts.filter(b=>!b.gone);
   for(const t of F.trails){t.t-=dt;t.m.material.opacity=Math.max(0,t.t/.07)*.8;if(t.t<=0)floorG.remove(t.m);}F.trails=F.trails.filter(t=>t.t>0);
   updParticles(dt);
@@ -688,6 +688,7 @@ function fpHud(all){
   set('fpZone',fpTouch&&!fpOpt.lock&&fpOpt.zone&&!F.down&&!F.over?(F.caught?'on ':'- ')+Math.round(Math.tan(FPTOUCH.zone)/Math.tan(wCam.fov*Math.PI/360)*innerHeight):null,(e,v)=>{e.hidden=v==null;if(v!=null){const[c,n]=v.split(' ');e.className=c==='on'?c:'';e.style.width=e.style.height=n+'px';}});
   const ready=!!G.heavy&&!fpOpt.auto&&[...F.holds.values()].some(t=>F.t-t>FPTOUCH.hold);set('fpAim',(F.holds.size?'on ':'')+(ready?'strong ':'')+(F.load>0||F.cool>.35?'busy ':'')+(fpOpt.lock?'lock':''),(e,v)=>{e.className=v;});
   txt('fpGrenN',String(grenades));txt('fpPotN',String(potions));set('fpSwap',F.arms.length>1,(e,v)=>{e.hidden=!v;});set('fpSwapI',h.weapon,(e,v)=>{e.innerHTML=fpIcon(v);});set('fpLoad',!!G.mag,(e,v)=>{e.hidden=!v;});
+  fpHabitHud(set);
   set('fpGren',!F.bare,(e,v)=>{e.hidden=!v;});
   const aim=!F.paused&&!G.blast&&fpOver(F.yaw,F.pitch,F.assist).best,over=!!aim&&(!G.reach||Math.hypot(aim.f.x-F.x,aim.f.z-F.z)<G.reach+aim.f.r);set('fpCross',(over?'on':'')+(F.mark>0?F.markBig?' big':' hit':''),(e,v)=>{e.className=v;});
   set('fpHurt',Math.round(Math.max(F.hurt*.6,!F.down&&h.hp<h.max*.3?.35:0)*20)/20,(e,v)=>{e.style.opacity=v;});
@@ -705,7 +706,7 @@ function fpMap(){
   for(const f of fp.foes)if(!f.dead&&(!fp.roam||f.alert||f.sighted))M.dot(f.x/CELL,f.z/CELL,f.big?4:2.7,'#ff4a4a');
   M.arrow(X,Z,-fp.yaw,6,4,4.5);
 }
-function fpClear(){if(!fp)return;for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
+function fpClear(){if(!fp)return;habitEnd();party.forEach(derive);for(const s of fp.shine.values())for(const c of s.copies)if(c.parent)c.parent.remove(c);fpUnlock();fpRing.close();if(fp.roam)roamOwn();for(const f of fp.foes)if(floorG)floorG.remove(f.g);fp=null;fpSparks.visible=false;pLife.fill(0);for(let i=0;i<PN;i++)pPos[i*3+1]=-999;pGeo.attributes.position.needsUpdate=true;torchL.intensity=1;$('labels').textContent='';}
 function fpClose(){const on=isRoam();fpClear();document.body.classList.remove('fps','roam');if(on&&map&&state==='explore'){reveal();drawParty();}}
 // The outline of each weapon from the side, seen in its model by tools/silhouettes.py: how high it is when it is 100 wide, and its path.
 const FPSHAPE={pistol:[66,'M79 65 80 62 75 45 73 43 62 45 57 40 54 34 30 31 29 25 0 24 0 13 22 12 27 14 33 11 34 10 33 1 45 0 52 0 57 2 69 2 86 0 89 13 97 15 98 20 97 31 91 33 90 37 100 61 80 66 79 66 79 65ZM64 41 68 40 66 35 59 34 57 38 61 42 64 41Z'],
@@ -790,7 +791,7 @@ addEventListener('blur',()=>{if(fpLive())fpPause();});document.addEventListener(
   // on a touch screen the box shows only what to do, until a tap opens it
   $('fpTop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!e.target.closest('#fpTog'))$('fpTop').classList.toggle('open');});
   for(const[id,k]of[['fpLockT','lock'],['fpAutoT','auto'],['fpZoneT','zone']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&fp.paused)return;fpOpt[k]=!fpOpt[k];store('fp'+k,fpOpt[k]?1:0);if(fp){fp.todo=[];fp.burst=0;fp.target=null;}show();});
-  for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
+  for(const[id,fn]of[['fpLoad',fpReload],['fpArms',fpReload],['fpPot',fpDrink],['fpHabit',fpHabit],['fpHold',fpHoldOn],['fpKickB',fpKick],['fpLook',()=>fpLook(fpView+1)],['fpUse',()=>roamUse()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(fp&&!fp.paused&&!fp.over&&!fp.down)fn();});}
 document.body.classList.toggle('touch',fpTouch);
 // Full screen, where the browser has it. An iPhone doesn't, so the button stays away there.
 {const d=document,root=d.documentElement,on=()=>d.fullscreenElement||d.webkitFullscreenElement,b=$('fsBtn');d.body.classList.toggle('canfull',!!(d.fullscreenEnabled||d.webkitFullscreenEnabled));
@@ -799,7 +800,7 @@ document.body.classList.toggle('touch',fpTouch);
 const FPKEYS=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'];
 function fpKey(e){
   if(!fp||fp.paused)return;const c=e.code;if(FPKEYS.includes(c))fp.keys.add(c);else if(e.repeat||fp.over||fp.down)return;
-  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='Escape'||c==='KeyP')fpPause();else return;
+  else if(c==='KeyE'&&fp.roam)roamUse();else if(c==='KeyR')fpReload();else if(c==='KeyQ'){fpRing.open(innerWidth/2,innerHeight/2);fpRing.at=e.timeStamp;}else if(c==='KeyE'){if(fp.arms.length>1)fpDraw(fp.wi+1);}else if(/^Digit[1-9]$/.test(c)){if(fp.arms[+c[5]-1])fpDraw(+c[5]-1);}else if(c==='KeyV')fpLook(fpView+1);else if(c==='KeyG'){if(!fp.bare)fpGrenade();}else if(c==='KeyF')fpKick();else if(c==='KeyH')fpDrink();else if(c==='KeyC')fpHabit();else if(c==='KeyB')fpHoldOn();else if(c==='Escape'||c==='KeyP')fpPause();else return;
   e.preventDefault();
 }
 // a quick press of Q changes to the weapon before, and holding it keeps the wheel open

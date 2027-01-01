@@ -25,7 +25,7 @@ function objectLoader(){
         if(dir==='props'&&m.map&&m.emissive){m.emissive.setHex(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=PT_DATA.PICTURES.includes(name)?.6:.3;m.needsUpdate=true;}});if(dir!=='weapons')AHEAD.look(g.scene);into[name]=g.scene;}catch(e){}};
     getProp=k=>propJobs[k]||(propJobs[k]=one('props',k+'.gltf.json',PROP_MODEL,k).then(()=>{if(!PROP_MODEL[k])delete propJobs[k];}));
     getArms=()=>Promise.all(Object.keys(WEAPON_FILES).map(w=>one('weapons',WEAPON_FILES[w],WEAPON_MODEL,w)));
-    const jobs={};getShip=async k=>{shipUsed[k]=placeNo;if(SHIP_MODEL[k])return;await(jobs[k]||(jobs[k]=one('ships',SHIP_FILES[k]||k+'.gltf.json',SHIP_MODEL,k).finally(()=>{delete jobs[k];})));for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
+    const jobs={};getShip=async k=>{shipUsed[k]=placeNo;if(SHIP_MODEL[k])return;await(jobs[k]||(jobs[k]=one('ships',SHIP_FILES[k]||((PT_DATA.CRAFT[k]||{}).file||k)+'.gltf.json',SHIP_MODEL,k).finally(()=>{delete jobs[k];})));for(let i=shipHolders.length-1;i>=0;i--){const h=shipHolders[i];if(h.userData.ship.kind===k)fillShip(h);}};
     })());
 }
 // What every story needs: the weapons, the usual objects and the usual ships. The title screen does without them, so they load when a story starts.
@@ -111,7 +111,7 @@ const personLook=(w,more)=>Object.assign(castOf(w.who)||(w.crew?{...w.crew}:null
 function castOf(id){
   const c=id&&STORY&&Array.isArray(STORY.characters)&&STORY.characters.find(x=>x&&x.id===id);if(!c)return null;
   const now=run&&run.looks&&Object.prototype.hasOwnProperty.call(run.looks,id)?run.looks[id]:c.model,m=now&&Array.isArray(STORY.models)?STORY.models.find(x=>x&&x.id===now):null;
-  return{who:id,called:c.name||'',...figureOf(c),tale:m&&m.key?taleId(m):''};
+  return{who:id,called:c.name||'',...figureOf(c),tale:m&&m.key?taleId(m):'',...(c.lost?{lost:c.lost}:{}),...(c.size?{size:c.size}:{})};
 }
 const rigged=h=>!!(h&&(h.foe||storyModel(h)||ownModel(h)||MODEL_PACK[h.race]));
 let gltfReady=null;const mixers=[];let frameNo=0,placeNo=0;
@@ -884,7 +884,8 @@ function buildModel(h){
   const dang=dangleRig(m),cloth=[clothRig(m,'Coat'),clothRig(m,'Jacket'),clothRig(m,'Hair')].filter(Boolean);
   const body=c.own&&c.skinned?bodyRig(m,g):null;// weight and follow-through: body.js
   let hung=0;// the frame in which hair and clothes last moved
-  const after=dt=>{if(body)body.undo();shootFix(dt);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;
+  const lost=h.lost==='left'?findBone(m,/left.?arm$/i):h.lost==='right'?findBone(m,/right.?arm$/i):null; // an arm they no longer have
+  const after=dt=>{if(body)body.undo();shootFix(dt);if(lost)lost.scale.setScalar(.001);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;
     if(body){const doing=now?keyOf(now.getClip()):'';body.update(dt,back,{off:isDown,tale:nowMode==='tale',steady:!empty&&!!brace[doing],still:doing==='wait'});}
     if(dang)dang.update(dt,back);for(const c of cloth)c.update(dt,back);};
   const shootFix=dt=>{
@@ -986,8 +987,8 @@ let myShip='wren';const craft=()=>PT_DATA.CRAFT[myShip]||PT_DATA.CRAFT.wren;
 // A story can word a line for a crew of one: {several|alone}, as in "{We're|I'm} on {our|my} way". {count} is the size of the crew as a word. Somebody
 // who waits elsewhere for a while (run.away) still counts, and before there is a crew the words for several are shown.
 const crewSize=()=>party.length+((run&&run.away)||[]).length,COUNTS=['','one','two','three','four','five','six'];
-const forCrew=t=>t.includes('{')?t.replace(/\{count\}/g,COUNTS[crewSize()]||'several').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,several,alone)=>crewSize()===1?alone:several):t;
-const named=t=>{if(typeof t!=='string')return t;t=forCrew(t);return myShip==='wren'?t:t.replace(/\bWren\b/g,craft().name);};
+const forCrew=t=>t.includes('{')?t.replace(/\{(captain|next|back|crew)\}/g,(m,w)=>crewWord(w)).replace(/\{count\}/g,COUNTS[crewSize()]||'several').replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(m,several,alone)=>crewSize()===1?alone:several):t;
+const named=t=>{if(typeof t!=='string')return t;t=forCrew(t);return myShip==='wren'||craft().own?t:t.replace(/\bWren\b/g,craft().name);};
 const SHIP_FILES={wren:'wren.gltf.json',corvette:'corvette.gltf.json'},SHIP_MODEL={},shipUsed={},shipHolders=[];
 function buildShip(hc,tc,kind){const g=new THREE.Group();g.userData.ship={hc,tc,kind:kind||myShip,own:!kind};shipHolders.push(g);fillShip(g);return g;}
 function fillShip(g){

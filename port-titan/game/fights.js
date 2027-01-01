@@ -77,7 +77,7 @@ function refreshUI(){
   const b=$('grenBtn');const by=!acted&&u.sk&&nextTo(u).length>0;$('punchBtn').hidden=!by||!!u.bare;$('kickBtn').hidden=!by;$('kickBtn').disabled=!kickReady(u);$('punchBtn').classList.toggle('on',mode==='punch');$('kickBtn').classList.toggle('on',mode==='kick');
   b.hidden=fistFight;b.textContent='Grenade ×'+grenades;b.disabled=gT.size===0;b.classList.toggle('on',mode==='grenade');
   for(const[id,m]of[['hackBtn','hack'],['rallyBtn','rally'],['revBtn','revive']]){$(id).hidden=!modeTargets[m](u).length;$(id).classList.toggle('on',mode===m);}
-  $('potBtn').textContent='Potion ×'+potions;$('potBtn').disabled=acted||potions<1||u.hp>=u.max;$('swapBtn').disabled=acted;$('endBtn').disabled=false;
+  $('potBtn').textContent='Potion ×'+potions;$('potBtn').disabled=acted||potions<1||u.hp>=u.max;$('swapBtn').disabled=acted;$('endBtn').disabled=false;habitButtons(u);
 }
 function finish(){acting=false;clearHL();ring.visible=false;const r=turnResolve;cur=null;turnResolve=null;drawParty();if(r)r();}
 async function moveAlong(u,path){if(path.length)u.still=false;if(u.pose&&path.length)u.pose(path.length>3?'run':'walk');for(const k of path){const x=k%GS,z=k/GS|0,x0=u.g.position.x,z0=u.g.position.z;face(u,x,z);sfx.step();await tween(.11,t=>{u.g.position.x=x0+(wx(x)-x0)*t;u.g.position.z=z0+(wx(z)-z0)*t;});u.x=x;u.z=z;}place(u);idle(u);}
@@ -262,7 +262,7 @@ async function runHolo(code,data,ms){
 const viewOf=u=>({name:u.name,x:u.x,z:u.z,hp:u.hp,maxHp:u.max,range:u.rng,move:u.mov,armor:u.armor,weapon:u.weapon==='knuckles'&&!fistFight?'knuckles':u.bare?'fists':u.weapon||null,weapons:fistFight?[]:(u.weapons||[]).filter(Boolean)});
 async function holoTurn(u){
   focusOn(u);cur=u;ring.visible=true;ring.position.set(wx(u.x),.05,wx(u.z));drawParty();await wait(.2);
-  acted=false;await autoPerks(u);
+  acted=false;await habitAuto(u);await autoPerks(u);
   const foes=units.filter(e=>!e.dead&&!e.hero),allies=units.filter(e=>!e.dead&&e.hero&&e!==u);
   const r=await runHolo(u.code||holoCode,{me:viewOf(u),allies:allies.map(viewOf),foes:foes.map(viewOf),state:{potions,grenades:fistFight?0:grenades,kickReady:kickReady(u),round,grenadeRange:u.grng,weaponReady:!(u.aoe&&u.cd>0),walls:[...obs].map(k=>({x:k%GS,z:k/GS|0})),size:GS}});
   const done=async()=>{ring.visible=false;cur=null;drawParty();await wait(.15);};
@@ -386,8 +386,10 @@ function besideCrew(far){
   for(const h of units)if(h.hero&&!h.ally)for(const[k,d]of bfs(h,99).dist){if(!d)continue;const x=k%GS,z=k/GS|0,v=Math.min(6,...foes.map(e=>cheb(e.x,e.z,x,z)))*(far?1:0)-(d>2?d*3:d*.5);if(v>top){top=v;at=[x,z];}}
   return at;
 }
+// "fair" on a story: a group is made for four, and fewer of them come when there are fewer to meet them. The ones listed first always come.
+const fairGroup=(l,n)=>l.slice(0,Math.max(1,Math.round(l.length*Math.min(1,(n+.4)/4))));
 async function battle(group,title,ek,fists,allies){
-  const friends=alliesFor(allies);
+  const friends=alliesFor(allies);if(STORY.fair)group=fairGroup(group,party.filter(h=>h.hp>0).length+friends.length);habitStart();
   // "danger" on a floor, 1 to 12, makes the enemies there tougher: each step is a fifth more health and a point more damage, for more experience
   const deep=Math.max(depth,!site&&state==='explore'&&map&&map.data?clamp(map.data.danger|0,1,12):1);
   const back=state;fistFight=!!fists;busy=true;$('sheet').hidden=true;$('landBtn').hidden=true;sfx.fight();toast(title||(fistFight?'Fist fight':'Ambush'),fistFight||party.every(handsOnly)?'Fists up, weapons away':'Weapons out',1500);await Promise.all([wait(.45),loadWeapons(),Promise.all(party.concat(friends).map(h=>needChar(h,true)).concat((group||[]).concat(party.some(h=>has(h,'drone'))?['drone']:[]).map(kind=>{const who=foeLook(kind);return who&&needChar(who,true);})).filter(Boolean))]);await fade(true);
@@ -412,7 +414,7 @@ async function battle(group,title,ek,fists,allies){
   drawParty();setHint('');fitArena();await fade(false);
   cheering=false;{const n=units.filter(u=>u.who).map(u=>u.name);if(n.length){toast((n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]+' join':n[0]+' joins')+' the fight',n.length>1?'They act on their own':'Acts without your orders',1800);await wait(1.2);}}
   const surprised=R()*100<best('ambush');if(surprised)toast('You surprise them','They lose their first turn',1800);const won=await runCombat(surprised);
-  cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;party.forEach(h=>{h.bare=handsOnly(h);derive(h);});
+  cur=null;clearHL();ring.visible=false;setHint('');fistFight=false;habitEnd();party.forEach(h=>{h.bare=handsOnly(h);derive(h);});
   if(!won){sfx.lose();await wait(.6);await fade(true);gameOver();return false;}
   cheering=true;units.forEach(u=>{if(u.hero)idle(u);});sfx.win();const gain=units.reduce((a,u)=>a+(u.xp||0),0);wins++;credits+=gain;toast('Victory','+'+gain+' experience, +'+gain+' credits',1600);await wait(units.some(u=>u.hero&&!u.dead&&packChar(u))?2.6:1.2);await fade(true);cheering=false;
   {const shared=party.reduce((m,h)=>has(h,'regenall')?Math.max(m,tot(h,'regen')):m,0);party.forEach(h=>{if(h.hp<=0)h.hp=1;h.dead=false;h.hp=Math.min(h.max,h.hp+Math.max(shared,tot(h,'regen')));});}units.forEach(u=>{if(u.g)arena.remove(u.g);});units=[];$('labels').textContent='';

@@ -37,6 +37,10 @@ mine:{lamps:[0xffc070,0xff9a4a],dark:true,near:5,far:44,sky:['#060302','#0a0604'
   uranus:{lamps:[0xdffcff,0x9fe8f0],sky:['#5fa8b4','#8ccad0','#bfe6e6','#e6f6f2'],below:'#9accd0',draw:'tilt',stars:0,fog:0xa8d4d8,hemi:[0xeafcff,0x5a7a80,1],sun:[0xf4ffff,.55],tint:[1.35,1.6,1.65]},
   umbriel:{lamps:[0xbfe8ff,0xff5a4a],sky:['#010104','#020308','#05080f','#0c1420'],below:'#0a0e16',draw:'darkmoon',stars:.95,fog:0x070a12,near:8,far:70,hemi:[0x9fc8dc,0x14181f,.62],sun:[0xa8f0f4,.5],tint:[.62,.7,.82],home:'uranus'},
   camp:{lamps:[0xdfe8ff,0xff5a4a],sky:['#010104','#020308','#05080f','#0c1420'],below:'#0a0e16',draw:'darkmoon',stars:.95,fog:0x0a0c12,hemi:[0xb8c4d4,0x2a2c36,.95],sun:[0xa8f0f4,.35],tint:[.95,.95,1.05],home:'uranus',roof:0x74767e},
+  // Underlight: a town under the ice of Enceladus, lit from below by what swims there. abyss: the bottom of that sea. ward: a white room
+  underlight:{lamps:[0xffd9a0,0xffc078],sky:['#0e3038','#0a2a36','#0e4454','#2a8c9c'],below:'#4ac4cc',draw:'ice',stars:0,fog:0x0c3a46,near:14,far:92,hemi:[0xa8dce4,0x2c7c88,.98],sun:[0xd8f8ff,.34],tint:[.95,1.15,1.2],home:'neptune',roof:0x6a8890,art:['comet','neptune']},
+  abyss:{lamps:[0x3fb8d0,0x2a8cb0],dark:true,near:4,far:46,sky:['#000102','#00040a','#010a14','#04202c'],below:'#020c14',draw:'cave',stars:0,fog:0x020d16,hemi:[0x5a9cb4,0x082028,.66],sun:[0x8fe0ff,.24],tint:[.5,.85,1],home:'neptune',roof:0x2a4450,art:['neptune','comet']},
+  ward:{lamps:[0xf4fcff,0xe0f4ff],sky:['#dfeef2','#e8f4f6','#f2fafa','#ffffff'],below:'#cfe4ea',draw:'cave',stars:0,fog:0xe0eef2,near:22,far:80,hemi:[0xffffff,0xa8bcc4,1],sun:[0xffffff,.4],tint:[1.7,1.85,1.95],home:'neptune',roof:0xe4eef0,art:['kestrel','kestrel']},
   neptune:{lamps:[0x4fffe8,0xffa050],sky:['#0c3a48','#06222e','#031219','#0a3a4a'],below:'#02080c',draw:'ice',stars:0,fog:0x041a22,hemi:[0x70c8d8,0x06181e,.72],sun:[0x9ff0ff,.3],tint:[.62,1.1,1.1]}};
 const viewArt={},viewStuff={};let viewSet='saturn';
 // The walls and the ground of a world, drawn once: [wall, ground, how many times the ground repeats on one tile]. One wall picture covers one side of a wall tile.
@@ -623,7 +627,7 @@ function placeMesh(c,p){
     if(!far&&p.place==='dance'&&x*x+z*z>800)for(const g of crowd.slice(2))g.visible=false;});
   [p,...p.with].slice(0,spots.length).forEach((who,i)=>{if(!who)return;const[x,z,a,usual,up]=spots[i],doing=PT_DATA.DOING[who.doing]&&!(who.doing==='sit'&&usual==='dine')?who.doing:usual,g=unlessHidden(new THREE.Group()),rest=a*Math.PI/180;g.userData.moves=true;g.position.set(x,up||0,z);g.rotation.y=rest;if(DO[doing]&&DO[doing].lie)g.rotation.x=-Math.PI/2;set.add(g);crowd.push(g);
     const as=()=>personLook(who,{calm:true});
-    const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15);g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
+    const put=()=>{if(c.userData.out)return;g.clear();const b=buildHero(doing==='spar'?Object.assign(as(),{bare:true}):as());b.g.scale.setScalar(1.15*(as().size||1));g.add(b.g);g.userData.pose=b.pose;g.userData.b=b;if(VIEWS[viewSet].shore)brighten(b.g,as().race);if(b.pose)b.pose(doing==='spar'?'ready_fists':'wait');g.position.y=up||0;g.userData.anim=()=>{const on=doAnim(b,p,who,c.id+i);if(on)g.position.y=clamp(+who.raise||0,0,4);return on;};if(!g.userData.anim())holdPose(b,doing,g,up==null?.66:.56);};put();
     // right after the page opens, the packs of some origins may not have been read yet
     const w=as(),late=!w.foe&&MODEL_PACK[w.race]&&!PACKS[MODEL_PACK[w.race]],ld=late?loadingPacks.then(()=>needChar(as())||true):needNear(c,as);if(ld)ld.then(ok=>{if(ok&&c.parent)put();});again[i]=put;leaves(c,g,as,put);if(castOf(who.who))redo.push(put);
     // someone on their feet looks up when the crew comes close
@@ -800,7 +804,7 @@ function buildWorld(){
   {const here=map.data||map;if(floorOf!==here){floorOf=here;placeNo++;propsBefore=propsHere;propsHere=new Set();}}builtMap=map;
   for(const g of floorShips){const i=shipHolders.indexOf(g);if(i>=0)shipHolders.splice(i,1);}floorShips=[];
   setView(viewNow());setDark(isDark());
-  floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];shipTraffic();shipAdrift();
+  floorG=new THREE.Group();world.add(floorG);lamps=[];markers=[];turners=[];shipTraffic();shipAdrift();floorWhales();
   // where a floor has open edges, there is nothing under them but the world outside
   const open=map.open||[],airy=open.some(v=>v),shore=!!VIEWS[viewSet].shore,out=shore?60:airy?0:30,wall=(x,z)=>map.g[z][x]===1&&!open[z*map.W+x];
   const W=map.W,H=map.H,plate=viewPlates(viewSet)[1],t=plate.clone();t.needsUpdate=true;t.repeat.set(W+out,H+out);
