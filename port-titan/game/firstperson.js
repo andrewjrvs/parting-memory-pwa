@@ -697,6 +697,7 @@ function fpHud(all){
   if(all||F.frame++%5===0)fpMap();
 }
 function fpMap(){
+  if(fp.roam&&fp.loaded)look();
   // a large first person floor scrolls under whoever leads
   const W=map.W,H=map.H,big=Math.max(W,H),X=fp.x/CELL,Z=fp.z/CELL,M=smallMap(fp.roam?Math.min(big,ROAM.map):big,X,Z);
   const known=(x,z)=>!fp.roam||map.seen[kk(clamp(Math.round(x),0,W-1),clamp(Math.round(z),0,H-1))];

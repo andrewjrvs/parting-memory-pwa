@@ -874,11 +874,41 @@ function removeProp(k){const p=map.props.get(k);if(!p)return;floorG.remove(p.mes
 const isLit=L=>!Array.isArray(L.beat)||!(L.beat[0]>0)||L.beat.slice(1).includes(((run&&run.beat)|0)%L.beat[0]);
 const lightAt=k=>{const lg=map.data&&!site&&map.data.legend;if(lg)for(const c in map.marks)if(lg[c]&&lg[c].kind==='mark'&&lg[c].place==='light'&&map.marks[c].includes(k))return lg[c];return null;};
 const litNow=k=>{const L=lightAt(k);return!!L&&cond(L)&&isLit(L);};
-// Marks what the crew sees from here and draws the small map. Answers with the spots that the story leads to (spots()), for whoever needs them too.
+/* What the crew can see goes on the map: every tile that is on the screen now, with nothing in the way. Lines go out from the camera over the width of the picture, and each
+   one goes on until something stops it: a wall, a shut door, or a thing that is as high and as wide as a person's view (SCREENS in data.js). Past railings, windows, people,
+   low things and the legs of a ship it goes on. Where the fog hides everything, it ends. look() is asked in every frame of a step or a turn, so what only comes by for a moment counts too. */
+const LOOK={step:.012,fog:.85}; // the angle between two lines, and how much of the way from the start of the fog to its end can still be made out
+// What a thing on tile k hides: 0 nothing, 1 what is behind it, along z, 2 the same along x, 3 both
+function screenAt(k){
+  const p=map.props.get(k);if(!p||p.back!=null)return 0;if(p.type==='door')return doorLook(p)==='cell'?0:doorAcrossX(k)?1:2;
+  const n=PT_DATA.SCREENS[p.place];return!n?0:n>1?3:(p.dir|0)%2?2:1;
+}
+const shelfAt=(k,d)=>{const n=between(k,d);return n>=0&&!!PT_DATA.SCREENS[map.props.get(n).place];};
+function look(){
+  const s=map.seen,W=map.W,H=map.H,F=isRoam()&&fp.map===map?fp:null,up=Math.tan(wCam.fov*Math.PI/360),wide=Math.atan(up*wCam.aspect);
+  let ex=pos.px,ez=pos.pz,yaw=pos.yaw,far=world.fog.near+(world.fog.far-world.fog.near)*LOOK.fog;
+  if(F){const e=fpEye(),back=FPVIEWS[fpView].back?(F.back||0)*Math.cos(F.pitch):0;yaw=F.yaw;ex=e[0]+Math.sin(yaw)*back;ez=e[2]+Math.cos(yaw)*back;
+    // whoever looks at their feet or at the ceiling sees only what is close
+    const over=Math.abs(F.pitch)-Math.atan(up);if(over>0)far=Math.min(far,(F.pitch<0?e[1]:Math.max(0,F.top-e[1]))/Math.tan(over));}
+  ex/=CELL;ez/=CELL;far/=CELL;const wall=(x,z)=>map.g[z][x]===1&&!(map.open&&map.open[kk(x,z)]),x0=Math.round(ex),z0=Math.round(ez);if(x0<0||z0<0||x0>=W||z0>=H)return;
+  for(let i=0,all=Math.ceil(2*wide/LOOK.step);i<=all;i++){
+    const a=yaw-wide+2*wide*i/all,dx=-Math.sin(a),dz=-Math.cos(a),sx=dx<0?-1:1,sz=dz<0?-1:1,ix=1/Math.max(1e-9,Math.abs(dx)),iz=1/Math.max(1e-9,Math.abs(dz));
+    // t: how far along the line this tile begins. tx and tz: where the line comes to the next one
+    let x=x0,z=z0,t=0,tx=(.5+(x0-ex)*sx)*ix,tz=(.5+(z0-ez)*sz)*iz;
+    for(;;){
+      const k=kk(x,z);s[k]=1;if(wall(x,z))break;
+      // the walls beside this tile that face the camera, and the corner between two of them: far down a hall, they are too narrow for a line to meet every one
+      const w=x>0&&ex>x-.5&&wall(x-1,z),e=x<W-1&&ex<x+.5&&wall(x+1,z),n=z>0&&ez>z-.5&&wall(x,z-1),o=z<H-1&&ez<z+.5&&wall(x,z+1);
+      if(w)s[k-1]=1;if(e)s[k+1]=1;if(n){s[k-W]=1;if(w)s[k-W-1]=1;if(e)s[k-W+1]=1;}if(o){s[k+W]=1;if(w)s[k+W-1]=1;if(e)s[k+W+1]=1;}
+      const end=Math.min(tx,tz),hide=screenAt(k);if(hide&1&&(ez+dz*t-z)*(ez+dz*end-z)<0||hide&2&&(ex+dx*t-x)*(ex+dx*end-x)<0)break;
+      if(end>far)break;t=end;const d=tx<tz?sx>0?1:3:sz>0?2:0;if(shelfAt(k,d))break;
+      if(tx<tz){x+=sx;tx+=ix;}else{z+=sz;tz+=iz;}if(x<0||z<0||x>=W||z>=H)break;}}
+}
+// Marks what the crew sees from here, and the tiles right around them, and draws the small map. Answers with the spots that the story leads to (spots()), for whoever needs them too.
 function reveal(){
-  const s=map.seen,W=map.W,H=map.H,mark=(x,z)=>{if(x>=0&&z>=0&&x<W&&z<H)s[kk(x,z)]=1;};
-  for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)mark(pos.x+dx,pos.z+dz);
-  for(let i=1,x=pos.x,z=pos.z;i<8;i++){x+=DX[pos.dir];z+=DZ[pos.dir];mark(x,z);if(!isOpen(x,z)||inWay(kk(x,z)))break;mark(x+DZ[pos.dir],z+DX[pos.dir]);mark(x-DZ[pos.dir],z-DX[pos.dir]);}
+  const s=map.seen,W=map.W,H=map.H;
+  for(let z=Math.max(0,pos.z-1);z<=Math.min(H-1,pos.z+1);z++)for(let x=Math.max(0,pos.x-1);x<=Math.min(W-1,pos.x+1);x++)s[kk(x,z)]=1;
+  look();
   const M=smallMap();
   const COL={wallterm:'#4fe0ff',crate:'#ffb03a',med:'#5fe08a',term:'#ff7ad0',terminal:'#ff7ad0',lift:'#b07aff',sci:'#ffffff',person:'#ffffff',ship:'#4fe0ff',parked:'#8a90a0',door:'#c8d0e0',scenery:'#7a86a0'};
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=kk(x,z);if(!s[k])continue;M.tile(x,z,map.open&&map.open[k]?'#0a0d18':map.g[z][x]===1?'#5a6884':'#141a2e');
