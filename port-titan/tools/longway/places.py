@@ -16,7 +16,7 @@ ENC=dict(id='enceladus',name='Enceladus',port='Underlight',kind='planet',r=10,pe
 WHALES=[dict(at=[20,40],up=-9,size=1.5,ring=20,speed=.8),dict(at=[46,14],up=3,size=1.15,ring=9,speed=.7,color='#bff0e0'),dict(at=[58,20],up=-6,size=1.8,ring=14,speed=.5)]
 # ---------- the town ----------
 # Everybody who has a place in the square keeps it from the first act to the last. lines: what they say, by name: a text, a list of steps, or None if they are not there.
-def town(a,lines,id='town',name='Underlight',queue=3,doors=(),sign='COMFORT FOR WORKING PEOPLE',**data):
+def town(a,lines={},id='town',name='Underlight',queue=3,doors=(),sign='COMFORT FOR WORKING PEOPLE',**data):
     f=a.floor(id,name,'underlight',44,30,height=5,whales=data.pop('whales',WHALES),**data)
     f.room('top',3,4,38,3).room('square',14,9,16,9,'.').room('low',3,19,30,3).room('walk',34,8,7,17,'.').room('west',3,8,4,10).room('alley',9,11,3,5)
     for x,z,w,h in((17,7,2,2),(25,7,2,2),(17,18,2,1),(25,18,2,1),(36,7,2,1),(33,20,1,1),(4,7,2,1),(4,18,2,1),(7,13,2,1),(12,13,2,1)):f.hall(x,z,w,h)
@@ -24,6 +24,7 @@ def town(a,lines,id='town',name='Underlight',queue=3,doors=(),sign='COMFORT FOR 
     for n,x,z,t in(('d_hall',8,3,"The whalers' hall"),('d_chapel',21,3,'The chapel'),('d_office',33,3,'Halcyon House'),('d_kitchen',8,22,"Hob's kitchen"),('d_school',18,22,'The school'),('d_flats',28,22,'The lodging house'),('d_clinic',2,12,'The clinic'),('d_locks',37,25,'The locks')):f.door(x,z,n,way(t))
     f.start('walk',3,15,0)
     f.at('square',7,4,'fountain',sc('fountain','A fountain. It has frozen, and nobody has the heart to thaw it'))
+    if isinstance(lines,str):lines={k:'' for k in lines.split()}
     L=lines.get
     def man(k,put,what):
         t=L(k)
@@ -85,3 +86,19 @@ def streets(a,open,town='town',closed={}):
         if d in open:
             f=open[d];a.last(town,d,goto(f,'out'));a.last(f,'out',goto(town,d))
         else:a.last(town,d,S(next(l['name'] for l in [a.F[town].L[a.F[town].N[d]]]),closed.get(d,t)))
+# ---------- out of town ----------
+def ice(a,id,name,w,h,rooms,halls,start,view='comet',height=4,**data):
+    """Tunnels in the ice. rooms: {name: (x, z, w, h)}. halls: a list of (x, z, w, h). start: (room, i, j, dir)."""
+    f=a.floor(id,name,view,w,h,height=height,**data)
+    for n,r in rooms.items():f.room(n,*r)
+    for r in halls:f.hall(*r)
+    f.start(*start);return f
+def deck(a,id,name,whales=None,**data):
+    """The open deck of a whaler, with the sea on both sides. bow, waist and stern."""
+    f=a.floor(id,name,data.pop('view','abyss'),36,15,height=data.pop('height',6),whales=whales or [dict(at=[18,-6],up=-3,size=1.6,ring=10,speed=.7),dict(at=[24,22],up=-7,size=1.3,ring=9,speed=.6,color='#bff0e0')],**data)
+    f.room('stern',2,4,8,7).room('waist',11,3,13,9,'.').room('bow',25,5,8,5);f.hall(10,6,1,3);f.hall(24,6,1,3);f.view_edge(11,1,13,2);f.view_edge(11,12,13,2)
+    f.at('stern',2,3,'helm',sc('helm','The wheel'),d=1);f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1);return f
+def wren(a,id='deck2',name='The Wren',whales=None,**data):
+    """The inside of the Wren: the aft cabin, the passage and the wheelhouse."""
+    f=a.floor(id,name,'wren',26,13,height=3.5,**({'whales':whales} if whales else {}),**data);f.room('aft',2,4,7,5).room('bridge',17,3,6,7);f.hall(9,6,8,1);f.door(16,6,'cabin',door('The wheelhouse'));f.start('aft',1,2,1)
+    f.n('aft',[1,2],'bunks',sc('bunks','Your bunks'));f.e('aft',0,'galley',sc('stove','The galley stove, with a pot tied to it'));f.w_('bridge',1,'map',sc('board','A chart of Saturn, and a postcard of a beach'));f.n('bridge',2,'radio',sc('station','The radio'));f.hall(12,5,1,1);f.put(12,5,'glass',sc('glass','A window, and a seat'),2);return f

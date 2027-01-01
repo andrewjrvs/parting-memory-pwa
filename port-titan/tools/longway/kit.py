@@ -55,6 +55,7 @@ def back(**k): return dict(t='return',**k)
 def part(**k): return dict(t='part',**k)
 def anim(at,a,**k): return dict(t='anim',at=at,anim=a,**k)
 def only(c,*steps): return [dict(s,**c) for s in steps]        # the same conditions on several steps: *only(dict(ifFlag='x'), S(..), S(..))
+def add(i,n,**k): return val(i,n,**k)
 # ---------- a floor ----------
 class Floor:
     def __init__(s,id,name,view,w,h,**data):
@@ -170,6 +171,12 @@ class Act:
     def bump(s,floor,key,*do,**k):s.on(floor,'bump',key,*do,**k)
     def step(s,floor,key,*do,**k):s.on(floor,'step',key,*do,**k)
     def win(s,floor,key,*do,**k):s.on(floor,'win',key,*do,**k)
+    def script(s,text,**names):
+        import kit,places,script
+        for when,floor,key,do,k in script.read(text,{**vars(places),**vars(kit),'a':s,**names}):
+            if when=='last':s.last(floor,key,*do,**k)
+            elif when=='start':s.start(*do)
+            else:s.on(floor,when,key,*do,**k)
     def link(s,a,da,b,db,**k):
         """Two doors that lead to each other."""
         s.bump(a,da,goto(b,db),**k);s.bump(b,db,goto(a,da),**k)
