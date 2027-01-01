@@ -11,7 +11,6 @@ s2=a.floor('night2','The stairs','council',16,26,fps=True,dark={},height=3);s2.r
 s3=a.floor('night3','The landing','council',34,16,fps=True,dark={},height=3);s3.room('land',2,6,29,3)
 for i,(x,z) in enumerate(((4,2),(12,2),(20,2),(27,2),(8,10),(23,10))):s3.room('r%d'%i,x,z,4,3);s3.hall(x+1,5 if z<6 else 9,1,1)
 s3.start('land',1,1,1);s3.at('r0',2,0,'hall3',body('neptunian','f',7,doing='sit',called='Mrs. Hall'));s3.at('r1',2,1,'wim3',who('wim',doing='carry'));s3.at('r2',2,0,'ada3',who('cor',doing='sit'));s3.at('r3',2,1,'sool3',who('sool',doing='sit'));s3.at('r4',2,2,'crew3',body('terran','f',2,doing='stand'));s3.at('r5',2,2,'nurse3',body('uranian','f',5,called='Miss Fenn'));s3.door(31,7,'out3',way('A door at the end'))
-s4=wren(a,'night4','The Wren, a long way down',dark={},view='wreck') if False else None
 s4=a.floor('night4','The Wren, a long way down','wreck',30,13,fps=True,height=3.5,dark={},whales=[dict(at=[15,-6],up=-1,size=1.4,ring=8,speed=.3,color='#ffffff')]);s4.room('aft',2,4,7,5).room('bridge',20,3,7,7);s4.hall(9,6,11,2);s4.start('aft',1,2,1);s4.n('aft',[1,2],'bunks4',sc('bunks','Her bunk'));s4.e('aft',0,'cocoa4',sc('stove','Two mugs, and a pan'));s4.at('bridge',5,3,'bryn4',who('bryn','helm'),d=1);s4.hall(14,5,1,1);s4.put(14,5,'glass4',sc('glass','A window'),2)
 s5=ice(a,'night5','The net tunnels',40,20,dict(mouth=(2,8,6,5),fork=(11,7,7,7),low=(21,4,7,5),deep=(21,12,6,5),end=(32,7,5,5)),[(8,10,3,1),(18,8,1,1),(18,6,3,1),(18,7,1,1),(18,12,3,1),(27,14,2,1),(28,9,1,6),(28,9,4,1)],('mouth',1,2,1),fps=True,dark={},height=3.2)
 s5.at('fork',3,2,'rub',sc('rocks','Ice'));s5.at('low',3,2,'desk5',sc('foodtable','A small table, with a book about deserts on it'));s5.at('deep',3,2,'beam5',sc('bars','The prop. It is as thick as a tree'));s5.at('end',3,2,'elke',body('mercurian','f',1,size=.56,doing='sit',called='Elke Sool'),d=3)
@@ -32,7 +31,7 @@ It's three words. You've said everything else.
 - "I've got nowhere else." => said_nowhere, honesty+6, people+3
 # Hob Tarn
 "There," says Hob. He dries between your toes, one after another. "That's the only clever thing that you'll have to do all week."
-! sound('door') if False else sound('talk')
+! sound('talk')
 # Hob Tarn
 The door goes again. It's Pip, walking backward. She's got Teo by both wrists, and he's sitting down. She's brought him ninety-one stairs like that, and the length of Lamp Walk.
 
