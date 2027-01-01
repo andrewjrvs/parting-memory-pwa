@@ -54,7 +54,7 @@ const KIT=window.PT_KIT||null;
    a layer, never on the way back, because browsers skip entries that a page adds without the player doing anything.
    A new popup needs a line in layers() and its id in WATCH. */
 const BACK=(()=>{
-  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','join','story','mini','arc','poker'];
+  const WATCH=['stories','loads','settings','teams','create','edwrap','tryBtn','over','win','menu','sheet','skills','coder','port','shop','term','viewer','join','sit','story','mini','arc','poker'];
   const on=id=>!$(id).hidden,tap=id=>()=>$(id).click(),times=(n,fn)=>Array(Math.max(0,n)).fill(fn);
   let have=(history.state&&history.state.ptBack)|0,moving=false,timer=0;
   // What is open, from the bottom up: how to close each. One that answers false stays.
@@ -81,6 +81,7 @@ const BACK=(()=>{
     if(on('term'))L.push(...times(termOut.deep,()=>termOut.go()));
     if(on('viewer'))L.push(tap('vwClose'));
     if(on('join'))L.push(tap('joClose'));
+    if(on('sit'))L.push(SIT.up);
     if(on('story'))L.push(...times(sayOut?sayOut.deep:1,()=>sayOut?sayOut.go():false));
     return L;
   }
@@ -145,12 +146,12 @@ function frame(now){
   const rest=PACE.resting(now);if(rest&&now-last<28)return;if(rest)PACE.gaps.length=0;else PACE.watch(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   AHEAD.next();movePeople(dt);
   for(let i=tweens.length-1;i>=0;i--){const t=tweens[i];t.t+=dt;const k=Math.min(1,t.t/t.dur);t.fn(k);if(k>=1){tweens.splice(i,1);t.res();}}
-  roamTick();
+  roamTick();SIT.look(dt);
   if(state==='title'){crewL.intensity=0;sCam.position.set(Math.sin(time*.12)*5,2.8,9);sCam.lookAt(0,1.8,-6);renderer.render(stage,sCam);}
   else if(state==='create')CREATE.frame(dt);
   else if(state==='viewer')viewFrame(dt);
   else if(state==='join')TOGETHER.frame(dt);
-  else if(state==='fps'||isRoam()&&fp.loaded&&state!=='arcade')fpFrame(dt);
+  else if(state==='fps'||isRoam()&&fp.loaded&&state!=='arcade'&&!SIT.at)fpFrame(dt);
   else if(state==='minigame'){if(GUEST)GUEST.frame(dt);} // the frame draws it
   else if(state==='combat'){
     pinchStep();glideZoom(dt);camYaw+=(yawTo-camYaw)*(1-Math.exp(-dt*12));if(Math.abs(yawTo-camYaw)<.0005)camYaw=yawTo;pitch+=(pitchTo-pitch)*(1-Math.exp(-dt*12));if(Math.abs(pitchTo-pitch)<.0005)pitch=pitchTo;placeCam();if(cur!==poseCur){const o=poseCur;poseCur=cur;idle(o);idle(cur);}
@@ -167,7 +168,7 @@ function frame(now){
   }else if(state==='shipfight'){
     dYou.position.y=Math.sin(time*1.3)*.15;if(dFoe)dFoe.position.y=Math.sin(time*1.1+2)*.15;renderer.render(duel,dCam);
   }else if(map&&floorG){
-    wCam.position.set(pos.px,1.75,pos.pz);wCam.rotation.set(0,pos.yaw,0);quake(dt);
+    if(SIT.at)SIT.aim(dt);else{wCam.position.set(pos.px,1.75,pos.pz);wCam.rotation.set(0,pos.yaw,0);}quake(dt);
     torchL.position.copy(wCam.position);
     for(const t of lamps)t.s.scale.setScalar(2.4*(.9+Math.sin(time*3+t.p)*.1));
     for(const m of markers)if(!m.userData.still)m.rotation.y=Math.atan2(wCam.position.x-m.position.x,wCam.position.z-m.position.z);
@@ -176,4 +177,4 @@ function frame(now){
   }
 }
 requestAnimationFrame(frame);
-window.__game={PACE,AHEAD,renderer,mixers,world,arena,charLoads,defend,fpDuel,runPoker,runArcade,runBlockade,runMinigame,BACK,TOGETHER,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSheet,hydrate,openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};
+window.__game={SIT,PACE,AHEAD,renderer,mixers,world,arena,charLoads,defend,fpDuel,runPoker,runArcade,runBlockade,runMinigame,BACK,TOGETHER,showTeams,wCam,spots,walkFrom,get craft(){return myShip;},setCraft,objective,get fp(){return fp;},get fpView(){return fpView;},fpStep,fpFrame,fpOver,openViewer,VW,ENEMIES,pickEnemy,PTS,PTF,addStory,castOf,foeLook,changeLook,get SK(){return SK;},openSheet,hydrate,openSkills,setSkill,derive,addXp,battle,has,tot,checkSkill,PRICE,priceOf,startChapter,get acted(){return acted;},get mode(){return mode;},showCreate,set potions(v){potions=v;},set grenades(v){grenades=v;},OWN,SHIP_MODEL,get bank(){return bank;},get inbox(){return inbox();},openTerminal,CREATE,WEAPON_MODEL,modelStore,needChar,loadSystem,systemDef,PACKS,loadPacks,DB,startStory,applySave,snapshot,trigger,gotoFloor,showTitle,get run(){return run;},get STORY(){return STORY;},get state(){return state;},get units(){return units;},get party(){return party;},get map(){return map;},get story(){return story;},pos,step,tapCell,set auto(v){autoPlay=v;},set choice(v){autoChoice=v;},get depth(){return depth;},get cur(){return cur;},startCombat,interact,enterSpace,spaceMove,shipFight,openPort,openShop,enterSite,ship,BODIES,get credits(){return credits;},set credits(v){credits=v;},get busy(){return busy;},set busy(v){busy=v;},aCam,get targets(){return targets;},tiltTo,get cam(){return{pitch,camD,camFull,camYaw,yawTo,zoomV,x:camT.x,z:camT.z};},turnView,setZoom,wx,kk:(x,z)=>kk(x,z),runHolo,get stash(){return stash;},get inv(){return{potions,grenades,plevel,wins};}};

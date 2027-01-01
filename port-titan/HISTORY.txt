@@ -1137,3 +1137,16 @@ Change on 2027-01-01: places in The Long Way Up keep their doors and stairs from
   Before, a screen with "Play again" came up after a game that was won, which looked like a loss. In the breathing game your own breath is drawn inside the ring, and a light fills for each breath.
 - A comma in the settings of a mini-game belongs to the words before it unless "name=" comes after it. Before, the rest of the words was dropped.
 - A ship battle of a story with "mend" is matched to the size of the crew, and a lost one can be tried again, a little easier each time, or passed over. Before, it ended the game.
+
+Change on 2027-01-01: the player can sit down on any free seat and look around from there, in every story (game/sit.js).
+- Facing a free seat, or close to one in first person, there is a button "Sit down" (X). A finger, the mouse or the arrow keys turn the view, and "Stand up", X, Escape or the Back button ends it.
+- SEATS has the seats: every spot in SPOTS (game/world.js) whose person sits or dines, and the plain bench and the pews, which nobody in a story sits on yet. A table where somebody sits still has its other chairs.
+  A new place whose people sit is in it by itself. SITS.eye is how high the eyes are above a seat.
+- The crew stays on its tile and only the camera moves, so nothing about it is in a saved game. What is seen from a seat goes on the map. In first person nobody can sit down while enemies are after the crew.
+- test_floors.mjs --only sitting checks it.
+
+Change on 2027-01-01: a QA agent and a storyteller agent, in .claude/agents.
+- README.txt says how to use them. Their tools are qa_check, qa_games, qa_photos, story_read and story_changes in tools/, and storylib.mjs holds what those share.
+- They were tried on versions from before the fixes of this day. qa_check finds the ship's wheel in mid-room, the stairs in the walkway and the green door without a wall. qa_games finds that
+  nobody could win the arm-wrestling or the steering. story_changes finds the doors and stairs that came and went. Not found by a tool: a crew member's body left behind after a fight.
+- qa_games.mjs runs a mini-game by itself on a made-up clock, with a kit that only has what a game drawn on a canvas needs. One that uses the 3D scene has to be played in the game.
