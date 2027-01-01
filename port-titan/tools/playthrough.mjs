@@ -30,6 +30,7 @@ const end = await page.evaluate(async o => {
     const W = G.map.W, way = G.walkFrom(G.pos.x, G.pos.z), k = s[0][0], x = k % W, z = k / W | 0, key = G.map.id + ':' + k + ':' + goal; if (key === last) { if (++n > 14) { log('STUCK at goal ' + goal + ': ' + G.map.id + ' ' + x + ',' + z + ' ' + (G.map.data.grid[z][x]) + ' again and again. Flags: ' + Object.keys(G.run.flags).filter(f => G.run.flags[f]).join(' ')); break; } } else { last = key; n = 0; }
     let near = null; for (let d = 0; d < 4; d++) { const a = x + [0, 1, 0, -1][d], b = z + [-1, 0, 1, 0][d], m = b * W + a, w = way.get(m); if (w && !w.shut && (!G.map.props.get(m) || m === G.pos.z * W + G.pos.x) && !(G.map.enc.has(m))) if (!near || w.steps < near.s) near = { a, b, d: (d + 2) % 4, s: w.steps }; }
     if (!near) { log('STUCK: nowhere to stand beside ' + G.map.id + ' ' + x + ',' + z); break; }
+    { const p = G.map.props.get(k); if (n && p && p.back != null) near = { a: x, b: z, d: p.back }; }        // a thing flat on a wall is looked at from its own square
     Object.assign(G.pos, { x: near.a, z: near.b, px: near.a * 4, pz: near.b * 4, dir: near.d, yaw: -near.d * Math.PI / 2 }); await G.step(1, 0);
   }
   clearInterval(weak); return { state: G.state, done: T.done, sec: Math.round((performance.now() - t0) / 1000), level: G.inv.plevel };
