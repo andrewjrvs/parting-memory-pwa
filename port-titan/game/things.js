@@ -7,6 +7,17 @@
    "outside" on a floor says what there is to see when that is not the sky of its "view": {"sky": "abyss", "below": "#0a1a24", "passing": {"kind": "ice", "speed": 1.5}, "town": true}.
    sky: the view that it takes the sky from. below: the color of the ground or the water. passing: what goes by, up (or down, with a speed below zero): ice, snow or bubbles.
    town: a few houses and a stall with people waiting at it. */
+// The planks of a rowing boat: rows of points from the bow (-z) to the flat stern, each from one edge down under the keel and up to the other.
+const HULL=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true});let hullGeo=null;
+function hullShape(){
+  if(hullGeo)return hullGeo;const P=[],C=[],ix=[],N=14,M=9,c=new THREE.Color();
+  for(let i=0;i<=N;i++){const u=i/N,w=.74*Math.pow(Math.sin(Math.min(1,u*1.55)*Math.PI/2),.75)*(u>.65?1-.28*(u-.65)/.35:1),top=.6+.28*Math.pow(1-u,3)+.05*u*u,low=.3*Math.pow(1-u,5);
+    for(let j=0;j<=M;j++){const a=(j/M-.5)*2,s=Math.sign(a)*Math.pow(Math.abs(a),.7);P.push(s*w,low+(top-low)*Math.pow(Math.abs(a),2.1),-1.75+u*3.4);c.setHex(j===0||j===M?0x8a5a34:j===1||j===M-1?0x2f6a80:j%2?0xe4dfd0:0xd2ccba);C.push(c.r,c.g,c.b);}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const k=i*(M+1)+j;ix.push(k,k+1,k+M+1,k+1,k+M+2,k+M+1);}
+  // the stern board
+  const s=N*(M+1);for(let j=1;j<M;j++)ix.push(s,s+j,s+j+1);
+  hullGeo=new THREE.BufferGeometry();hullGeo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));hullGeo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));hullGeo.setIndex(ix);hullGeo.computeVertexNormals();return hullGeo;
+}
 const WINDOWS=['glass','pane','helm','bow'];
 const lookOut=()=>{const o=map&&!site&&map.data&&map.data.outside;return o&&typeof o==='object'?o:{};},skyNow=id=>VIEWS[lookOut().sky]?lookOut().sky:id;
 function windowsHere(){
@@ -87,7 +98,21 @@ const THINGS={
   lamppost({g,y,b,ball,art}){y(0x2c343c,0,.12,0,.28,.24);y(0x3a444e,0,1.5,0,.07,2.8);b(0x3a444e,0,2.7,0,.7,.06,.06);b(0x2c343c,0,2.95,0,.42,.05,.42);for(const x of[-.18,.18])for(const z of[-.18,.18])b(0x2c343c,x,3.2,z,.04,.5,.04);b(art==='out'?0x3a4a52:0xffe2a0,0,3.2,0,.3,.42,.3,art==='out'?'':'bas');add(g,G.cone,pm(0x2c343c),0,3.6,0,.34,.3,.34);if(art!=='out'){const s=glow(0xffd48a,4.5,.8);s.position.y=3.2;g.add(s);throbOf(s,.8,.08,2.3);poolOf(g,0xffc470,7,.5);}},
   lamp({g,y,b,ball,art}){for(const x of[-.5,.5])for(const z of[-.4,.4])b(0x6a4428,x,.4,z,.07,.8,.07);b(0x8a5c36,0,.83,0,1.3,.07,1.05);y(0xb08a3c,0,.95,0,.24,.16);y(0xb08a3c,0,1.1,0,.12,.14);const lit=art!=='out';ball(lit?0xfff0c0:0x4a5a62,0,1.36,0,.19,.28,.19,lit?'bas':'');y(0xb08a3c,0,1.64,0,.11,.08);if(lit){const s=glow(0xffd48a,3.6,.75);s.position.y=1.38;g.add(s);throbOf(s,.75,.08,2.3);}},
   bottle({g,y,b,ball,art}){for(const x of[-.5,.5])for(const z of[-.4,.4])b(0x6a4428,x,.4,z,.07,.8,.07);b(0x8a5c36,0,.83,0,1.3,.07,1.05);const k=art==='jar'?2.2:1,c=lam(0x3aa0e8,{transparent:true,opacity:.6,emissive:0x0c4a7a,depthWrite:false});add(g,G.cyl,c,0,.87+.2*k,0,.13*k,.4*k,.13*k);add(g,G.cyl,c,0,.87+.47*k,0,.055*k,.16*k,.055*k);y(0xd8c8a0,0,.87+.57*k,0,.065*k,.06*k);ball(0xbff4ff,0,.87+.15*k,0,.07*k,.09*k,.07*k,'bas');const s=glow(0x6fd0ff,2*k,.6);s.position.y=.9+.18*k;g.add(s);throbOf(s,.5,.18,1.6);},
-  rowboat({g,b,y,ball}){const c=0x6a5236;b(0x54402a,0,.25,0,1.3,.1,3);for(const x of[-.72,.72]){const m=b(c,x,.55,-.1,.1,.62,2.9);m.rotation.z=x<0?.2:-.2;b(0x9a7a4c,x*1.08,.86,-.1,.14,.07,3);}b(c,0,.55,1.45,1.4,.62,.1);for(const s of[-1,1]){const m=b(c,s*.38,.57,-1.65,.1,.62,.95);m.rotation.y=s*-.85;}for(const z of[-.7,.6])b(0x9a7a4c,0,.66,z,1.4,.07,.4);for(const s of[-1,1]){const m=y(0xb89458,s*.35,.78,.1,.035,2.7);m.rotation.x=Math.PI/2-.03;}y(0x2c343c,0,1.5,1.45,.04,1.5);ball(0xffe2a0,0,2.2,1.45,.13,.17,.13,'bas');const s=glow(0xffd48a,3,.6);s.position.set(0,2.2,1.45);g.add(s);},
+  // A rowing boat. In a harbor it floats beside a small pier, with steps down to it from the edge. Anywhere else it lies in a hole full of water.
+  rowboat({g,b,y,ball}){
+    const at=afloat(placeK),deep=at?waterDepth():0,wood=0x7a5c3a,pale=0xb08c58,boat=new THREE.Group(),h=(...a)=>add(boat,G.box,pm(a[0]),...a.slice(1));g.add(boat);add(boat,hullShape(),HULL,0,0,0,1,1,1);
+    for(const[z,w]of[[1.05,1.02],[.15,1.26],[-.75,1]])h(pale,0,.42,z,w,.06,.34);for(const[z,w,l]of[[1.1,.84,.9],[.15,1,1],[-.7,.7,.7]])h(0x8a6844,0,.2,z,w,.05,l);
+    for(const s of[-1,1]){const o=new THREE.Group();o.position.set(s*.3,.5,.1);o.rotation.y=s*.07;boat.add(o);const r=add(o,G.cyl,pm(0xd0a868),0,0,0,.032,2.5,.032);r.rotation.x=Math.PI/2;add(o,G.box,pm(0xe0bc7c),0,0,-1.4,.19,.03,.6);add(boat,G.cyl,pm(0x2c343c),s*.69,.66,.1,.035,.18,.035);}
+    add(boat,G.cyl,pm(0xc8402c),.02,.56,1.05,.13,.26,.13);
+    const lamp=(x,y0,z,top)=>{y(0x2c343c,x,y0+top/2,z,.05,top);ball(0xffe2a0,x,y0+top+.12,z,.14,.18,.14,'bas');const s=glow(0xffd48a,3,.6);s.position.set(x,y0+top+.12,z);g.add(s);};
+    if(!at){b(0x0c3440,0,.015,0,2.5,.03,3.8);for(let i=0;i<14;i++){const a=i/14*TAU;add(g,G.oct,pm(i%2?0x86b4c4:0x6a96a8),Math.cos(a)*1.35,.06,Math.sin(a)*1.95,.3,.14,.3).rotation.y=i;}boat.position.y=-.06;lamp(1.45,0,1.5,1.7);boat.userData.own='boat';bake(boat,'boat');return;}
+    // the quay is at +z. Steps go down on the left to the pier, and the boat lies on the right of it
+    const px=-.95,py=-deep+.38,n=4;for(let i=0;i<n;i++){const u=(i+1)/n;b(0x6f949c,px,-u*(deep-.38)-.16,2-.2-i*.36,1.5,.32,.4);}
+    for(let i=0;i<9;i++)b(i%2?0x8a6a44:0x9a7a50,px,py,.42-i*.46,1.7,.1,.43);for(const z of[.5,-1.3,-3.2])for(const s of[-1,1]){y(0x5a4430,px+s*.82,py-.1,z,.1,1.3);}
+    for(const s of[-1,1])b(0x5a4430,px+s*.72,py-.1,-1.4,.12,.14,3.9);lamp(px-.82,py,-3.2,2.3);
+    boat.position.set(.82,-deep-.1,-1.3);boat.userData.moves=true;boat.userData.own='boat';bake(boat,'boat');g.userData.moves=true;turners.push(()=>{boat.position.y=-deep-.1+Math.sin(time*1.3)*.05;boat.rotation.z=Math.sin(time*1.1)*.03;boat.rotation.x=Math.sin(time*.9)*.015;});
+    const r=y(0xc8b88c,.2,py+.12,.35,.025,1.1);r.rotation.z=1.25;
+  },
   doorstep({b}){b(0x8a949c,0,.14,-1,2.6,.28,1.6);b(0xa0aab2,0,.4,-1.4,2.2,.26,.9);b(0x6a4a38,0,.545,-1.3,1.1,.03,.5);},
   post({b,y}){b(0x7a5232,0,1.75,0,.62,3.5,.62);for(const h of[.35,3.1])b(0x4a545e,0,h,0,.72,.16,.72);b(0x6a4428,0,3.35,0,2.6,.3,.7);for(const s of[-1,1]){const m=b(0x6a4428,s*.62,2.85,0,.2,1.3,.3);m.rotation.z=s*-.8;}},
   stake({b,y,g}){y(0x7a5232,0,.9,0,.1,1.8);y(0xc83a2c,0,1.55,0,.11,.3);b(0xc83a2c,.34,1.62,0,.6,.34,.03);for(let i=0;i<5;i++)add(g,G.oct,pm(0xa8ccd8),Math.cos(i*1.3)*.32,.08,Math.sin(i*1.3)*.32,.18,.12,.18);},
@@ -126,6 +151,15 @@ const THINGS={
   bell({g,b,y,ball}){const q=[[.1,7.6],[.9,7.5],[1.5,6.9],[1.75,5.8],[1.85,3],[2.1,1.2],[2.6,.5]].map(([r,h])=>new THREE.Vector2(r*.74,h*.9)),m=new THREE.Mesh(new THREE.LatheGeometry(q,24),pm(0x8a7040));m.material.side=THREE.DoubleSide;g.add(m);for(const h of[1.2,3,5.3])y(0xb89448,0,h*.9,0,1.5,.12);for(let i=0;i<8;i++){const a=i*TAU/8+.39,o=y(0xffe2a0,Math.sin(a)*1.34,3.7,Math.cos(a)*1.34,.26,.16,'bas');o.rotation.set(Math.PI/2,0,-a,'YXZ');o.rotation.y=a;o.rotation.z=0;}const s=glow(0xffd890,7,.6);s.position.set(0,3.7,1.2);g.add(s);b(0xe8e0c8,0,5.5,1.28,1.2,.3,.05);},
   coldbox({b,y}){b(0xe8f0f4,0,.55,0,1.7,1.1,1);b(0xc8d8e0,0,1.13,0,1.76,.12,1.06);b(0xc8302c,0,.6,.52,.5,.16,.02);b(0xc8302c,0,.6,.52,.16,.5,.02);b(0x8a98a4,0,1.24,0,.5,.06,.12);b(0x8a98a4,0,1.02,.54,.2,.16,.06);},
   cake({g,b,y}){for(const x of[-.6,.6])for(const z of[-.5,.5])b(0x6a4428,x,.42,z,.08,.84,.08);b(0x8a5c36,0,.87,0,1.5,.07,1.25);y(0xe8eef0,0,.93,0,.56,.04);y(0xf8e0e4,0,1.1,0,.42,.3);y(0xffffff,0,1.27,0,.44,.06);for(let i=0;i<7;i++){const a=i*TAU/7;add(g,G.ball,pm(0xc8304e),Math.cos(a)*.32,1.34,Math.sin(a)*.32,.06,.06,.06);}add(g,G.ball,lam(0xbfe8ff,{transparent:true,opacity:.2,depthWrite:false}),0,1,0,.62,.66,.62);},
+  // rows of little bottles: blue glass, or brown with paper labels
+  bottles({b,y,art}){
+    const blue=art!=='brown';b(0xc8d0d4,0,1.3,-1.86,2.7,2.5,.06);for(const x of[-1.35,1.35])b(0xe4eaec,x,1.3,-1.6,.08,2.5,.56);for(let r=0;r<5;r++)b(0xe4eaec,0,.12+r*.6,-1.6,2.7,.06,.56);
+    for(let r=0;r<4;r++)for(let i=0;i<9;i++){const q=(r*5+i*3)%7;if(!blue&&q===2)continue;const x=-1.14+i*.285,h=blue?.26:.24+.05*(q%3),yy=.15+r*.6,c=blue?(q%3?0x2f8fd8:0x4fb0f0):q%2?0x6a3c1c:0x7e4a22;y(c,x,yy+h/2,-1.5,.085,h);y(c,x,yy+h+.05,-1.5,.035,.1);y(blue?0xd8c8a0:0x2a2622,x,yy+h+.12,-1.5,.042,.05);if(!blue)b(0xe8dfc8,x,yy+h*.45,-1.41,.12,.12,.02);}
+  },
+  // a printed page, pinned to the wall
+  leaflet({b}){b(0xf4efe0,0,1.75,-1.94,1.3,1.8,.03);b(0x2f6a8a,0,2.45,-1.92,1.1,.24,.02);b(0xa8cfe0,0,2,-1.92,1.1,.5,.02);b(0xf0d8c0,-.1,1.98,-1.905,.3,.2,.02);b(0xffffff,.1,1.88,-1.905,.66,.14,.02);for(let i=0;i<8;i++)b(0x5a6068,-.05*(i%3),1.62-i*.085,-1.92,1-.1*(i%3),.03,.02);for(const x of[-.55,.55])b(0xc8402c,x,2.58,-1.91,.07,.07,.05);},
+  // a door with planks nailed over it
+  boarded({b,y}){b(0x3a4650,0,1.35,-1.94,2,2.7,.06);b(0x8a98a4,0,1.3,-1.9,1.7,2.55,.06);for(const[yy,t,w]of[[.55,.1,2.5],[1.15,-.14,2.6],[1.7,.06,2.4],[2.2,-.08,2.5]]){const o=b(0x8a6238,0,yy,-1.8,w,.26,.07);o.rotation.z=t;for(const x of[-1,-.86,.86,1]){const n=b(0x20242a,x,yy+Math.sin(t)*x,-1.75,.05,.05,.03);n.rotation.z=.6;}}},
   shelf({b,y,art}){for(const h of[1.3,2.1]){b(0x8a5c36,0,h,-1.75,1.9,.07,.5);for(const x of[-.7,.7])b(0x5a3a22,x,h-.14,-1.85,.06,.22,.3);}for(let i=0;i<4;i++)y([0x6aa0c8,0xd8c8a0,0xc86a4a,0xe8eef0][i],-.65+i*.42,1.47,-1.72,.1,.26);b(0xa84a3a,-.3,2.27,-1.72,.5,.28,.3);b(0xd8c8a0,.5,2.2,-1.72,.3,.16,.3);},
   grate({g,b}){b(0x3a444e,0,1.6,-1.9,2.5,1.9,.14);b(0xff9a4a,0,1.6,-1.84,2.2,1.6,.02,'bas');for(let i=0;i<9;i++)b(0x2c343c,-1+i*.25,1.6,-1.8,.07,1.65,.08);for(const h of[1.1,2.1])b(0x2c343c,0,h,-1.79,2.3,.07,.08);const s=glow(0xffb060,4.6,.6);s.position.set(0,1.6,-1.2);g.add(s);throbOf(s,.5,.12,1.9);},
   bundle({b,ball}){ball(0x2f6ac8,0,.22,0,.55,.2,.42);b(0x3a78d4,0,.36,0,.8,.12,.55);b(0x2a5cae,0,.46,.02,.7,.1,.48);ball(0x5a6068,-.9,.18,-.4,.5,.3,.4);ball(0x6a7078,.8,.14,-.6,.4,.22,.36);},

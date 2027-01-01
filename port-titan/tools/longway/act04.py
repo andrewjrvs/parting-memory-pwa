@@ -4,7 +4,7 @@ a=Act('act4','Act Four: The Watch',start=dict(floor='town'),attacks=False,system
   foeLooks=dict(trooper=dict(who='raider',called='Somebody desperate'),enforcer=dict(who='raiderf',called='Somebody desperate'),marksman=dict(who='raiderw',called='Somebody desperate'),drone=dict(called='A Halcyon drill')))
 a.goal(('kit','Fetch the horn and the lamp from Merrow, on Lamp Walk'),('fenn','Tell Miss Fenn that the watch is set. She is at the school'),('aboard','It is nine. Go to the locks, and the Wren'),('bryn','Talk to Bryn, at the wheel'),('round1','Walk the shelf. Look at the three stakes'),('back1','Go back to the Wren, and wake nobody'),('round2','Midnight. Walk the shelf again'),
   ('visitors','Somebody is on the ice'),('drills','There is a light, at the far end. There should not be'),('back2','Go back to the Wren'),('two','Two in the morning. Sit down at the wheel'),('find','Find Bryn'),('lift','Get it off her'),('ward','Go down the corridor'),('street','Go home'))
-t=town(a,'peg ned ivo merrow wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.at('low',9,1,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green'));t.at('square',12,5,'teo',who('teo',doing='sit'),d=3)
+t=town(a,'peg ned ivo merrow wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.n('low',9,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green'));t.at('square',12,5,'teo',who('teo',doing='sit'),d=3)
 s=school(a);s.at('class',6,2,'fenn',who('fenn'),d=2);s.at('class',4,5,'kids',who('pupil1','talk','pupil2','pupil3'));s.at('class',10,6,'wims',who('wim',doing='sit'),d=3);s.dress('class',sc('bunks','A bed, made out of two desks'),sc('bunks','A bed, made out of a map cabinet'));s.w_('class',3,'crack',sc('crack','A crack, with a date written beside it in chalk. And another date, a bit further along'))
 l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('quay',15,7,'dag',who('dag',doing='carry'))
 w=wren(a,'wrend','The Wren, on watch',whales=SEA,outside=dict(sky='abyss',below='#8fb8c8'));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.s_('bridge',1,'ear',sc('drape','A cloth, hung on the wall'));w.at('bridge',1,0,'chair',sc('chair',"The captain's chair",art='captain',use='Sit down'),d=1);w.at('hold',1,3,'spoons',mark())
@@ -15,7 +15,7 @@ i1=shelf('shelf','The shelf, under the school',dark={},whales=[dict(at=[20,34],u
 i1.w_('ship',2,'hatch',sc('hatch','The Wren. Her lamp is on',use='Go aboard'));i1.n('north',5,'s1',sc('stake','The first stake',use='Look at the mark'));i1.s_('south',6,'s2',sc('stake','The second stake',use='Look at the mark'));i1.n('mid',7,'s3',sc('stake','The third stake',use='Look at the mark'));i1.at('near',4,4,'wall',sc('light','A searchlight, pointing up. You can see the bottom of the school'));i1.at('mid',4,5,'v1',mark());i1.at('far',3,8,'drillm',mark());i1.e('far',6,'drill',sc('drill','A drill, as tall as a house. It says HALCYON on it',use='Look'))
 i2=shelf('break','The shelf, coming down',quake={},dark={},tough=.7,whales=[dict(at=[30,34],up=-12,size=1.6,ring=12,speed=1.6)])
 i2.at('near',4,4,'kids2',who('fenn','talk','pupil1','pupil2','pupil3'));i2.at('mid',5,5,'wim2',who('wim',doing='carry'));i2.at('far',3,8,'bryn3',who('bryn',doing='sit'));i2.at('far',4,9,'slab',sc('rocks','A piece of the roof, as big as a bus',use='Lift it'));i2.at('far',1,8,'dag3',who('dag'));i2.at('south',5,1,'merrow2',who('merrow',doing='point'));i2.w_('ship',2,'hatch',sc('hatch','The Wren. She is leaning'))
-c=clinic(a,'ward4','The clinic',dark={});c.at('corridor',6,0,'rows',body('neptunian','f',2,doing='sit'));c.at('corridor',12,1,'crewm',mark());c.at('ward',3,3,'bryn2',who('bryn2',doing='sit'));c.at('ward',9,3,'dagc',who('dag',doing='sit'));c.at('ward',2,5,'sool',who('sool'),d=0)
+c=clinic(a,'ward4','The clinic',dark={});c.at('corridor',6,0,'rows',body('neptunian','f',2,doing='sit'));c.at('corridor',12,1,'crewm',mark());c.n('ward',10,'bryn2',who('bryn2','bunks',doing='sleep'));c.at('ward',9,3,'dagc',who('dag',doing='sit'));c.at('ward',2,5,'sool',who('sool'),d=0);c.shut('store','stored','glass');c.s_('corridor',2,'nailed',sc('boarded','The dispensary door. It has been nailed up'))
 t2=town(a,'',id='morning',name='Underlight',queue=0,dark={});t2.at('walk',2,8,'line1',mark());t2.at('walk',3,8,'line1');t2.at('walk',1,8,'line1');t2.at('walk',4,8,'line1');t2.at('walk',5,8,'line1');t2.at('square',13,4,'crowd',body('neptunian','m',2,'talk',p('jovian','f',2),p('terran','m',1),p('uranian','f',5)));t2.at('walk',5,3,'hobm',who('hob'),d=3);t2.n('square',7,'stallm',who('ned','stall',sign='OPEN'))
 a.script(r'''
 @ start
@@ -486,9 +486,9 @@ Then you're on your own.
 @ last ward4.dagc
 # Dag
 "Don't," says Dag.
-@ last ward4.glass
+@ last ward4.nailed
 # The dispensary
-The door's been nailed up.
+It's been nailed up. They've used ship's nails, and a good many more than it needed.
 @ bump ward4.bryn2 goal=ward once
 # Bryn
 She's very small, in the bed. They've washed her face. Her good hand is lying on top of the sheet, palm up, and it's got a ring of bruises round it. Those are your fingers.

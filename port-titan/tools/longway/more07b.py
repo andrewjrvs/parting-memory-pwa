@@ -2,7 +2,7 @@ from places import *
 from more import detour
 def add(a):
     detour(a,'ticket',(('wake19','It is the nineteenth night. Somebody is moving about, down in the kitchen'),('walk19','Walk with Teo. Keep him going. He is by the fountain'),('lads19','There are two men at the corner of the low road'),('pool19','Get him to the locks, and the moon pool'),('throw19','It is only a matter of letting go of it')))
-    t=town(a,{},id='town19',name='Underlight, ten past three in the morning',queue=0,dark={});t.at('square',6,6,'teo19',who('teo',doing='stand'),d=0);t.n('square',7,'ned19',sc('stall','The white stall. The shutter is down. They leave a light on, inside'));t.at('low',26,1,'lads',mark());t.at('low',27,1,'lads');t.at('walk',1,4,'mer19',who('merrow',doing='stand'))
+    t=town(a,{},id='town19',name='Underlight, ten past three in the morning',queue=0,dark={});t.at('square',6,6,'teo19',who('teo',doing='stand'),d=0);t.n('square',7,'ned19',sc('stall','The white stall. The shutter is down. They leave a light on, inside'));t.at('square',8,1,'warm19',body('terran','m',5,'mat',doing='curl',art='bedroll',name='A man, asleep against the shutter'));t.at('low',26,1,'lads',mark());t.at('low',27,1,'lads');t.at('walk',1,4,'mer19',who('merrow',doing='stand'))
     l=locks(a,id='locks19',name='The locks, at night',ships=False,dark={});l.at('quay',5,7,'teo19l',who('teo',doing='stand'),d=3);l.at('quay',12,10,'fat',body('jovian','m',1,doing='sit',called='A fat man, asleep on a bollard'))
     a.script(r'''
 @ last town.d_kitchen goal=wake19
@@ -51,7 +51,10 @@ If you go back in there with it, you'll have it. You both know that.
 # The white stall
 They leave a light on, inside. You can see it round the edges of the shutter. It's so that you'll know that it's there.
 
-There's a man asleep against it. He's got his cheek flat to the shutter, where it's warm.
+There's a man asleep next to it, where it's warm.
+@ last town19.warm19
+# A man, asleep
+He's as close as he can get to the shutter, where it's warm. He's got his boots for a pillow, so that nobody can have them.
 @ last town19.mer19
 # Merrow
 She's on her round. She's got her pole. She looks at the two of you, out in the middle of the road at half past three in the morning, with a teacup.

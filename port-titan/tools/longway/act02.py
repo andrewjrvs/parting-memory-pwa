@@ -7,18 +7,18 @@ a.goal(('clinic','Dr. Sool wants to look at you. Go to the clinic'),('auld','Dir
 STREET=dict(d_flats='flat',d_clinic='clinic',d_office='office',d_kitchen='kitchen',d_hall='hall',d_chapel='chapel',d_locks='locks')
 fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','Letters, and a drawing of you holding up the sea'))
 t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='FEEL LIKE YOURSELF AGAIN');t.at('square',12,5,'teo',who('teo','bench'),d=3) if False else t.at('square',12,5,'teo',who('teo','talk','rill'))
-cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2)
+cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2);dispensary(cl,crate('A wooden box, packed with straw',potions=3))
 of=office(a);of.at('room',4,1,'auld',who('auld'),d=2);of.at('books',6,2,'ledger',who('ledger',doing='work'),d=2)
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',5,7,'eat1',body('uranian','m',1,'cafe',p('terran','m',2),p('jovian','m',1)));k.at('main',11,8,'brynk',who('bryn',doing='sit'),d=3)
 h=hall(a);h.at('main',3,10,'dag',who('dag','longtable','rill'))
 ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool'),d=1);ch.at('nave',6,4,'lamp',sc('lamp','A lamp, not lit yet. It is very small',art='out',then=dict(ifFlag='elke_lit',art='lit',name='A very small lamp. You lit it')))
-l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));boat(l,14,4,'boat','The Resolute','corvette');l.at('quay',16,8,'skiff',sc('rowboat','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('crates','Full barrels. They glow a little, round the lids'),sc('crates','Full barrels. They glow a little, round the lids'))
+l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.moor('quay',12,'boat',ship('The Resolute',model='corvette'),2);l.moor('quay',18,'skiff',sc('rowboat','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('crates','Full barrels. They glow a little, round the lids'),sc('crates','Full barrels. They glow a little, round the lids'))
 d=deck(a,'whaler','The Resolute');d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('bow',2,1,'gun',sc('lance','The lance. It is longer than you are'));d.at('waist',2,2,'dagw',who('dag'));d.at('waist',9,7,'rillw',who('rill',doing='carry'));d.at('stern',4,2,'brynw',who('bryn',doing='stand'))
 d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark())
 w=wren(a,'wrend','The Wren, going up',whales=SEA[:1],outside=dict(ICE,passing=dict(kind='ice',speed=-2.2)));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.n('hold',[1,2],'barrels',sc('crates','Oil. Forty barrels. It is like having the sun in the hold'));w.s_('hold',0,'barrels')
 c=ice(a,'ragged','The Ragged Ice',46,26,dict(mouth=(2,11,6,5),first=(11,9,9,9),store=(12,2,7,5),sick=(23,15,10,8),second=(23,4,10,8),end=(36,7,8,10)),[(8,13,3,1),(15,7,1,2),(20,13,3,1),(21,10,2,1),(21,10,1,4),(27,12,1,3),(33,8,3,1),(33,18,1,1)],('mouth',1,2,1),attacks=False)
 c.at('first',5,4,'g1',foes('Raiders at the first fire','trooper','marksman','trooper','enforcer'));c.at('second',6,4,'g2',foes('The ones who can still stand','enforcer','trooper','marksman','trooper'));c.at('first',2,2,'fire',sc('fire','A fire, made of oars'));c.at('end',2,4,'g3',foes('Skarn, and whoever is left','captain-neptunian','trooper','enforcer','marksman',boss=True));c.at('end',5,4,'skarn',who('skarn',doing='sit'),d=3)
-c.n('store',[1,2,4],'loot',sc('crates','Empty barrels. They have been scraped out with spoons'));c.at('store',5,3,'box',crate('A tin box',potions=2,credits=40));c.n('sick',[1,2,8],'bed',sc('bunks','Somebody is in it',use='Look'));c.at('sick',5,4,'child',body('neptunian','f',1,doing='sit'));c.n('end',6,'wall',sc('board','Names, scratched in the ice, with a line through most of them'))
+c.n('store',[1,2,4],'loot',sc('crates','Empty barrels. They have been scraped out with spoons'));c.at('store',5,3,'box',crate('A tin box',potions=2,credits=40));c.sleepers('sick',[1,2,8],'bed',*(bed(r,'m',n,'curl',use='Look') for r,n in(('jovian',5),('neptunian',4),('terran',2))));c.at('sick',5,4,'child',body('neptunian','f',1,doing='sit'));c.n('end',6,'wall',sc('board','Names, scratched in the ice, with a line through most of them'))
 count=lambda:None
 a.script(r'''
 @ start
@@ -159,6 +159,42 @@ Bandages, tape, a card with a whale on it. There's a small glass bottle at the b
 @ last clinic.glass
 # The dispensary
 Small blue glasses, in rows. They ring very faintly, all together, when somebody walks past.
+@ last clinic.brown
+# The dispensary
+Cough mixture. Iodine. Something for warts. There's dust on all of them, and it's quite thick. Nobody seems to ask for anything else, these days.
+@ last clinic.book
+# The doctor's notebook
+He writes everything down. He's got very small, worried handwriting. There aren't any names, only numbers.
+
+*Number 9. Week one. Two drops, and he sleeps. It is like watching a man put down a piano.*
+
+*Week six. The same two drops, and he tells me that they've worn off by supper. Four.*
+
+*Week ten. Eight. It doesn't make him sleep any more. It only seems to make him as he was before he had any.*
+# The doctor's notebook
+*Number 14 tried to leave it off, and was ill. A chill, and a running nose. Aching legs. Couldn't sit, couldn't lie down. Very low. On the third day I gave her two drops, and she was perfectly well in ten minutes. She cried, and kissed my hand.*
+
+*So she did still need it.*
+
+He's put a line under that. And then, at some other time, and in a different ink, he's put a question mark.
+@ last clinic.slips
+# A cabinet of little drawers
+Bandages. Corn plasters. And the bottom one's full of slips of paper, in a nurse's round hand.
+
+*Dropped it on the stairs. Given another. Dropped it in the street. Given another. The cat knocked it over. Given another.* There must be sixty of them. You know some of the names.
+
+The last one isn't a slip, it's a note. *Doctor,* it says. *Why does nobody ever bring in any glass?*
+@ last clinic.leaflet
+# Hush: some questions answered
+It's very nicely printed. There's a picture of a woman asleep.
+
+*Will I need more, as time goes on? Everybody is different. Your doctor will be glad to raise the dose.*
+
+*Will I find it hard to stop? Not at all. A few patients feel unwell, two or three days after stopping. This is only the old complaint, coming back. Go on with the drops, and it will pass.*
+# Hush: some questions answered
+You read that bit again. It's so sensible.
+
+You had a running nose on Tuesday. You'd been late with the morning one. You'd thought that it was a cold.
 
 // ------------------------------------------------------------ Halcyon House
 @ enter office once
@@ -194,10 +230,10 @@ She waits, politely, to see whether there's anything else. There had been. It's 
 # Ledger
 There's a Holo in the back room, at a high desk, writing with a pen that isn't there. He flickers at the edges, like a lamp that somebody ought to see to.
 
-"{captain}," says Ledger, without looking up. "One hundred and thirty-one."
+"{captain}," says Ledger, without looking up. "{Taken 128}."
 ? Ledger
 "I keep the accounts," he says. "I don't forget. It's not a talent. It's only how I'm made."
-- "A hundred and thirty-one what?" => asked_ledger
+- "{Taken 128} what?" => asked_ledger
 - "I don't know what you're talking about." => notasked
 # Ledger {if=asked_ledger}
 "I'm not supposed to say, unless a person asks," says Ledger. He looks up. He has a nice, worn, clerkish face. "A person's never asked before." He waits. He's so plainly hoping that you'll go on.
@@ -207,7 +243,7 @@ You had been about to. But somebody laughs, out in the lobby, and you remember t
 "No," says Ledger. "They don't." He goes back to his column.
 @ last office.ledger
 # Ledger
-"A hundred and thirty-four," says Ledger. It isn't a reproach. He says it the way that you'd tell somebody the time.
+"{Taken 128}," says Ledger. He had it ready before you'd got through the door. It isn't a reproach. He says it the way that you'd tell somebody the time.
 
 // ------------------------------------------------------------ the whale
 @ bump locks.mae once

@@ -66,7 +66,13 @@ def hall(a,id='hall',name="The whalers' hall",**data):
     return f
 def clinic(a,id='clinic',name='The clinic',**data):
     f=a.floor(id,name,'ward',28,18,height=4,**data);f.room('ward',2,2,15,7).room('corridor',2,10,24,2).room('office',18,2,7,7).room('store',2,13,6,3);f.door(9,9,'wardd',door('The ward'));f.door(21,9,'officed',door('Dr. Sool'));f.door(4,12,'stored',door('The dispensary',locked=True,rating=35))
-    f.door(26,11,'out',way('The door to the street'));f.start('corridor',20,1,3);f.n('ward',[1,4,7],'beds',sc('bunks','A bed, made very tight'));f.n('ward',13,'med',med('The bandage cart'));f.at('office',3,3,'desk',sc('desk','A tidy desk'));f.n('office',[1,2],'books',sc('shelves','Books. They have been read'));f.w_('store',1,'glass',sc('shelves','Small blue glasses, in rows'))
+    f.door(26,11,'out',way('The door to the street'));f.start('corridor',20,1,3);f.n('ward',[1,4,7],'beds',sc('bunks','A bed, made very tight'));f.n('ward',13,'med',med('The bandage cart'));f.at('office',3,3,'desk',sc('desk','A tidy desk'));f.n('office',[1,2],'books',sc('shelves','Books. They have been read'));f.w_('store',1,'glass',sc('bottles','Small blue glasses, in rows'))
+    return f
+def dispensary(f,box=None):
+    """What there is behind the locked door of the clinic. Put in last, so that the letters of the floor stay as they were for games that are under way."""
+    f.s_('store',0,'brown',sc('bottles','Brown bottles, with dust on them',art='brown'));f.s_('store',2,'book',sc('desk',"The doctor's notebook",use='Read',sign='ONE AT A TIME'));f.s_('store',5,'slips',sc('drawers','A cabinet of little drawers',use='Look'))
+    f.e('store',1,'leaflet',sc('leaflet','A leaflet from Halcyon House, pinned up',use='Read'))
+    if box:f.n('store',5,'tonic',box)
     return f
 def chapel(a,id='chapel',name='The chapel',**data):
     f=a.floor(id,name,'comet',20,24,height=8,**data);f.room('nave',4,3,12,16).room('porch',8,20,4,2);f.hall(9,19,2,1);f.door(9,22,'out',way('The door to the street'));f.start('porch',2,0,0);f.at('nave',5,2,'whale',sc('icewhale','A whale, carved out of the ice it hangs in. It has been touched so often that it has no face'))
@@ -79,9 +85,9 @@ def boat(f,x,z,name,what,model,**k):
     """A boat that lies at a quay. She takes up two tiles."""
     f.at('quay' if 'quay' in f.rooms else 'dock',x,z,name,ship(what,model=model,**k));f.at('quay' if 'quay' in f.rooms else 'dock',x+1,z,name)
 def locks(a,id='locks',name='The locks',ships=True,**data):
-    f=a.floor(id,name,'underlight',40,24,height=7,whales=data.pop('whales',[dict(at=[20,30],up=-8,size=1.4,ring=14)]),**data);f.room('quay',3,4,24,13,'.').room('shed',29,4,8,7).room('pump',29,13,8,5);f.hall(27,7,2,1).hall(27,15,2,1);f.view_edge(3,17,24,2);f.door(14,3,'out',way('The way up to the town'));f.start('quay',11,1,2)
+    f=a.floor(id,name,'underlight',40,24,height=7,water=1.3,whales=data.pop('whales',[dict(at=[20,30],up=-8,size=1.4,ring=14)]),**data);f.room('quay',3,4,24,13,'.').room('shed',29,4,8,7).room('pump',29,13,8,5);f.hall(27,7,2,1).hall(27,15,2,1);f.view_edge(3,17,24,2);f.door(14,3,'out',way('The way up to the town'));f.start('quay',11,1,2)
     f.door(28,7,'shedd',door('The net shed'));f.door(28,15,'pumpd',door('The pump house'))
-    if ships:f.at('quay',9,6,'wren',ship('The Wren'));f.at('quay',10,6,'wren')
+    if ships:f.moor('quay',7,'wren',ship('The Wren'),2)
     f.at('quay',3,8,'pool',sc('pool','The moon pool. It goes down for ever'));f.at('quay',18,4,'oil',sc('fuel','Oil'));f.at('quay',19,9,'oil2',sc('fuel','Oil'));f.n('shed',[1,2,5],'nets',sc('crates','Nets'));f.n('pump',[2,3],'pumps',sc('drive','The pumps. If they stop, so does the town'));f.e('pump',3,'board',sc('station','The lock board'));f.n('quay',[2,20],'bell',sc('banner','The tide board'));return f
 def office(a,id='office',name='Halcyon House',**data):
     f=a.floor(id,name,'salon',28,18,height=6,**data);f.room('lobby',2,8,14,7).room('room',17,3,9,9).room('books',2,2,13,4);f.door(8,15,'out',way('The door to the street'));f.door(16,10,'aulddoor',door('The Director'));f.door(8,7,'booksdoor',door('Accounts')) ;f.hall(8,6,1,1);f.start('lobby',6,5,0)

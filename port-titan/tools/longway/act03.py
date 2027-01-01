@@ -4,9 +4,9 @@ a=Act('act3','Act Three: Small Lies',start=dict(floor='flat'),attacks=False,syst
 a.goal(('doctor','You are nearly out. Go and see Dr. Sool'),('ned','Dr. Sool can wait. Go to the white stall, in the square'),('errands','Six small errands. None of them will take a minute'),('supper','Bryn says to come to the kitchen. She says that it is not about anything'),('kelp','There are people standing about in the low street'),('alley','Go home through the alley. It is quicker'))
 DONE=lambda f,t,x='':[flag(f),val('chores',1),sound('pick'),toast(t,x),goal('supper',ifValue={'chores':'six'}),toast('That is all six','Bryn is asking for you, at the kitchen',ifValue={'chores':'six'})]
 fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','The drawings have come down, all but one corner'));fl.at('room',6,5,'list',sc('desk','A list',use='Read it'))
-t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.at('low',9,1,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green',use='Knock'));t.at('alley',1,2,'teo',who('teo',doing='sit'),d=2);t.at('low',13,1,'crowd',mark());t.n('walk',5,'loft',sc('steps','The stairs to the lamp loft. Somebody has to climb them twice a day'))
-cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2)
-cn=clinic(a,'clinicn','The clinic, at night',dark={});cn.at('corridor',9,0,'l1',mark());cn.at('corridor',9,1,'l1');cn.at('ward',5,4,'brandt',who('brandt',doing='sit'));cn.at('ward',3,2,'sleeper',body('neptunian','m',4,doing='sit'))
+t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.n('low',9,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green',use='Knock'));t.at('alley',1,2,'teo',who('teo',doing='sit'),d=2);t.at('low',13,1,'crowd',mark());t.n('walk',5,'loft',sc('steps','The stairs to the lamp loft. Somebody has to climb them twice a day'))
+cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2);dispensary(cl)
+cn=clinic(a,'clinicn','The clinic, at night',dark={});cn.L[cn.N['desk']].update(who('sool','desk',doing='slump'),name='Dr. Sool');cn.at('corridor',9,0,'l1',mark());cn.at('corridor',9,1,'l1');cn.at('ward',5,4,'brandt',who('brandt',doing='sit'));cn.at('ward',3,2,'sleeper',body('neptunian','m',4,doing='sit'));dispensary(cn)
 for i,(x,b) in enumerate(((16,[4,0,1]),(12,[4,1,2]),(7,[4,2,3]))):
     for z in(0,1):cn.at('corridor',x,z,'light%d'%i,dict(kind='mark',look='scenery',place='light',beat=b,name="The night nurse's lamp"))
 cn.e('office',4,'elke',sc('shelf','A small shelf',use='Look'))
@@ -94,6 +94,42 @@ Somebody's been through it before you. They've folded the bandages up again. It'
 @ last clinic.glass
 # The dispensary
 Small blue glasses, in rows. They're all empty.
+@ last clinic.brown
+# The dispensary
+Cough mixture. Iodine. Something for warts. You've read the back of every one of them, in case.
+@ last clinic.book
+# The doctor's notebook
+There's a page that's nothing but adding up. *In, sixty. Given out, forty-one. Left, seven.* He's done it four times, all down the margin, and he's got the same each time.
+
+*I must be doing it wrong,* he's put, at the bottom.
+@ last clinic.slips
+# A cabinet of little drawers
+The bottom one won't shut any more. There's a new card on the front of it. It only says *LOST*.
+
+There are nine in there with your name on. You'd have said that it was three.
+@ last clinic.leaflet
+# Hush: some questions answered
+*Go on with the drops, and it will pass.*
+
+It's the same leaflet. You don't have to read it. You could say it in your sleep.
+@ last clinicn.brown
+# The dispensary
+Cough mixture. Iodine. Something for warts. You've read the back of every one of them, in case.
+@ last clinicn.book
+# The doctor's notebook
+There's a page that's nothing but adding up. *In, sixty. Given out, forty-one. Left, seven.* He's done it four times, all down the margin, and he's got the same each time.
+
+*I must be doing it wrong,* he's put, at the bottom.
+@ last clinicn.slips
+# A cabinet of little drawers
+The bottom one won't shut any more. There's a new card on the front of it. It only says *LOST*.
+
+There are nine in there with your name on. You'd have said that it was three.
+@ last clinicn.leaflet
+# Hush: some questions answered
+*Go on with the drops, and it will pass.*
+
+It's the same leaflet. You don't have to read it. You could say it in your sleep.
 @ last clinic.desk
 # The desk
 There's a drawing under the glass: a large whale, and a small one. MEE AND UNCLE. The large one's wearing spectacles.
@@ -427,7 +463,7 @@ He puts it to his own ear, and he listens. "Eighty," says Lorne.
 "Can I help you?" says the girl at the desk. She used to say your name.
 @ last office.ledger
 # Ledger
-"Four hundred and nine," says Ledger. And then, because nobody else is near, he puts down his pen. "I'm not able to stop counting," he says. "I wanted you to know that it isn't personal."
+"{Taken 401}," says Ledger. And then, because nobody else is near, he puts down his pen. "I'm not able to stop counting," he says. "I wanted you to know that it isn't personal."
 @ last office.auld
 # Director Auld
 "You've been unwell," says Vesna Auld. "I was so sorry to hear it. I've put you down for Thursday week. All the ships are standing a watch on the school roof, one night each: the ice has been moving. It's just a matter of staying awake." She touches your sleeve. "It pays in blue," she says. "I thought that you'd like that."

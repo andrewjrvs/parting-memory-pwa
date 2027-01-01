@@ -6,14 +6,14 @@ a=Act('act9','Act Nine: Brightwater',start=dict(floor='kitchen'),attacks=False,s
 a.goal(('plan','Talk to Hob, about Brightwater'),('sail','The Patience is at the locks. Go to Vesta'),('desk9','Go up to the front desk. Look ill'),('tea','Sit down in the sun room. It is time for tea'),('find9','Find Ada Pell, Old Ivo, and anybody else who is awake'),('bed9','Go to your room. Wait until the lamps go round'),
   ('cellar','Get along the corridor to the elevator. Watch out for the lamps'),('ledger9','There is somebody counting, in the records room'),('line','Go down one more floor'),('lis','Lis has followed you'),('up9','Get back up to the sun room'),('open','Open the front doors, and tell them'),('auld9','Director Auld is in the garden'),('boat9','Get them to the boat'),('home9','Take them home. Go up to the square'))
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)))
-l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));boat(l,9,6,'boat','The Patience','raider-neptunian',use='Go aboard')
+l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.moor('quay',7,'boat',ship('The Patience',model='raider-neptunian',use='Go aboard'),2)
 g=a.floor('garden','Brightwater, Vesta','garden',34,24,height=7);g.room('drive',14,14,7,8,'.').room('lawn',4,5,27,9,'.');g.door(17,22,'boat',way('The landing'));g.start('drive',3,6,0);g.door(17,4,'front',way('The front doors'));g.at('lawn',4,4,'fount',sc('fountain','A fountain. It is warm'));g.at('lawn',20,3,'pair',body('uranian','f',2,'cafe',p('terran','m',7)));g.at('lawn',9,5,'roses',sc('roses','White roses'));g.at('lawn',23,6,'gard',body('jovian','m',1,doing='work'));g.at('lawn',13,6,'auld',mark());g.dress('lawn',sc('tree','A cherry tree, in flower. It is always in flower'),sc('tree','A cherry tree, in flower'),sc('seat','A bench'))
 def clin(id,name,**k):
     f=a.floor(id,name,'ward',40,22,height=4.5,**k);f.room('lobby',16,15,8,5).room('sun',13,3,14,8).room('hall',2,12,36,2).room('wa',2,3,9,7).room('wb',29,3,9,7).room('room',4,15,6,5).room('store',29,15,8,5)
     f.hall(19,14,2,1);f.hall(19,11,2,1);f.door(6,10,'wad',door('The east wing'));f.hall(6,11,1,1);f.door(33,10,'wbd',door('The west wing'));f.hall(33,11,1,1);f.door(7,14,'roomd',door('Your room'));f.door(32,14,'stored',door('Linen'));f.door(20,20,'out',way('The front doors'));f.start('lobby',4,3,0);return f
 c=clin('day9','Brightwater')
-c.at('lobby',4,1,'desk',who('vey','desk',sign='WELCOME HOME'),d=2);c.at('sun',6,3,'table',body('terran','f',1,'cafe',p('neptunian','m',2),p('venusian','f',2)));c.n('sun',[2,11],'win',sc('painted','A window. It is painted on'));c.at('sun',10,5,'trolley',sc('foodtable','The tea cart',use='Take your cup'));c.at('sun',3,5,'ada',who('ada',doing='sit'));c.at('sun',12,2,'lis',who('lis',doing='stand'),d=3);c.at('wa',5,3,'ivo',who('ivo',doing='sit'));c.n('wa',[1,3,7],'beds',sc('bunks','Somebody is asleep in it, smiling'));c.n('wb',[1,3,7],'beds');c.at('wb',5,3,'skarn',who('skarn',doing='sit'));c.n('room',1,'bed',sc('bunks','Your bed'));c.w_('room',3,'card',sc('board','THE RULES'));c.s_('store',2,'linen',sc('heap','Sheets',art='white'))
-n=clin('night9','Brightwater, at night',dark={});n.n('room',1,'bed',sc('bunks','Your bed'));n.e('hall',0,'lift',sc('lift','The staff elevator',use='Go down'));n.at('sun',6,3,'sleep',body('terran','f',1,doing='sit'))
+c.at('lobby',4,1,'desk',who('vey','desk',sign='WELCOME HOME'),d=2);c.at('sun',6,3,'table',body('terran','f',1,'cafe',p('neptunian','m',2),p('venusian','f',2)));c.n('sun',[2,11],'win',sc('painted','A window. It is painted on'));c.at('sun',10,5,'trolley',sc('foodtable','The tea cart',use='Take your cup'));c.at('sun',3,5,'ada',who('ada',doing='sit'));c.at('sun',12,2,'lis',who('lis',doing='stand'),d=3);c.at('wa',5,3,'ivo',who('ivo',doing='sit'));c.sleepers('wa',[1,3,7],'beds',*(bed(r,'f',n,name='Somebody in bed',use='Look') for r,n in(('terran',2),('venusian',1),('neptunian',5))));c.sleepers('wb',[1,3,7],'bedz',*(bed(r,'f',n,name='Somebody in bed',use='Look') for r,n in(('uranian',2),('terran',4),('jovian',1))));c.at('wb',5,3,'skarn',who('skarn',doing='sit'));c.n('room',1,'bed',sc('bunks','Your bed'));c.w_('room',3,'card',sc('board','THE RULES'));c.s_('store',2,'linen',sc('heap','Sheets',art='white'))
+n=clin('night9','Brightwater, at night',dark={});n.n('room',1,'bed',sc('bunks','Your bed'));n.e('hall',0,'lift',sc('lift','The staff elevator',use='Go down'));n.at('sun',6,3,'sleep',body('terran','f',1,doing='sit'));[n.sleepers(w,[1,3,7],k,*(bed(r,'f',i,d,name='Somebody in bed',use='Look') for r,i,d in l)) for w,k,l in(('wa','beds',(('terran',2,'sleep'),('venusian',1,'sleep'),('neptunian',5,'curl'))),('wb','bedz',(('uranian',2,'sleep'),('terran',4,'curl'),('jovian',1,'sleep'))))];n.s_('store',2,'linen',sc('heap','Sheets',art='white'))
 for i,(x,b) in enumerate(((12,[4,0,1]),(16,[4,1,2]),(22,[4,2,3]),(27,[4,0,1]))):
     for z in(0,1):n.at('hall',x-2,z,'light%d'%i,dict(kind='mark',look='scenery',place='light',beat=b,name="An orderly's lamp"))
 r=ice(a,'records','Records',34,20,dict(land=(2,8,4,5),stack=(8,4,10,12),desk=(21,5,9,8)),[(6,10,2,1),(18,9,3,1),(25,13,1,4),(25,16,4,1)],('land',1,2,1),view='archive',height=4,dark={});r.w_('land',2,'up',sc('lift','The elevator',use='Go up'));r.at('desk',4,3,'ledger',who('ledger',doing='work'),d=2);r.door(29,16,'down',way('A stair, going down'));r.n('stack',[1,2,6,7],'sh',sc('shelves','Files. Blue ones'));r.at('stack',4,6,'g1',foes('Two who watch the files','trooper','marksman','enforcer'));r.n('desk',[1,7],'sh2',sc('shelves','Files. These ones are gray'))
@@ -252,6 +252,9 @@ You don't say anything.
 @ last day9.beds
 # Somebody in bed
 She's smiling. You say good morning. She smiles. You take hold of her hand, and it's quite warm, and it doesn't take hold of yours.
+@ last day9.bedz
+# Somebody in bed
+She's smiling. You say good morning. She smiles. You take hold of her hand, and it's quite warm, and it doesn't take hold of yours.
 @ bump day9.bed goal=bed9 once
 # Night
 They come round at nine, and put the sun out.
@@ -261,6 +264,12 @@ There's a cup by the bed. It's got a little saucer on the top, to keep it warm. 
 @ last night9.bed
 # Your bed
 You could just lie down. It's been turned down for you.
+@ last night9.beds
+# Somebody in bed
+She's asleep, and she's still smiling. They've folded her hands for her.
+@ last night9.bedz
+# Somebody in bed
+She's asleep, and she's still smiling. They've folded her hands for her.
 @ last night9.out
 # The front doors
 You try the handle, only to see. It turns. It isn't locked. There's a whole night out there. There are two hundred people in here, and it's never once been locked.
@@ -308,7 +317,7 @@ He's holding on to the edge of the desk. He's been waiting for nineteen years.
 # Ledger
 "Thank you," says Ledger. He's got no breath, and he lets it out.
 
-"Nine hundred and four thousand, two hundred and sixty doses," says Ledger. "Eleven thousand, one hundred and nineteen people. Three hundred and eleven of them are dead. I have all of their names. I say them over, in the evenings, so that somebody has." He looks at you. "Teo Lund, two thousand and six. And one," says Ledger. "You are four hundred and ninety-eight, Captain. I was with you for every one of them. I didn't like to say."
+"Nine hundred and four thousand, two hundred and sixty doses," says Ledger. "Eleven thousand, one hundred and nineteen people. Three hundred and eleven of them are dead. I have all of their names. I say them over, in the evenings, so that somebody has." He looks at you. "Teo Lund, two thousand and six. And one," says Ledger. "You are {taken 475}, Captain. I was with you for every one of them. I didn't like to say."
 # Ledger
 "It's all one company," he says. "Brightwater. Halcyon. It's the same bank. It's the same *teapot*. She sells it to them up there, and when they can't pay any more, they come here to be cured. And we give them their tea." He turns over a page that isn't there. "Two thousand, one hundred and forty admitted. I'm often asked for the number who got well. I've got it here. I've looked at it, and looked at it. I thought there must be a smudge."
 
