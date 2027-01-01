@@ -1,14 +1,14 @@
 // Down a rope, or up one. mode: down or up. deep: how far, in fathoms. stops: where you have to wait on the way up, as 300/12|200/15, with seconds. who: somebody for each stop. lines: for the way.
 PT_MINIGAME(kit=>{
-  const B=board(kit),g=B.g,S=kit.settings,up=S.mode==='up',deep=S.deep||300,stops=String(S.stops||'').split('|').filter(Boolean).map(s=>s.split('/').map(Number)),who=String(S.who||'').split('|'),L=String(S.lines||'').split('|').filter(Boolean);let d,v,hurt,i,wait_,done,step_;
-  function start(){d=up?deep:0;v=0;hurt=0;i=0;wait_=0;done=false;B.begin();step_=L.length?deep/(L.length+.4):1e9;B.say(up?'Hold to climb. Keep it slow, and stop where the rope is marked':'Hold to go down. Breathe out when your ears hurt: let go',5.5);B.left=L.slice();}
+  const B=board(kit),g=B.g,S=kit.settings,up=S.mode==='up',deep=S.deep||300,stops=String(S.stops||'').split('|').filter(Boolean).map(s=>s.split('/').map(Number)),who=String(S.who||'').split('|'),L=String(S.lines||'').split('|').filter(Boolean);let d,v,hurt,ill,i,wait_,done,step_;
+  function start(){d=up?deep:0;v=0;hurt=0;ill=0;i=0;wait_=0;done=false;B.begin();step_=L.length?deep/(L.length+.4):1e9;B.say(up?'Hold to climb. Keep it slow, and stop where the rope is marked':'Hold to go down. Breathe out when your ears hurt: let go',5.5);B.left=L.slice();}
   function frame(dt){
     B.t+=dt;const k=d/Math.max(300,deep),c=a=>Math.round(a*(1-k));B.sea('rgb('+c(18)+','+c(96)+','+c(120)+')','rgb('+c(6)+','+c(44)+','+c(62)+')',-d*9);const st=stops[i],x=B.w/2,y=B.h*.52;let held=false;
-    if(!done){const want=B.down?(up?-1:1):0,max=up?15:17;v+=(want*max-v)*Math.min(1,dt*1.1);if(up&&!B.down)v+=(-1.2-v)*dt*.4;
+    if(!done){ill=Math.max(0,ill-dt);const want=ill?(up?0:-.35):B.down?(up?-1:1):0,max=up?15:17;v+=(want*max-v)*Math.min(1,dt*1.1);if(up&&!B.down)v+=(-1.2-v)*dt*.4;
       if(up&&st&&Math.abs(d-st[0])<5){held=true;wait_+=dt;if(!B.down)v*=1-Math.min(1,dt*5);if(wait_>=st[1]){i++;wait_=0;kit.tone('sine',392,523,.4,.18);B.say(who[i]?who[i]+' has the rope':'Nobody has the rope',3);}}
       if(up&&st&&d<st[0]-5){hurt+=dt*.25;v=Math.max(v,4);if(Math.random()<dt*2)kit.noise(.1,.1,300);}
-      d=Math.max(0,Math.min(deep,d+v*dt));const fast=up?Math.max(0,-v-9.5)*.05:Math.max(0,v-13)*.045;hurt=Math.max(0,hurt+(fast||-.05)*dt*(fast?1:1));
-      if(hurt>1){hurt=.55;v=0;kit.noise(.3,.3,200);B.say(up?'Too fast. Your bones are fizzing. Wait':'Your ears. Wait, and swallow',3);}
+      d=Math.max(0,Math.min(deep,d+v*dt));const fast=up?Math.max(0,-v-9.5)*.05:Math.max(0,v-13)*.06;hurt=Math.max(0,hurt+(fast||(B.down&&!ill?-.05:-.22))*dt);
+      if(hurt>1){hurt=.95;v=0;ill=4;kit.noise(.3,.3,200);B.say(up?'Too fast. Your bones are fizzing. Wait':'Your ears. Wait, and swallow',3);}
       const gone=up?deep-d:d;if(B.left.length&&gone>step_*(L.length-B.left.length+.5))B.say(B.left.shift(),5);
       if(up?d<=.5&&i>=stops.length:d>=deep-.5){done=true;kit.tone('sine',262,392,.8,.16);B.finish(up?'You\'re at the surface':'You\'re at the bottom');}
       if(Math.floor(B.t/2.6)!==Math.floor((B.t-dt)/2.6))kit.noise(.5,.06,900);}
