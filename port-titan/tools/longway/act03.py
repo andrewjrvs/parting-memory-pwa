@@ -4,7 +4,7 @@ a=Act('act3','Act Three: Small Lies',start=dict(floor='flat'),attacks=False,syst
 a.goal(('doctor','You are nearly out. Go and see Dr. Sool'),('ned','Dr. Sool can wait. Go to the white stall, in the square'),('errands','Six small errands. None of them will take a minute'),('supper','Bryn says to come to the kitchen. She says that it is not about anything'),('kelp','There are people standing about in the low street'),('alley','Go home through the alley. It is quicker'))
 DONE=lambda f,t,x='':[flag(f),val('chores',1),sound('pick'),toast(t,x),goal('supper',ifValue={'chores':'six'}),toast('That is all six','Bryn is asking for you, at the kitchen',ifValue={'chores':'six'})]
 fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','The drawings have come down, all but one corner'));fl.at('room',6,5,'list',sc('desk','A list',use='Read it'))
-t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.n('low',9,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green',use='Knock'));t.at('alley',1,2,'teo',who('teo',doing='sit'),d=2);t.at('low',13,1,'crowd',mark());t.n('walk',5,'loft',sc('steps','The stairs to the lamp loft. Somebody has to climb them twice a day'))
+t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.n('low',9,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green',use='Knock'));t.at('alley',1,2,'teo',who('teo',doing='sit'),d=2);t.at('low',13,1,'crowd',mark());t.w_('walk',7,'loft',sc('steps','The stairs to the lamp loft. Somebody has to climb them twice a day',art='gate',then=dict(ifFlag='loftok',art='')))
 cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2);dispensary(cl)
 cn=clinic(a,'clinicn','The clinic, at night',dark={});cn.L[cn.N['desk']].update(who('sool','desk',doing='slump'),name='Dr. Sool');cn.at('corridor',9,0,'l1',mark());cn.at('corridor',9,1,'l1');cn.at('ward',5,4,'brandt',who('brandt',doing='sit'));cn.at('ward',3,2,'sleeper',body('neptunian','m',4,doing='sit'));dispensary(cn)
 for i,(x,b) in enumerate(((16,[4,0,1]),(12,[4,1,2]),(7,[4,2,3]))):
@@ -172,7 +172,7 @@ Nobody's chatting today. They're standing very close together, with their collar
 "Twenty-nine," says Merrow. She has her arm in a sling. "I came off the ladder. It's only the wrist. There's two hundred and six to light, and I've lit forty." Her eyes are wet with the cold. "You wouldn't take Kelp Street for me? It's just the one valve. They're all old, down there. They don't like the dark."
 
 "I'd be glad to," you tell her. And you are. You're so glad that your mouth has started to water.
-> The lamp loft | The elevator is at the top of Lamp Walk
+> The lamp loft | The stairs are halfway along Lamp Walk. Merrow has given you the key
 ! flag('loftok')
 @ last town.merrow
 # Merrow
@@ -183,6 +183,9 @@ Nobody's chatting today. They're standing very close together, with their collar
 It's all pipes. The oil comes up warm from the whalers' tanks, and goes off along the ice, to every street in the town. You can hear it going by.
 
 There's a sign: LAMPLIGHTERS ONLY. AUTOMATIC CARE IS TAKEN OF THIS PLANT.
+@ last town.loft not=loftok
+# The lamp loft
+An iron gate, and a padlock. Merrow has the key on a string round her neck. Nobody else has ever asked for it.
 @ last town.loft
 # The lamp loft
 It goes up, and it comes down. There's nobody in it.
