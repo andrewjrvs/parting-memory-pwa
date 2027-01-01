@@ -1091,3 +1091,7 @@ Change on 2027-01-01: the small map shows what has been on the screen. Before, i
 
 Change on 2027-01-01: a thing on a floor can change once something has happened: "then", explained at the top of stories.js (thenLooks in game/world.js).
 - The lamps that the captain lights in The Long Way Up come on and stay on. It goes by the flags of the story, so that lamps lit in an older saved game are lit too.
+
+Fix on 2027-01-01: the small map no longer starts empty when an act begins. Every act has its own copy of a place, and so has a place by night, and each copy had a map of its own.
+- Floors with the same plan are one place now (samePlace() in game/world.js): what was seen on one is on the map of the others. run.known keeps it between acts, also in a saved game.
+- A save from before this has no run.known, so what was seen in earlier acts is not there.
