@@ -833,7 +833,7 @@ function buildWorld(){
   if(map.roof){const ks=[];map.roof.forEach((v,k)=>{if(v)ks.push(k);});if(ks.length){
     const rm=new THREE.InstancedMesh(G.box,roofM,ks.length),lit=TOP>4||darkOn||VIEWS[viewSet].dark?[]:ks.filter(k=>(k%W+(k/W|0)*2)%3===0),lm=new THREE.InstancedMesh(G.box,bas((VIEWS[viewSet].lamps||[0xbfe8ff])[0]),Math.max(1,lit.length));lm.count=lit.length;if(!!roofM.map===!!VIEWS[viewSet].plain)roofM.needsUpdate=true;roofM.map=VIEWS[viewSet].plain?null:wallM.map;
     ks.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)+.14,(k/W|0)*CELL);d.scale.set(CELL,.28,CELL);d.updateMatrix();rm.setMatrixAt(i,d.matrix);});lit.forEach((k,i)=>{d.position.set(k%W*CELL,topAt(k%W,k/W|0)-.01,(k/W|0)*CELL);d.scale.set(1.5,.05,.34);d.updateMatrix();lm.setMatrixAt(i,d.matrix);});floorG.add(rm,lm);}}
-  const tubes=[],pools=[];let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;const hung=map.props.get(z*W+x);for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])&&!(hung&&hung.back===i&&PT_DATA.PICTURES.includes(hung.place))){ // no lamp in front of a picture
+  const tubes=[],pools=[];let tc=0;if(!shore)for(let z=1;z<H-1&&tc<26;z++)for(let x=1;x<W-1;x++){if(map.g[z][x]||(x*31+z*17)%(darkOn?12:4))continue;const hung=map.props.get(z*W+x);for(let i=0;i<4;i++)if(wall(x+DX[i],z+DZ[i])&&!(hung&&hung.back===i&&[...PT_DATA.PICTURES,...PT_DATA.THINGS].includes(hung.place))){ // no lamp in front of a picture or a mirror
     const col=darkOn?0xc02a20:(VIEWS[viewSet].lamps||[0x4fe0ff,0xffb03a])[(x+z)%3?0:1],tx=x*CELL+DX[i]*1.9,tz=z*CELL+DZ[i]*1.9;tubes.push([col,tx,2.7,tz,DX[i]?.08:.9,.12,DZ[i]?.08:.9]);pools.push([col,x*CELL+DX[i]*.6,.03,z*CELL+DZ[i]*.6,3.4,3.4,1]);const s=glow(col,2.4,.7);s.position.set(tx-DX[i]*.1,2.7,tz-DZ[i]*.1);s.userData.moves=true;floorG.add(s);
     lamps.push({s,p:R()*9});tc++;break;}}
   // the lamps, and the light each throws on the floor
@@ -921,6 +921,8 @@ function reveal(){
   for(let z=0;z<H;z++)for(let x=0;x<W;x++){const k=kk(x,z);if(!s[k])continue;M.tile(x,z,map.open&&map.open[k]?'#0a0d18':map.g[z][x]===1?'#5a6884':'#141a2e');
     const dot=col=>M.box(x,z,1-3/M.u,1-3/M.u,col);
     const p=map.props.get(k);if(p&&p.back==null)dot(COL[p.type]);if(map.enc.has(k))dot('#ff4a4a');else if(litNow(k))dot('#f0e0a0');}
+  // a window closes the gap in the wall
+  for(const w of windowsHere())if(s[kk(w.x,w.z)]){const long=1-2/M.u;M.tile(w.a,w.c,'#5a6884');M.box(w.a,w.c,DX[w.d]?.4:long,DX[w.d]?long:.4,'#8fdcec');}
   const next=spots();for(const l of next)M.ring(l);
   M.arrow(pos.x,pos.z,pos.dir*Math.PI/2,M.u*.6,M.u*.5,M.u*.5);farParts();return next;
 }
