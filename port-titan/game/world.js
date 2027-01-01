@@ -240,7 +240,7 @@ function makeFloor(fl){
       if(L.kind==='start'){m.sx=x;m.sz=z;m.sdir=(L.dir|0)%4;}
       else if(L.kind==='prop'){
         if(L.look==='ship'){v=2;const p=ships[c]||(ships[c]={type:L.model?'parked':'ship',model:L.model,dir:L.dir,letter:c,name:L.name,use:String(L.use||'').slice(0,40),cells:[]});p.cells.push([x,z]);m.props.set(K(x,z),p);}
-        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,...PT_OUTFIT.colors(L),place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40)});}
+        else m.props.set(K(x,z),{type:PT_DATA.PROPS[L.look]?L.look:'crate',letter:c,loot:L.loot,who:L.who,name:L.name||(castOf(L.who)||{}).called,race:L.race,gender:L.gender,figure:L.figure,...PT_OUTFIT.colors(L),place:PT_DATA.PLACES[L.place]?L.place:'',dir:L.dir,doing:L.doing,art:L.art,sign:String(L.sign||'').slice(0,40),with:Array.isArray(L.with)?L.with.slice(0,3):[],anim:L.anim,raise:L.raise,use:String(L.use||'').slice(0,40),then:L.then});}
       else if(L.kind==='terminal'){v=1;m.props.set(K(x,z),{type:'wallterm',letter:c,name:L.name,action:L.action||'',rating:clamp(L.rating|0,0,100)});}
       else if(L.kind==='door')m.props.set(K(x,z),{type:'door',letter:c,name:L.name,locked:!!L.locked,stay:!!L.stay,flag:L.flag||'',rating:clamp(L.rating|0,0,100)});
       else if(L.kind==='foes'&&L.group&&L.group.length)m.enc.set(K(x,z),{group:L.group.filter(k=>FOES[k]),title:L.title,boss:!!L.boss,fists:!!L.fists,allies:L.allies,letter:c});}
@@ -801,8 +801,15 @@ async function comeBack(c){
   U.out=false;for(const f of U.leaves){f.put();const ld=needChar(f.who());if(ld)ld.then(ok=>{if(ok&&c.parent)f.put();});}
   await new Promise(r=>setTimeout(r,20));
 }
+// "then" on a thing says how it looks once something has happened, such as a lamp that has been lit. Answers whether anything on this floor changed.
+function thenLooks(){
+  let changed=false;if(map&&map.data)for(const p of new Set(map.props.values())){const t=p.then;if(!t||typeof t!=='object')continue;
+    const on=!!cond(t);if(!p.before)p.before={name:p.name,art:p.art,use:p.use};if(on===!!p.changed)continue;changed=true;
+    Object.assign(p,p.before);if(on)for(const k of['name','art','use'])if(typeof t[k]==='string')p[k]=t[k].slice(0,k==='use'?40:200);p.changed=on;}
+  return changed;
+}
 function buildWorld(){
-  if(floorG)dropFloor();
+  if(floorG)dropFloor();thenLooks();
   {const here=map.data||map;if(floorOf!==here){floorOf=here;placeNo++;propsBefore=propsHere;propsHere=new Set();}}builtMap=map;
   for(const g of floorShips){const i=shipHolders.indexOf(g);if(i>=0)shipHolders.splice(i,1);}floorShips=[];
   setView(viewNow());setDark(isDark());
@@ -859,7 +866,7 @@ async function openDoor(k){const p=map.props.get(k);if(!p)return;const m=p.mesh,
   // a barred door slides sideways into the wall, and any other goes up
   if(cell){tone('square',180,90,.08,.12);noise(.6,.12,1400);}else{tone('sawtooth',70,160,.3,.14);noise(.25,.15,900);}
   if(m){m.matrixAutoUpdate=true;const x=m.position.x,z=m.position.z,r=m.rotation.y;await tween(cell?.7:.3,t=>{const s=3.6*ease(t);if(cell)m.position.set(x-Math.cos(r)*s,0,z+Math.sin(r)*s);else m.position.y=3.3*ease(t);});floorG.remove(m);if(cell)tone('square',90,50,.12,.16);}reveal();}
-function refreshDoors(){if(state==='explore'&&map&&map.data&&floorG&&[...map.props.values()].some(p=>p.type==='door'))buildWorld();}
+function refreshDoors(){if(state==='explore'&&map&&map.data&&floorG&&(thenLooks()||[...map.props.values()].some(p=>p.type==='door')))buildWorld();}
 function placeEnc(k,e){
   if(roamFloor())return roamSpawn(e);
   if(e.mesh){floorG.remove(e.mesh);const i=markers.indexOf(e.mesh);if(i>=0)markers.splice(i,1);}
