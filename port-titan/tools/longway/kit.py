@@ -5,7 +5,8 @@ the third tile of the north wall and faces into the room. Events and steps use t
 An Act holds floors, goals and events. Of the events for one thing the first that fits runs, so what is special comes before what is usual."""
 import random
 D=((0,-1),(1,0),(0,1),(-1,0))
-WALLED={'window','fastfood','bins','stall','shop','racks','shelves','bench','crates','flags','stands','bunks','banner','target','stove','board','station','pods','picsaturn','picvenus','picadmiral','piccomet','picroses'}
+WALLED={'window','fastfood','bins','stall','shop','racks','shelves','bench','crates','flags','stands','bunks','banner','target','stove','board','station','pods','picsaturn','picvenus','picadmiral','piccomet','picroses','pane','painted','mirror','locker','drawers','reels','sink','hole','hatch','lift','clock','crack','patch','drape','slate','coats','shelf','grate','steps'}
+WINDOWS={'glass','pane','helm','bow'}
 OVER={'flood','chandelier','carpet','ringmat','light','arch'}
 LETTERS=[c for c in 'ABCDEFGHIJKLMNOPQRTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+/:;<=>?@^_|'+'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŊŋŌōŎŏŐő']
 # ---------- things ----------
@@ -113,7 +114,7 @@ class Floor:
         for z in range(s.h):
             for x in range(s.w):
                 c=s.g[z][x]
-                if c not in '#~' and (x,z) not in seen and (x,z) not in touch:out.append((c,x,z,s.L.get(c,{}).get('name') or s.L.get(c,{}).get('who','')))
+                if c not in '#~' and (x,z) not in seen and (x,z) not in touch and s.L.get(c,{}).get('place')!='bow':out.append((c,x,z,s.L.get(c,{}).get('name') or s.L.get(c,{}).get('who','')))
         return out
     def dress(s,room,*things):
         """Finds a place for each thing by itself: along a wall with its back to it, or anywhere that leaves every way open. A pair (name, thing) can have events."""
@@ -138,6 +139,22 @@ class Floor:
         return s
     def key(s,n):
         assert n in s.N,(s.id,'has nothing called',n);return s.N[n]
+    def look_out(s):
+        """Takes the wall away behind every window, and then whatever solid wall is further out than one tile from a room, so that there is a view."""
+        solid=lambda x,z:not(0<=x<s.w and 0<=z<s.h) or s.g[z][x] in '#~'
+        for z in range(s.h):
+            for x in range(s.w):
+                l=s.L.get(s.g[z][x],{})
+                if l.get('place') not in WINDOWS:continue
+                a,b=D[((2 if l.get('dir') is None else l['dir'])+2)%4];X,Z=x+a,z+b
+                if l['place'] in('helm','bow') and s.g[Z][X] not in '#~':continue
+                assert s.g[Z][X] in '#~' and sum(not solid(X+i,Z+j) for i,j in D)==1,(s.id,l.get('name') or l.get('who'),x,z,'has no outside wall behind it');s.g[Z][X]='~'
+        q=[(x,z) for z in range(s.h) for x in range(s.w) if s.g[z][x]=='~']
+        while q:
+            x,z=q.pop()
+            for a,b in D:
+                X,Z=x+a,z+b
+                if 0<=X<s.w and 0<=Z<s.h and s.g[Z][X]=='#' and all(solid(X+i,Z+j) for i in(-1,0,1) for j in(-1,0,1)):s.g[Z][X]='~';q.append((X,Z))
     def out(s):
         bad=s.lost();assert not bad,(s.id,'nobody can get to',bad[:6])
         for z in range(s.h):
@@ -145,6 +162,7 @@ class Floor:
                 l=s.L.get(s.g[z][x])
                 if l and l.get('place') in WALLED and l['kind']=='prop':
                     a,b=D[(l['dir']+2)%4];assert s.g[z+b][x+a]=='#',(s.id,l.get('name') or l.get('who'),x,z,'has no wall behind it')
+        s.look_out()
         L={}
         for c,l in s.L.items():
             l=dict(l)

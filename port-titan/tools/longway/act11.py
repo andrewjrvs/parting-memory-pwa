@@ -3,7 +3,7 @@ from act10 import F9
 F10=F9+['mk_after','hb_chair','cm_bowls','cm_after','saw_hook','saw_wreck','w_hum','w_hands','w_still','saw_calf','hob_told','mk_look','mk_pin','mk_fight','h10_rope','h10_eat','h10_got']
 a=Act('act11','Act Eleven: The Bell',start=dict(floor='town'),attacks=False,system='sol',bodies=[ENC],begin=dict(flags=F10,values=dict(people=168,honesty=138,anger=1,chores=0),credits=200,level=10,habit=dict(n=22,day=112)),
   foeLooks=dict(trooper=dict(who='guard',called='A Halcyon guard'),marksman=dict(who='guardf',called='A Halcyon guard'),enforcer=dict(who='bigguard',called='A Halcyon guard'),brawler=dict(who='dag',called='Somebody you know'),breaker=dict(who='cor',called='Somebody you know')))
-a.goal(('dark','Get up to the kitchen'),('list11','Pip has a list'),('gather','Coal, blankets, a doctor, and the whalers'),('tram','There is a tram in the square. They are getting on it'),('crate','Mr. Pike has left something in the yard'),('serve','Serve the soup'),('door11','There are people at the door. Hold it'),
+a.goal(('dark','Get up to the kitchen'),('list11','Pip has a list'),('gather','Coal, blankets, a doctor, and the whalers'),('tram','There is a streetcar in the square. They are getting on it'),('crate','Mr. Pike has left something in the yard'),('serve','Serve the soup'),('door11','There are people at the door. Hold it'),
   ('key','It is four in the morning. Go and check the pantry'),('ned11','Ned is not in his bed. Go out and find him'),('radio11','Somebody is talking, in the kitchen'),('where','Hob has been gone for five days. Decide'),('auld11','Get down to the locks, before she goes'),('look11','Look for Hob. You know where he would go'),('pit11','Somebody is sitting at the top of the ladder'),('hobp','Go down to him'),
   ('stay11','Stay, and hold the kitchen. See to the long table'),('wait11','Somebody is at the door'),('sit11','Sit with Hob'),('bell','Go to the chapel. It is six o\'clock'),('end11','Merrow is out on the walk. She wants you'))
 t=town(a,'peg',queue=0,dark={},whales=[dict(at=[50,15],up=-9,size=3,ring=3,speed=.1,color='#8aa0a8')]);t.at('walk',1,4,'merrow',who('merrow',doing='sit'));t.n('square',7,'stallm',sc('stall','Empty. Somebody has licked the shelf'));t.at('square',11,5,'tram',mark());t.n('low',18,'cor',who('cor','shop','wim',sign='TAKE WHAT YOU NEED'));t.at('low',14,1,'s1',body('terran','m',2,doing='sit'));t.at('top',12,1,'s2',body('jovian','f',2,doing='sit'));t.at('top',26,1,'s3',body('neptunian','m',5,doing='sit'));t.at('west',2,5,'s4',body('venusian','f',1,doing='sit'))
@@ -11,14 +11,14 @@ t2=town(a,'',id='town2',name='Underlight, the fourth night',queue=0,dark={},whal
 def beds(f):
     for i,(x,z,b) in enumerate(((1,6,body('neptunian','m',4,doing='sit')),(5,6,body('terran','f',1,doing='sit')),(9,7,body('jovian','m',2,doing='sit')),(11,2,body('uranian','f',2,doing='sit')))):f.at('main',x,z,'bed%d'%i,b)
 k=kitchen(a,dark={});k.at('main',6,2,'pip',who('pip',doing='work'),d=2);k.at('scullery',2,2,'skarn',who('skarn',doing='work'),d=0);k.at('yard',2,3,'crate',mark());beds(k)
-n=kitchen(a,id='kitchen2',name="Hob's kitchen, the fourth night",dark={});n.at('main',6,2,'pip',who('pip',doing='sit'),d=2);n.at('scullery',2,2,'sool',who('sool',doing='sit'),d=3);n.n('scullery',3,'pantry',sc('shelves','The pantry. It is locked. The key is round your neck'));n.e('main',5,'radio',sc('station','The radio'));beds(n)
+n=kitchen(a,id='kitchen2',name="Hob's kitchen, the fourth night",dark={});n.at('main',6,2,'pip',who('pip',doing='sit'),d=2);n.at('scullery',2,2,'sool',who('sool',doing='sit'),d=3);n.n('scullery',3,'pantry',sc('locker','The pantry. It is locked. The key is around your neck',art='plain'));n.e('main',5,'radio',sc('station','The radio'));beds(n)
 m=kitchen(a,id='kitchen3',name="Hob's kitchen, the sixth day");m.at('main',6,2,'pip',who('pip',doing='work'),d=2);m.at('scullery',2,2,'skarn',who('skarn',doing='work'),d=0);m.at('main',11,2,'voss',who('voss',doing='sit'),d=3);m.at('main',5,6,'ada',who('ada',doing='carry'));m.at('main',9,7,'whal',body('neptunian','m',4,'cafe',p('jovian','f',4),p('terran','m',1)))
 h=hall(a);h.at('main',10,8,'dag',who('dag',doing='point'),d=2);h.at('main',14,8,'rill',who('rill',doing='stand'))
-ch=chapel(a);ch.at('nave',7,4,'oake',body('terran','m',5,doing='work',called='Mr. Oake'));ch.w_('nave',11,'blank',sc('crates','Blankets. Vestments. An altar cloth'));ch.at('nave',9,4,'rope',sc('elevator','The bell rope. It goes up through the roof'))
+ch=chapel(a);ch.at('nave',7,4,'oake',body('terran','m',5,doing='work',called='Mr. Oake'));ch.w_('nave',11,'blank',sc('heap','Blankets. Vestments. An altar cloth',art='blankets'));ch.at('nave',9,4,'rope',sc('rope','The bell rope. It goes up through the roof'))
 cl=clinic(a);cl.at('office',2,4,'sool',who('sool',doing='sit'),d=0)
-l=locks(a,id='locks11',name='The locks',ships=False);l.at('quay',9,6,'cut',sc('bow','The white cutter'));
-st=ice(a,'street11','The step, the third night',30,18,dict(st=(3,5,23,9)),[],('st',11,2,2),view='underlight',height=5,fps=True,dark={});st.door(14,4,'door',way('A green door'));st.n('st',9,'step',sc('bench','The step'));st.at('st',0,6,'e1',mark());st.at('st',22,6,'e1b',mark());st.at('st',5,3,'b1',sc('rocks','Ice'));st.at('st',17,3,'b2',sc('rocks','Ice'))
-d=ice(a,'low11','The Low Dark',42,24,dict(stair=(2,9,6,6),road=(11,7,10,9),bunks=(12,2,8,3),yard=(12,18,8,4),pit=(25,8,13,9)),[(8,11,3,2),(15,5,2,2),(15,16,2,2),(21,11,4,2)],('stair',1,3,1),view='abyss',height=5,fps=True,dark={});d.w_('stair',2,'up',sc('glass','Ninety-one stairs',use='Go up'));d.at('road',5,4,'gang',mark());d.n('bunks',[1,3,5],'bunk',sc('bunks','Nobody is in it'));d.s_('yard',3,'tank',sc('tank','The scraping yard. There is nothing left to scrape'));d.at('pit',6,3,'marrack',who('marrack',doing='sit'),d=3);d.at('pit',9,4,'ladder',sc('exhibit','The ladder to the pit',use='Climb down'));d.at('road',2,2,'r1',sc('rocks','Ice'));d.at('road',8,7,'r2',sc('rocks','Ice'))
+l=locks(a,id='locks11',name='The locks',ships=False);boat(l,9,6,'cut','The white cutter','gunboat');
+st=ice(a,'street11','The step, the third night',30,18,dict(st=(3,5,23,9)),[],('st',11,2,2),view='underlight',height=5,fps=True,dark={});st.door(14,4,'door',way('A green door'));st.n('st',9,'step',sc('doorstep','The step'));st.at('st',0,6,'e1',mark());st.at('st',22,6,'e1b',mark());st.at('st',5,3,'b1',sc('rocks','Ice'));st.at('st',17,3,'b2',sc('rocks','Ice'))
+d=ice(a,'low11','The Low Dark',42,24,dict(stair=(2,9,6,6),road=(11,7,10,9),bunks=(12,2,8,3),yard=(12,18,8,4),pit=(25,8,13,9)),[(8,11,3,2),(15,5,2,2),(15,16,2,2),(21,11,4,2)],('stair',1,3,1),view='abyss',height=5,fps=True,dark={});d.w_('stair',2,'up',sc('steps','Ninety-one stairs',use='Go up'));d.at('road',5,4,'gang',mark());d.n('bunks',[1,3,5],'bunk',sc('bunks','Nobody is in it'));d.s_('yard',3,'tank',sc('tank','The scraping yard. There is nothing left to scrape'));d.at('pit',6,3,'marrack',who('marrack',doing='sit'),d=3);d.at('pit',9,4,'ladder',sc('stepsdown','The ladder to the pit',art='ladder',use='Climb down'));d.at('road',2,2,'r1',sc('rocks','Ice'));d.at('road',8,7,'r2',sc('rocks','Ice'))
 r=a.floor('pit11','The pit','arcade',18,16,height=5,dark={});r.room('ring',3,3,11,9);r.door(8,12,'out',way('The ladder'));r.start('ring',5,7,0);r.at('ring',5,2,'hob',who('hob',doing='sit'),d=2)
 def did(flag_):return [flag(flag_),val('chores',1),goal('tram',ifValue={'chores':'four'}),toast('That is everything on the list','There is a light in the square',ifValue={'chores':'four'})]
 a.script(r'''
@@ -131,7 +131,7 @@ The shop's open. He's put everything out on the street. TAKE WHAT YOU NEED, it s
 # Cor Pell
 He carries it himself. He takes two hundredweight at a go, on his back, all the way along the low street. He does it until four in the morning. Somewhere about the fortieth sack, you're going down as he's coming up, and he stops. He's black from head to foot.
 
-"You had my *cooker*," says Cor Pell.
+"You had my *stove*," says Cor Pell.
 
 "Yes."
 
@@ -143,7 +143,7 @@ You hadn't known. You'd sold it on to a man, who'd sold it on to a man. You look
 ! G11('g_coal')
 @ last town.cor
 # Cor Pell
-"Mind your back," says Cor Pell.
+"Watch your back," says Cor Pell.
 @ last town.d_chapel
 ! goto('chapel','out')
 @ last chapel.out
@@ -241,11 +241,11 @@ It's a long time. There's only the fire. And then there's a scrape, and it's the
 // ------------------------------------------------------------ tram
 @ step town.tram goal=tram once
 # The square
-It's the first light that you've seen in two days. It's all lit up, like a birthday cake. It's a tram. It's a long white tram, with curtains. BRIGHTWATER, it says on the front.
+It's the first light that you've seen in two days. It's all lit up, like a birthday cake. It's a streetcar. It's a long white streetcar, with curtains. BRIGHTWATER, it says on the front.
 
-"*There's a bed for everyone*," says the speaker, over the door. It's that low, pleasant voice. "*It's warm, and it's free. There's a garden. You needn't bring anything. You don't have to feel like this for one more minute.*"
+"*There's a bed for everyone*," says the speaker, over the door. It's that low, pleasant voice. "*It's warm, and it's free. There's a garden. You don't have to bring anything. You don't have to feel like this for one more minute.*"
 
-There are four hundred people in the queue. There are mothers with babies. There isn't any pushing. They're helping each other up the step.
+There are four hundred people in the line. There are mothers with babies. There isn't any pushing. They're helping each other up the step.
 # The square
 You get up on the fountain.
 
@@ -253,16 +253,16 @@ You get up on the fountain.
 
 And there's a click. "*Captain,*" says the speaker. She doesn't sound angry. "*You're quite right to be worried. But I think they ought to know who's asking them.*" There's a rustle of paper.
 # The square {if=signed}
-"*I've a statement here,*" says Vesna Auld. "*It's about the school. 'I was in the tunnel, and I can say that Halcyon had no part in it. I saw nobody's drills.' It's signed. It's a beautiful signature. I believe you were given a small box.*" It's gone absolutely quiet. There are people in that queue who'd had children on those benches. "*Was that true, Captain?*" says the voice kindly. "*Or are you telling the truth today?*"
+"*I've a statement here,*" says Vesna Auld. "*It's about the school. 'I was in the tunnel, and I can say that Halcyon had no part in it. I saw nobody's drills.' It's signed. It's a beautiful signature. I believe you were given a small box.*" It's gone absolutely quiet. There are people in that line who'd had children on those benches. "*Was that true, Captain?*" says the voice kindly. "*Or are you telling the truth today?*"
 # The square {not=signed}
-"*You knew about the school,*" says Vesna Auld. "*You'd seen the drills. You had it in writing, with the hour, for two days. And you went to sleep.*" It's gone absolutely quiet. There are people in that queue who'd had children on those benches. "*Have you told them that?*" says the voice kindly. "*I do think that they'd want to know who's asking.*"
+"*You knew about the school,*" says Vesna Auld. "*You'd seen the drills. You had it in writing, with the hour, for two days. And you went to sleep.*" It's gone absolutely quiet. There are people in that line who'd had children on those benches. "*Have you told them that?*" says the voice kindly. "*I do think that they'd want to know who's asking.*"
 ? The square
 They're all looking up at you. You can feel it coming up your neck. And it's an odd thing. You've been so afraid of exactly this. You've been afraid of it for a year.
 - "Yes. I did that. That's what it does to you." => tr_yes, honesty+8, people+4
 - "It's true. Ask anyone who got me here. Ask Bryn." => tr_ask, honesty+6, people+3
-- "She's only saying it to get you on that tram." => tr_dodge, honesty-6, people-4
+- "She's only saying it to get you on that streetcar." => tr_dodge, honesty-6, people-4
 # The square {if=tr_yes}
-"I saw the drills," you say, "and I told nobody, because I was going to have a little lie-down first. Nineteen children were under there. That's what it *does*. It isn't that you get wicked. You just always think that there's going to be a better time." You've got tears running down into your mouth. "I was wide awake when I lied to you. That's the only difference between me and the lot of you. I know what it's going to say next."
+"I saw the drills," you say, "and I told nobody, because I was going to have a little nap first. Nineteen children were under there. That's what it *does*. It isn't that you get wicked. You just always think that there's going to be a better time." You've got tears running down into your mouth. "I was wide awake when I lied to you. That's the only difference between me and all of you. I know what it's going to say next."
 # The square {if=tr_ask}
 "It's all true," you say. "There's a list. There's forty-one names on it. I've been round to every one. There are a good few of you on it. You can come and read it. It's on the wall in the kitchen, over the sink."
 # The square {if=tr_dodge}
@@ -272,13 +272,13 @@ There's somebody pushing through. She's got her nightgown on, and a man's coat. 
 
 "I made this," says Ada Pell. Her teeth are knocking. "I was there for five months. It was lovely. I made eleven *miles* of it. And this one came to see me, and I said-" She's got her hand on Wim's head. She's holding on to it as if it were the top of a post. "I said, is he the one with the *cap*?"
 # Ada Pell
-She pulls the string. She breaks it. And they go bouncing down all over the stones, hundreds and hundreds of them, red, and blue, and green, with a noise like hail. They roll in under the tram.
+She pulls the string. She breaks it. And they go bouncing down all over the stones, hundreds and hundreds of them, red, and blue, and green, with a noise like hail. They roll in under the streetcar.
 
 Nobody says anything at all.
 
 And a great tall Uranian in the front of the line looks at the lovely warm step. He's gray. He's in agony. He takes his foot back down off it. "What sort of *soup*?" he says. {pic=tram}
 # The square
-Not all of them. There's sixty, or seventy, who won't look at you, and who get on. You stand there, and you let them see you seeing them. You say, "It's a green door. It'll still be there." And the tram goes off, all lit up, and it's darker than it was before.
+Not all of them. There's sixty, or seventy, who won't look at you, and who get on. You stand there, and you let them see you seeing them. You say, "It's a green door. It'll still be there." And the streetcar goes off, all lit up, and it's darker than it was before.
 
 But there are more than three hundred people going down the low street, holding each other up.
 ! goal('crate'), val('people',3)
@@ -290,7 +290,7 @@ It's black.
 // ------------------------------------------------------------ the crate
 @ step kitchen.crate goal=crate once
 # A crate
-It's by the bins. There's a note on it, in very small, tidy writing. *It's the last of the old sort. I was told to pour it away. I have three children. I didn't know who to ask. P. Pike.*
+It's by the trash cans. There's a note on it, in very small, tidy writing. *It's the last of the old sort. I was told to pour it away. I have three children. I didn't know who to ask. P. Pike.*
 
 You lift up the corner.
 
@@ -321,13 +321,13 @@ It's a small one. It's off a tea caddy.
 # The key {if=key_me}
 You put it on a string. You hang it round your neck. It weighs about as much as a house.
 # The key {if=key_sool}
-"Quite," says Dr. Sool. He takes it. He puts it in his waistcoat. He pats it. It's so sensible. You're so relieved that you never think to look at him. He's been awake for two days, and he has a dead daughter. You'll think about that, too, by and by.
+"Quite," says Dr. Sool. He takes it. He puts it in his vest. He pats it. It's so sensible. You're so relieved that you never think to look at him. He's been awake for two days, and he has a dead daughter. You'll think about that, too, by and by.
 # The key {if=key_pip}
 "It's sixty," says Pip. "It'll be sixty tomorrow, and if it isn't, I'm going to *scream*." And then she goes and gives you the key. "You've got to wear it," says Pip. "I'm too little. They'd just pick me up. But it's *mine*."
 ! goal('serve')
 @ last kitchen.crate
 # The yard
-There's the bins.
+There are the trash cans.
 @ last kitchen.sink goal=serve
 # The sink
 There are three hundred bowls. It'll be you.
@@ -412,7 +412,7 @@ She's shaking all over. She's *furious*. She takes the pencil, and she crosses o
 # Dr. Sool
 "Ned's gone," says Dr. Sool.
 
-He's in the scullery door. "The young man off the stall. He was in that corner. He's been sitting there for three days, with that smile on. He's taken Merrow's pole. I turned my back to do a dressing. He's twenty-six," says Dr. Sool, "and he's got nothing on his feet."
+He's in the back kitchen door. "The young man off the stall. He was in that corner. He's been sitting there for three days, with that smile on. He's taken Merrow's pole. I turned my back to do a dressing. He's twenty-six," says Dr. Sool, "and he's got nothing on his feet."
 ! goal('ned11')
 @ last kitchen2.pantry
 # The pantry
@@ -473,11 +473,11 @@ It hisses.
 # The radio
 "*-llo?*" says the radio. "*Hello, Enceladus? Is this thing- is it the red one? Hello?*"
 # The radio {if=peace_mirrin}
-"*It's Mirrin Lund,*" it says. "*From Mars. I heard about it on the tram. I don't know what it is you do. But I thought that somebody might like a story. I've got a book here. It's about a* flea*.*" You sit down on the floor. "*Chapter One,*" says Mirrin.
+"*It's Mirrin Lund,*" it says. "*From Mars. I heard about it on the streetcar. I don't know what it is you do. But I thought that somebody might like a story. I've got a book here. It's about a* flea*.*" You sit down on the floor. "*Chapter One,*" says Mirrin.
 # The radio {if=peace_tamsin}
 "*This is the Kestrel,*" says another one. She's crackling. It's the middle of the night there. "*I'm on watch. I thought I'd do mine with yours. I'll just read you out the clock. It's nineteen minutes past. It's twenty past.*" She doesn't sound very friendly. She stays on until morning.
 # The radio {if=peace_hall}
-"*I never learned to do anything useful,*" says a very old, cross man, who can only be Mr. Hall. "*I can do you the tides.*" And he does. He does you every tide for a year.
+"*I never learned to do anything useful,*" says a very old, grumpy man, who can only be Mr. Hall. "*I can do you the tides.*" And he does. He does you every tide for a year.
 # The radio
 It goes on all night. It goes from one to the next. There's a woman on Ganymede who reads out the back of a seed packet. There's a class of eight-year-olds, in the Martian morning, doing their seven times table. Somebody's only breathing. Somebody's playing a mouth organ, badly. You don't know who the half of them are. They'd heard that there was a town that couldn't sleep.
 
@@ -491,7 +491,7 @@ She bounces it once.
 
 She gets down, with her goggles up. She looks at the candles. She looks at you, in the apron. She's got flour in her hair.
 
-"I did the sums," says Bryn. "You were going to run out on Thursday." And that's all. She goes straight past you, and in at the green door, and you hear her say, "Who's in *charge*?" and you hear Pip say, "Me."
+"I did the math," says Bryn. "You were going to run out on Thursday." And that's all. She goes straight past you, and in at the green door, and you hear her say, "Who's in *charge*?" and you hear Pip say, "Me."
 ! val('people',3), goto('kitchen3','out'), goal('where')
 > The sixth day | The range is lit. It has been lit for four days
 
@@ -504,7 +504,7 @@ She's drawn it up. It's all in columns. She's got one that says BETER, and it's 
 "Sit *down*," says Pip. "You're in the way."
 @ last kitchen3.skarn
 # Skarn
-"Nine sacks," says Skarn. She's got a plaster on every finger. "I've hit *one* person. He asked me to."
+"Nine sacks," says Skarn. She's got a bandage on every finger. "I've hit *one* person. He asked me to."
 @ last kitchen3.ada
 # Ada Pell
 "They need a *hand*," says Ada. She's as weak as a kitten. She's going round with the cups. She knows every single one of their names. She asks them, and then she says it back, and she doesn't let go until she's sure that she's got it.
@@ -521,7 +521,7 @@ It's going like a train.
 # The green door
 It isn't a knock. It's more of a kick.
 
-It's Captain Marrack. She's got no hat on, and she's soaked to the chest. She's bent double. She's got Hob Tarn over her back, like a sack of coal. He's sixteen stone. She's seventy. She has come up ninety-one stairs with him.
+It's Captain Marrack. She's got no hat on, and she's soaked to the chest. She's bent double. She's got Hob Tarn over her back, like a sack of coal. He's two hundred and twenty pounds. She's seventy. She has come up ninety-one stairs with him.
 
 "I went down there to kill him," says Captain Marrack. "He was *singing*." She's got no breath at all. "He's not any good to me like this. Where do I put him?"
 ! flag('hob_here'), val('people',2), goal('sit11'), PUT()
@@ -536,7 +536,7 @@ There's somebody bringing in the milk.
 # Dr. Voss
 She came in on the yellow plane, or else she came on the mail boat. She's been up to her elbows since Tuesday. She's got no right to look as well as she does.
 
-"I've just come from the locks," says Dr. Voss, very low. "The white cutter's there. *She's* there. Auld. She's come for the rest of her papers. She's got four guards, and a parcel, and she'll be gone by nine. The calf isn't aboard. I looked. But she'd know where it is." She wipes her hands. "If you wanted her, {captain}, that's where she is. I don't suppose that there'll be another time."
+"I've just come from the locks," says Dr. Voss, very low. "The white cutter's there. *She's* there. Auld. She's come for the rest of her papers. She's got four guards, and a package, and she'll be gone by nine. The calf isn't aboard. I looked. But she'd know where it is." She wipes her hands. "If you wanted her, {captain}, that's where she is. I don't suppose that there'll be another time."
 # Pip
 "It's been five days," says Pip.
 
@@ -683,7 +683,7 @@ You hold on to him. He's a very big man. It's like holding on to a house while i
 
 "No," you say. "I don't think anybody has." And you put your shoulder in under his arm. "That's why it's got to be two."
 # Captain Marrack
-He's sixteen stone. You get him as far as the ladder. You get him up three rungs, and your bad arm goes, and you're hanging there, with the whole of him on top of you, and you think, *that's it, then.* And a hand comes down. It's as thin as a bird's foot. It gets him by the collar.
+He's two hundred and twenty pounds. You get him as far as the ladder. You get him up three rungs, and your bad arm goes, and you're hanging there, with the whole of him on top of you, and you think, *that's it, then.* And a hand comes down. It's as thin as a bird's foot. It gets him by the collar.
 
 "*Lift*, damn you," says Captain Marrack.
 # Captain Marrack
@@ -726,7 +726,7 @@ She looks up at you. It's the same as that first night. She wants to know which 
 # Pip
 She gets her pencil. She finds the H, at the bottom of the page. She rubs out the question mark with her thumb, and she writes a 1. She does it very neatly. Then she climbs up into the chair, over the top of him, bucket and all. She puts her feet under his arm. She's asleep in about a minute.
 
-Hob doesn't move. He sits there bolt upright, all night long, shaking like a tram, trying not to wake her. {pic=dayone}
+Hob doesn't move. He sits there bolt upright, all night long, shaking like a streetcar, trying not to wake her. {pic=dayone}
 # Captain Marrack
 She hasn't gone. She's over by the range. She's standing there dripping. She's looking at the back of that chair.
 
@@ -801,7 +801,7 @@ SERVE=lambda:[game('soup','The long table','Keep the bowls moving. Do not spill 
  S('The third day',"*One,* goes the bell. And it's the next day, and it goes *one, two.* You don't sit down. And on the third day, just as he'd told you, they start wanting to die.\n\nAnd at nine o'clock that night Skarn puts her head in from the yard. \"Lot of people out there,\" says Skarn. \"They've got torches. They've heard that there's a *crate*.\""),
  goal('door11'),goto('street11','door'),
  dict(t='defend',floor='street11',title='Hold the door',text="You know them. That's the worst of it. Use your hands. Don't hurt them any more than you've got to.",guard='step',**{'from':'e1'},waves=[['brawler','brawler'],['brawler','breaker','brawler'],['breaker','brawler','brawler','breaker']],health=200,flag='held_door'),
- S('The step',"They're sitting in the road, holding their heads. One of them's still got a torch.\n\n\"I've got a little girl,\" says one. He's just finding out what he's been doing. \"I left her by *herself*.\"\n\nYou put down your hands. They're skinned. You sit down next to him, on the curb. \"Go and get her,\" you say. \"Bring her here. It's pancakes, at seven.\" It isn't. You've got no eggs. You'll think of something."),
+ S('The step',"They're sitting in the road, holding their heads. One of them's still got a flashlight.\n\n\"I've got a little girl,\" says one. He's just finding out what he's been doing. \"I left her by *herself*.\"\n\nYou put down your hands. They're skinned. You sit down next to him, on the curb. \"Go and get her,\" you say. \"Bring her here. It's pancakes, at seven.\" It isn't. You've got no eggs. You'll think of something."),
  S('The step',"They come in, in the end. They come in by ones and twos, looking at their feet. Skarn holds the door for them. She makes each of them wipe his boots."),
  val('people',3),heal,goal('key'),goto('kitchen2','out'),toast('The fourth night','It is four in the morning')],
 STAY=lambda:[game('soup','The sixth night','Keep the bowls moving. They are almost steady now.','n=16, shake=.35, lines=That is the one who used to run the school|Seconds|Somebody has made a joke. It is a terrible joke|Seconds'),

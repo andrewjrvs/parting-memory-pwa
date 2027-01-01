@@ -9,10 +9,10 @@ def add(a):
 ! goto('kitchen','out')
 @ bump kitchen.hob goal=wake19
 # Hob Tarn
-He's asleep in the chair, with his mouth open. He's got a tea towel on his chest. He told you once that he'd never again be asleep when somebody needed him. He'd have to be told that he was. You haven't the heart.
+He's asleep in the chair, with his mouth open. He's got a dish towel on his chest. He told you once that he'd never again be asleep when somebody needed him. He'd have to be told that he was. You haven't the heart.
 @ bump kitchen.teok goal=wake19 once
 # Teo Lund
-He's at the long table, in his coat and no trousers. He hasn't lit the lamp. He's got something in front of him, under a teacup. He's turned the cup upside down on it, and he's got both hands on top of the cup.
+He's at the long table, in his coat and no pants. He hasn't lit the lamp. He's got something in front of him, under a teacup. He's turned the cup upside down on it, and he's got both hands on top of the cup.
 
 "There's a spider," says Teo.
 
@@ -24,14 +24,14 @@ You can see the blue, in the crack, where the cup doesn't quite sit flat. You ca
 ? Teo Lund
 Neither of you says anything for quite a long time. You can hear Hob snoring.
 - "Halves," you say => n19_halves, honesty+5, people-2
-- "Put your trousers on. We're going for a walk." => n19_walk, people+4
+- "Put your pants on. We're going for a walk." => n19_walk, people+4
 - "I can't be in here with it, Teo." => n19_cant, honesty+6, people+2
 # Teo Lund {if=n19_halves}
 It just comes out. It comes out in your ordinary voice. You'd have said it in church.
 
 Teo looks at you. And he starts to shake, and you think that he's crying. "*Halves*," says Teo. "Oh, God. *Halves*. We'd have to get a tiny little *knife*." He's got his sleeve stuffed in his mouth, so as not to wake Hob. You've got your head down on the table. It isn't funny. It's the least funny thing that either of you ever heard.
 
-"Trousers," says Teo, when he can.
+"Pants," says Teo, when he can.
 # Teo Lund {if=n19_walk}
 "I don't know where they *are*," says Teo. He's holding on to that cup like a man holding a lid on the sea. So you go and find them. You have to put them on him, a leg at a time. He won't let go with both hands at once.
 # Teo Lund {if=n19_cant}
@@ -78,7 +78,7 @@ He's looking at you. He's waiting to see if you'll let go of his arm.
 # Teo Lund {if=n19_hold}
 You don't say anything. You take hold a bit tighter. After a while he starts walking again.
 # Teo Lund {if=n19_too}
-"I know," says Teo. "That's what's so bloody *awful* about you. You're no comfort at all." But he's leaning on you, and he's walking.
+"I know," says Teo. "That's what's so damn *awful* about you. You're no comfort at all." But he's leaning on you, and he's walking.
 # Teo Lund {if=n19_tell}
 "She knows," says Teo. "She asked me for it again, the next night. She thought that it was *nice*." He wipes his nose on your sleeve. "I'll tell her the rest, when she's ten," he says. "I've got it written down."
 ! goal('lads19')

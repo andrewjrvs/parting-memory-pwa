@@ -5,17 +5,17 @@ a.goal(('clinic','Dr. Sool wants to look at you. Go to the clinic'),('auld','Dir
   ('bryn','Find Bryn. You said that you would meet her'),('escort','Fly the oil up to Saturn. Bryn is on the Wren, at the locks'),('wheel','Go forward to the wheel'),('ragged','Halcyon wants the raiders gone. Take the boat from the locks'),('camp','Clear out the raiders'),('skarn','Find Skarn'),
   ('button','Hob is having some sort of evening. Go to the kitchen'),('speech','They are lighting a lamp for Elke. Go to the chapel'),('home','Go home'))
 STREET=dict(d_flats='flat',d_clinic='clinic',d_office='office',d_kitchen='kitchen',d_hall='hall',d_chapel='chapel',d_locks='locks')
-fl=flat(a);fl.at('room',5,2,'bottle',sc('globe','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','Letters, and a drawing of you holding up the sea'))
+fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','Letters, and a drawing of you holding up the sea'))
 t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='FEEL LIKE YOURSELF AGAIN');t.at('square',12,5,'teo',who('teo','bench'),d=3) if False else t.at('square',12,5,'teo',who('teo','talk','rill'))
 cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2)
 of=office(a);of.at('room',4,1,'auld',who('auld'),d=2);of.at('books',6,2,'ledger',who('ledger',doing='work'),d=2)
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',5,7,'eat1',body('uranian','m',1,'cafe',p('terran','m',2),p('jovian','m',1)));k.at('main',11,8,'brynk',who('bryn',doing='sit'),d=3)
 h=hall(a);h.at('main',4,10,'dag',who('dag','cafe','rill'))
-ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool'),d=1);ch.at('nave',6,4,'lamp',sc('globe','A lamp, not lit yet. It is very small'))
-l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('quay',14,4,'boat',sc('bow','The Resolute'));l.at('quay',16,8,'skiff',sc('fuel','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('crates','Full barrels. They glow a little, round the lids'),sc('crates','Full barrels. They glow a little, round the lids'))
-d=deck(a,'whaler','The Resolute');d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('bow',2,1,'gun',sc('borer','The lance. It is longer than you are'));d.at('waist',2,2,'dagw',who('dag'));d.at('waist',9,7,'rillw',who('rill',doing='carry'));d.at('stern',4,2,'brynw',who('bryn',doing='stand'))
+ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',10,10,'crowd2',body('uranian','f',5,'talk',p('neptunian','m',2)));ch.at('nave',3,5,'soolc',who('sool'),d=1);ch.at('nave',6,4,'lamp',sc('lamp','A lamp, not lit yet. It is very small',art='out'))
+l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));boat(l,14,4,'boat','The Resolute','corvette');l.at('quay',16,8,'skiff',sc('rowboat','The harbor boat, with a can of fuel on the seat'));l.e('pump',1,'medk',med());l.dress('quay',sc('crates','Full barrels. They glow a little, round the lids'),sc('crates','Full barrels. They glow a little, round the lids'))
+d=deck(a,'whaler','The Resolute');d.at('bow',5,2,'marrack',who('marrack',doing='point'),d=1);d.at('bow',2,1,'gun',sc('lance','The lance. It is longer than you are'));d.at('waist',2,2,'dagw',who('dag'));d.at('waist',9,7,'rillw',who('rill',doing='carry'));d.at('stern',4,2,'brynw',who('bryn',doing='stand'))
 d.at('waist',5,4,'b1',mark());d.at('waist',10,2,'b2',mark())
-w=wren(a,'wrend','The Wren, going up');w.at('bridge',5,3,'bryn',who('bryn','helm'),d=1);w.s_('aft',[1,2,3,4],'barrels',sc('crates','Oil. Forty barrels. It is like having the sun in the hold'))
+w=wren(a,'wrend','The Wren, going up',whales=SEA[:1],outside=dict(ICE,passing=dict(kind='ice',speed=-2.2)));w.at('bridge',2,1,'bryn',who('bryn','helm'),d=3);w.n('hold',[1,2],'barrels',sc('crates','Oil. Forty barrels. It is like having the sun in the hold'));w.s_('hold',0,'barrels')
 c=ice(a,'ragged','The Ragged Ice',46,26,dict(mouth=(2,11,6,5),first=(11,9,9,9),store=(12,2,7,5),sick=(23,15,10,8),second=(23,4,10,8),end=(36,7,8,10)),[(8,13,3,1),(15,7,1,2),(20,13,3,1),(21,10,2,1),(21,10,1,4),(27,12,1,3),(33,8,3,1),(33,18,1,1)],('mouth',1,2,1),attacks=False)
 c.at('first',5,4,'g1',foes('Raiders at the first fire','trooper','marksman','trooper','enforcer'));c.at('second',6,4,'g2',foes('The ones who can still stand','enforcer','trooper','marksman','trooper'));c.at('first',2,2,'fire',sc('fire','A fire, made of oars'));c.at('end',2,4,'g3',foes('Skarn, and whoever is left','captain-neptunian','trooper','enforcer','marksman',boss=True));c.at('end',5,4,'skarn',who('skarn',doing='sit'),d=3)
 c.n('store',[1,2,4],'loot',sc('crates','Empty barrels. They have been scraped out with spoons'));c.at('store',5,3,'box',crate('A tin box',potions=2,credits=40));c.n('sick',[1,2,8],'bed',sc('bunks','Somebody is in it',use='Look'));c.at('sick',5,4,'child',body('neptunian','f',1,doing='sit'));c.n('end',6,'wall',sc('board','Names, scratched in the ice, with a line through most of them'))
@@ -46,11 +46,11 @@ You lie down in your good boots.
 
 Four hundred people stood up for you tonight. You made a man weep on your collar for joy. You were wonderful. Everybody said so.
 
-There's a little noise, somewhere near the window. It's the tap. It's only the tap. It gets to the end of the first verse, and it takes a breath.
+There's a little noise, somewhere near the window. It's the faucet. It's only the faucet. It gets to the end of the first verse, and it takes a breath.
 ? The bottle
 There's enough for nine days. You do the sum again, and there's enough for four.
 - Take three => three1
-- Take three, and turn the tap off => three2
+- Take three, and turn the faucet off => three2
 ! habit(take=True), sound('heal')
 # The Quiet
 It takes a little longer than it used to. You lie there and wait for it, like somebody at a station. You catch yourself being angry with it for being late.
@@ -73,22 +73,22 @@ It's made. You don't remember making it. It's a small thing.
 "You have gone thin, you know," says Peg. "I'm not being nosy. I sell food to people. It's how I look at them."
 @ bump town.ned once
 # Ned, from Halcyon
-There's a queue at the white stall now. It's a cheerful queue. They know each other's names.
+There's a line at the white stall now. It's a cheerful line. They know each other's names.
 
-"Captain!" says Ned. "You don't queue. Good heavens." He has one wrapped for you already, in blue paper, with a ribbon. "With the Director's compliments. We've sold four times as much since we put your picture up. People see you, and they think, well, if *that's* what it does."
+"Captain!" says Ned. "You don't wait in line. Good heavens." He has one wrapped for you already, in blue paper, with a ribbon. "With the Director's compliments. We've sold four times as much since we put your picture up. People see you, and they think, well, if *that's* what it does."
 @ last town.ned
 # Ned, from Halcyon
 "We do a smaller bottle as well," says Ned to the woman in front. "For children. It's for teething."
 @ last town.queue
-# The queue
+# The line
 "I only get it for my mother," says the man at the front.
 
 "So do I," says the woman behind him. "My mother's dead," she adds, after a bit, "but she did use to like it."
 @ last town.ivo
 # Old Ivo and Nan
-"Did you hear about the Halls, on Kelp Street?" says Nan. She moves a piece. "Sold the cooker."
+"Did you hear about the Halls, on Kelp Street?" says Nan. She moves a piece. "Sold the stove."
 
-"What do they want to sell a cooker for?" says Old Ivo.
+"What do they want to sell a stove for?" says Old Ivo.
 
 They both look over at the white stall. Then they both look at the board.
 @ last town.merrow
@@ -103,7 +103,7 @@ It was forty-one, in the autumn. You say so.
 "Cor's ever so much better," says Ada Pell. "He slept right through Tuesday." There's less on the shelves than there was. She has a little blue bottle next to the till, behind the string, where you can't see it unless you know what you're looking for. You know what you're looking for. "I have one on a Sunday," she says. "Just to keep him company."
 @ last town.wim
 # Wim Pell
-"I've got my own round now," says Wim. He shows you. It's a list of doors, in careful capitals. "I take it round to the ones who can't get out. Mr. Ned gives me a penny a bottle." He's twelve. He's got a new cap. "I'm saving up for Mum's cooker."
+"I've got my own round now," says Wim. He shows you. It's a list of doors, in careful capitals. "I take it round to the ones who can't get out. Mr. Ned gives me a penny a bottle." He's twelve. He's got a new cap. "I'm saving up for Mom's stove."
 @ bump town.teo once
 # Teo Lund
 "The very person," says Teo. "Lend me fifty. I'm going home, and it's for the ticket."
@@ -124,7 +124,7 @@ You've got it in your hand before he's finished. You'd have given him the hand. 
 # Dr. Sool
 He listens to your back for a long time. He taps it. He has you touch your toes.
 
-"Well, that's that," says Dr. Sool. "You've mended. I'd say that you mended a fortnight ago, to be quite honest. I've never seen a better one." He's pleased. He's put on a clean collar for this. He's been looking forward to giving somebody good news. "So we'll start bringing you down. One a day. Then a half. You won't even-"
+"Well, that's that," says Dr. Sool. "You've mended. I'd say that you mended two weeks ago, to be quite honest. I've never seen a better one." He's pleased. He's put on a clean collar for this. He's been looking forward to giving somebody good news. "So we'll start bringing you down. One a day. Then a half. You won't even-"
 
 "It still hurts," you say.
 # Dr. Sool
@@ -154,7 +154,7 @@ In his top pocket, folded very small, there's something red.
 # Dr. Sool
 "Anything new?" says Dr. Sool. "Anything at all. I'd rather be bothered."
 @ last clinic.med
-# The dressings trolley
+# The bandage cart
 Bandages, tape, a card with a whale on it. There's a small glass bottle at the back, and you've looked at how full it is before you've thought about looking.
 @ last clinic.glass
 # The dispensary
@@ -231,7 +231,7 @@ She looks into your eyes. She isn't being friendly; she's looking at how wide th
 They're hosing her down. What's going over the side is still glowing.
 @ bump whaler.brynw goal=deck
 # Bryn
-"I've never been this far down," says Bryn. She's holding on to the rail. Her nose is running with the cold, and she looks completely happy. "Rill says that if you're lucky you can hear them breathe. And Captain, I did the sums for the landing! For the exam! You said that you'd look at them tonight. You will, won't you? You said."
+"I've never been this far down," says Bryn. She's holding on to the rail. Her nose is running with the cold, and she looks completely happy. "Rill says that if you're lucky you can hear them breathe. And Captain, I did the math for the landing! For the exam! You said that you'd look at them tonight. You will, won't you? You said."
 
 You did say. You've got no idea when.
 @ last whaler.brynw
@@ -335,7 +335,7 @@ You sit. You take the first sheet. It's good. She's drawn a small Wren in the ma
 
 "Great," says Bryn. "Thanks. That's great."
 # Bryn {if=sums_tomorrow}
-"Tomorrow," says Bryn. She squares up the papers again, though they were square. "You said that yesterday," she says. She isn't cross. She's just checking, in case it was her who'd got it wrong.
+"Tomorrow," says Bryn. She squares up the papers again, though they were square. "You said that yesterday," she says. She isn't mad. She's just checking, in case it was her who'd got it wrong.
 # Bryn {if=sums_true}
 Bryn doesn't know what to do with that. She's nineteen. She looks at you as though you had taken off your hat, and there'd been no top to your head.
 
@@ -387,7 +387,7 @@ Your hands are on the wheel. They've been on it the whole time.
 # Bryn
 "You were asleep," says Bryn.
 ? Bryn
-"Your eyes were open," she says. She's gone the color of candle wax. "I kept talking to you. You said *mm*. I thought that you were cross with me. I thought that I'd done something. And then we were *out*, and nobody was-" She stops.
+"Your eyes were open," she says. She's gone the color of candle wax. "I kept talking to you. You said *mm*. I thought that you were mad at me. I thought that I'd done something. And then we were *out*, and nobody was-" She stops.
 - "I was thinking." => slept_lied, honesty-6
 - "It's been a long week. It won't happen again." => slept_promised
 - "Don't tell the others." => slept_secret, honesty-4
@@ -442,14 +442,14 @@ It's like hitting washing. They're so light. You step over one of them, and he's
 # A girl with a bucket
 She's about ten. She's holding a bucket for a man in a bunk, and she's very matter-of-fact about it.
 
-"They're not raiders," she tells you. "They're just poorly. They worked on the boats, and they had the drops for their hands. And then the drops got dear." She rinses the cloth. "They only go out when it gets to the screaming," she says. "You get used to it. I do my sums."
+"They're not raiders," she tells you. "They're just sick. They worked on the boats, and they had the drops for their hands. And then the drops got dear." She rinses the cloth. "They only go out when it gets to the screaming," she says. "You get used to it. I do my math."
 ? A girl with a bucket
-"Are you poorly?" says the girl. She's looking at your hands.
+"Are you sick?" says the girl. She's looking at your hands.
 - "No." => girl_no, honesty-3
 - "I hurt my back." => girl_back
 - Put your hands in your pockets => girl_hide
 # A girl with a bucket
-"Mm," says the girl. She's a professional. She goes back to her sums.
+"Mm," says the girl. She's a professional. She goes back to her math.
 @ last ragged.child
 # A girl with a bucket
 "Seven eights," says the girl.
@@ -504,7 +504,7 @@ The girl walks at the end of the line, with her bucket. She doesn't look at you 
 # The locks
 Nobody in town asks what it was like. They clap. You've started to notice that they always clap at the same place.
 
-Dag catches you on the quay. "Hob's having a do," she says. "Well. A Hob sort of do. He's been sober nineteen years tonight. He said that I wasn't to make a fuss, so I've baked."
+Dag catches you on the quay. "Hob's having a party," she says. "Well. A Hob sort of do. He's been sober nineteen years tonight. He said that I wasn't to make a fuss, so I've baked."
 @ last ragged.skarn
 # Skarn
 "How's the back?" says Skarn.

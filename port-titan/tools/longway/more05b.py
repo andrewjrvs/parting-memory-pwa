@@ -2,7 +2,7 @@ from places import *
 from more import detour
 def add(a):
     detour(a,'grate',(('sell5','There is a man in a Halcyon cap. He has a tray'),('tray5','Sell five, and you may keep one. Try the top of the stairs'),('count5','Go back. He will want to count it'),('caps5','He has brought some friends')))
-    t=a.floor('stair5','The top of the stairs','underlight',34,16,height=5,dark={},whales=[]);t.room('street',3,5,28,6);t.start('street',2,4,1);t.w_('street',2,'down',sc('glass','Ninety-one stairs, going down',use='Go down'));t.at('street',8,2,'c1',body('neptunian','m',4,doing='stand',called='A whaler with a bad hand'));t.at('street',13,4,'c2',body('terran','f',2,doing='carry',called='A woman with a parcel'));t.at('street',18,1,'c3',body('terran','m',1,doing='stand',called='A boy with a crowbar'));t.at('street',23,3,'c4',body('uranian','m',5,doing='sit',called='Somebody that you know'));t.n('street',[4,14,24],'posters',sc('banner','Your own face. It has been out in the rain'));t.dress('street',sc('crates','Bottles'),sc('bench','A bench'))
+    t=a.floor('stair5','The top of the stairs','underlight',34,16,height=5,dark={},whales=[]);t.room('street',3,5,28,6);t.start('street',2,4,1);t.w_('street',2,'down',sc('stepsdown','Ninety-one stairs, going down',use='Go down'));t.at('street',8,2,'c1',body('neptunian','m',4,doing='stand',called='A whaler with a bad hand'));t.at('street',13,4,'c2',body('terran','f',2,doing='carry',called='A woman with a package'));t.at('street',18,1,'c3',body('terran','m',1,doing='stand',called='A boy with a crowbar'));t.at('street',23,3,'c4',body('uranian','m',5,doing='sit',called='Somebody that you know'));t.n('street',[4,14,24],'posters',sc('banner','Your own face. It has been out in the rain'));t.dress('street',sc('shelves','Bottles'),sc('seat','A bench'))
     SOLD=lambda x:[flag(x),val('chores',1),sound('pick'),goal('count5',ifValue={'chores':'four'}),toast('That is one','',ifNot='allt'),flag('allt',ifValue={'chores':'four'}),toast('That is four','There is one left on the tray, and there is you',ifFlag='allt')]
     a.script(r'''
 @ bump low.pike goal=sell5 once
@@ -52,19 +52,19 @@ You said it. It's the one time, in that whole year, that you did. You *said* it.
 He's so relieved. He shakes your hand.
 ! SOLD('t5a')
 @ bump stair5.c2 goal=tray5 not=t5b
-# A woman with a parcel
-It isn't a parcel. She's got it wrapped up so tightly that you can't see its face. It's making a noise like a hinge.
+# A woman with a package
+It isn't a package. She's got it wrapped up so tightly that you can't see its face. It's making a noise like a hinge.
 
 "It's for the teething," says the woman. She's asleep on her feet. She's got two different shoes on. "I saw you. At the school. I was in the second row. I said to my husband, *she wouldn't say so, if it wasn't. He wouldn't say so. They've got such a nice face.*" She doesn't know who you are. She's talking about the poster.
-? A woman with a parcel
+? A woman with a package
 It's got a hand out. It's about as big as your thumb.
 - Sell it to her => wp_sell, people-10
 - "Rub its back. Walk up and down. It goes off, by itself." => wp_no, people+8, honesty+4
-# A woman with a parcel {if=wp_sell}
+# A woman with a package {if=wp_sell}
 She counts it out. It's all in pennies. She kisses your hand. She says, "God bless you," and she's gone. You can hear it, going away down the street, like a little gate. And then you can't hear it.
 
-You'll write that one down first. You won't have a name to put. You'll have to put *the woman with the parcel.* You never do find her.
-# A woman with a parcel {if=wp_no}
+You'll write that one down first. You won't have a name to put. You'll have to put *the woman with the package.* You never do find her.
+# A woman with a package {if=wp_no}
 "*Does* it?" says the woman. She doesn't believe you. Nobody would. But you've got your arms out. You don't know why. You've got lice. And she's so tired that she gives it to you.
 
 You walk up and down. You do it for about an hour, under your own picture, with a tray of Hush round your neck. You haven't got a song. You only know the one. It's about an eel. And it roars, and it roars, and it goes off. It looks up at you, as if you'd done it.
@@ -75,7 +75,7 @@ You had to pay for that one yourself. It cost you your own. You've never in your
 # A boy with a crowbar
 "Are you the *captain*?" says the boy.
 
-He's about seventeen. He's the first one who's known you. He's got a stupid great crowbar down the leg of his trousers, and he's walking as if he'd been shot. "I've got your picture," says the boy. "I've got it up in my room. I've just had this idea. I thought, if I had a bit of what *you* had."
+He's about seventeen. He's the first one who's known you. He's got a stupid great crowbar down the leg of his pants, and he's walking as if he'd been shot. "I've got your picture," says the boy. "I've got it up in my room. I've just had this idea. I thought, if I had a bit of what *you* had."
 ? A boy with a crowbar
 You remember that one. You'll remember it all at once, in the stores on Ganymede, with the lamp behind you. He won't be able to see your face.
 - "It wasn't this. I was before this." => bc_before, honesty+6, people+2
@@ -83,7 +83,7 @@ You remember that one. You'll remember it all at once, in the stores on Ganymede
 # A boy with a crowbar {if=bc_before}
 "Yeah," says the boy. He isn't listening. He's looking at the blue. They all look at it in the same way. It's as if they'd seen somebody that they knew, on the other side of a street. He puts the money down on the tray, and he takes it. You didn't stop him. You only *said*.
 # A boy with a crowbar {if=bc_six}
-He drops it. He's so excited that he drops it, and he catches it. "*Cheers*," says the boy. He's got a lovely grin. It's a bit crooked. He goes off up the street, clanking.
+He drops it. He's so excited that he drops it, and he catches it. "*Thanks*," says the boy. He's got a lovely grin. It's a bit crooked. He goes off up the street, clanking.
 ! SOLD('t5c')
 @ bump stair5.c4 goal=tray5 not=t5d
 # Somebody that you know
@@ -112,7 +112,7 @@ You'd got as far as the sixtieth stair. You'd held out as far as that. You'd had
 
 "I've only had the one," you say. "You *said* that I could have the one. It's just that I had it first."
 # A man in a cap
-"Oh, dear, oh dear," says the man in the cap. He isn't cross. He looks at his watch. He whistles, through his fingers.
+"Oh, dear, oh dear," says the man in the cap. He isn't mad. He looks at his watch. He whistles, through his fingers.
 ! goal('caps5')
 > He has brought some friends | They are coming down the stairs
 @ bump low.pike goal=caps5 once

@@ -4,8 +4,8 @@ def add(a):
     ship=dict(t='shipfight',ship='corvette',title='The Halcyon cutter Lisette',mend=True)
     detour(a,'watch10',(('wind10','There is a storm coming down from the top. Go to the wheel'),('over10','Somebody has gone over the side. Go to the rail'),('grave10','There is a boat on the bottom, with its lamp lit. Go down and look'),('grave2','Somebody is alive in there, or something is'),('grave3','Get back to the Resolute'),('eat10','Talk to Dag. She has gone quiet')),to=('ship2','ship4','dag4'))
     from act10 import W1
-    d=deck(a,'ship4','The Resolute, in the storm',whales=[],dark={},quake={});d.at('bow',2,1,'gun4',sc('borer','The lance. She is holding on to it'));d.w_('stern',1,'below',sc('glass','The captain\'s cabin'));d.at('bow',5,2,'mar4',who('marrack',doing='stand'),d=1);d.at('waist',2,2,'dag4',who('dag',doing='work'));d.at('waist',9,7,'rill4',who('rill',doing='work'));d.at('waist',5,7,'hob4',who('hob',doing='work'),d=0);d.at('waist',7,5,'rope4',sc('elevator','The diving frame',use='Go down'));d.at('waist',10,1,'rail4',mark());d.at('waist',4,4,'b4',mark())
-    g=ice(a,'grave10','The Seventh Boat',44,26,dict(land=(2,11,6,6),deck=(11,9,9,9),hold=(11,2,10,5),cabin=(24,3,8,7),mess=(24,13,9,8),stern=(36,8,6,9)),[(8,13,3,2),(15,7,2,2),(21,4,3,2),(20,14,4,2),(33,15,3,2),(32,5,2,1),(33,5,1,5),(33,9,3,1)],('land',1,2,1),view='abyss',height=4,fps=True,dark={},tough=.75);g.w_('land',2,'rope10',sc('glass','The rope',use='Go up'));g.at('hold',4,2,'gr1',foes('They have been living on it','mole','rabbit','mole','dog'));g.at('deck',4,4,'lance10',sc('borer','A lance. It was never fired',use='Look'));g.at('mess',4,3,'gr2',foes('Halcyon left somebody to mind it','drone','sentry','drone','shock'));g.at('mess',2,6,'table10',sc('foodtable','A table, laid for eleven',use='Look'));g.n('cabin',3,'log10',sc('station','The captain\'s desk',use='Read'));g.at('stern',3,4,'cage10',sc('bars','A cage',use='Look'));g.at('stern',2,1,'med10',mark());g.n('stern',4,'med11',med())
+    d=deck(a,'ship4','The Resolute, in the storm',whales=[],dark={},quake={});d.at('bow',2,1,'gun4',sc('lance','The lance. She is holding on to it'));d.w_('stern',1,'below',sc('frontdoor',"The captain's cabin",art='iron'));d.at('bow',5,2,'mar4',who('marrack',doing='stand'),d=1);d.at('waist',2,2,'dag4',who('dag',doing='work'));d.at('waist',9,7,'rill4',who('rill',doing='work'));d.at('waist',5,7,'hob4',who('hob',doing='work'),d=0);d.at('waist',7,5,'rope4',sc('gantry','The diving frame',use='Go down'));d.at('waist',10,1,'rail4',mark());d.at('waist',4,4,'b4',mark())
+    g=ice(a,'grave10','The Seventh Boat',44,26,dict(land=(2,11,6,6),deck=(11,9,9,9),hold=(11,2,10,5),cabin=(24,3,8,7),mess=(24,13,9,8),stern=(36,8,6,9)),[(8,13,3,2),(15,7,2,2),(21,4,3,2),(20,14,4,2),(33,15,3,2),(32,5,2,1),(33,5,1,5),(33,9,3,1)],('land',1,2,1),view='abyss',height=4,fps=True,dark={},tough=.75);g.w_('land',2,'rope10',sc('rope','The rope',use='Go up'));g.at('hold',4,2,'gr1',foes('They have been living on it','mole','rabbit','mole','dog'));g.at('deck',4,4,'lance10',sc('lance','A lance. It was never fired',use='Look'));g.at('mess',4,3,'gr2',foes('Halcyon left somebody to mind it','drone','sentry','drone','shock'));g.at('mess',2,6,'table10',sc('foodtable','A table, laid for eleven',use='Look'));g.n('cabin',3,'log10',sc('desk',"The captain's desk",use='Read'));g.at('stern',3,4,'cage10',sc('bars','A cage',use='Look'));g.at('stern',2,1,'med10',mark());g.n('stern',4,'med11',med())
     a.script(r'''
 @ last ship4.helm goal=wind10
 ! STORM()
@@ -26,7 +26,7 @@ It's got a fur of ice on it.
 "Don't you let go of anything," says Hob.
 @ last ship4.rill4
 # Rill
-"I've thought of something else for my will," says Rill. His teeth are knocking. "You can have the draughts."
+"I've thought of something else for my will," says Rill. His teeth are knocking. "You can have the checkers."
 @ last ship4.dag4 goal=wind10
 # Dag
 "It's the cold, coming down off the roof," says Dag. "It falls, all in one lump. It'll put us on the bottom. Get on that *wheel*, will you? You've got two arms."
@@ -51,13 +51,13 @@ And there's a boathook comes down. It gets you by the apron strings.
 # The water {if=davy_line}
 It opens out, over the top of him. It's a beautiful throw. It comes down just beside his hand. And he looks at it. He's so cold that he can't think what it's for.
 
-"*Take hold!*" you scream. He can't hear you. He's fifteen. He watches it go by. And Dag goes straight past you, leg and all, over the side, like a sack of spanners.
+"*Take hold!*" you scream. He can't hear you. He's fifteen. He watches it go by. And Dag goes straight past you, leg and all, over the side, like a sack of wrenches.
 # The water {if=davy_hold}
 You don't look to see who's got it. There'll be somebody. You've never known that before, going off the edge of a thing. It's very nearly nice.
 
 You've got him round the middle. You pull, three times. And it *comes*.
 # Davy
-He's blue. Hob's got him across his knee, like a drum. He's hitting him between the shoulders. He's saying, "No you don't. No you *don't*, my lad. Not on a *rope*," and there's something the matter with his voice. He goes on for a long time after everybody else would have stopped.
+He's blue. Hob's got him across his knee, like a drum. He's hitting him between the shoulders. He's saying, "No you don't. No you *don't*, pal. Not on a *rope*," and there's something the matter with his voice. He goes on for a long time after everybody else would have stopped.
 
 And Davy's sick, all over Hob's boots.
 
@@ -79,7 +79,7 @@ She takes off her coat. She drops it on him, as though it was something that she
 The rope's as stiff as a pole.
 @ enter grave10 once
 # The Seventh Boat
-She's white. She's been opened like a tin.
+She's white. She's been opened like a can.
 
 There's three long holes, all down the one side. There's air, still, in the top half. You take off the hat. It smells of cold, and of something sweet.
 @ last grave10.rope10 goal=grave3
@@ -118,7 +118,7 @@ There's somebody sitting in it.
 
 He's in a cook's apron. He's got a beard down to his belt. He's got a lamp between his knees, and he's putting his hand over it, and he's taking it away. On. Off. On. He looks up at you, and he isn't the least bit surprised. "They go slower than that," says the cook. "I can't get it slow enough. I thought that if I did it like they do it, she'd know I was *sorry*."
 # A cage
-He's been down here for seven months. There's fourteen barrels of it, and he's had nothing else. He's been living on that, and ship's biscuit. He's got a very sweet smile.
+He's been down here for seven months. There's fourteen barrels of it, and he's had nothing else. He's been living on that, and hardtack. He's got a very sweet smile.
 
 "It was me that held it down," says the cook. "I've got big hands. It kept *looking* at me. I said, there, there. I said, it won't take a minute."
 ? The cook

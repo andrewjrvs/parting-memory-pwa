@@ -3,7 +3,7 @@ from more import detour
 def add(a):
     detour(a,'bell12',(('works12','There is a fence, and a lot of small lights. Go and look'),('pens12','Go through the works. Halcyon\'s bell is on the other side'),('air12','Three wheels. They let the men up. Turn them all'),('foreman12','Somebody is coming down the line'),('gate12','Open the gate, and go on to the bell')))
     f=ice(a,'works12','The works, at the bottom',54,32,dict(gate=(2,12,6,7),yard=(12,10,11,11),pens=(12,2,13,5),lamps=(12,25,11,5),line=(28,9,10,12),huts=(28,2,9,4),pump=(28,25,10,5),end=(43,12,7,8)),[(8,14,4,3),(17,7,2,3),(17,21,2,4),(23,14,5,3),(32,6,2,3),(32,21,2,4),(38,14,5,3)],('gate',1,3,1),view='abyss',height=9,fps=True,dark={},tough=.8)
-    f.w_('gate',3,'back12',sc('glass','The Wren\'s light, behind you',use='Go back'));f.at('yard',3,3,'gk1',foes('The fence has its own dogs','dog','dog','dog'));f.at('yard',8,7,'hook12',sc('borer','A hoist. There are fourteen hooks on it'));f.n('pens',[2,5,8,11],'pen',sc('bars','A pen. It is the size of a rowing boat'));f.s_('pens',2,'board12',sc('station','A slate, with a pencil on a string',use='Read'));f.at('lamps',2,2,'drawer',sc('exhibit','A tall glass case, with a great many little drawers',use='Open one'));f.at('lamps',8,2,'v1',sc('engine','A wheel. HUT 1',use='Turn it'));f.at('pump',5,2,'v2',sc('engine','A wheel. HUT 2',use='Turn it'));f.at('huts',7,2,'v3',sc('engine','A wheel. HUT 3',use='Turn it'));f.at('huts',2,1,'men12',body('terran','m',2,'talk',p('jovian','m',2),p('neptunian','f',2),called='Divers, in a row'));f.at('line',4,5,'gk2',foes('The night shift','trooper','marksman','trooper','enforcer'));f.at('line',7,9,'post12',mark());f.at('pump',2,2,'gk3',foes('The pumps look after themselves','drone','sentry','shock','drone'));f.at('line',8,3,'fore',mark());f.at('end',4,3,'gate12',sc('bars','A gate. It is bolted on this side',use='Draw the bolt'));f.s_('pump',7,'medp',med());f.at('end',1,6,'blue12',sc('exhibit','Something blue, folded up on a rock',use='Look'))
+    f.w_('gate',3,'back12',sc('hatch',"The Wren's light, behind you",use='Go back'));f.at('yard',3,3,'gk1',foes('The fence has its own dogs','dog','dog','dog'));f.at('yard',8,7,'hook12',sc('gantry','A hoist. There are fourteen hooks on it',art='hooks'));f.n('pens',[2,5,8,11],'pen',sc('bars','A pen. It is the size of a rowing boat'));f.s_('pens',2,'board12',sc('slate','A slate, with a pencil on a string',use='Read'));f.n('lamps',2,'drawer',sc('drawers','A tall cabinet, with a great many little drawers',use='Open one'));f.at('lamps',8,2,'v1',sc('valve','A wheel. HUT 1',use='Turn it'));f.at('pump',5,2,'v2',sc('valve','A wheel. HUT 2',use='Turn it'));f.at('huts',7,2,'v3',sc('valve','A wheel. HUT 3',use='Turn it'));f.at('huts',2,1,'men12',body('terran','m',2,'talk',p('jovian','m',2),p('neptunian','f',2),called='Divers, in a row'));f.at('line',4,5,'gk2',foes('The night shift','trooper','marksman','trooper','enforcer'));f.at('line',7,9,'post12',mark());f.at('pump',2,2,'gk3',foes('The pumps look after themselves','drone','sentry','shock','drone'));f.at('line',8,3,'fore',mark());f.at('end',4,3,'gate12',sc('bars','A gate. It is bolted on this side',use='Draw the bolt'));f.s_('pump',7,'medp',med());f.at('end',1,6,'blue12',sc('bundle','Something blue, folded up on a rock',use='Look'))
     V=lambda x:[flag(x),sound('door'),val('chores',1),goal('foreman12',ifValue={'chores':'three'}),toast('That is one hut','They are going up',ifNot='allv'),flag('allv',ifValue={'chores':'three'}),toast('That is all three','There is a lamp coming down the line. It is not in a hurry',ifFlag='allv')]
     a.script(r'''
 @ bump bottom.bell goal=works12 once
@@ -44,7 +44,7 @@ It goes right down to the bottom. There's a neat line through each of them. And 
 # A glass case
 It's all little drawers. They've each got a number.
 
-You pull one out. There's cotton wool. There's a row of lamps in it, fourteen of them, no bigger than your thumbnail. They're quite dark. They're packed in like eggs. There's a label: *NURSERY LIGHTS. For presentation.*
+You pull one out. There's cotton. There's a row of lamps in it, fourteen of them, no bigger than your thumbnail. They're quite dark. They're packed in like eggs. There's a label: *NURSERY LIGHTS. For presentation.*
 
 And you go to shut it, and your sleeve touches one. It lights up.
 
@@ -59,7 +59,7 @@ You take your gloves off. You go along the whole of the case, one drawer after a
 
 She only looks. She counts them. You can feel her counting.
 # A glass case {if=lamp_take}
-It says No. 2 on it. You put it inside your jersey. It goes on and off, against your ribs, all the way to the end.
+It says No. 2 on it. You put it inside your sweater. It goes on and off, against your ribs, all the way to the end.
 # A glass case {if=lamp_shut}
 It slides to. It's got such a nice action. Somebody must have been proud of it.
 @ last works12.drawer
@@ -106,7 +106,7 @@ You'd told them that there was soup. They always look at you like that.
 ! FORE()
 @ last works12.blue12
 # Something blue
-It's a jersey. It's been folded, with the sleeves in. It's got a good many holes, and one darn, in the elbow. There's a stone on the top, to keep it from floating off. There are a few more small stones, all round it, in a ring. They're very round, and they're white. Nobody down here would have had the time to do that. Nobody down here's got *hands*.
+It's a sweater. It's been folded, with the sleeves in. It's got a good many holes, and one darn, in the elbow. There's a stone on the top, to keep it from floating off. There are a few more small stones, all round it, in a ring. They're very round, and they're white. Nobody down here would have had the time to do that. Nobody down here's got *hands*.
 
 They've been put there one at a time. She'll have carried them in her mouth.
 

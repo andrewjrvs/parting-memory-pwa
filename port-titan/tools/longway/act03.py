@@ -3,22 +3,22 @@ a=Act('act3','Act Three: Small Lies',start=dict(floor='flat'),attacks=False,syst
   foeLooks=dict(trooper=dict(who='raider',called='Somebody in a scarf'),marksman=dict(who='guard',called='Halcyon watchman'),enforcer=dict(who='bigguard',called='Halcyon watchman'),brawler=dict(who='cor',called='Cor Pell')))
 a.goal(('doctor','You are nearly out. Go and see Dr. Sool'),('ned','Dr. Sool can wait. Go to the white stall, in the square'),('errands','Six small errands. None of them will take a minute'),('supper','Bryn says to come to the kitchen. She says that it is not about anything'),('kelp','There are people standing about in the low street'),('alley','Go home through the alley. It is quicker'))
 DONE=lambda f,t,x='':[flag(f),val('chores',1),sound('pick'),toast(t,x),goal('supper',ifValue={'chores':'six'}),toast('That is all six','Bryn is asking for you, at the kitchen',ifValue={'chores':'six'})]
-fl=flat(a);fl.at('room',5,2,'bottle',sc('globe','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','The drawings have come down, all but one corner'));fl.at('room',6,5,'list',sc('desk','A list',use='Read it'))
-t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.at('low',9,1,'hallsdoor',sc('glass','Number nine, Kelp Street',use='Knock'));t.at('alley',1,2,'teo',who('teo',doing='sit'),d=2);t.at('low',13,1,'crowd',mark());t.at('walk',5,1,'loft',sc('elevator','The lamp loft. Somebody has to go up it twice a day'))
+fl=flat(a);fl.at('room',5,2,'bottle',sc('bottle','The bottle',use='Look at it'));fl.w_('room',3,'cards',sc('board','The drawings have come down, all but one corner'));fl.at('room',6,5,'list',sc('desk','A list',use='Read it'))
+t=town(a,'peg ned ivo merrow ada wim',queue=4,sign='WHY WAIT TO FEEL BETTER?');t.at('low',9,1,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green',use='Knock'));t.at('alley',1,2,'teo',who('teo',doing='sit'),d=2);t.at('low',13,1,'crowd',mark());t.n('walk',5,'loft',sc('steps','The stairs to the lamp loft. Somebody has to climb them twice a day'))
 cl=clinic(a);cl.at('office',3,1,'sool',who('sool'),d=2)
 cn=clinic(a,'clinicn','The clinic, at night',dark={});cn.at('corridor',9,0,'l1',mark());cn.at('corridor',9,1,'l1');cn.at('ward',5,4,'brandt',who('brandt',doing='sit'));cn.at('ward',3,2,'sleeper',body('neptunian','m',4,doing='sit'))
 for i,(x,b) in enumerate(((16,[4,0,1]),(12,[4,1,2]),(7,[4,2,3]))):
     for z in(0,1):cn.at('corridor',x,z,'light%d'%i,dict(kind='mark',look='scenery',place='light',beat=b,name="The night nurse's lamp"))
-cn.at('office',5,4,'elke',sc('exhibit','A small shelf',use='Look'))
+cn.e('office',4,'elke',sc('shelf','A small shelf',use='Look'))
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',6,5,'bryn',who('bryn',doing='sit'),d=2);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',11,8,'eat1',body('uranian','m',1,doing='sit'))
 h=hall(a);h.at('main',4,10,'dag',who('dag','cafe','rill'));h.at('back',1,1,'lorne',body('neptunian','m',4,'cafe',p('uranian','m',1),p('jovian','f',2),called='Lorne'));h.at('main',17,2,'marrack',who('marrack','banquet'))
 of=office(a);of.at('room',4,1,'auld',who('auld'),d=2);of.at('books',6,2,'ledger',who('ledger',doing='work'),d=2);of.at('lobby',3,3,'pike',who('pike'),d=2)
 l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'))
-w=wren(a,'wrend','The Wren, tied up',quay=('locks','wren'));w.w_('aft',3,'tin',sc('crates',"Bryn's locker",use='Open it'));w.w_('bridge',4,'ear',sc('station','The ice ear',use='Look at it'));w.s_('bridge',2,'seat',sc('bench','The locker with the good biscuits'))
+w=wren(a,'wrend','The Wren, tied up',quay=('locks','wren'),whales=SEA,outside=dict(sky='underlight'));w.s_('bunks',0,'tin',sc('locker',"Bryn's locker",art='plain',use='Open it'));w.s_('bridge',1,'ear',sc('station','The ice ear',use='Look at it'));w.s_('galley',2,'seat',sc('locker','The locker where the good cookies are kept'))
 g=ice(a,'loft','The lamp loft',38,22,dict(land=(2,9,5,5),pipes=(10,7,8,8),valves=(21,3,8,7),tank=(21,13,9,6),end=(32,8,4,6)),[(7,11,3,1),(15,15,1,2),(15,16,6,1),(18,8,3,1),(25,10,2,3),(29,15,5,1),(33,14,1,2)],('land',1,2,1),view='mine',height=3.5,dark={})
-g.at('pipes',4,3,'g1',foes('The loft has its own caretakers','drone','sentry','drone'));g.at('tank',3,2,'g2',foes('Two watchmen, who know you','marksman','enforcer','drone'));g.at('valves',3,2,'engine',sc('engine','The pumps that lift the oil'));g.e('end',2,'valve',sc('station','The valve for Kelp Street',use='Turn it'));g.at('valves',5,5,'box',crate("A lamplighter's box",potions=1,grenades=1));g.w_('land',0,'hooks',sc('crates','Wicks, and a flask of tea that has gone cold'))
-m=a.floor('nine','Number nine, Kelp Street','council',14,12,height=3.2,dark={});m.room('room',2,2,9,7);m.door(6,9,'out',way('The street'));m.start('room',4,5,0);m.n('room',[1,2],'bed',sc('bunks','Her bed'));m.at('room',2,2,'mrshall',body('neptunian','f',7,doing='sit',called='Mrs. Hall'));m.n('room',6,'gap',sc('board','A clean square on the wall, where there was a cooker'));m.at('room',6,3,'night',sc('globe','Her bottle',use='Look at it'))
-pl=a.floor('pells',"Pell's, at the back",'council',18,14,height=3.2);pl.room('shop',2,2,13,4).room('back',2,8,13,4);pl.hall(8,6,1,2);pl.door(15,3,'out',way('The street'));pl.start('shop',11,1,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin. There are hardly any oddments'));pl.at('back',3,1,'cor',who('cor',doing='sit'));pl.n('back',10,'cooker',sc('stove','The cooker. It is new. There is still a ribbon on the door'));pl.at('back',8,2,'adap',who('ada'),d=0);pl.at('back',11,2,'wimp',who('wim',doing='sit'),d=3)
+g.at('pipes',4,3,'g1',foes('The loft has its own caretakers','drone','sentry','drone'));g.at('tank',3,2,'g2',foes('Two watchmen, who know you','marksman','enforcer','drone'));g.at('valves',3,2,'engine',sc('engine','The pumps that lift the oil'));g.e('end',2,'valve',sc('valve','The valve for Kelp Street',use='Turn it'));g.at('valves',5,5,'box',crate("A lamplighter's box",potions=1,grenades=1));g.w_('land',0,'hooks',sc('crates','Wicks, and a flask of tea that has gone cold'))
+m=a.floor('nine','Number nine, Kelp Street','council',14,12,height=3.2,dark={});m.room('room',2,2,9,7);m.door(6,9,'out',way('The street'));m.start('room',4,5,0);m.n('room',[1,2],'bed',sc('bunks','Her bed'));m.at('room',2,2,'mrshall',body('neptunian','f',7,doing='sit',called='Mrs. Hall'));m.n('room',6,'gap',sc('patch','A clean square on the wall, where there was a stove'));m.at('room',6,3,'night',sc('bottle','Her bottle',use='Look at it'))
+pl=a.floor('pells',"Pell's, at the back",'council',18,14,height=3.2);pl.room('shop',2,2,13,4).room('back',2,8,13,4);pl.hall(8,6,1,2);pl.door(15,3,'out',way('The street'));pl.start('shop',11,1,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin. There are hardly any oddments'));pl.at('back',3,1,'cor',who('cor',doing='sit'));pl.n('back',10,'cooker',sc('stove','The stove. It is new. There is still a ribbon on the door'));pl.at('back',8,2,'adap',who('ada'),d=0);pl.at('back',11,2,'wimp',who('wim',doing='sit'),d=3)
 a.script(r'''
 @ start
 ! card('Two months later.',button='Get up'), goal('doctor')
@@ -89,7 +89,7 @@ You see. It's the second door on the right. It's a four-lever lock. He keeps the
 # Dr. Sool
 "Monday," says Dr. Sool.
 @ last clinic.med
-# The dressings trolley
+# The bandage cart
 Somebody's been through it before you. They've folded the bandages up again. It'll have been a nurse.
 @ last clinic.glass
 # The dispensary
@@ -107,7 +107,7 @@ There's a new picture up. It's of a young whaler with a fine, brown face, haulin
 # Ned, from Halcyon
 "Forty what?" you say.
 
-"The blue's gone to forty," says Ned. He's every bit as friendly as he ever was. "The ribbon was a promotion. And the Director's account says that it's closed, when you've a run of sixty days without a voyage, and you've-" He runs his finger down the page. "You missed three. You were down as *unwell*." He tuts, in sympathy. "There's a queue," says Ned.
+"The blue's gone to forty," says Ned. He's every bit as friendly as he ever was. "The ribbon was a promotion. And the Director's account says that it's closed, when you've a run of sixty days without a voyage, and you've-" He runs his finger down the page. "You missed three. You were down as *unwell*." He tuts, in sympathy. "There's a line," says Ned.
 ? Ned, from Halcyon
 Behind you there are thirty people. They've all stopped looking at you, at the same moment.
 - "I held up the sea." => ned_sea
@@ -118,7 +118,7 @@ Behind you there are thirty people. They've all stopped looking at you, at the s
 # Ned, from Halcyon {if=ned_friday}
 "Everybody's going to pay me on Friday," says Ned. He laughs. He really likes you. "I'll have to buy a bigger Friday."
 # Ned, from Halcyon {if=ned_back}
-You stand there for an hour and ten minutes. You get all the way to the front. And then you remember that you still haven't got forty credits. You'd honestly forgotten. You'd thought that the queue was the hard part.
+You stand there for an hour and ten minutes. You get all the way to the front. And then you remember that you still haven't got forty credits. You'd honestly forgotten. You'd thought that waiting in line was the hard part.
 # The square
 It's all right. It's only a matter of being organized. You find a pencil, and you sit down on the rim of the fountain, and you make a list. It's a good list. They're all kind things, and they all want doing, and none of them will take a minute.
 ! goal('errands'), val('chores',0,how='set')
@@ -127,7 +127,7 @@ It's all right. It's only a matter of being organized. You find a pencil, and yo
 # Ned, from Halcyon
 "Forty!" says Ned, and gives you a little wave.
 @ last town.queue
-# The queue
+# The line
 Nobody's chatting today. They're standing very close together, with their collars up. Each of them is looking at the back of the one in front, and counting.
 
 // ------------------------------------------------------------ one: the lamps
@@ -136,7 +136,7 @@ Nobody's chatting today. They're standing very close together, with their collar
 "Twenty-nine," says Merrow. She has her arm in a sling. "I came off the ladder. It's only the wrist. There's two hundred and six to light, and I've lit forty." Her eyes are wet with the cold. "You wouldn't take Kelp Street for me? It's just the one valve. They're all old, down there. They don't like the dark."
 
 "I'd be glad to," you tell her. And you are. You're so glad that your mouth has started to water.
-> The lamp loft | The lift is at the top of Lamp Walk
+> The lamp loft | The elevator is at the top of Lamp Walk
 ! flag('loftok')
 @ last town.merrow
 # Merrow
@@ -188,7 +188,7 @@ By the time that you think of the wheel again there's nothing in the pipe to lig
 // ------------------------------------------------------------ two: Wim's round
 @ bump town.wim goal=errands not=wimbag
 # Wim Pell
-He's sitting on a coil of rope, with a canvas bag in his lap. He's only got the one glove. "I've eleven still to do," says Wim. "I've got to be home for Mum. She's not supposed to be on her own when she's-" He stops. "She's got a cold."
+He's sitting on a coil of rope, with a canvas bag in his lap. He's only got the one glove. "I've eleven still to do," says Wim. "I've got to be home for Mom. She's not supposed to be on her own when she's-" He stops. "She's got a cold."
 
 "Give me one of them," you say. "I'll do Mrs. Hall."
 
@@ -206,7 +206,7 @@ He writes it down, on his list, in capitals. CAPTIN DOING NO. 9. He puts a star.
 You tell him yes.
 @ bump town.hallsdoor if=wimbag not=e_wim
 # Number nine
-"It's open," says a voice. "It's always open, dear. Mind the step."
+"It's open," says a voice. "It's always open, dear. Watch the step."
 ! goto('nine')
 @ last town.hallsdoor
 # Number nine
@@ -215,7 +215,7 @@ It's dark in there. You don't knock.
 ! goto('town','hallsdoor')
 @ last nine.gap
 # The wall
-There's a clean square where the cooker was. Somebody has put a vase in front of it.
+There's a clean square where the stove was. Somebody has put a vase in front of it.
 @ last nine.bed
 # The bed
 It's been made round her. Somebody comes in and does that. It'll be the boy.
@@ -257,9 +257,6 @@ She holds it under her tongue, with her eyes shut, as she's been told. You can s
 "I've been meaning to say," says the harbor clerk. "You're four weeks behind, on the berth. It's not like you." She goes back to her knitting. She doesn't look up again until you've gone by.
 @ last locks.wren
 ! goto('wrend')
-@ last wrend.cabin
-# The wheelhouse
-It's stuck. You lean on it.
 @ last wrend.bunks
 # Bryn's bunk
 It's made, with the corners tucked in. She's got a picture over it of a Titan pilot's badge, cut out of a magazine. She's measured it, and drawn it on her own collar in chalk, to see.
@@ -281,7 +278,7 @@ You're bringing her book back. *Principles of Ice Approach.* You borrowed it in 
 
 And there's the tin.
 # Bryn's locker
-It's a biscuit tin. It rattles. It says EXAM on it, and DON'T TOUCH, and under that, *(Captain can touch in an emergency).*
+It's a cookie tin. It rattles. It says EXAM on it, and DON'T TOUCH, and under that, *(Captain can touch in an emergency).*
 
 Two hundred and twelve credits. She's been putting in four a week since she was sixteen.
 ? Bryn's locker
@@ -308,7 +305,7 @@ You only want to see how he is. It's one in the morning. He'll be asleep. So you
 
 There's a window round the side that doesn't shut. You happen to know.
 ! goto('clinicn')
-> The night nurse | She swings her lamp along the corridor. Cross when it is dark
+> The night nurse | She swings her lamp along the corridor. Angry when it is dark
 @ last clinicn.out
 ! goto('town','d_clinic')
 '''+''.join(r'''
@@ -323,7 +320,7 @@ She's got her back to you, and she's knitting. It's something small, in red.
 # Somebody in a chair
 It's the watchman from the harbor. He's got a blanket round him, and his teeth are chattering. "Is it morning?" he says. You put your finger to your lips.
 @ last clinicn.med
-# The dressings trolley
+# The bandage cart
 Nothing. You do all three shelves.
 @ bump clinicn.elke not=saw_elke once
 # A small shelf
@@ -439,10 +436,10 @@ He puts it to his own ear, and he listens. "Eighty," says Lorne.
 # Mr. Pike
 He's a Martian, built like a safe. He does things for Halcyon House that don't go in the annual report. He has a clipboard, and lovely manners.
 
-"Pell, of Rope, Tin and Oddments," says Mr. Pike. "Three months behind, for two persons. There's a cooker. I'd go myself, but they know my knock." He holds something up, between two fingers. It catches the light. "They'd let *you* in," says Mr. Pike.
+"Pell, of Rope, Tin and Oddments," says Mr. Pike. "Three months behind, for two persons. There's a stove. I'd go myself, but they know my knock." He holds something up, between two fingers. It catches the light. "They'd let *you* in," says Mr. Pike.
 ? Mr. Pike
 It's a full one. The seal's not broken.
-- "It's only a cooker." => pike1
+- "It's only a stove." => pike1
 - "I'll talk to them." => pike2
 - "Give me half of it now." => pike3, honesty+1
 # Mr. Pike {if=pike3}
@@ -471,15 +468,15 @@ Rope, and tin.
 # Ada Pell
 "He's a *love*, that boy," says Ada Pell. "I don't know what we'd do. He does everything. He does all of it." She's scratching the inside of her arm. She doesn't know that she is.
 @ bump pells.cooker if=pike_job not=e_pell once
-# The cooker
-Wim bought it. It took him nine weeks, at a penny a bottle. There's a ribbon on the door, and a card that says MUM.
+# The stove
+Wim bought it. It took him nine weeks, at a penny a bottle. There's a ribbon on the door, and a card that says MOM.
 
 "It bakes lovely," says Ada. "I'm going to do a cake in it, when I'm feeling more-" And she sees where you're looking. She sees the clipboard. It doesn't take her long. They've been waiting for somebody to come, and the only surprise is who.
 
 "Oh," says Ada Pell. "Oh, no. Not you."
 # Wim Pell
-"It's a mistake, Mum," says Wim. He's got up. He's standing in front of it, with his arms out. He's twelve years old, and he comes up to about your second button. "It's all right. It's the captain. It's just a mistake." He's looking up at you. He's waiting for you to tell them.
-? The cooker
+"It's a mistake, Mom," says Wim. He's got up. He's standing in front of it, with his arms out. He's twelve years old, and he comes up to about your second button. "It's all right. It's the captain. It's just a mistake." He's looking up at you. He's waiting for you to tell them.
+? The stove
 You've got the seal of that bottle in your mind, like a small clean moon.
 - "Move, Wim." => pell_move, people-5, anger+1
 - "It's only for a few days." => pell_days, honesty-5, people-3
@@ -499,9 +496,9 @@ Nobody says anything while you get it through the door. It sticks, and you have 
 "You've got to lift it from the *bottom*," says Wim. He's crying so hard that you can scarcely make it out. "You'll break it. You've got to lift it from the bottom."
 
 He comes and takes the other end.
-! DONE('e_pell','Pells, for Mr. P.','It is only a cooker'), habit(take=True), val('people',-2), goto('town','ada')
+! DONE('e_pell','Pells, for Mr. P.','It is only a stove'), habit(take=True), val('people',-2), goto('town','ada')
 @ last pells.cooker
-# The cooker
+# The stove
 There's a clean square on the wall.
 @ last pells.cor
 # Cor Pell
@@ -513,14 +510,14 @@ There's a clean square on the wall.
 "Nothing for you today, love," says Peg Ottery, quickly, before you've opened your mouth. She's moved the money box.
 @ last town.ivo
 # Old Ivo and Nan
-Nan's playing both sides. "He's gone for a lie-down," she says. "He's got a cough. They've given him something for it." She moves one of his men, and puts it back. "He'd not have done that," says Nan.
+Nan's playing both sides. "He's gone for a nap," she says. "He's got a cough. They've given him something for it." She moves one of his men, and puts it back. "He'd not have done that," says Nan.
 @ bump kitchen.bryn goal=supper once
 # Bryn
 They've kept you a place. That's the first thing that frightens you. {{crew} won't meet your eye.|There's nobody else on the bench.} Hob has his back turned, and he's washing a pan that's clean.
 
-"It's not about anything," says Bryn. She has the biscuit tin on her knees.
+"It's not about anything," says Bryn. She has the cookie tin on her knees.
 # Bryn
-"So, I've miscounted," says Bryn. She laughs. It comes out wrong. "I'm such an idiot. I thought that I had two hundred and twelve, and I've got twelve. So I must've-" She turns the tin round. She's got a smudge on her nose. She's been at it all night, looking for the mistake in her adding. "I've been through it nine times. I just thought, you're good at sums. I thought that you might see what I did."
+"So, I've miscounted," says Bryn. She laughs. It comes out wrong. "I'm such an idiot. I thought that I had two hundred and twelve, and I've got twelve. So I must've-" She turns the tin round. She's got a smudge on her nose. She's been at it all night, looking for the mistake in her adding. "I've been through it nine times. I just thought, you're good at math. I thought that you might see what I did."
 ? Bryn
 She *knows*. You can see it. It's standing right behind her eyes, with its hat in its hands. She's holding the door shut on it with both arms. All that she needs is for you to help her push.
 - "You must have miscounted." => tin_count, honesty-9
@@ -613,7 +610,7 @@ And he'll tell you that it's all right. He's always got it.
 > Number nine | Go home. There is a quicker way, by the alley
 @ bump town.teo goal=alley once
 # Teo Lund
-He's sitting on the step of the bins, at the end of the alley, where the roof's come in. He's got a candle. He looks like something that's been left out. But he lifts one finger, when he sees you, as though he'd been keeping the table.
+He's sitting on the step by the trash cans, at the end of the alley, where the roof's come in. He's got a candle. He looks like something that's been left out. But he lifts one finger, when he sees you, as though he'd been keeping the table.
 
 "Now, *there's* a face," says Teo. "Have you got any?"
 
@@ -630,7 +627,7 @@ It's such a relief. You don't have to do your face for him. You sit there, side 
 He's got something inside his coat. He shows you. It's letters. There are nineteen of them, all stamped, and tied up with string, and they've all got the same name on. *Mirrin Lund, Calder's Row, Venus.* "I write them," he says. "I write them every week. I've never missed. Only then I need the price of the stamp, so I steam it off." He's laughing. There are tears running into his ears. "I've got a whole *book* of jokes here. She must think that I'm dead."
 ? Teo Lund
 The candle's nearly gone. Something comes down from the roof, a small piece, and breaks on the ground between your feet. Neither of you moves.
-- "Post them tomorrow." => teo_post
+- "Mail them tomorrow." => teo_post
 - "We could stop. You and me. On Monday." => teo_monday
 - "What does the man on the rock write?" => teo_joke
 # Teo Lund {if=teo_post}

@@ -15,10 +15,10 @@ def add(a):
     detour(a,'ship8',(('perran8','Perran Hosken. His aunt has a room in the lodging house'),('box8','Go and get the box. It is at the locks, in the net shed')))
     n=a.floor('hosken','A room in the lodging house','council',16,13,height=3.2);n.room('room',2,2,11,8);n.door(7,10,'out',way('The street'));n.start('room',5,6,0);n.at('room',5,2,'perran',body('jovian','m',1,doing='sit',called='Perran'),d=2);n.at('room',9,3,'aunt',body('jovian','f',5,doing='work',called='His aunt'));n.n('room',1,'bedp',sc('bunks','A bed, with the lamp left on'))
     a.F['locks'].e('shed',5,'boxh',sc('exhibit','Lost property. There is a lunch box',use='Look'))
-    m=a.floor('sunside','Sunside, Mercury','mercury',34,20,height=6);m.room('street',3,9,22,5,'.').room('yard',14,3,7,4,'.').room('house',26,7,6,7);m.hall(17,7,1,2);m.hall(25,10,1,1);m.door(2,11,'boat',way('The boat'));m.start('street',1,2,1);m.at('yard',3,1,'stone',sc('statue','A plain stone, in a row of plain stones',use='Read it'));m.at('house',3,2,'vane',body('mercurian','f',5,doing='work',called='Mrs. Vane'),d=3);m.at('house',1,5,'bucket',sc('tank','A bucket, under a drip'));m.at('street',12,2,'kidm',body('mercurian','m',1,doing='stand',called='A boy'));m.dress('street',sc('crates','Ice. It is worth more than gold here'),sc('bench','A bench, in the shade'),sc('plant','A cactus'))
+    m=a.floor('sunside','Sunside, Mercury','mercury',34,20,height=6);m.room('street',3,9,22,5,'.').room('yard',14,3,7,4,'.').room('house',26,7,6,7);m.hall(17,7,1,2);m.hall(25,10,1,1);m.door(2,11,'boat',way('The boat'));m.start('street',1,2,1);m.at('yard',3,1,'stone',sc('grave','A plain stone, in a row of plain stones',use='Read it'));m.at('house',3,2,'vane',body('mercurian','f',5,doing='work',called='Mrs. Vane'),d=3);m.at('house',1,5,'bucket',sc('bucket','A bucket, under a drip'));m.at('street',12,2,'kidm',body('mercurian','m',1,doing='stand',called='A boy'));m.dress('street',sc('crates','Ice. It is worth more than gold here'),sc('seat','A bench, in the shade'),sc('plant','A cactus'))
     j=a.floor('cass8','The Glasshouse, Juno','studio',32,20,height=6);j.room('big',3,4,18,11,'.').room('end',24,6,6,7);j.hall(21,9,3,1);j.door(2,9,'boat',way('The boat'));j.start('big',1,5,1);j.at('big',9,4,'dancers',sc('dance','People, dancing. They have been at it since Thursday'));j.at('big',5,2,'folkj',body('venusian','m',2,'cafe',p('uranian','f',2),p('terran','m',2)));j.at('big',14,8,'folkj2',body('terran','f',5,'cafe',p('jovian','m',2)));j.at('end',2,3,'cass',body('terran','f',2,doing='sit',called='Cass Merriday'),d=3);j.at('big',15,4,'gangj',mark());j.n('big',[3,12],'pj',sc('banner','Gold paper'))
-    u=a.floor('wash8','The Umbriel laundry, Uranus','umbriel',32,20,height=5);u.room('wash',3,5,18,10).room('dry',24,7,6,7);u.hall(21,9,3,1);u.door(2,10,'boat',way('The boat'));u.start('wash',1,5,1);u.at('wash',10,4,'brandt8',who('brandt',doing='work'),d=3);u.n('wash',[2,4,6],'tubs',sc('tank','A vat. It is boiling'));u.at('wash',6,7,'hand8',body('uranian','f',5,doing='work',called='A laundress'));u.at('dry',2,3,'desk8',sc('foodtable','A table, and a bottle of ink',use='Sit down'))
-    w=a.floor('jory8','Net Lofts, Neptune','neptune',32,20,height=6);w.room('quay',3,9,16,6,'.').room('loft',21,5,8,8);w.hall(19,10,2,1);w.door(2,12,'boat',way('The boat'));w.start('quay',1,3,1);w.at('loft',3,3,'mum8',body('neptunian','f',5,doing='work',called="Jory's mother"),d=3);w.at('loft',6,5,'boy8',body('neptunian','m',1,doing='sit',called='The boy with the spoon'));w.n('loft',2,'photo8',sc('board','A photograph, with a black ribbon'));w.dress('quay',sc('crates','Nets'),sc('bench','A bench'),sc('crates','Floats'))
+    u=a.floor('wash8','The Umbriel laundry, Uranus','umbriel',32,20,height=5);u.room('wash',3,5,18,10).room('dry',24,7,6,7);u.hall(21,9,3,1);u.door(2,10,'boat',way('The boat'));u.start('wash',1,5,1);u.at('wash',10,4,'brandt8',who('brandt',doing='work'),d=3);u.n('wash',[2,4,6],'tubs',sc('vat','A vat. It is boiling'));u.at('wash',6,7,'hand8',body('uranian','f',5,doing='work',called='A laundress'));u.at('dry',2,3,'desk8',sc('foodtable','A table, and a bottle of ink',use='Sit down'))
+    w=a.floor('jory8','Net Lofts, Neptune','neptune',32,20,height=6);w.room('quay',3,9,16,6,'.').room('loft',21,5,8,8);w.hall(19,10,2,1);w.door(2,12,'boat',way('The boat'));w.start('quay',1,3,1);w.at('loft',3,3,'mum8',body('neptunian','f',5,doing='work',called="Jory's mother"),d=3);w.at('loft',6,5,'boy8',body('neptunian','m',1,doing='sit',called='The boy with the spoon'));w.n('loft',2,'photo8',sc('board','A photograph, with a black ribbon'));w.dress('quay',sc('crates','Nets'),sc('seat','A bench'),sc('crates','Floats'))
     a.script(''.join(STAR.replace('{f}',f).replace('{w}',x) for f,x in(('sunside','mercury'),('cass8','juno'),('wash8','uranus'),('jory8','neptune'))))
     a.script(r'''
 @ bump town.d_flats goal=perran8
@@ -27,7 +27,7 @@ def add(a):
 ! goto('town','d_flats')
 @ last hosken.bedp
 # A bed
-There's a moth on the lampshade. Somebody's hung a tea towel over it, so that he won't see.
+There's a moth on the lampshade. Somebody's hung a dish towel over it, so that he won't see.
 @ bump hosken.aunt goal=perran8
 # His aunt
 "He doesn't talk," says the woman. She's got her brother's nice slow voice. "He's not since. You can say what you like to him."
@@ -41,7 +41,7 @@ You get down on the floor. It takes you a while.
 # Perran Hosken
 The crayon goes on. It's going round and round in the one place.
 
-"He had half the roof on him. I couldn't shift it. He gave me his sandwich. It was cheese." You've got your eyes on the lino. "I'd seen the drills. I saw them two days before, and I knew what time. I had it written down. If I'd told somebody, there'd have been nobody in there. He'd have been in his bed. I didn't tell anyone, because I'd had some Hush, and I wanted to go and have some more."
+"He had half the roof on him. I couldn't shift it. He gave me his sandwich. It was cheese." You've got your eyes on the floor. "I'd seen the drills. I saw them two days before, and I knew what time. I had it written down. If I'd told somebody, there'd have been nobody in there. He'd have been in his bed. I didn't tell anyone, because I'd had some Hush, and I wanted to go and have some more."
 
 You shut up. That's the worst part. It's so *quiet*.
 # Perran Hosken {if=c4_say}
@@ -55,7 +55,7 @@ The crayon stops.
 # Perran Hosken
 He turns over the paper. He thinks, and he draws something on it. He pushes it across to you, with one finger. It's a box. It's got two clips.
 
-"They never gave it back," says his aunt. "We did ask. It'll be down at the harbor, I suppose, with the lost umbrellas. I've not been able to face it." She's holding on to the edge of the sink. "You needn't think you've *done* something, coming here," she says. "You haven't done anything. But you could do that."
+"They never gave it back," says his aunt. "We did ask. It'll be down at the harbor, I suppose, with the lost umbrellas. I've not been able to face it." She's holding on to the edge of the sink. "You don't have to think you've *done* something, coming here," she says. "You haven't done anything. But you could do that."
 ! goal('box8')
 @ last hosken.perran
 # Perran Hosken
@@ -104,7 +104,7 @@ You'd had a box. It was in the good winter. It was forty ampules, for a fever wa
 It's hot. The sky's the color of a knife. They've all got their blinds down.
 @ last sunside.kidm
 # A boy
-"Are you looking for Grandad?" says the boy. "He's in the *yard*."
+"Are you looking for Grandpa?" says the boy. "He's in the *yard*."
 @ last sunside.bucket
 # A bucket
 *Plip*, it goes. It must be the only leak on Mercury.
@@ -200,7 +200,7 @@ You get out the list. You look at it. You get the pencil, and you cross her off.
 "It *was*," says Cass. She's crying, and she's laughing at you for crying. "It was, wasn't it? You were an admiral's *niece*."
 ! sound('alarm'), fight('Three men who have come about the rent','trooper','enforcer','marksman')
 # Cass Merriday
-"My hero," says Cass. She'd kept her rug on through the whole of it. "They'll be back on Friday. I shan't be."
+"My hero," says Cass. She'd kept her rug on through the whole of it. "They'll be back on Friday. I won't be."
 
 You stayed until it got dark. She went to sleep, in the end, in the middle of a story, with her mouth open. You'd got her feet in your lap. You didn't know whether you ought to have poured them all away. There were a hundred and twelve. You counted. You didn't do it. It wasn't yours.
 
@@ -286,9 +286,9 @@ He's got taller. He's sat on a heap of nets, with a needle. He sees you, and he 
 
 You did do that. You'd forgotten that there was one of them that you did right. And you think of your face, over the top of his head, being so sorry. You think of how you'd *arranged* it.
 # The boy with the spoon {if=cons_asleep}
-"I waited for him to wake up," says the boy. He isn't cross. "I told Mum that he was asleep. I told her that you said. She kept his supper hot. It was two days till somebody came and told us." He's still got hold of you. "I expect you didn't like to say," says the boy.
+"I waited for him to wake up," says the boy. He isn't mad. "I told Mom that he was asleep. I told her that you said. She kept his supper hot. It was two days till somebody came and told us." He's still got hold of you. "I expect you didn't like to say," says the boy.
 # The boy with the spoon {if=cons_pie}
-"I asked you where Jory was," says the boy. "You told me about a pie." He isn't cross. He only wants to know. "I thought that I hadn't said it loud enough," he says.
+"I asked you where Jory was," says the boy. "You told me about a pie." He isn't mad. He only wants to know. "I thought that I hadn't said it loud enough," he says.
 ! flag('boy8d')
 @ last jory8.boy8
 # The boy with the spoon

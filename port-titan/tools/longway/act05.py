@@ -7,16 +7,16 @@ a.goal(('out','Find some'),('scrape','There is work, at the scraping yard. Take 
   ('sign','A Halcyon man is waiting, by the stairs'),('grate','It is warm by the grate'),('teo','Teo has not moved for a while'),('up','Go up'),('step','There is a light, at the corner'))
 W=[dict(at=[30,40],up=-16,size=1,ring=10,speed=.3)]
 b=ice(a,'bunk','The Low Dark',22,16,dict(room=(2,2,12,7),nook=(16,3,4,5)),[(14,5,2,1)],('room',6,3,2),height=3,fps=True,dark={});b.door(7,9,'out',way('Outside'))
-b.n('room',[1,2,4,5,8],'bunks',sc('bunks','Somebody is in it'));b.n('room',10,'mine',sc('bunks','Your bunk',use='Lie down'));b.at('room',2,4,'pip',who('pip',doing='sit'));b.at('nook',1,2,'teo',who('teo',doing='sit'));b.s_('room',1,'bucket',sc('station','A bucket'));b.w_('room',3,'wall',sc('board','Names'))
+b.n('room',[1,2,4,5,8],'bunks',sc('bunks','Somebody is in it'));b.n('room',10,'mine',sc('bunks','Your bunk',use='Lie down'));b.at('room',2,4,'pip',who('pip',doing='sit'));b.at('nook',1,2,'teo',who('teo',doing='sit'));b.s_('room',1,'bucket',sc('bucket','A bucket'));b.w_('room',3,'wall',sc('board','Names'))
 d=a.floor('low','The Low Dark','abyss',46,30,fps=True,dark={},height=6,whales=W)
 d.room('bunks',2,12,7,6).room('road',11,11,9,8).room('pump',12,2,8,6).room('yard',12,22,9,6).room('pit',24,20,10,7).room('stairs',36,11,8,8).room('mid',23,10,10,7).room('grate',25,2,9,5)
 for r in((9,14,2,2),(15,8,2,3),(15,19,2,3),(20,13,3,2),(21,24,3,2),(28,17,2,3),(33,13,3,2),(29,7,2,3)):d.hall(*r)
-d.start('bunks',2,2,1);d.w_('bunks',2,'inn',sc('glass','The way in to the bunks',use='Go in'));d.s_('yard',4,'yardd',sc('tank','The scraping yard. There is a tank with a hole in the side',use='Climb in'));d.n('pump',4,'pumpx',sc('station','A pump. It is the only water down here'));d.at('pump',3,2,'sool',who('sool'),d=2);d.e('pit',3,'pitd',sc('bars','The pit',use='Go down'));d.at('pit',4,1,'lorne',body('neptunian','m',4,'desk',sign='ANYTHING',called='Lorne'));d.at('stairs',4,3,'pike',who('pike'),d=3);d.e('stairs',4,'up',sc('elevator','The stairs up to the town',use='Go up'));d.n('grate',4,'gr',sc('fire','A grate, in the roof. There is warm air coming down',use='Sit under it'))
+d.start('bunks',2,2,1);d.w_('bunks',2,'inn',sc('hole','The way in to the bunks',use='Go in'));d.s_('yard',4,'yardd',sc('tank','The scraping yard. There is a tank with a hole in the side',use='Climb in'));d.n('pump',4,'pumpx',sc('pump','A pump. It is the only water down here'));d.at('pump',3,2,'sool',who('sool'),d=2);d.e('pit',3,'pitd',sc('stepsdown','The pit',art='ladder',use='Go down'));d.at('pit',4,1,'lorne',body('neptunian','m',4,'desk',sign='ANYTHING',called='Lorne'));d.at('stairs',4,3,'pike',who('pike'),d=3);d.e('stairs',4,'up',sc('steps','The stairs up to the town',use='Go up'));d.n('grate',4,'gr',sc('grate','A grate, in the wall. There is warm air coming out',use='Sit under it'))
 d.at('mid',5,3,'folk',body('neptunian','m',4,'talk',p('terran','f',1),p('jovian','m',1)));d.at('road',2,2,'r1',sc('rocks','Ice'));d.at('road',6,5,'r2',sc('rocks','Ice'));d.at('mid',2,5,'r3',sc('rocks','Ice'));d.at('road',5,2,'man',body('uranian','m',7,doing='sit'));d.at('stairs',2,6,'skarnm',body('neptunian','f',4,doing='sit')) if False else None
-t=ice(a,'tank','Inside the tank',24,12,dict(a=(2,3,5,5),b=(9,2,6,8),c=(17,3,5,5)),[(7,5,2,1),(15,5,2,1)],('a',1,2,1),view='deep',height=3,fps=True,dark={});t.w_('a',2,'out',sc('glass','The hole that you came in by',use='Climb out'));t.n('b',1,'s1',sc('crates','A seam. It is still wet',use='Scrape it'));t.s_('b',4,'s2',sc('crates','A seam. It is still wet',use='Scrape it'));t.n('c',3,'s3',sc('crates','A seam. It is still wet',use='Scrape it'));t.at('b',4,1,'scraper',body('terran','m',1,doing='work'))
+t=ice(a,'tank','Inside the tank',24,12,dict(a=(2,3,5,5),b=(9,2,6,8),c=(17,3,5,5)),[(7,5,2,1),(15,5,2,1)],('a',1,2,1),view='deep',height=3,fps=True,dark={});t.w_('a',2,'out',sc('hole','The hole that you came in by',use='Climb out'));t.n('b',1,'s1',sc('crystals','A seam. It is still wet',use='Scrape it'));t.s_('b',4,'s2',sc('crystals','A seam. It is still wet',use='Scrape it'));t.n('c',3,'s3',sc('crystals','A seam. It is still wet',use='Scrape it'));t.at('b',4,1,'scraper',body('terran','m',1,doing='work'))
 r=a.floor('pitx','The pit','arcade',18,16,height=5);r.room('ring',3,3,11,9);r.door(8,12,'out',way('The ladder'));r.start('ring',5,6,0);r.n('ring',[2,3,7,8],'crowd',body('neptunian','m',4,'stands',p('jovian','f',4),p('terran','m',2),p('uranian','m',1)));r.at('ring',5,2,'man',body('jovian','m',4,doing='spar') if False else who('dag') if False else body('jovian','m',4,called='The caller'),d=2)
 u=town(a,'',id='top',name='Underlight, late',queue=0,dark={});u.at('square',5,2,'lump',body('terran','m',1,doing='sit'));u.n('square',7,'stallm',sc('stall','OPEN AGAIN AT SIX'));u.at('walk',1,4,'merrow',who('merrow'));u.at('alley',1,4,'mk',mark())
-kd=ice(a,'kstep',"Hob's kitchen, the step",14,12,dict(st=(2,3,9,6)),[],('st',4,4,0),view='underlight',height=5);kd.door(6,2,'door',way("A green door, with a light under it"));kd.w_('st',2,'bins',sc('bins','The bins'));kd.e('st',3,'bench',sc('bench','A step'));kd.n('st',1,'pail',sc('crates','Onion skins, in a bucket'))
+kd=ice(a,'kstep',"Hob's kitchen, the step",14,12,dict(st=(2,3,9,6)),[],('st',4,4,0),view='underlight',height=5);kd.door(6,2,'door',way("A green door, with a light under it"));kd.w_('st',2,'bins',sc('bins','The trash cans'));kd.e('st',3,'bench',sc('doorstep','A step'));kd.n('st',1,'pail',sc('bucket','Onion skins, in a bucket',art='onion'))
 a.script(r'''
 @ start
 ! card('Nine weeks later.',button='Wake up'), goal('out')
@@ -139,7 +139,7 @@ You share it with him. It comes to about a quarter of a drop. You lick it off th
 
 "Your very good health," says Teo.
 
-It doesn't do a thing. You lie there, back to back, and shake, like two people on a tram.
+It doesn't do a thing. You lie there, back to back, and shake, like two people on a streetcar.
 ! habit(take=True), card('Later. You have stopped counting days. It is always the same one.',button='Wake up'), goal('pit')
 # Pip
 "There's a man wants you," says Pip. "He's got a *hat*. He said, is this where they keep the captain?"
@@ -180,7 +180,7 @@ You know them. There's one who bought you a drink. There's one who cried on your
 # The caller
 "THE ONE WHO HELD UP THE SEA!" shouts the man in the middle. They roar. "A CREDIT A GO! AND ALL FOR CHARITY!"
 
-The first one's got his sleeves rolled up. He's a big, slow lad with a ginger beard. You don't know him. But he's got a little shoe hanging round his neck, on a string. It's a very small one. He's brought it to show you.
+The first one's got his sleeves rolled up. He's abig, slow kid with a red beard. You don't know him. But he's got a little shoe hanging round his neck, on a string. It's a very small one. He's brought it to show you.
 ! fight('A man with something to say','brawler',fists=True,allies=[])
 # The pit
 "Get up," they're saying. Your ears are full of bees. "Get up. Get up." And somebody's laughing, and then all at once he isn't.
@@ -190,7 +190,7 @@ The next one's got his coat off already.
 # The pit
 It's gone quiet. You've got up. You're swaying there, with your hands down by your sides, and your face is all over your shirt. You're waiting for the next one.
 
-The next one's a woman. It's the one with the plaits' mother. She's paid her credit. She's got her fist up, by her ear, like somebody who's never hit anything. She looks at you.
+The next one's a woman. It's the one with the braids' mother. She's paid her credit. She's got her fist up, by her ear, like somebody who's never hit anything. She looks at you.
 # The pit
 "Oh, for God's sake," she says. She's crying. "There's nobody *in* there."
 
@@ -407,14 +407,14 @@ There's a light under it.
 
 It's a green door. It wants painting. There's a step, and it's been swept. You can hear a pan. It's not five in the morning, and there's somebody in there, chopping something.
 @ last kstep.bins
-# The bins
+# The trash cans
 You've eaten out of these. You find that you're nodding to them.
 @ last kstep.pail
 # Onion skins
 Every one's in one long piece.
 @ last kstep.bench
 # The step
-You sit down. You could sit here. That'd count. He'd come out, by and by, to do the bins, and he'd find you, and it would be him that had done it, and not you.
+You sit down. You could sit here. That'd count. He'd come out, by and by, to take out the trash, and he'd find you, and it would be him that had done it, and not you.
 
 You think about Tomas. He got as far as the door.
 @ bump kstep.door goal=step once

@@ -48,6 +48,10 @@
 //
 // "fair": true makes fights smaller for a small crew. "whales" on a floor puts some in the water around it: [{"at": [10, -4], "up": 14, "size": 1, "ring": 14, "color": "#9fe4ff"}]
 //
+// The places glass, pane and bow are real windows, and so is the front of a helm. The wall behind one is left out, so put "~" (open space or sea) in the grid right behind it.
+// "outside" on a floor is what is seen there: {"sky": "underlight", "below": "#0e3a4a", "passing": {"kind": "ice", "speed": 1}, "town": true}. All of it may be left out: "sky" is
+// the surroundings whose sky is used, "below" the color of what lies beneath, "passing" is ice, snow or bubbles going by, and "town" puts houses there. game/things.js draws it.
+//
 // "maxCrew": 3 is the largest crew the story takes, the captain included, from 1 to LIMITS.crew. Without it a crew has up to 4. See crewMax().
 //
 // A character with "lost": "left" (or "right") has no such arm, and "size": 0.66 is how tall they stand against the usual, for a child.

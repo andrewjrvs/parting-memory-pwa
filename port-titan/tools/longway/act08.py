@@ -8,24 +8,24 @@ a.goal(('wim8','Wim Pell is first. He will be at the shop, on the low street'),(
   ('mars2','Keep them off the yard'),('mars3','Talk to Tamsin Roe'),('venus2','Find Mirrin. Listen for her'),('gany2','Go down to the stores'),('gany3','Go back up to Dr. Voss'),('earth2','Somebody is washing a plane, across the field'),('ceres2','Win the truth off Ostrander'),('home8','That is all five. Go home, to Enceladus'),('lorne8','Lorne has the thing that you sold him. He is at the whalers\' hall'),('sool8','Dr. Sool. He lives in the lodging house now'))
 VISIT=lambda f,n:[flag(f),val('chores',1),goal('home8',ifValue={'chores':'five'}),goal('list',ifValue={'chores':['one','two','three','four']}),toast(n,'That is a name off the list')]
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)))
-t=town(a,'peg ned merrow',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('square',2,6,'nan',who('nan','cafe'));t.n('low',18,'ada',sc('glass',"Pell's",use='Go in'));t.at('low',9,1,'hallsdoor',sc('glass','Number nine, Kelp Street',use='Knock'))
-pl=a.floor('pells',"Pell's",'council',18,10,height=3.2);pl.room('shop',2,2,13,5);pl.door(15,4,'out',way('The street'));pl.start('shop',11,2,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin'));pl.at('shop',4,2,'wim',who('wim',doing='work'),d=1);pl.at('shop',2,3,'cor',who('cor',doing='sit'),d=1);pl.n('shop',9,'gap',sc('board','A clean square on the wall'))
-m=a.floor('nine','Number nine, Kelp Street','council',14,12,height=3.2);m.room('room',2,2,9,7);m.door(6,9,'out',way('The street'));m.start('room',4,5,0);m.n('room',[1,2],'bed',sc('bunks','Her bed. It has been made'));m.at('room',5,2,'mrhall',who('hall',doing='sit'));m.at('room',7,4,'night',sc('globe','A lamp. It is lit'))
+t=town(a,'peg ned merrow',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('square',2,6,'nan',who('nan','cafe'));t.n('low',18,'ada',sc('frontdoor',"Pell's",art='red',use='Go in'));t.at('low',9,1,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green',use='Knock'))
+pl=a.floor('pells',"Pell's",'council',18,10,height=3.2);pl.room('shop',2,2,13,5);pl.door(15,4,'out',way('The street'));pl.start('shop',11,2,3);pl.n('shop',[1,3,5],'sh',sc('shelves','Rope. Tin'));pl.at('shop',4,2,'wim',who('wim',doing='work'),d=1);pl.at('shop',2,3,'cor',who('cor',doing='sit'),d=1);pl.n('shop',9,'gap',sc('patch','A clean square on the wall'))
+m=a.floor('nine','Number nine, Kelp Street','council',14,12,height=3.2);m.room('room',2,2,9,7);m.door(6,9,'out',way('The street'));m.start('room',4,5,0);m.n('room',[1,2],'bed',sc('bunks','Her bed. It has been made'));m.at('room',5,2,'mrhall',who('hall',doing='sit'));m.at('room',7,4,'night',sc('lamp','A lamp. It is lit'))
 h=hall(a);h.at('main',17,2,'marrack',sc('banquet','Her table'));h.at('main',4,10,'dag',who('dag','cafe','rill'));h.at('back',1,1,'lorne',body('neptunian','m',4,'cafe',p('uranian','m',1),p('jovian','f',2),called='Lorne'))
-l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('shed',4,3,'marrack',who('marrack',doing='work'));l.at('quay',9,6,'boat',sc('bow','The Patience',use='Go aboard'))
+l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('shed',4,3,'marrack',who('marrack',doing='work'));boat(l,9,6,'boat','The Patience','raider-neptunian',use='Go aboard')
 f2=flat(a,'soolroom','A room in the lodging house');f2.at('room',4,2,'sool',who('sool',doing='sit'),d=2);f2.w_('room',3,'things',sc('shelves','A jar of whale\'s teeth. A shoe. A book about deserts'))
 # Mars
 y=a.floor('yard',"Roe's Yard, Mars",'mars',30,20,height=6);y.room('yard',3,4,16,12,'.').room('office',21,6,6,6);y.hall(19,8,2,1);y.door(2,9,'boat',way('The boat'));y.start('yard',1,5,1);y.at('office',3,2,'tamsin',who('tamsin','desk',sign='ROE. SALVAGE. NO CREDIT'),d=2);y.at('yard',9,3,'wreck',sc('engine','Half of a ship'));y.at('yard',5,8,'wreck2',sc('drive','The other half'));y.at('yard',12,7,'m1',mark());y.at('yard',7,6,'m2',mark());y.dress('yard',sc('fuel','Fuel'),sc('crates','Bolts, by weight'),sc('cart','An ore cart, full of taps'));y.n('office',1,'photo',sc('board','A photograph'))
 # Venus
-v=a.floor('row',"Calder's Row, Venus",'venus',34,20,height=6);v.room('row',3,8,27,5,'.').room('garden',6,14,8,4,'.').room('wall',20,3,9,4,'.');v.hall(9,13,1,1);v.hall(24,7,1,1);v.door(2,10,'boat',way('The boat'));v.start('row',1,2,1);v.n('row',8,'sabe',who('sabe','stall',sign='BUTTONS MENDED')) ;v.at('garden',5,2,'swing',sc('tree','A tree, in a tub. There is a swing on it, and nobody on the swing',use='Look'));v.at('garden',1,1,'pail',sc('fountain','A small fountain'));v.at('wall',6,1,'mirrin',who('mirrin',doing='sit'));v.at('row',20,1,'post',sc('glass','A letter box. Somebody has been sitting next to it for a long time: there is an apple core',use='Look'));v.dress('row',sc('plant','Basil'),sc('bench','A bench'),sc('plant','Basil'))
+v=a.floor('row',"Calder's Row, Venus",'venus',34,20,height=6);v.room('row',3,8,27,5,'.').room('garden',6,14,8,4,'.').room('wall',20,3,9,4,'.');v.hall(9,13,1,1);v.hall(24,7,1,1);v.door(2,10,'boat',way('The boat'));v.start('row',1,2,1);v.n('row',8,'sabe',who('sabe','stall',sign='BUTTONS MENDED')) ;v.at('garden',5,2,'swing',sc('tree','A tree, in a tub. There is a swing on it, and nobody on the swing',use='Look'));v.at('garden',1,1,'pail',sc('fountain','A small fountain'));v.at('wall',6,1,'mirrin',who('mirrin',doing='sit'));v.at('row',20,1,'post',sc('postbox','A mailbox. Somebody has been sitting next to it for a long time: there is an apple core',use='Look'));v.dress('row',sc('plant','Basil'),sc('seat','A bench'),sc('plant','Basil'))
 # Ganymede
-q=a.floor('hospital','The relief hospital, Ganymede','ward',28,16,height=4);q.room('ward',2,2,16,10).room('lift',20,5,5,5);q.hall(18,7,2,1);q.door(1,7,'boat',way('The boat'));q.start('ward',1,5,1);q.n('ward',[2,4,6,8,10],'beds',sc('bunks','Somebody is in it'));q.at('ward',9,5,'voss',who('voss',doing='work'),d=2);q.at('ward',5,7,'june',who('june',doing='carry'));q.at('lift',3,2,'down',sc('elevator','The lift down to the stores',use='Go down'));q.s_('ward',[3,7],'pat',body('jovian','m',1,doing='sit'))
+q=a.floor('hospital','The relief hospital, Ganymede','ward',28,16,height=4);q.room('ward',2,2,16,10).room('lift',20,5,5,5);q.hall(18,7,2,1);q.door(1,7,'boat',way('The boat'));q.start('ward',1,5,1);q.n('ward',[2,4,6,8,10],'beds',sc('bunks','Somebody is in it'));q.at('ward',9,5,'voss',who('voss',doing='work'),d=2);q.at('ward',5,7,'june',who('june',doing='carry'));q.e('lift',2,'down',sc('lift','The elevator down to the stores',use='Go down'));q.s_('ward',[3,7],'pat',body('jovian','m',1,doing='sit'))
 q2=ice(a,'stores','The stores',40,20,dict(land=(2,8,5,5),a=(9,5,9,9),b=(21,3,8,7),c=(21,12,8,6),cold=(32,7,5,6)),[(7,10,2,1),(18,7,3,1),(18,12,1,3),(19,14,2,1),(29,6,2,1),(30,6,1,4),(30,9,2,1)],('land',1,2,1),view='mine',height=3.5,fps=True,dark={},tough=.8)
-q2.w_('land',2,'up',sc('glass','The lift',use='Go up'));q2.at('a',4,4,'r1',sc('crystals','Ice'));q2.at('a',2,2,'x1',sc('rocks','Broken shelving'));q2.at('a',6,6,'x2',sc('rocks','Broken shelving'));q2.at('a',6,2,'g1',foes('They have been through the stores already','trooper','trooper'));q2.at('b',4,3,'g2',foes('One of them has a gun','marksman','trooper'));q2.at('c',4,3,'boy',body('terran','m',1,doing='sit'));q2.at('cold',3,3,'box',sc('exhibit','A cold box, with a red cross on it',use='Open it'));q2.at('b',6,5,'kit1',crate('A dressings box',potions=1))
+q2.w_('land',2,'up',sc('lift','The elevator',use='Go up'));q2.at('a',4,4,'r1',sc('crystals','Ice'));q2.at('a',2,2,'x1',sc('rocks','Ice. It has come down on top of the shelves'));q2.at('a',6,6,'x2',sc('rocks','Ice. It has come down on top of the shelves'));q2.at('a',6,2,'g1',foes('They have been through the stores already','trooper','trooper'));q2.at('b',4,3,'g2',foes('One of them has a gun','marksman','trooper'));q2.at('c',4,3,'boy',body('terran','m',1,doing='sit'));q2.at('cold',3,3,'box',sc('coldbox','A cold box, with a red cross on it',use='Open it'));q2.at('b',6,5,'kit1',crate('A dressings box',potions=1))
 # Earth
-e=a.floor('lane','A lane, on Earth','earth',36,22,height=7);e.room('lane',3,10,18,4,'.').room('field',23,5,10,12,'.').room('gate',8,6,7,3,'.');e.hall(21,11,2,1);e.hall(11,9,1,1);e.door(2,12,'boat',way('The boat'));e.start('lane',1,1,1);e.n('gate',3,'ruth',sc('glass','A blue front door',use='Knock'));e.at('gate',1,1,'rose',sc('roses','Roses'));e.at('gate',5,1,'rose2',sc('roses','Roses'));e.at('field',4,3,'plane',sc('fuel','A fuel bowser'));e.at('field',6,6,'bryn',who('bryn2',doing='work'),d=3);e.at('field',7,6,'plane2',ship('A small yellow plane'));e.at('field',4,9,'shed',sc('tree','An apple tree'));e.dress('lane',sc('tree','An oak'),sc('bench','A bench, in memory of somebody'))
+e=a.floor('lane','A lane, on Earth','earth',36,22,height=7);e.room('lane',3,10,18,4,'.').room('field',23,5,10,12,'.').room('gate',8,6,7,3,'.');e.hall(21,11,2,1);e.hall(11,9,1,1);e.door(2,12,'boat',way('The boat'));e.start('lane',1,1,1);e.n('gate',3,'ruth',sc('frontdoor','A blue front door',art='blue',use='Knock'));e.at('gate',1,1,'rose',sc('roses','Roses'));e.at('gate',5,1,'rose2',sc('roses','Roses'));e.at('field',4,3,'plane',sc('fuel','Tanks of fuel'));e.at('field',6,6,'bryn',who('bryn2',doing='work'),d=3);e.at('field',7,6,'plane2',ship('A small yellow plane'));e.at('field',4,9,'shed',sc('tree','An apple tree'));e.dress('lane',sc('tree','An oak'),sc('seat','A bench, in memory of somebody'))
 # Ceres
-b=a.floor('bar','The Last Chance but One, Ceres','arcade',26,16,height=4.5);b.room('bar',2,3,16,9).room('back',20,5,4,5);b.hall(18,7,2,1);b.door(1,7,'boat',way('The boat'));b.start('bar',1,4,1);b.at('bar',8,3,'ost',who('ostrander','cafe',p('jovian','f',4),p('terran','m',2)),d=2);b.n('bar',[3,5,11],'mach',sc('racks','Bottles'));b.at('bar',12,6,'keep',body('uranian','f',5,'desk',sign='NO CREDIT. NO SINGING'));b.at('back',2,2,'strandx',who('strand',doing='sit'));b.at('bar',3,6,'mk',mark())
+b=a.floor('bar','The Last Chance but One, Ceres','arcade',26,16,height=4.5);b.room('bar',2,3,16,9).room('back',20,5,4,5);b.hall(18,7,2,1);b.door(1,7,'boat',way('The boat'));b.start('bar',1,4,1);b.at('bar',8,3,'ost',who('ostrander','cafe',p('jovian','f',4),p('terran','m',2)),d=2);b.n('bar',[3,5,11],'mach',sc('shelves','Bottles'));b.at('bar',12,6,'keep',body('uranian','f',5,'desk',sign='NO CREDIT. NO SINGING'));b.at('back',2,2,'strandx',who('strand',doing='sit'));b.at('bar',3,6,'mk',mark())
 STAR=r'''
 @ land {w} goal=list not=v_{f}
 ! goto('{f}')
@@ -60,7 +60,7 @@ There are two that nobody sits in, now. One's got a hat on it.
 # Ned, from Halcyon
 "We miss him," says Ned. "He used to do a voice." He hasn't got the hat on. He's holding on to the edge of the stall. "I did tell him," says Ned. "I said, it's twice as quick. It's on the *label*."
 @ last town.queue
-# The queue
+# The line
 There's a gap in it. They're leaving one for him.
 @ last town.nan
 # Nan
@@ -108,7 +108,7 @@ He's gone perfectly still.
 
 "No."
 
-"I've got a *thermometer*," says Wim. "I got it with the cooker money. I've been keeping them all in a sock." He's talking very fast. "I go and see her. I've been taking her flowers. I've been telling her that I was *sorry*-"
+"I've got a *thermometer*," says Wim. "I got it with the stove money. I've been keeping them all in a sock." He's talking very fast. "I go and see her. I've been taking her flowers. I've been telling her that I was *sorry*-"
 # Wim Pell
 He comes round the counter. He kicks you. It's a good one, on the shin, and then he gets you with his fists, both of them, all over the front of your coat, like somebody trying to get in at a door. He's yelling. There aren't any words in it.
 
@@ -124,7 +124,7 @@ It goes on for quite a while. And then he's not hitting you, he's holding on. He
 
 "No."
 
-He wipes his nose along his whole arm. "You've got to tell *him*, now," says Wim. "Mr. Hall. He gave me a *shilling*." And he goes back behind the counter, and he gets up on his box. He picks up his pencil. He's still shaking. But he's holding it like somebody who's thirteen.
+He wipes his nose along his whole arm. "You've got to tell *him*, now," says Wim. "Mr. Hall. He gave me a *quarter*." And he goes back behind the counter, and he gets up on his box. He picks up his pencil. He's still shaking. But he's holding it like somebody who's thirteen.
 ! val('people',2), flag('peace_wim'), goal('hall8')
 @ bump pells.cor goal=hall8 once
 # Cor Pell
@@ -179,7 +179,7 @@ You stay there. He doesn't say anything, for so long that you think he's forgott
 
 It takes you an hour. He doesn't watch. When you've finished, he comes, and he tries it with his foot. He stands on it. "She'd have liked that," says Mr. Hall, and his face just goes.
 # Mr. Hall {if=hall_go}
-"Yes," says Mr. Hall. "I think that you'd better." But when you've got to the door, he says, "Mind the step."
+"Yes," says Mr. Hall. "I think that you'd better." But when you've got to the door, he says, "Watch the step."
 # Mr. Hall
 "Don't come back here," says Mr. Hall. He's not angry. He's only asking. "I might get to like you. I don't think that I could stand it."
 ! flag('peace_hall'), goal('ship8')
@@ -216,7 +216,7 @@ Somebody shifts up. It's only an inch.
 # Captain Marrack
 It's in the net shed, under a tarpaulin. She comes here on Sundays. Everybody knows, and nobody says it.
 
-She's in her jersey, with a pot of varnish. And there's a boat. It's a small one, clinker-built, and blue. Every plank of her's been broken, and every plank's been mended. You can see all the scars. PATIENCE, it says on the bow.
+She's in her sweater, with a pot of varnish. And there's a boat. It's a small one, clinker-built, and blue. Every plank of her's been broken, and every plank's been mended. You can see all the scars. PATIENCE, it says on the bow.
 
 "They brought her up in the spring," says Captain Marrack. "Nineteen years ago. She was in four hundred pieces. I had nothing else on."
 # Captain Marrack
@@ -289,7 +289,7 @@ And she starts to laugh.
 # Tamsin Roe
 It isn't a nice laugh, and it isn't a nasty one. She has to hold on to the desk. "Oh, you poor old thing," says Tamsin Roe. "Did you come all this way? Did you think that it was *you*?" She's wiping her eyes with the hand that's got two on it. "There were *nine ships*. I had them all on the board! I had a good long time to look at them! There was a cruise liner, love. It had a *band* on."
 # Tamsin Roe
-"I cursed every one of you," she says. "By name. I did it alphabetically. I'd never heard of you. I've never thought of you from that day to this." She's stopped laughing, quite suddenly, as though someone had turned a tap. "Kes lasted until the Tuesday," says Tamsin Roe. "He'd given me his gloves."
+"I cursed every one of you," she says. "By name. I did it alphabetically. I'd never heard of you. I've never thought of you from that day to this." She's stopped laughing, quite suddenly, as though someone had turned off a faucet. "Kes lasted until the Tuesday," says Tamsin Roe. "He'd given me his gloves."
 ? Tamsin Roe
 You'd thought about this for a month. You'd lain awake. You'd been the one who killed them.
 - "I still turned it down." => tam_still, honesty+4, people+3
@@ -319,7 +319,7 @@ Something hits the tin wall, *spang*. "Oh, what *now*," says Tamsin Roe. She's g
 # Tamsin Roe
 "Well, you can come again," says Tamsin Roe. She's sitting on the step of the office, loading. "I thought you were going to cry on me. They do, you know. I've had two of the others. One of them wanted me to *hit* him."
 # Tamsin Roe
-"I'll tell you what you can do," she says. "You can leave the bloody thing *on*. That's all. You go about with the radio on, for the rest of your life, and if somebody calls, you pick it up. You don't have to do it for me. I'll not know." She holds out her hand, and you shake what there is of it. "I'll know," says Tamsin Roe.
+"I'll tell you what you can do," she says. "You can leave the damn thing *on*. That's all. You go about with the radio on, for the rest of your life, and if somebody calls, you pick it up. You don't have to do it for me. I'll not know." She holds out her hand, and you shake what there is of it. "I'll know," says Tamsin Roe.
 ! flag('peace_tamsin'), VISIT('v_yard','Tamsin Roe')
 # The boat {if=parted}
 There's somebody sitting on the bollard by the Patience, with a bag. They've been there since before the shooting started. They've got red dust all down one side.
@@ -346,10 +346,10 @@ It's still moving.
 # The swing
 He told you about it. He said that he'd put it up himself. It's crooked.
 @ last row.post goal=venus2
-# The letter box
+# The mailbox
 There's an apple core on the ground, and it's still white. She's only just gone. The whistling's nearer. It's over the wall.
 @ last row.post
-# A letter box
+# A mailbox
 There's a worn place on the step next to it. It's about the size of a child.
 @ bump row.sabe goal=list once
 # Sabe Lund
@@ -444,9 +444,9 @@ He's looking at the ceiling. He's counting something up there.
 "Is it my turn?" he says.
 @ last hospital.june
 # June
-"Mind your back," says June. She's got a tray, and four buckets, and a pencil behind each ear. "If you're a visitor, sit down. If you're not, pick something up."
+"Watch your back," says June. She's got a tray, and four buckets, and a pencil behind each ear. "If you're a visitor, sit down. If you're not, pick something up."
 @ last hospital.down
-# The lift
+# The elevator
 It goes down to the stores. There's a smell of wet coats coming up.
 @ bump hospital.voss goal=list once
 # Dr. Voss
@@ -536,7 +536,7 @@ She opens the lid. She counts. She looks at you, and she counts again.
 # Dr. Voss
 You hold the lamp for her, until ten at night. The boy on the table's called Anselm, and he's asleep. She's humming. It's the one that they'd sung.
 
-"That's Number Two," says Dr. Voss, when she's washing. She's picked up the glass that the lad had dropped. She's holding it to the light. "I've had nine of them in here this month. They come in blue, with their hats on. I took one apart. It isn't oil. It's the same stuff, but it's *early*. It's been taken from something very young. It's so pure that it'd stop a horse."
+"That's Number Two," says Dr. Voss, when she's washing. She's picked up the glass that the boy had dropped. She's holding it to the light. "I've had nine of them in here this month. They come in blue, with their hats on. I took one apart. It isn't oil. It's the same stuff, but it's *early*. It's been taken from something very young. It's so pure that it'd stop a horse."
 # Dr. Voss
 "They make it at Brightwater," she says. "I wrote to them. I thought that it must be a mistake. It's a *hospital*. I sent them four people who were trying to get off it, in the spring. They take ninety days." She's folding her towel, in half, and in half again. "I've never had a letter from one of them," says Dr. Voss. "I've just never liked to ask myself why not."
 ! flag('peace_voss'), flag('voss_proof'), VISIT('v_hospital','Dr. Voss')
@@ -610,7 +610,7 @@ It's a grass field, and a shed. There's a little yellow plane with its nose up. 
 
 She's seen you. She saw you get out of the boat. She dips the sponge.
 
-"Did Mum do the chain?" says Bryn.
+"Did Mom do the chain?" says Bryn.
 # Bryn
 "They let me wash them," she says. "For lessons. He says there's a man in Peru who does it with his *feet*." She isn't smiling. She isn't not. She's different. It takes you a moment: she doesn't put a question mark on the end of things. "I can go up," says Bryn. "I can go round. I can't land. My hand goes out for the throttle. It's still *there*. It hurts where it isn't."
 ? Bryn
@@ -645,9 +645,9 @@ You're soaked. There's a sponge on your foot. She's got her hand over her mouth,
 
 "I was right," says Bryn. It's very small. "I heard her. I was *right*."
 
-"You were right about all of it," you say. "You were always good at sums."
+"You were right about all of it," you say. "You were always good at math."
 # Bryn
-"I want you to go away," says Bryn. She wipes her face on her shoulder. "Not like Mum. I don't mean for ever. I just- I mean *now*. I've got to go up. I want to try something." She's already got one boot on the wing.
+"I want you to go away," says Bryn. She wipes her face on her shoulder. "Not like Mom. I don't mean for ever. I just- I mean *now*. I've got to go up. I want to try something." She's already got one boot on the wing.
 
 You're halfway to the lane when you hear the engine. You don't look back. You stand behind a hedge, like a thief, with your fingers in your ears, and you count.
 
@@ -705,7 +705,7 @@ It was the nicest thing that you did all year.
 # Ostrander
 "It was *wonderful*," says Ostrander. "It was just like you said." He's turned out his pocket, to look for a handkerchief, and there's a little blue glass in it, and another one. There are five or six. "I've not got the farm," he says. "But I still tell people."
 ? Ostrander
-Somewhere, Dr. Sool is putting down his pen. *I don't like watching people be brave, when they needn't be.*
+Somewhere, Dr. Sool is putting down his pen. *I don't like watching people be brave, when they don't have to be.*
 - "I gave you that. I did this to you." => ost_did, honesty+8, people+4
 - "There's a kitchen, on Enceladus. I'll take you there now." => ost_kitchen, people+5
 # Ostrander {if=ost_did}
@@ -772,7 +772,7 @@ He looks at it. He feels in his own pocket, and then in the other.
 
 "It wasn't the pump," you say. "It was Elke. I heard her. She was alive, and she was singing, and I had the beam on my back. I knew that she was there. I told Bryn that it was an echo. I told you that I hadn't heard anything. You asked me four times."
 # Dr. Sool
-It's so quiet that you can hear the tap.
+It's so quiet that you can hear the faucet.
 
 He's still got a book in his hand. He looks at it. He puts it down, very carefully, on top of the others, and he lines up the edge.
 

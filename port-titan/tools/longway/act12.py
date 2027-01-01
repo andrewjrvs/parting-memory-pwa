@@ -8,15 +8,15 @@ a.goal(('rope12','Talk to Hob, about the rope'),('pool12','Go to the diving fram
   ('climb','Go up'),('year','There is somebody on the step'),('year2','There is a light under the door'))
 WW=[dict(at=[30,26],up=-6,size=3.2,ring=5,speed=.1,color='#ffffff'),dict(at=[26,30],up=-9,size=1.3,ring=12,speed=.25),dict(at=[36,30],up=-8,size=1.1,ring=13,speed=-.2,color='#bff0e0'),dict(at=[20,28],up=-12,size=1.5,ring=9,speed=.18,color='#ffe0a0')]
 w=a.floor('walk12','The sea walk','underlight',44,20,height=6,whales=WW,dark={});w.room('walk',3,5,36,10,'.');w.view_edge(4,15,34,2);w.door(5,4,'town',way('The town'));w.start('walk',3,4,1)
-w.at('walk',28,6,'frame',sc('elevator','The diving frame. They have brought it up from the locks',use='Put on the helmet'));w.at('walk',24,4,'hob',who('hob',doing='sit'),d=3);w.at('walk',26,2,'pip',who('pip',doing='read'),d=2);w.at('walk',20,2,'cor',who('cor',doing='work'));w.at('walk',18,2,'ada',who('ada',doing='work'));w.at('walk',15,5,'folk',body('neptunian','m',4,'talk',p('jovian','f',4),p('terran','m',5)));w.at('walk',12,2,'marrack',who('marrack',doing='stand'),d=2);w.at('walk',22,7,'sool',who('sool',doing='stand'),d=0);w.at('walk',9,6,'merrow',who('merrow'));w.at('walk',31,3,'dag',who('dag',doing='work'));w.at('walk',31,7,'bryn',mark());w.at('walk',16,7,'skarn',who('skarn',doing='carry'));w.at('walk',12,7,'folk2',body('uranian','f',2,'talk',p('terran','f',1),p('neptunian','m',2)))
+w.at('walk',28,6,'frame',sc('gantry','The diving frame. They have brought it up from the locks',use='Put on the helmet'));w.at('walk',24,4,'hob',who('hob',doing='sit'),d=3);w.at('walk',26,2,'pip',who('pip',doing='read'),d=2);w.at('walk',20,2,'cor',who('cor',doing='work'));w.at('walk',18,2,'ada',who('ada',doing='work'));w.at('walk',15,5,'folk',body('neptunian','m',4,'talk',p('jovian','f',4),p('terran','m',5)));w.at('walk',12,2,'marrack',who('marrack',doing='stand'),d=2);w.at('walk',22,7,'sool',who('sool',doing='stand'),d=0);w.at('walk',9,6,'merrow',who('merrow'));w.at('walk',31,3,'dag',who('dag',doing='work'));w.at('walk',31,7,'bryn',mark());w.at('walk',16,7,'skarn',who('skarn',doing='carry'));w.at('walk',12,7,'folk2',body('uranian','f',2,'talk',p('terran','f',1),p('neptunian','m',2)))
 b=ice(a,'bottom','The bottom of the Deep',52,30,dict(land=(2,12,7,7),field=(12,9,12,13),hull=(15,2,8,4),fall=(14,24,9,4),gap=(28,11,8,9),bell=(40,8,10,13)),[(9,14,3,3),(17,6,3,3),(17,22,3,2),(24,13,4,4),(36,13,4,4)],('land',1,3,1),view='abyss',height=10,fps=True,dark={},whales=[])
-b.w_('land',3,'rope',sc('glass','The rope',use='Go up'));b.n('hull',4,'hatch',sc('bow','The Wren. Her light is on',use='Go in'));b.at('field',3,4,'r1',sc('rocks','Rock'));b.at('field',8,9,'r2',sc('rocks','Rock'));b.at('fall',4,1,'ice',sc('crystals','Ice, blue, a great heap of it. It has come down from above',use='Look'));b.at('gap',3,4,'divers',mark());b.at('bell',5,5,'bell',sc('tank','Halcyon\'s bell. It is as big as a church',use='Go in'));b.at('gap',5,1,'ribs',sc('rocks','Somebody has thrown a lot of small boots down here'))
-r=wren(a,'wren12','The Wren, on the bottom',quay=('bottom','hatch'),dark={},fps=True);r.at('bridge',3,4,'chair',sc('cafe',"The captain's chair",use='Sit down'));r.at('bridge',5,3,'helm',sc('helm','The wheel'),d=1);r.s_('aft',4,'boot',sc('crates','One boot'))
-h=a.floor('inbell','Inside the bell','ward',24,18,height=7,dark={});h.room('in',3,3,17,11);h.door(11,14,'out',way('The water'));h.start('in',8,9,0);h.at('in',13,3,'auld',who('auld',doing='sit'),d=3);h.at('in',6,4,'pool',sc('pool','The pool',use='Kneel down'));h.at('in',9,1,'flask',sc('globe','A glass jar, about as big as a bucket',use='Look'));h.n('in',[2,3],'pipes',sc('station','Dials'));h.n('in',[13,14],'bunk',sc('bunks','A camp bed, made very tight'));h.w_('in',7,'hooks',sc('crates','Eleven tail cards, in a box'))
-q=ice(a,'step12',"The step",16,12,dict(st=(2,3,11,6)),[],('st',8,4,3),view='underlight',height=5,whales=WW);q.door(6,2,'door',way('A green door, with a light under it'));q.at('st',2,2,'who',mark());q.w_('st',3,'bins',sc('bins','The bins'));q.e('st',3,'bench',sc('bench','A bench'));q.n('st',8,'lamp',sc('board','A list, in a frame'))
+b.w_('land',3,'rope',sc('rope','The rope',use='Go up'));b.n('hull',4,'hatch',sc('hatch','The Wren. Her light is on',use='Go in'));b.at('field',3,4,'r1',sc('rocks','Rock'));b.at('field',8,9,'r2',sc('rocks','Rock'));b.at('fall',4,1,'ice',sc('crystals','Ice, blue, a great heap of it. It has come down from above',use='Look'));b.at('gap',3,4,'divers',mark());b.at('bell',5,5,'bell',sc('bell',"Halcyon's bell. It is as big as a church",use='Go in'));b.at('gap',5,1,'ribs',sc('heap','Somebody has thrown a lot of small boots down here',art='boots'))
+r=wren(a,'wren12','The Wren, on the bottom',quay=('bottom','hatch'),dark={},fps=True,outside=SNOW,whales=[dict(at=[40,6],up=2,size=1.5,ring=10,speed=.3,color='#dfeef4')]);r.at('bridge',1,0,'chair',sc('chair',"The captain's chair",art='captain',use='Sit down'),d=1);r.at('bridge',2,1,'helm',sc('helm','The wheel'),d=3);r.s_('bunks',0,'boot',sc('boot','One boot'))
+h=a.floor('inbell','Inside the bell','ward',24,18,height=7,dark={});h.room('in',3,3,17,11);h.door(11,14,'out',way('The water'));h.start('in',8,9,0);h.at('in',13,3,'auld',who('auld',doing='sit'),d=3);h.at('in',6,4,'pool',sc('pool','The pool',use='Kneel down'));h.at('in',9,1,'flask',sc('bottle','A glass jar, about as big as a bucket',art='jar',use='Look'));h.n('in',[2,3],'pipes',sc('station','Dials'));h.n('in',[13,14],'bunk',sc('bunks','A camp bed, made very tight'));h.w_('in',7,'hooks',sc('crates','Eleven tail cards, in a box'))
+q=ice(a,'step12',"The step",16,12,dict(st=(2,3,11,6)),[],('st',8,4,3),view='underlight',height=5,whales=WW);q.door(6,2,'door',way('A green door, with a light under it'));q.at('st',2,2,'who',mark());q.w_('st',3,'bins',sc('bins','The trash cans'));q.e('st',3,'bench',sc('seat','A bench'));q.n('st',8,'lamp',sc('board','A list, in a frame'))
 q.at('st',2,1,'soolx',who('sool',doing='sit'),d=2)
 for i,n in((13,'The step, the other side of it'),(14,'The step, going by')):
-    z=ice(a,'step%d'%i,n,16,12,dict(st=(2,3,11,6)),[],('st',8,4,3),view='underlight',height=5,whales=WW,**(dict(dark={}) if i==13 else {}));z.door(6,2,'door',way('A green door, with a light under it'));z.w_('st',3,'bins',sc('bins','The bins'));z.e('st',3,'bench',sc('bench','A bench. NED FALLOW, LAMPLIGHTER'))
+    z=ice(a,'step%d'%i,n,16,12,dict(st=(2,3,11,6)),[],('st',8,4,3),view='underlight',height=5,whales=WW,**(dict(dark={}) if i==13 else {}));z.door(6,2,'door',way('A green door, with a light under it'));z.w_('st',3,'bins',sc('bins','The trash cans'));z.e('st',3,'bench',sc('seat','A bench. NED FALLOW, LAMPLIGHTER'))
     if i==14:z.at('st',2,1,'mk',who('marrack',doing='sit'),d=2)
 e=kitchen(a,id='kitchen12',name="Hob's kitchen, a year later");e.at('main',6,2,'hob',who('hob',doing='work'),d=2);e.at('main',9,2,'pip',who('pip',doing='read'),d=2);e.at('scullery',2,2,'skarn',who('skarn',doing='work'),d=0);e.at('main',11,7,'ada',who('ada','cafe','cor','wim'));e.at('main',5,6,'mar',who('marrack',doing='sit'),d=1);e.at('main',12,3,'mir',who('mirrin',doing='read'),d=3);e.at('main',2,7,'ivo',who('ivo','cafe','nan'));e.n('main',1,'book',sc('shelves','Books. There is a new one'))
 a.script(r'''
@@ -36,7 +36,7 @@ It's empty. They're all out here.
 "It's stopped for longer that time," says Merrow. "It did eleven, and then it stopped. *Go* on, if you're going."
 @ last walk12.cor
 # Cor Pell
-ROPE, TIN, ODDMENTS. He's brought the lot. He takes each of the knots, as it comes to him, and puts it over his knee, and tries to break it. He's broken nine. He hands them back. He doesn't say a word about it.
+ROPE, TIN, ODDMENTS. He's brought all of it. He takes each of the knots, as it comes to him, and puts it over his knee, and tries to break it. He's broken nine. He hands them back. He doesn't say a word about it.
 @ last walk12.ada
 # Ada Pell
 She's whipping the ends with bead thread. Red, and blue, and green. "So that you'll know how far you've got," says Ada. "I did one for every ten. It gave me something to *do* with it."
@@ -49,7 +49,7 @@ There's the big whaler, and the one he'd carried, and the old schoolmaster. They
 "It's a *reef*," says the whaler.
 @ last walk12.folk2
 # On the edge
-"I don't know you," says the tall Uranian. "I nearly got on that tram." She pulls a knot tight with her teeth. "So," she says.
+"I don't know you," says the tall Uranian. "I nearly got on that streetcar." She pulls a knot tight with her teeth. "So," she says.
 @ last walk12.skarn
 # Skarn
 "Don't look at me like that," says Skarn. She's got a hundredweight of chain over her shoulder. "I'm only doing it for the *potatoes*."
@@ -60,7 +60,7 @@ There's the big whaler, and the one he'd carried, and the old schoolmaster. They
 # Captain Marrack
 She's at the edge, by herself. She's got a knife in her hand. A.M. She's splicing. She's very quick.
 
-"I'd like to have gone," says Captain Marrack. "I've not got the lungs." She doesn't look round. "You'll see him," she says. "He went down just there, by the shelf. They never found- He'd have been wearing a blue one. I knitted it." She holds the splice up to the light. She tests it, and she tests it again. "You needn't *say* anything to him," says Captain Marrack. "I'd only like you to go by."
+"I'd like to have gone," says Captain Marrack. "I've not got the lungs." She doesn't look round. "You'll see him," she says. "He went down just there, by the shelf. They never found- He'd have been wearing a blue one. I knitted it." She holds the splice up to the light. She tests it, and she tests it again. "You don't have to *say* anything to him," says Captain Marrack. "I'd only like you to go by."
 ! flag('mk12')
 @ last walk12.marrack
 # Captain Marrack
@@ -69,7 +69,7 @@ She's at the edge, by herself. She's got a knife in her hand. A.M. She's splicin
 # Dr. Sool
 He isn't tying anything. He's standing with his hands in his pockets. He's been up for eight days. His eyes look like something that somebody's left out.
 
-"It's the pressure," says Dr. Sool. "On the way up. You're to stop where the rope's marked. If you don't stop, it comes out in the blood, like a bottle of pop. You can't hurry it. It doesn't matter how much you want to." He takes something out of his waistcoat. He's got the one red mitten on his palm. "That ice went down," says Dr. Sool. "When it went. I always wondered where it had gone *to*."
+"It's the pressure," says Dr. Sool. "On the way up. You're to stop where the rope's marked. If you don't stop, it comes out in the blood, like a bottle of pop. You can't hurry it. It doesn't matter how much you want to." He takes something out of his vest. He's got the one red mitten on his palm. "That ice went down," says Dr. Sool. "When it went. I always wondered where it had gone *to*."
 # Dr. Sool {if=key_sool}
 There's the key, too. He's been keeping it in the same pocket. He looks at it as if he wasn't sure what it was. "There are nineteen bottles left," he says. "Or it may be eighteen." And he smiles at you, rather quickly, and he puts it away.
 # Dr. Sool {not=key_sool}
@@ -83,7 +83,7 @@ There's the key, too. He's been keeping it in the same pocket. He looks at it as
 She's got the list. It's got a hundred and sixty knots on it, and who did each of them. "So that I'll know who to *shout* at," says Pip.
 @ step walk12.bryn if=peace_bryn once
 # Bryn
-She's got one end of it round her waist, and the other round the frame. She's doing sums on the ice with a bit of chalk.
+She's got one end of it round her waist, and the other round the frame. She's doing math on the ice with a bit of chalk.
 
 "It's four minutes at six hundred," says Bryn, "and nine at four. And it's twenty-two at two-fifty." She doesn't look up. "I checked it three times. I did it the other way round as well. I'm *right*."
 
@@ -260,7 +260,7 @@ And you stop, with the water running off you. It's in the *air*. You're breathin
 It's black, and it's cold. You'd much rather stay in here. That's exactly what's wrong with it.
 @ last inbell.pipes
 # Dials
-They're all at nought.
+They're all at zero.
 @ last inbell.bunk
 # A camp bed
 There's a photograph on the pillow. It's a girl, with her arms up over her head, and one leg stuck out behind. She's laughing. She's about to fall over.
@@ -476,19 +476,19 @@ And then he starts. He hasn't much of a voice. He's very exact about it. There w
 
 *And he never got his legs, O.* It goes down past you, and it goes on down.
 # A hundred and twenty {if=c_mir}
-"*Is this on?*" says somebody cross. "*Hello? They've put me through. It's Mirrin. Are you the one who's down the* hole*?*"
+"*Is this on?*" says somebody grumpy. "*Hello? They've put me through. It's Mirrin. Are you the one who's down the* hole*?*"
 
 You say that you are.
 
-"*I worked it out,*" says Mirrin Lund. "*I said that I wouldn't tell you. But Pip says that you're just* hanging *there. So. There's a diver. He's down at the bottom, in the whole suit, with the boots. And he looks up, and there's a man sitting on a rock with nothing on. He's just in his vest. And the diver gets out his slate, and he writes, HOW ARE YOU DOING THIS WITHOUT A SUIT? And the man holds out his hand for the chalk.*"
+"*I worked it out,*" says Mirrin Lund. "*I said that I wouldn't tell you. But Pip says that you're just* hanging *there. So. There's a diver. He's down at the bottom, in the whole suit, with the boots. And he looks up, and there's a man sitting on a rock with nothing on. He's just in his undershirt. And the diver gets out his slate, and he writes, HOW ARE YOU DOING THIS WITHOUT A SUIT? And the man holds out his hand for the chalk.*"
 
 "And what does he write?" you say. You find that you're holding your breath.
 
-"*He writes,*" says Mirrin, "*I'M DROWNING, YOU DAFT LUMP.*"
+"*He writes,*" says Mirrin, "*I'M DROWNING, YOU BIG LUMP.*"
 # A hundred and twenty {if=c_mir}
 It's very quiet.
 
-And it gets you somewhere under the ribs. You think of a man in an alley, in his shirt, being so funny. He'd told it to you eleven times. He'd got all the way up to the end, every single time, and there'd been a bell, or a tram, or else you'd had somewhere that you had to be. He'd had his hand held out for the chalk.
+And it gets you somewhere under the ribs. You think of a man in an alley, in his shirt, being so funny. He'd told it to you eleven times. He'd got all the way up to the end, every single time, and there'd been a bell, or a streetcar, or else you'd had somewhere that you had to be. He'd had his hand held out for the chalk.
 
 And you laugh. You can't help it. You laugh until your boots ring. You're howling. You've fogged up the whole of the window. It's the best joke that you ever heard in your life.
 
@@ -496,13 +496,13 @@ And you laugh. You can't help it. You laugh until your boots ring. You're howlin
 # A hundred and twenty {if=no_mir}
 There's nobody on the wire. It's only breathing. So you think about a joke.
 
-There's a diver, and there's a man on a rock, in his vest. HOW ARE YOU DOING THIS WITHOUT A SUIT? And the man puts out his hand for the chalk. You never did get the end of it. He'd told you eleven times, and you had always had somewhere to be. You're hanging there, at a hundred and twenty, with your hand held out. And you look at it. You look at your own hand.
+There's a diver, and there's a man on a rock, in his undershirt. HOW ARE YOU DOING THIS WITHOUT A SUIT? And the man puts out his hand for the chalk. You never did get the end of it. He'd told you eleven times, and you had always had somewhere to be. You're hanging there, at a hundred and twenty, with your hand held out. And you look at it. You look at your own hand.
 
-*I'm drowning,* he writes. *I'm drowning, you daft lump.*
+*I'm drowning,* he writes. *I'm drowning, you big lump.*
 
 Oh, Teo, you think. Oh, you poor funny man. You'd been holding it up to us the whole time.
 # Forty {if=c_crew}
-"*Hold on,*" says {next}. "*We've got you. Don't try and help. You're rubbish at it. Just hold on.*"
+"*Hold on,*" says {next}. "*We've got you. Don't try and help. You're terrible at it. Just hold on.*"
 ! game('dive','Up','Slowly. Stop where the rope is marked.','mode=up, deep=240, white=1, stops=170/6|100/7|40/8, who=The whalers|The school|Everybody, lines=A green bead|There is light up there|It hurts. You can feel all of it|There are so many hands',ifFlag='end_many')
 ! game('dive','Up','Slowly. Stop where the rope is marked.','mode=up, deep=240, white=1, stops=170/7|100/8|40/9, who=Hob||Hob, lines=A green bead|It has gone slack|You will have to do this bit by yourself|It is a short rope. It is a rope',ifFlag='end_short')
 # The top {if=end_many}
@@ -536,7 +536,7 @@ And somebody says, "*Look.*"
 
 It's under the ice. It's going right down the whole length of the town, from the one end to the other. It's the white one. She's got every lamp lit. You'd never known that she had so many. And there's something next to her, about as long as a rowing boat, going round and round her like a puppy. It's got all twenty-eight. It's showing off.
 
-It lights up the lot of you. It lights up the lampposts, all down Kelp Street, two hundred and six of them, with their wicks trimmed.
+It lights up all of you. It lights up the lampposts, all down Kelp Street, two hundred and six of them, with their wicks trimmed.
 
 Nobody takes it. Nobody's got a bucket. You all just stand there in it for a bit, and let it go by.
 ! back(all=True,ifFlag='c_crew')
@@ -620,10 +620,10 @@ Hob's on three hundred and sixty-eight. He's got it written over the range, in c
 She's eleven. She's at the school. She's got the B's the right way round, and she's furious that nobody ever told her. "I've got a *column* for you," says Pip. "It's the long one."
 @ last kitchen12.skarn
 # Skarn
-"I've been asked to do the *pudding*," says Skarn. She can hardly get it out.
+"I've been asked to do the *dessert*," says Skarn. She can hardly get it out.
 @ last kitchen12.ada
 # The Pells
-Ada's had three bad weeks out of the fifty-two. She went out of the door, in March, and she was gone four days. Cor walked up and down the sea walk with a lamp. He never said a word to her when she came in. He put the cooker on. Wim's got a new cap.
+Ada's had three bad weeks out of the fifty-two. She went out of the door, in March, and she was gone four days. Cor walked up and down the sea walk with a lamp. He never said a word to her when she came in. He put the stove on. Wim's got a new cap.
 @ last kitchen12.ivo
 # Nan and Old Ivo
 "In *three*," says Nan.
@@ -670,7 +670,7 @@ There's somebody on the step.
 # A list, in a frame
 It's forty-one names. They're not all crossed out. Somebody's added one at the bottom, quite lately, in the same hand. And under that, *Nearly.*
 @ last step12.bins
-# The bins
+# The trash cans
 Somebody small's been feeding a cat.
 @ last step12.bench
 # A bench
@@ -685,7 +685,7 @@ You'd given him the key. It was so sensible. You'd been so relieved.
 # The step
 "I was passing," says Dr. Sool.
 
-He's lost three stone. His eyes are as black as the sea. And you know. You knew it on the walk. You'd seen him smile, and you'd thought, *that isn't like him*, and somebody had called you. You've got to put that on the list as well.
+He's lost forty pounds. His eyes are as black as the sea. And you know. You knew it on the walk. You'd seen him smile, and you'd thought, *that isn't like him*, and somebody had called you. You've got to put that on the list as well.
 
 "There were nineteen," says Dr. Sool. He's being very exact. "I poured out eighteen. I only wanted to know what it was that she heard. I thought that it would be a matter of the one evening." He looks down at his two hands. "It was her," he says. "It's every verse. She's just in the next room. I go in there, and she's in the *next* room."
 # The step
@@ -723,7 +723,7 @@ It's warm. It smells of onions. They all look round, and then they all look away
 
 "You took your time," you say.
 
-"I was *doing the sums*," says Bryn. She looks at you, and she's got her head on one side. She's got to be off by six. There's a run to Titan, and back again by Thursday. "You can hold her," says Bryn. "On the straight bit. If you want. I'll be *standing* there."
+"I was *doing the math*," says Bryn. She looks at you, and she's got her head on one side. She's got to be off by six. There's a run to Titan, and back again by Thursday. "You can hold her," says Bryn. "On the straight bit. If you want. I'll be *standing* there."
 # A postcard {if=end_short}
 There's a postcard, stuck up behind the clock. It came on Monday. It's a beach. It's got a striped umbrella.
 
@@ -745,15 +745,15 @@ It was going to be so different.
 
 You did a hundred and ninety. You did that one all in a row. You'd got a little speech that you gave. And after that there was a Tuesday. There've been a few ones, since. You don't always remember what it was about. There's a new kind. It's green.
 
-You've been sitting here since ten. It's snowing. You've got your back against the bins. You can see the light under the door, and it's about four feet away. They're doing the bowls. You can hear Hob. You can hear somebody being told that they've missed a bit.
+You've been sitting here since ten. It's snowing. You've got your back against the trash cans. You can see the light under the door, and it's about four feet away. They're doing the bowls. You can hear Hob. You can hear somebody being told that they've missed a bit.
 
 You're only going to sit here for a minute. You'll go in when you look a bit more like somebody.
 @ last step13.bins
-# The bins
+# The trash cans
 You've slept against these. You know where the soft bit is.
 @ last step13.bench
 # A bench
-NED FALLOW. You'd said that you'd do his lamps for him. You did them for a hundred and ninety days. There's someone else doing them now. They never said a word. They kept your name up on the rota.
+NED FALLOW. You'd said that you'd do his lamps for him. You did them for a hundred and ninety days. There's someone else doing them now. They never said a word. They kept your name up on the schedule.
 @ bump step13.door goal=year once
 # A green door
 You get as far as the door. You've got your hand up. It's shaking.
@@ -794,13 +794,13 @@ You know this one. It's the only one that you've ever really had to know. Everyb
 # The step, a year later
 Three hundred and forty-five days, since the bell. You've not had a drop. You've not wanted it.
 
-You've got a boat. She's gray, and she's fast. There were nineteen of them, on Halcyon's board, and there were the agents, and there were the men who'd driven the trams. You've got a chart for each. You've had seven. You look in at the windows first. You like to see who it is.
+You've got a boat. She's gray, and she's fast. There were nineteen of them, on Halcyon's board, and there were the agents, and there were the men who'd driven the streetcars. You've got a chart for each. You've had seven. You look in at the windows first. You like to see who it is.
 
 It gets you up in the morning. You haven't had a cold all year.
 
 You're only in for water. You weren't going to come this way. It's just that it's the quickest, from the locks. It's snowing. There's a light under the door, and you can hear the bowls.
 @ last step14.bins
-# The bins
+# The trash cans
 You slept there, once. You can't think who that was.
 @ last step14.bench
 # A bench

@@ -4,7 +4,7 @@ def add(a):
     detour(a,'ragged',(('cons','A whaler is stuck fast, under the shelf. Take the harbor boat'),('hold2','Get through the Constance, to whoever is knocking'),('knock2','Open the hatch'),('ropes2','Get them back to the boat'),('dock2','Somebody is stealing the oil. It is all coming out on to the quay'),('bryn3','Bryn is on the quay, by the clerk')))
     c=a.floor('constance','The Constance, under the shelf','wreck',46,26,fps=True,dark={},height=3.6,tough=.8);c.room('stern',2,10,7,6).room('galley',13,4,8,6).room('hold',13,14,10,8).room('bunks',25,3,9,6).room('engine',27,12,9,8).room('bow',39,9,5,7)
     for r in((9,12,9,2),(16,10,2,4),(21,6,4,2),(23,16,4,2),(30,9,2,3),(36,13,3,2)):c.hall(*r)
-    c.start('stern',1,2,1);c.w_('stern',2,'boat',sc('glass','The hole that you came in by',use='Go back to the boat'));c.at('galley',3,2,'tablec',sc('foodtable','A table. It has been laid for supper'));c.n('galley',[1,6],'stovec',sc('stove','The stove. It is full of ice'));c.at('hold',4,3,'nest',foes('They have come up through the hull','mole','dog','dog','mole'));c.at('hold',8,6,'barrels',sc('fuel','Oil'));c.n('bunks',[1,2,4,5,7],'five',sc('bunks','Somebody is in it'));c.s_('bunks',3,'log',sc('station','The mate\'s desk',use='Read'));c.at('engine',4,3,'nest2',foes('There are more of them, in the warm','dog','rabbit','mole','dog','rabbit'));c.n('engine',6,'box',crate('The engineer\'s locker',potions=2,credits=60));c.e('bow',3,'hatch',sc('bars','A hatch. Somebody is knocking on the other side',use='Lift it'));c.s_('hold',1,'med',med())
+    c.start('stern',1,2,1);c.w_('stern',2,'boat',sc('hole','The hole that you came in by',use='Go back to the boat'));c.at('galley',3,2,'tablec',sc('foodtable','A table. It has been laid for supper'));c.n('galley',[1,6],'stovec',sc('stove','The stove. It is full of ice'));c.at('hold',4,3,'nest',foes('They have come up through the hull','mole','dog','dog','mole'));c.at('hold',8,6,'barrels',sc('fuel','Oil'));c.n('bunks',[1,2,4,5,7],'five',sc('bunks','Somebody is in it'));c.s_('bunks',3,'log',sc('desk',"The first mate's desk",use='Read'));c.at('engine',4,3,'nest2',foes('There are more of them, in the warm','dog','rabbit','mole','dog','rabbit'));c.n('engine',6,'box',crate('The engineer\'s locker',potions=2,credits=60));c.e('bow',3,'hatch',sc('hatch','A hatch. Somebody is knocking on the other side',use='Lift it'));c.s_('hold',1,'med',med())
     l=a.F['locks'];l.at('quay',12,7,'thieves',mark());l.at('quay',16,5,'bryn3m',mark())
     a.script(r'''
 @ bump locks.skiff goal=cons once
@@ -67,7 +67,7 @@ There are five of them in here. You've counted. You ought to go and close their 
 # A hatch
 It's jammed. There's a ton of ice on it. There's a very small voice on the other side, and it's been saying the same thing for so long that it's lost all its edges. "*Is anyone. Is anyone. Is anyone.*"
 
-"I'm here," you say. "I've got you. Mind your fingers."
+"I'm here," you say. "I've got you. Watch your fingers."
 ! game('arm','The hatch','Tap as fast as you can. It is only a ton.','foe=The hatch, hard=.45')
 # A hatch
 You lift it. You lift it as if it was a saucepan lid. Something goes, low down in your back, on the left, with a noise like a stick. You hear it. You think: *that'll hurt, tomorrow.*
@@ -107,7 +107,7 @@ There's a lorry on the quay that hasn't got any lights. There are five men, roll
 He's put his barrel down. He's got his hands halfway up already. He would go home, if you told him to. You know that. You can see it, as clear as day.
 
 And you've got such a lot of evening left.
-- "Go home, lads." => dock_home, people+4
+- "Go home, fellas." => dock_home, people+4
 - Say nothing, and roll up your sleeves => dock_fight, people-4, anger+1
 ! fight('Five dockers','brawler','brawler','breaker','brawler','brawler',fists=True,ifFlag='dock_fight')
 # The quay {if=dock_home}
