@@ -104,10 +104,11 @@ def ice(a,id,name,w,h,rooms,halls,start,view='comet',height=4,**data):
     for r in halls:f.hall(*r)
     f.start(*start);return f
 def deck(a,id,name,whales=None,**data):
-    """The open deck of a whaler, with the sea on both sides. bow, waist and stern."""
+    """The open deck of a whaler, with the sea on both sides. bow, waist and stern. She is steered from the bow, where the windows are."""
     f=a.floor(id,name,data.pop('view','abyss'),36,15,height=data.pop('height',6),whales=whales or [dict(at=[18,-6],up=-3,size=1.6,ring=10,speed=.7),dict(at=[24,22],up=-7,size=1.3,ring=9,speed=.6,color='#bff0e0')],**data)
     f.room('stern',2,4,8,7).room('waist',11,3,13,9,'.').room('bow',25,5,8,5);f.hall(10,6,1,3);f.hall(24,6,1,3);f.view_edge(11,1,13,2);f.view_edge(11,12,13,2)
-    f.at('stern',2,3,'helm',sc('helm','The wheel'),d=3);f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1);return f
+    f.e('bow',2,'helm',sc('helm','The wheel'));f.s_('stern',[1,2],'nets',sc('crates','Nets'));f.n('stern',[3,4],'oil',sc('crates','Oil barrels, empty'));f.start('stern',5,3,1)
+    f.e('bow',[0,1,3,4],'bow',sc('bow','The bow window'));f.at('stern',2,3,'mess',sc('longtable','A long table, bolted down, with names cut in it',art='a'));f.at('stern',3,3,'mess2',sc('longtable','A long table, bolted down, with names cut in it'));return f
 ICE=dict(sky='abyss',below='#0a2430',passing=dict(kind='ice',speed=2.2))
 SNOW=dict(sky='abyss',below='#0a2430',passing=dict(kind='snow',speed=-.5))
 SEA=[dict(at=[36,5],up=-1,size=1.2,ring=9,speed=.8),dict(at=[10,-10],up=5,size=1.6,ring=9,speed=.6),dict(at=[14,19],up=3,size=1.3,ring=8,speed=.7,color='#bff0e0')]

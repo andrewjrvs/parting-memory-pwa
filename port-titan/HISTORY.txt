@@ -1102,3 +1102,4 @@ Fix on 2027-01-01: the small map no longer starts empty when an act begins. Ever
 
 Change on 2027-01-01: the whalers' hall in The Long Way Up is full of long tables, in every act.
 - They are the new place longtable in game/things.js. Those side by side make one long table. In kit.py, what a floor has in data['late'] is put down last, where there is room left.
+- The Resolute is steered from her bow: in deck() in places.py the helm is at the front wall, with a row of bow windows, and a long table is where it was. A helm or a bow needs the outside of the ship behind it.
