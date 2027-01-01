@@ -156,6 +156,7 @@ class Floor:
                 X,Z=x+a,z+b
                 if 0<=X<s.w and 0<=Z<s.h and s.g[Z][X]=='#' and all(solid(X+i,Z+j) for i in(-1,0,1) for j in(-1,0,1)):s.g[Z][X]='~';q.append((X,Z))
     def out(s):
+        for f in s.data.pop('late',[]):f(s)                                       # what goes wherever there is room left
         bad=s.lost();assert not bad,(s.id,'nobody can get to',bad[:6])
         for z in range(s.h):
             for x in range(s.w):

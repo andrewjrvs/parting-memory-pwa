@@ -1099,3 +1099,6 @@ Change on 2027-01-01: the crew can stand right at a window, as at the flags and 
 Fix on 2027-01-01: the small map no longer starts empty when an act begins. Every act has its own copy of a place, and so has a place by night, and each copy had a map of its own.
 - Floors with the same plan are one place now (samePlace() in game/world.js): what was seen on one is on the map of the others. run.known keeps it between acts, also in a saved game.
 - A save from before this has no run.known, so what was seen in earlier acts is not there.
+
+Change on 2027-01-01: the whalers' hall in The Long Way Up is full of long tables, in every act.
+- They are the new place longtable in game/things.js. Those side by side make one long table. In kit.py, what a floor has in data['late'] is put down last, where there is room left.

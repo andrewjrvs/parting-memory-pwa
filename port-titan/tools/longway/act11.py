@@ -13,7 +13,7 @@ def beds(f):
 k=kitchen(a,dark={});k.at('main',6,2,'pip',who('pip',doing='work'),d=2);k.at('scullery',2,2,'skarn',who('skarn',doing='work'),d=0);k.at('yard',2,3,'crate',mark());beds(k)
 n=kitchen(a,id='kitchen2',name="Hob's kitchen, the fourth night",dark={});n.at('main',6,2,'pip',who('pip',doing='sit'),d=2);n.at('scullery',2,2,'sool',who('sool',doing='sit'),d=3);n.n('scullery',3,'pantry',sc('locker','The pantry. It is locked. The key is around your neck',art='plain'));n.e('main',5,'radio',sc('station','The radio'));beds(n)
 m=kitchen(a,id='kitchen3',name="Hob's kitchen, the sixth day");m.at('main',6,2,'pip',who('pip',doing='work'),d=2);m.at('scullery',2,2,'skarn',who('skarn',doing='work'),d=0);m.at('main',11,2,'voss',who('voss',doing='sit'),d=3);m.at('main',5,6,'ada',who('ada',doing='carry'));m.at('main',9,7,'whal',body('neptunian','m',4,'cafe',p('jovian','f',4),p('terran','m',1)))
-h=hall(a);h.at('main',10,8,'dag',who('dag',doing='point'),d=2);h.at('main',14,8,'rill',who('rill',doing='stand'))
+h=hall(a);h.at('main',10,8,'dag',who('dag',doing='point'),d=2);h.at('main',11,8,'rill',who('rill',doing='stand'))
 ch=chapel(a);ch.at('nave',7,4,'oake',body('terran','m',5,doing='work',called='Mr. Oake'));ch.w_('nave',11,'blank',sc('heap','Blankets. Vestments. An altar cloth',art='blankets'));ch.at('nave',9,4,'rope',sc('rope','The bell rope. It goes up through the roof'))
 cl=clinic(a);cl.at('office',2,4,'sool',who('sool',doing='sit'),d=0)
 l=locks(a,id='locks11',name='The locks',ships=False);boat(l,9,6,'cut','The white cutter','gunboat');

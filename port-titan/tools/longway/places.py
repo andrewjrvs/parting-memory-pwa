@@ -54,7 +54,14 @@ def kitchen(a,id='kitchen',upstairs=False,name="Hob's kitchen",**data):
 def hall(a,id='hall',name="The whalers' hall",**data):
     f=a.floor(id,name,'council',30,22,height=7,**data);f.room('main',2,3,22,13).room('back',25,5,3,5);f.hall(24,7,1,1);f.door(12,16,'out',way('The door to the street'));f.start('main',10,11,0)
     f.n('main',[2,19],'flags',sc('flags','The flags of boats that came home'));f.n('main',[6,15],'banner',sc('banner','Names. They go up further than you can read'));f.at('main',10,1,'bones',sc('jaw','The jaw of a whale. You could park a boat in it'))
-    for i,(x,z) in enumerate(((3,4),(3,8),(17,4),(17,8))):f.at('main',x,z,'bench%d'%i,body('neptunian','m',4,'banquet',p('jovian','f',4),p('neptunian','f',2),p('terran','m',2)) if i%2==0 else sc('banquet','A table, cut all over with names'))
+    for i,(x,z) in enumerate(((3,4),(17,4))):f.at('main',x,z,'bench%d'%i,body('neptunian','m',4,'longtable',p('jovian','f',4),p('neptunian','f',2),p('terran','m',2)))
+    # rows of long tables on both sides of the fire, with room to walk between them, and some open floor in front of the fire
+    def tables(f):
+        for j in range(2,11,2):
+            for i in (1,2,3,5,6,7,8,9,10,11,12,13,14,15,17,18,19):
+                n=(i*5+j*3)%7
+                if f.g[3+j][2+i]==',' and (i!=10 or j==4) and not(j in(4,6) and i in(9,11)) and not(j==10 and i in(12,13,14)):f.at('main',i,j,'table%d'%min(n,3),sc('longtable','A long table, cut all over with names',**({} if n>2 else dict(art='abc'[n]))))
+    f.data['late']=[tables]
     f.at('main',10,6,'fire',sc('fire','A fire, in the middle of the floor, the way they like it'));f.e('back',2,'kegs',sc('crates','Barrels'))
     return f
 def clinic(a,id='clinic',name='The clinic',**data):

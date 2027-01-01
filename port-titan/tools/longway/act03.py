@@ -11,7 +11,7 @@ for i,(x,b) in enumerate(((16,[4,0,1]),(12,[4,1,2]),(7,[4,2,3]))):
     for z in(0,1):cn.at('corridor',x,z,'light%d'%i,dict(kind='mark',look='scenery',place='light',beat=b,name="The night nurse's lamp"))
 cn.e('office',4,'elke',sc('shelf','A small shelf',use='Look'))
 k=kitchen(a);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',6,5,'bryn',who('bryn',doing='sit'),d=2);k.at('main',9,6,'party',body('jovian','f',4,'cafe',p('neptunian','m',2),p('terran','f',2)));k.at('main',11,8,'eat1',body('uranian','m',1,doing='sit'))
-h=hall(a);h.at('main',4,10,'dag',who('dag','cafe','rill'));h.at('back',1,1,'lorne',body('neptunian','m',4,'cafe',p('uranian','m',1),p('jovian','f',2),called='Lorne'));h.at('main',17,2,'marrack',who('marrack','banquet'))
+h=hall(a);h.at('main',3,10,'dag',who('dag','longtable','rill'));h.at('back',1,1,'lorne',body('neptunian','m',4,'cafe',p('uranian','m',1),p('jovian','f',2),called='Lorne'));h.at('main',17,2,'marrack',who('marrack','longtable'))
 of=office(a);of.at('room',4,1,'auld',who('auld'),d=2);of.at('books',6,2,'ledger',who('ledger',doing='work'),d=2);of.at('lobby',3,3,'pike',who('pike'),d=2)
 l=locks(a);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'))
 w=wren(a,'wrend','The Wren, tied up',quay=('locks','wren'),whales=SEA,outside=dict(sky='underlight'));w.s_('bunks',0,'tin',sc('locker',"Bryn's locker",art='plain',use='Open it'));w.s_('bridge',1,'ear',sc('station','The ice ear',use='Look at it'));w.s_('galley',2,'seat',sc('locker','The locker where the good cookies are kept'))
