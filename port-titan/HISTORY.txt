@@ -1059,3 +1059,9 @@ Change on 2026-12-31: the game no longer uses the language model. The settings k
 - PT_LLM.raw stops waiting as soon as it is told to, also for a graphics chip that hangs.
 
 Change on 2027-01-01: LFM2.5 350M and 1.2B from Liquid AI can be tried out too, in the settings and with "Ask the model", where the model can now be chosen as well. Only for trying out: the game uses no model.
+
+Change on 2027-01-01: weight and follow-through for a player's own model (game/body.js), laid over whatever animation plays.
+- The body sinks up to about 1.5 cm at a footfall with the feet kept in place, the chest, head and free arms trail a little behind turns, and the chest breathes.
+- addMuscles() gives a model four bones when it is read, for the lower thighs and the calves, which give by a few millimeters at a footfall. The ribcage moves as one.
+- It is for uploads and the models of a story (c.own). The game's own people move as before. BODY holds all the amounts: 0 for a "most" turns that part off.
+- bodyRig() takes its changes off again before the next frame (undo), because an animation that holds still does not set its bones again.

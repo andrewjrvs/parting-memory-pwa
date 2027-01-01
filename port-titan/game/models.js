@@ -273,7 +273,7 @@ const OWN={list:[],files:{},max:60,
     const lack=Object.keys(ACTS).filter(k=>!info.clips[k]);
     if(lack.length){const lent=await lendAnims(gltf,lack);if(lent)info=modelInfo(gltf,def);
       note=!lent?(info.skinned?'Its bones are not named the way the game expects, so ':'It has no skeleton, so ')+(lack.length===Object.keys(ACTS).length?'it will stand still.':'some actions will not be animated.'):lack.length===Object.keys(ACTS).length?'It has no animations of its own, so it uses the game\'s.':'The game\'s animations fill in for the ones it does not have.';}
-    return Object.assign({gltf,note},info);},
+    if(info.skinned)addMuscles(gltf.scene);return Object.assign({gltf,note},info);},
   async load(c){
     try{await this.open();const m=this.list.find(x=>x.id===c.id),r=this.files[c.id]||await DB.get('packs','own-file-'+c.id);if(!r||!r.data)throw new Error('');if(m)c.name=m.name;Object.assign(c,await this.read(r.data,c.name));return true;}
     catch(e){c.missing=true;c.failed=e.message||'The uploaded model is not in this browser. Upload it again to use it here.';return false;}},
@@ -882,8 +882,11 @@ function buildModel(h){
   const straighten=()=>{if(!hips||!spine||!neck)return;const a0=lean(),fix=Math.max(0,Math.abs(a0)-POSTURE.lean*Math.PI/180)*Math.sign(a0)*hw;if(!fix)return;
     const hp=fix*POSTURE.pelvis;turnW(hips,side,-hp);for(const l of legs)turnW(l,side,hp);turnW(spine,side,-(fix-hp));for(const a of arms)turnW(a,side,fix);};
   const dang=dangleRig(m),cloth=[clothRig(m,'Coat'),clothRig(m,'Jacket'),clothRig(m,'Hair')].filter(Boolean);
+  const body=c.own&&c.skinned?bodyRig(m,g):null;// weight and follow-through: body.js
   let hung=0;// the frame in which hair and clothes last moved
-  const after=dt=>{shootFix(dt);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;if(dang)dang.update(dt,back);for(const c of cloth)c.update(dt,back);};
+  const after=dt=>{if(body)body.undo();shootFix(dt);if(farOff)return;const back=frameNo-hung>12;hung=frameNo;
+    if(body){const doing=now?keyOf(now.getClip()):'';body.update(dt,back,{off:isDown,tale:nowMode==='tale',steady:!empty&&!!brace[doing],still:doing==='wait'});}
+    if(dang)dang.update(dt,back);for(const c of cloth)c.update(dt,back);};
   const shootFix=dt=>{
     // both hands close for a punch or a kick, and a weapon in the hand is out of sight until it is over
     const doing=now?keyOf(now.getClip()):'',fists=!!FISTS[doing],lob=doing==='attack_throw'&&!!shot;if(held)held.visible=!fists&&!(lob&&nade);if(held2)held2.visible=!fists;for(const r of rings)r.visible=fists||empty;
