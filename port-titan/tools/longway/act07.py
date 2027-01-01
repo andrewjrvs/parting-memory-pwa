@@ -7,10 +7,12 @@ a.goal(('bowls','There are dishes. There are always dishes. Talk to Hob'),('crat
   ('ticket','Teo is at the table. He has his hat on'),('see','Walk with Teo as far as the fountain'),('bench','There is somebody on the bench, by the fountain'),('coat7','Go up to the room over the kitchen'),('tell','Go down to the kitchen'),('lamp','They are lighting a lamp for Teo'),('stepup','There is somebody on the step'),('list','Sit down, and write it'))
 k=kitchen(a,upstairs=True);k.at('main',4,2,'hob',who('hob',doing='work'),d=0);k.at('main',10,6,'pip',who('pip',doing='sit'),d=3);k.at('main',6,6,'teok',who('teo',doing='sit'),d=0);k.at('main',9,8,'eat1',body('neptunian','m',4,'cafe',p('terran','f',2),p('jovian','m',1)));k.at('main',1,8,'paper',sc('desk','A sheet of paper, and a pencil'));k.e('yard',3,'yardd',sc('frontdoor','The yard door',art='wood',use='Open it'));k.at('yard',1,2,'y1',mark())
 r=a.floor('room','The room over the kitchen','council',14,13,height=3.2,outside=dict(sky='underlight',below='#cfe8f0',town=True));r.room('room',2,2,9,8);r.door(6,10,'out',way('The stairs'));r.start('room',4,6,0);r.n('room',1,'bed',sc('bunks','Your bed'));r.n('room',7,'bedt',sc('bunks',"Teo's bed"));r.e('room',5,'win',sc('pane','A window. You can see the square'));r.e('room',2,'bag',sc('bag',"Teo's bag. It has been packed since Sunday",use='Open it'))
-t=town(a,'peg ned merrow wim',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('square',2,6,'nan',who('nan','cafe'));t.at('square',11,5,'bench7',sc('seat','A bench, by the fountain'));t.n('low',9,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green'));t.n('low',18,'ada',who('cor','shop',sign='CLOSED DUE TO ILLNESS'));t.w_('alley',3,'bins',sc('bins','The trash cans'))
+t=town(a,'peg ned merrow wim',queue=4,sign='NEW! NO. 2. TWICE AS QUICK');t.at('square',2,6,'nan',who('nan','cafe'));t.at('square',11,5,'bench7',sc('seat','A bench, by the fountain',then=[dict(ifGoal='see',who='teo',doing='sit',name='Teo Lund, on the bench by the fountain'),dict(ifGoal='bench',who='teo',doing='frozen',art='snowbag',name='The bench, by the fountain')]));t.n('low',9,'hallsdoor',sc('frontdoor','Number nine, Kelp Street',art='green'));t.n('low',18,'ada',who('cor','shop',sign='CLOSED DUE TO ILLNESS'));t.w_('alley',3,'bins',sc('bins','The trash cans'))
 l=locks(a,ships=False);l.at('quay',6,3,'mae',body('neptunian','f',5,'desk',sign='HARBOR',called='The harbor clerk'));l.at('quay',15,7,'rill',who('rill',doing='carry'));l.s_('shed',3,'onions',sc('crates','Onions. Three crates',use='Lift one'));l.at('quay',7,12,'berth',sc('cones','An empty berth'))
 g=ice(a,'roof','Under the school',26,18,dict(shelf=(2,4,21,10)),[],('shelf',2,6,1),view='underlight',height=6);g.n('shelf',[3,4],'ladder',sc('crates','Timber'));g.at('shelf',9,4,'beam',sc('post','A new beam. It is as thick as a tree'));g.at('shelf',12,3,'dag',who('dag'));g.at('shelf',6,7,'rillr',who('rill',doing='carry'));g.at('shelf',15,6,'men',body('neptunian','m',4,'talk',p('terran','m',2),p('jovian','m',1)));g.at('shelf',17,3,'osk',who('osk',doing='work'));g.door(1,8,'out',way('The ladder up to the town'));g.at('shelf',13,7,'hole',sc('pool','A hole in the ice. It has frozen over, but thinly. It goes down for ever'))
 ch=chapel(a);ch.at('nave',8,4,'osk',who('osk'),d=3);ch.at('nave',4,8,'crowd',body('neptunian','f',1,'talk',p('terran','m',1),p('jovian','f',2)));ch.at('nave',6,4,'lamp',sc('lamp','A lamp'));ch.at('nave',3,5,'hobc',who('hob'),d=1);ch.at('nave',10,8,'pipc',who('pip'),d=3)
+# for a game that was saved before the money was taken, a few acts ago. Nobody is paid in this act, so anything in the purse is from then
+for fl in a.F:a.late.append((None,'enter',fl,[flag('broke7'),spend(0,"You turn out your pockets. You'd had {had} credits, before. There's some string in there. There's a spoon.\n\nIt went on Hush, every bit of it. It went weeks ago. You'd only gone on counting it.")],dict(ifNot='broke7')))
 a.script(r'''
 @ start
 ! card('Day eight.',button='Get up'), goal('bowls')
@@ -346,7 +348,7 @@ He looks marvelous. He looks like the picture on a tin.
 "I've *got* it," says Teo. "It came back. I was doing the turnips." He looks at you, and his eyes are dancing. "I'm not telling you," he says. "I'm telling her. She's been waiting for two years. You can hear it in the summer, like everybody else."
 # Teo Lund
 "Come and have a walk round," says Teo. "I want to look at it all. I don't think I ever had my eyes open."
-! goal('see')
+! goal('see'), gone('teok',floor='kitchen')
 @ bump town.bench7 goal=see once
 # The bench
 You sit there, the pair of you, with your collars up. They're lighting the lamps. It's a fine, cold evening. There's a whale, down under the railing, a long way off.
@@ -393,11 +395,12 @@ It'd only have been the one. It'd have been the same that he always had. Just on
 You sit down next to him. You brush the snow off his shoulder. You do up his scarf.
 
 You ought to shout for somebody. You will, in a minute. It's only that it's so quiet. He never could stand it, when it was quiet. You tell him the one about the eel. {pic=teobench}
-! sound('lose'), goal('coat7')
+! sound('lose')
 # The bench
 They come, in the end. It's Peg Ottery, with her shutters half up. She doesn't say anything. She takes off her apron, and puts it over his knees.
 
 Hob carries him. He carries him in through the front.
+! goal('coat7')
 
 // ------------------------------------------------------------ the bag
 @ last room.win

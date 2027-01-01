@@ -20,6 +20,7 @@ try:
     import extra;extra.fill(story)
 except ImportError:pass
 from fixed import fix;fix(acts)
+from crowd import fill;fill(acts)
 story['chapters']=[a.out() for a in acts]
 from poses import pose;pose(story['chapters'])
 ids={x['id'] for x in story['chapters']};vs={v['id']:{l['id'] for l in v['levels']} for v in story['values']};cs={c['id'] for c in CAST};ms={m['id'] for m in story.get('minigames',[])};ps={q['id'] for q in story.get('pictures',[])};lost=set();on=set();need={}

@@ -2,16 +2,16 @@
 from kit import *
 def c(id,name,race,gender,figure,combat=None,**k): return dict(id=id,name=name,race=race,gender=gender,figure=figure,**({'combat':combat} if combat else {}),**k)
 gun=lambda w,h,a=1,d=0,m=3:dict(weapon=w,health=h,armor=a,damage=d,move=m)
-CAST=[c('bryn','Bryn','terran','f',2,gun('pistol',24)),c('bryn2','Bryn','terran','f',2,gun('pistol',26),lost='left'),c('bryn3','Bryn','terran','f',4,gun('pistol',34,2,2),lost='left'),
- c('hob','Hob Tarn','jovian','m',1,gun('fists',60,2,4,2)),c('teo','Teo Lund','venusian','m',1,gun('pistol',24)),c('marrack','Captain Marrack','neptunian','f',7,gun('rifle',46,2,3)),
- c('sool','Dr. Sool','mercurian','m',3),c('auld','Director Auld','saturnian','f',7),c('ledger','Ledger','holo','m',5,gun('pistol',30,2)),c('lis','Lis','saturnian','f',1,gun('pistol',26)),
- c('ada','Ada Pell','terran','f',1),c('cor','Cor Pell','terran','m',2,gun('fists',30)),c('wim','Wim Pell','terran','m',22,size=.66),c('fenn','Miss Fenn','uranian','f',5),c('osk','Brother Osk','neptunian','m',1),
- c('merrow','Merrow','neptunian','f',1),c('dag','Dag','jovian','f',4,gun('saber',40,2,2)),c('rill','Rill','neptunian','m',4,gun('rifle',28)),c('peg','Peg Ottery','neptunian','f',2),c('ned','Ned, from Halcyon','saturnian','m',6),
- c('ivo','Old Ivo','uranian','m',7),c('nan','Nan','mercurian','f',1),c('brandt','Nurse Brandt','terran','f',3),c('pike','Mr. Pike','martian','m',7,gun('rifle',50,2,3)),c('skarn','Skarn','neptunian','f',4),
+CAST=[c('bryn','Bryn','terran','f',2,gun('pistol',24)),c('bryn2','Bryn','terran','f',2,gun('pistol',26),lost='left'),c('bryn3','Bryn','terran','f',2,gun('pistol',34,2,2),lost='left'),
+ c('hob','Hob Tarn','jovian','m',5,gun('fists',60,2,4,2)),c('teo','Teo Lund','venusian','m',1,gun('pistol',24),hat=True),c('marrack','Captain Marrack','neptunian','f',7,gun('rifle',46,2,3)),
+ c('sool','Dr. Sool','mercurian','m',5),c('auld','Director Auld','saturnian','f',7),c('ledger','Ledger','holo','m',5,gun('pistol',30,2)),c('lis','Lis','saturnian','f',3,gun('pistol',26)),
+ c('ada','Ada Pell','terran','f',5),c('cor','Cor Pell','terran','m',2,gun('fists',30)),c('wim','Wim Pell','terran','m',6,size=.72),c('fenn','Miss Fenn','uranian','f',5),c('osk','Brother Osk','neptunian','m',5),
+ c('merrow','Merrow','neptunian','f',1),c('dag','Dag','jovian','f',4,gun('saber',40,2,2)),c('rill','Rill','neptunian','m',4,gun('rifle',28)),c('peg','Peg Ottery','neptunian','f',2),c('ned','Ned, from Halcyon','saturnian','m',3),
+ c('ivo','Old Ivo','uranian','m',7),c('nan','Nan','mercurian','f',6,size=.86),c('brandt','Nurse Brandt','terran','f',3),c('pike','Mr. Pike','martian','m',7,gun('rifle',50,2,3)),c('skarn','Skarn','neptunian','f',3),
  c('raider','Raider','neptunian','m',2),c('raiderf','Raider','jovian','m',4),c('raiderw','Raider','neptunian','f',4),c('guard','Halcyon guard','saturnian','m',9),c('guardf','Halcyon guard','saturnian','f',9),c('bigguard','Halcyon guard','jovian','m',9),
- c('tamsin','Tamsin Roe','martian','f',4,gun('rifle',36,1,2)),c('sabe','Sabe Lund','venusian','f',1),c('mirrin','Mirrin','venusian','f',1,size=.62),c('voss','Dr. Voss','jovian','f',3),c('ruth','Ruth Ashby','terran','f',6),
+ c('tamsin','Tamsin Roe','martian','f',2,gun('rifle',36,1,2)),c('sabe','Sabe Lund','venusian','f',5),c('mirrin','Mirrin','venusian','f',1,size=.62),c('voss','Dr. Voss','jovian','f',3),c('ruth','Ruth Ashby','terran','f',6),
  c('ostrander','Ostrander','uranian','m',2),c('strand','The Colonel','terran','m',7),c('june','June','jovian','f',1),c('vey','Dr. Vey','mercurian','f',3),c('anders','Anders Marrack','neptunian','m',2),
- c('pupil1','A boy','neptunian','m',1,size=.6),c('pupil2','A girl','jovian','f',1,size=.64),c('pupil3','A girl','uranian','f',1,size=.58),c('pip','Pip','neptunian','f',1,size=.64),c('elke','Elke Sool','mercurian','f',1,size=.56),c('hall','Mr. Hall','neptunian','m',7),c('kes','Kes','terran','m',2)]
+ c('pupil1','A boy','neptunian','m',6,size=.6),c('pupil2','A girl','jovian','f',1,size=.64),c('pupil3','A girl','uranian','f',6,size=.58),c('pip','Pip','neptunian','f',5,size=.64),c('elke','Elke Sool','mercurian','f',5,size=.56),c('hall','Mr. Hall','neptunian','m',7),c('kes','Kes','terran','m',2)]
 ENC=dict(id='enceladus',name='Enceladus',port='Underlight',kind='planet',r=10,period=9,color='#dff4ff',size=.3,desc='A white moon, with a sea inside it, and a town on the underside of the ice.',stock=['potion'])
 WHALES=[dict(at=[20,40],up=-9,size=1.5,ring=20,speed=.8),dict(at=[53,14],up=3,size=1.15,ring=9,speed=.7,color='#bff0e0'),dict(at=[58,20],up=-6,size=1.8,ring=14,speed=.5)]
 # ---------- the town ----------

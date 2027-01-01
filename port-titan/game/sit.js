@@ -11,7 +11,7 @@ const SEATS=(()=>{
   const out={},from=(place,l)=>{const s=l.map(([x,z,a,doing,up],n)=>({x,z,a,n,high:up==null?SITS.high:up+.56,ok:doing==='sit'||doing==='dine'})).filter(s=>s.ok);if(s.length)out[place]=s;};
   for(const place in SPOTS)if(place!=='bars')from(place,SPOTS[place]);from('arcadetable',arcadeSpots('arcadetable'));
   // nobody in a story sits on these yet, so they are not in SPOTS
-  const own=(place,z,high,...x)=>{out[place]=(out[place]||[]).concat(x.map(x=>({x,z,a:0,n:-1,high})));};own('seat',-.3,SITS.high,0,-.85,.85);
+  const own=(place,z,high,...x)=>{out[place]=(out[place]||[]).concat(x.map(x=>({x,z,a:0,n:-1,high})));};own('seat',-.3,SITS.high,-.85,.85);
   // high enough to look over the back of the pew in front
   own('pews',-1.05,.88,0,-1.1,1.1);own('pews',.75,.88,0,-1.1,1.1);
   // whoever flies the ship turns round to talk, but the chairs look ahead
