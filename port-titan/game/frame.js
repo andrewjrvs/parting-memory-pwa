@@ -111,7 +111,10 @@ const GUEST=KIT&&PT_MINIGAMES.guest({
   async kit(d){
     const p=d.at==null?null:map.props.get(d.at),root=new THREE.Group(),h=party[0],me=Object.assign({},h,{unarmed:true,calm:true,own:!!ownModel(h),stats:h.st}),people=p&&p.type==='person'?[p,...p.with||[]].map((w,i)=>standIn(w,'Player '+(i+2))):[];
     if(p){root.position.copy(p.mesh.position);root.rotation.y=facing(p.dir==null?2:p.dir);}else{root.position.set(pos.px,0,pos.pz);root.rotation.y=pos.yaw;}floorG.add(root);root.updateMatrixWorld(true);
-    return{THREE,$,ui:KIT.ui,root,me,people,settings:d.settings,scene:world,camera:wCam,renderer,handScene:fpScene,handCamera:fpCam,mixers,clamp,R,ease,G,add,lam,bas,pm,canvasTex,buildHero,needChar,brighten,handRig,findBone,holdPose,cast:castOf,whale,glow,fpHands,fpProp,fpCut,fpOwn,burst,tone,noise,sfx,toast,say,named,initAudio,
+    return{THREE,$,ui:KIT.ui,root,me,people,settings:d.settings,scene:world,camera:wCam,renderer,handScene:fpScene,handCamera:fpCam,mixers,clamp,R,ease,G,add,lam,bas,pm,canvasTex,buildHero,needChar,brighten,handRig,findBone,holdPose,cast:castOf,whale,glow,
+      // the thing that the step names, as it stands there, and a way to take one of the story's characters off the floor while the game has them
+      thing:p&&p.mesh||null,away:id=>{for(const o of new Set(map.props.values()))if(o.who===id&&o.mesh)o.mesh.visible=false;},
+      fpHands,fpProp,fpCut,fpOwn,burst,tone,noise,sfx,toast,say,named,initAudio,
       // loads the models of these people, and never waits longer than it has to
       ready:l=>Promise.race([Promise.all(l.map(w=>needChar(w,true)).filter(Boolean)),wait(20)]),
       // one picture of the floor from the camera, and then the player's own hands over it
