@@ -1201,3 +1201,9 @@ Change on 2027-01-02: the rope in The Long Way Up is a 3D diver between shelves 
   button or the space bar clears the ears on the way down, and is three pulls on the rope on the way up, which nobody answers where "who" is empty. At a mark the time only counts near the middle of the ring.
   It can't be lost: ice and sore ears cost time. Somebody who does nothing gets there too, only much later.
 - kit.tilt also has roll (how far the right edge of the screen is down, in degrees), and the kit has whale and glow.
+
+Change on 2027-01-02: the breathing game in The Long Way Up shows whoever plays, from the head to the chest, with the ring over their chest. How it is played is as it was.
+- chest() in tools/longway/games/breathe.js draws it in a scene of its own, with the character's own clothes. Their animation stands still, and breathe() lifts the ribs and the shoulders by how full the
+  player's own breath is, not the ring's. AIR has how far, in degrees, and how much wider the ribs get. SEEN is how close the camera is, and RING how large the ring gets, in units of the world.
+- bed=1 in the settings puts them in bed, with holdPose's "sleep" and its blanket: the mattress stands up behind them, so that the camera seems to look down. Without it they sit in lamplight.
+- Without 3D the ring hangs in the dark as before, and qa_games.mjs plays that one.
