@@ -1177,6 +1177,10 @@ Change on 2027-01-01: arm-wrestling in Act 1 of The Long Way Up is two 3D people
 - table() in tools/longway/games/arm.js seats the captain and the character named by who= in the step's settings, with watch=ID+ID standing by. There is no animation for it: pull() bends the back, the arms and
   the hands from the score in every picture, after the figure's own animation (the mixer's "after"). sit() moves each of them until the elbow reaches the wood, whatever their size. CAM is where it is seen from.
 - The step names the letter of her place (at), so that she is not at her own table as well. The game's table stands "ahead" units in front of it (4 if the settings do not say).
-- New: she surges three times (MARKS), and a finger has to stay down until it passes (LAST). Taps count for more right after (tired). Without who, or if somebody cannot be drawn, the two plain arms are drawn.
+- Played by leaning: match() in the same script. Tilt the phone away, or press anywhere and pull up, or hold the up arrow. A shake is a burst, and so is a wiggle of the finger, the button or the space bar.
+  Full force tires the arm, so it has to be eased, and the other one goes round ROUND: even, a surge, tired. HOLD has the tilt that is full force, and how long a burst takes to come back.
+  Without who, or if somebody cannot be drawn, two plain arms are drawn.
+- tilt=1 in the settings of a mini-game step: motion() in minigames.js listens to the phone in the game's own page, since the sensors do not reach the frame, and sends on only how far the screen leans back and
+  when there was a shake. The script finds them in kit.tilt ({pitch, shakes}; pitch is null without sensors). Where the browser has to be asked, runMinigame() offers tilting or a finger first.
 - The hatch and the wheel are the same script with mash=1, and are as they were.
 - The kit of a mini-game also has handRig, findBone, holdPose and cast(id), which gives one of the story's characters for buildHero.

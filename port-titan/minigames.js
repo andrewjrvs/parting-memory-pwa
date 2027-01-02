@@ -21,6 +21,27 @@ function settings(s){
   for(const p of String(s||'').split(/,(?=\s*\w{1,30}\s*=)/)){const m=/^\s*(\w{1,30})\s*=\s*([^]*?)[\s,]*$/.exec(p);if(m)o[m[1]]=m[2]!==''&&isFinite(m[2])?+m[2]:m[2];}return o;
 }
 
+/* ---------- the phone's own movement ----------
+   For a mini-game that is played by tilting and shaking the phone: a step asks for it with tilt=1 in its settings. This page listens, and not the frame, because a browser keeps the sensors
+   from a frame with an origin of its own. The script is told only two things: pitch, how far the screen leans back, in degrees (0 upright, 90 flat on a table), and when there was a shake.
+   motion(tell) listens until the function it returns is called. Without sensors, nothing is ever told. askMotion() is for an iPhone, which wants a tap and the player's yes first. */
+function motion(tell){
+  let low=null,dir=null,turns=0,at=0,quiet=0,last=0;const rad=Math.PI/180;
+  const lean=e=>{if(e.beta==null||e.gamma==null)return;const now=performance.now();if(now-last<25)return;last=now;
+    // which way is up, seen from the phone, and then from the picture on it, which may be turned
+    const b=e.beta*rad,g=e.gamma*rad,x=-Math.cos(b)*Math.sin(g),y=Math.sin(b),z=Math.cos(b)*Math.cos(g),a=((screen.orientation&&screen.orientation.angle)||+window.orientation||0)*rad;tell({pitch:Math.atan2(z,y*Math.cos(a)+x*Math.sin(a))/rad});};
+  // a shake is a hard push that turns round twice in a moment. Leaning, however quick, does not
+  const move=e=>{let v=e.acceleration;if(!v||v.x==null){const w=e.accelerationIncludingGravity;if(!w||w.x==null)return;low=low||{x:w.x,y:w.y,z:w.z};for(const k in low)low[k]+=(w[k]-low[k])*.12;v={x:w.x-low.x,y:w.y-low.y,z:w.z-low.z};}
+    const now=performance.now(),f=Math.hypot(v.x,v.y,v.z);if(now-at>450){turns=0;dir=null;}if(f<9||now<quiet)return;
+    if(!dir||v.x*dir.x+v.y*dir.y+v.z*dir.z<0){if(dir)turns++;dir={x:v.x,y:v.y,z:v.z};}at=now;if(turns>=2){turns=0;dir=null;quiet=now+600;tell({shake:true});}};
+  addEventListener('deviceorientation',lean);addEventListener('devicemotion',move);return()=>{removeEventListener('deviceorientation',lean);removeEventListener('devicemotion',move);};
+}
+const mustAsk=()=>['DeviceOrientationEvent','DeviceMotionEvent'].some(k=>window[k]&&typeof window[k].requestPermission==='function');
+// Whether the phone is telling already, as it does in Chrome without anybody asking.
+const feels=(ms=400)=>new Promise(r=>{let t=0;const stop=motion(d=>{if(d.pitch!=null)end(true);}),end=v=>{clearTimeout(t);stop();r(v);};t=setTimeout(()=>end(false),ms);});
+// Call it from a tap. Both are asked for at once, since the second would come too late after the tap.
+async function askMotion(){try{const l=await Promise.all(['DeviceOrientationEvent','DeviceMotionEvent'].filter(k=>window[k]&&typeof window[k].requestPermission==='function').map(k=>window[k].requestPermission()));return l.every(x=>x==='granted');}catch(e){return false;}}
+
 /* ---------- the game's side ---------- */
 // The game's own page with its scripts written into it, because a sandboxed frame may not load them from here. Scripts from another address stay as they are,
 // and are the only ones the policy lets in.
@@ -50,9 +71,9 @@ addEventListener('error',e=>{if(e.message)K.error=e.message;if(e.message&&K.on)p
    Resolves once it is ready to play, or throws. play() starts a game and resolves with {won, title, text}, {left} or {broken}. */
 async function host(o){
   let doc;try{doc=await page();}catch(e){throw new Error('The game could not be read. Check your connection and try again.');}
-  const el=document.createElement('iframe'),ch=new MessageChannel(),port=ch.port1;let over=null,ready=null,bad=null,early=null;
+  const el=document.createElement('iframe'),ch=new MessageChannel(),port=ch.port1;let over=null,ready=null,bad=null,early=null,still=null;
   el.setAttribute('sandbox','allow-scripts allow-pointer-lock');el.setAttribute('allow','autoplay');el.title='Mini-game';el.srcdoc=doc;
-  const shut=()=>{port.close();el.remove();};
+  const shut=()=>{if(still)still();port.close();el.remove();};
   const finish=r=>{const f=over;over=null;if(f)f(r);};
   port.onmessage=async e=>{const d=e.data;if(!d||typeof d!=='object')return;
     if(d.t==='ask'){let data=null;const name=String(d.name);try{if(d.kind!=='file'||FILE.test(name))data=await o.file(String(d.kind),name);}catch(x){}try{port.postMessage({t:'file',n:+d.n,data:data==null?null:data});}catch(x){}}
@@ -61,25 +82,28 @@ async function host(o){
     else if(d.t==='broken'){const r=txt(d.text,200)||'unknown error';if(bad)bad(new Error(r));else if(over)finish({broken:r});else early=r;}};
   try{await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('It took too long to start.')),WAIT);ready=()=>{clearTimeout(t);bad=null;res();};bad=e=>{clearTimeout(t);bad=null;rej(e);};o.quit=()=>bad&&bad(Object.assign(new Error(''),{left:true}));
     el.onload=()=>{el.onload=null;el.contentWindow.postMessage(Object.assign({code:o.code},o.data),'*',[ch.port2]);};o.box.prepend(el);});}catch(e){shut();throw e;}
+  if(o.tilt)still=motion(d=>port.postMessage({t:'tilt',pitch:d.pitch,shake:d.shake}));
   return{el,close:shut,leave(){finish({left:true});},
     play(){return new Promise(res=>{over=res;if(early)return finish({broken:early});port.postMessage({t:'start'});el.focus();});}};
 }
 
 /* ---------- inside the frame ---------- */
+// kit.tilt: pitch is null until the phone has told, and shakes counts up.
+const felt=(t,m)=>{if(typeof m.pitch==='number')t.pitch=m.pitch;if(m.shake)t.shakes++;};
 // G is what index.html hands over: open(data) builds the floor, and kit(data) gives what the script works with. Returns {frame, key, paused}.
 function guest(G){
   const K=window.PT_KIT;let game=null,on=false;
   (async()=>{
     const port=await K.port,d=K.first,tell=m=>port.postMessage(m);
     try{
-      await G.open(d);const kit=await G.kit(d);kit.end=r=>{if(!on)return;on=false;r=r||{};tell({t:'end',won:r.won===true,title:String(r.title||''),text:String(r.text||'')});};
+      await G.open(d);const kit=await G.kit(d);kit.tilt={pitch:null,shakes:0};kit.end=r=>{if(!on)return;on=false;r=r||{};tell({t:'end',won:r.won===true,title:String(r.title||''),text:String(r.text||'')});};
       let make=null;window.PT_MINIGAME=f=>{make=f;};const s=document.createElement('script');s.textContent=d.code;document.head.append(s);
       if(typeof make!=='function')throw new Error(K.error||'The script never calls PT_MINIGAME().');const g=make(kit);if(!g||typeof g.start!=='function'||typeof g.frame!=='function')throw new Error('PT_MINIGAME() needs a function that returns {start, frame}.');if(g.load)await g.load();
-      K.on=m=>{if(m.t!=='start')return;if(game&&g.close)g.close();game=g;on=true;g.start();focus();};
+      K.on=m=>{if(m.t==='tilt')return felt(kit.tilt,m);if(m.t!=='start')return;if(game&&g.close)g.close();game=g;on=true;g.start();focus();};
       tell({t:'ready'});
     }catch(e){tell({t:'broken',text:String(e&&e.message||e)});}
   })();
   return{frame:dt=>{if(game)game.frame(dt);},key:e=>{if(game&&game.key)game.key(e);},get paused(){return!!(game&&game.paused);}};
 }
-return{host,guest,settings};
+return{host,guest,settings,motion,feels,mustAsk,askMotion,felt};
 })();
