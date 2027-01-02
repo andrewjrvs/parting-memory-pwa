@@ -3,7 +3,7 @@ import base64,hashlib,json
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;OUT=HERE.parent.parent/'stories'/'long-way-up'
 GAMES=dict(arm='Arm-wrestling',watch='The watch',breathe='Breathing',dive='The rope',soup='The long table')
-LIMBS=('arm','soup') # these move the 3D people's bones themselves
+LIMBS=('arm','soup','breathe') # these move the 3D people's bones themselves
 ALT=json.loads((HERE/'pictures.json').read_text()) if (HERE/'pictures.json').exists() else {}
 def put(file,data):
     p=OUT/(file+'.json');p.parent.mkdir(parents=True,exist_ok=True);t=json.dumps({'format':'port-titan-glb','glb':base64.b64encode(data).decode()})

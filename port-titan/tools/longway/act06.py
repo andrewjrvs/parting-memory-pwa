@@ -106,7 +106,7 @@ You lie down. It's a clean sheet. It feels like being sanded.
 It begins at about eleven. You know this part. You've had this before, on a good many mornings, and each time there's been something at the other end of it. You'd only ever been as far as the front garden. You'd never seen the *house*.
 # Hob Tarn
 "In," says Hob's voice. He's in the chair. He's got a sock on one hand, and a needle in the other. "Go on. It's only breathing. You've been doing it for years. In, when it gets big. And then let it go. You'll want to hang on to it. Don't. There's another one coming."
-! goal('night1'), game('breathe','The first night','','breaths=5, shake=14, lines=That is one|You are dying. No, you are not|There is another one coming|He has dropped a stitch. He is swearing at it|That is the clock. It is only the clock')
+! goal('night1'), game('breathe','The first night','','breaths=5, shake=14, bed=1, lines=That is one|You are dying. No, you are not|There is another one coming|He has dropped a stitch. He is swearing at it|That is the clock. It is only the clock')
 # The first night
 "That's an hour," says Hob. He licks the end of his thread. "There's only seven more like it. Then there's the other sort."
 ! card('Night one.',button='Breakfast'), goal('day2'), flag('n1')

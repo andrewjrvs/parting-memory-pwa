@@ -1202,10 +1202,18 @@ Change on 2027-01-02: the rope in The Long Way Up is a 3D diver between shelves 
   It can't be lost: ice and sore ears cost time. Somebody who does nothing gets there too, only much later.
 - kit.tilt also has roll (how far the right edge of the screen is down, in degrees), and the kit has whale and glow.
 
+Change on 2027-01-02: the breathing game in The Long Way Up shows whoever plays, from the neck to the stomach, with the ring over their chest and their right hand on the stomach. It is played as it was.
+- chest() in tools/longway/games/breathe.js draws it in a scene of its own, with the character's own clothes. Their animation stands still, and breathe() lifts the ribs, the shoulders, the stomach and the
+  hand by how full the player's own breath is, not the ring's. AIR has how far. SEEN is how much the camera sees, and RING how large the ring gets, in units of the world.
+- The head stays out of the picture, because no model can open its mouth. The picture ends at the neck, or below a helmet that hangs lower.
+- points() works out where the skin is, so that the hand lies on the clothes of every model (front()), and straight() opens the fingers, which most animations close.
+- bed=1 in the settings puts them in bed, with holdPose's "sleep" and its blanket: the mattress stands up behind them, so that the camera seems to look down. Without it they sit in lamplight.
+- Without 3D the ring hangs in the dark as before, and qa_games.mjs plays that one.
+
 Change on 2027-01-02: the long table in Hob's kitchen (Acts 7 and 11 of The Long Way Up) is played by the 3D people. What a tap does is as it was.
 - room() in tools/longway/games/soup.js puts a longer table in place of the one that the step names (at='table'), with eight people along it (EATERS) and a counter at the far end. walk() sends the captain
   to the counter, down the side, and in between two people to set the dish down; plan() lists the steps of one job. carry() and sit() lay the arms, the back and the head over the animation in every picture:
   wave, eat with a spoon, bread or a mug, look at each other. Somebody who wants nothing gets a hand on the shoulder.
 - Up to three things can be tapped ahead (full), and the captain hurries when there are more waiting. The game ends when the last one has been set down.
 - Without at, as on the boat in Act 9, or where the people cannot be drawn, flat() still draws the plain shapes, and qa_games.mjs plays that one.
-- What arm.js and soup.js share for turning bones by hand is now in games/limbs.js. extra.py puts it in both.
+- What arm.js and soup.js share for turning bones by hand is now in games/limbs.js. extra.py puts it in both, and in breathe.js.

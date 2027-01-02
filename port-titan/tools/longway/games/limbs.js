@@ -1,4 +1,4 @@
-// For the mini-games in which the 3D people do something that they have no animation for (arm.js and soup.js). tools/longway/extra.py puts this after common.js in those.
+// For the mini-games in which the 3D people do something that they have no animation for (arm.js, soup.js and breathe.js). tools/longway/extra.py puts this after common.js in those.
 const BONE={ra:/right.?arm$/i,rf:/right.?fore.?arm$/i,rh:/right.?hand$/i,la:/left.?arm$/i,lf:/left.?fore.?arm$/i,lh:/left.?hand$/i,sp:/spine$/i,nk:/neck$/i};
 const LEGS={hp:/hips$/i,s1:/spine.?0?1$/i,s2:/spine.?0?2$/i,hd:/head$/i,ll:/left.?up.?leg$/i,lk:/left.?leg$/i,lo:/left.?foot$/i,rl:/right.?up.?leg$/i,rk:/right.?leg$/i,ro:/right.?foot$/i,rs:/right.?shoulder$/i,ls:/left.?shoulder$/i};
 // Turning the bones of a figure by hand. g is the group that they stand in: every place and direction here is in its space, which is moved and turned with the floor. Call still() once g is where it stays.
