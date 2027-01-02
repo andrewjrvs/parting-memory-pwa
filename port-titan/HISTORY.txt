@@ -1182,5 +1182,13 @@ Change on 2027-01-01: arm-wrestling in Act 1 of The Long Way Up is two 3D people
   Without who, or if somebody cannot be drawn, two plain arms are drawn.
 - tilt=1 in the settings of a mini-game step: motion() in minigames.js listens to the phone in the game's own page, since the sensors do not reach the frame, and sends on only how far the screen leans back and
   when there was a shake. The script finds them in kit.tilt ({pitch, shakes}; pitch is null without sensors). Where the browser has to be asked, runMinigame() offers tilting or a finger first.
-- The hatch and the wheel are the same script with mash=1, and are as they were.
+- The hatch and the wheel are the same script with mash=1.
 - The kit of a mini-game also has handRig, findBone, holdPose and cast(id), which gives one of the story's characters for buildHero.
+
+Change on 2027-01-02: the hatch in Act 2 and the wheel in Act 10 of The Long Way Up are played by the 3D people. The tapping is as it was.
+- heave() in tools/longway/games/arm.js draws both, in place of the thing that the step names (at). Nobody has an animation for it: their own one stands still, and stand() puts the hips, back, legs, arms and
+  hands where lift() (the hatch) or haul() (the wheel) says in every picture, from the score. On the hatch, how far the back goes forward is worked out for each body when it loads, so that the hands reach the bar.
+  At the wheel, each hand goes round with the rim, and lets go and takes it again further back. mate=ID stands on the other side of it, and away=ID+ID are taken off the floor for as long as it lasts.
+- limbs() in the same script has what arm-wrestling and these two share: turning bones by hand, laying a hand on something, and reaching with two bones.
+- Without at, or where the people cannot be drawn, the flat drawings are still there.
+- The kit of a mini-game also has thing, which is what the step names as it stands on the floor, and away(id), which takes one of the story's characters off it. Both are only in the game's second copy.

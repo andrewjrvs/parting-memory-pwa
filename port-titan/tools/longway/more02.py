@@ -81,7 +81,7 @@ There are five of them in here. You've counted. You ought to go and close their 
 It's jammed. There's a ton of ice on it. There's a very small voice on the other side, and it's been saying the same thing for so long that it's lost all its edges. "*Is anyone. Is anyone. Is anyone.*"
 
 "I'm here," you say. "I've got you. Watch your fingers."
-! game('arm','The hatch','Tap as fast as you can. It is only a ton.','foe=The hatch, hard=.45, mash=1, art=hatch')
+! game('arm','The hatch','Tap as fast as you can. It is only a ton.','foe=The hatch, hard=.45, mash=1, art=hatch',at='hatch')
 # A hatch
 You lift it. You lift it as if it was a saucepan lid. Something goes, low down in your back, on the left, with a noise like a stick. You hear it. You think: *that'll hurt, tomorrow.*
 
