@@ -1172,3 +1172,11 @@ Change on 2027-01-01: every ship the crew can fly has a floor plan of her own.
 Change on 2027-01-01: the wall over a door is cut off, not squeezed.
 - The picture of a wall is stretched over its whole height, and the piece over a door or a staircase in the wall had all of it once more. wallOver() in game/world.js gives that piece the part that the
   wall beside it has at that height, and makes it as high as that wall. buildWorld() notes in wallParts what each wall tile is built from.
+
+Change on 2027-01-01: arm-wrestling in Act 1 of The Long Way Up is two 3D people at a table.
+- table() in tools/longway/games/arm.js seats the captain and the character named by who= in the step's settings, with watch=ID+ID standing by. There is no animation for it: pull() bends the back, the arms and
+  the hands from the score in every picture, after the figure's own animation (the mixer's "after"). sit() moves each of them until the elbow reaches the wood, whatever their size. CAM is where it is seen from.
+- The step names the letter of her place (at), so that she is not at her own table as well. The game's table stands "ahead" units in front of it (4 if the settings do not say).
+- New: she surges three times (MARKS), and a finger has to stay down until it passes (LAST). Taps count for more right after (tired). Without who, or if somebody cannot be drawn, the two plain arms are drawn.
+- The hatch and the wheel are the same script with mash=1, and are as they were.
+- The kit of a mini-game also has handRig, findBone, holdPose and cast(id), which gives one of the story's characters for buildHero.

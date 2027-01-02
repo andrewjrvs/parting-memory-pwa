@@ -19,8 +19,8 @@ const { rest, opt } = options(), only = opt('only').toLowerCase(), act = opt('ac
 
 // How a person plays the games there are. Each is run in the page, so it can only use see, hand and its own memory (m).
 const READERS = {
-  // arm-wrestling: tap as the ring closes on the button. The other way to play it is only a button that says Tap
-  arm: (see, hand, m) => { const tap = see.words.find(w => w.text === 'Tap'); if (tap) { if (see.t > (m.next || 0)) { hand.tap(tap.x, tap.y); m.next = see.t + .2; } return; } const ring = see.dots.find(d => d.line && d.color === '#ffd070'); if (ring && ring.r < 60 && !m.was) { hand.tap(ring.x, ring.y); m.was = true; } if (!ring) m.was = false; },
+  // arm-wrestling: hold while it says Hold, and otherwise tap as the ring closes on the button. The other way to play it is only a button that says Tap
+  arm: (see, hand, m) => { if (see.words.some(w => w.text === 'Hold')) { hand.down(see.w / 2, see.h * .8); m.was = true; return; } hand.up(); const tap = see.words.find(w => w.text === 'Tap'); if (tap) { if (see.t > (m.next || 0)) { hand.tap(tap.x, tap.y); m.next = see.t + .2; } return; } const ring = see.dots.find(d => d.line && d.color === '#ffd070'); if (ring && ring.r < 60 && !m.was) { hand.tap(ring.x, ring.y); m.was = true; } if (!ring) m.was = false; },
   // breathing: hold while it says In, let go while it says Out
   breathe: (see, hand) => { if (see.words.some(w => /^(breathe )?in\b/i.test(w.text))) hand.down(see.w / 2, see.h * .56); else if (see.words.some(w => /^(breathe )?out\b/i.test(w.text))) hand.up(); },
   // the rope: hold, let go when it hurts or when the mark says to wait
