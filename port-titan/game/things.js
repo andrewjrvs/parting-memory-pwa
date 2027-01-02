@@ -92,7 +92,7 @@ const THINGS={
     const wide=inset?3.9:2.7,n=inset?11:9;if(!inset)b(0x05070a,0,1.75,-1.94,2.9,3.5,.06,'bas');
     for(let i=0;i<n;i++)b(i%2?c:dark,0,(i+1)*.15+.01,(inset?1.55:1.2)-i*.32,wide,(i+1)*.3,.34);
     for(const s of[-1,1]){if(!inset)b(0x3a424a,s*1.42,1.75,-.3,.12,3.5,3.1);const r=b(0xb08a5a,s*(wide/2-.14),inset?2.35:1.75,inset?.1:-.1,.08,.1,3.9);r.rotation.x=.75;if(inset)b(0x4c5a64,s*1.88,1.7,1.9,.28,3.4,.34);}
-    if(inset){const top=topAt(x,z);b(0x4c5a64,0,3.42,1.9,4,.26,.34);b(0x05070a,0,3.6,0,4,.1,3.9);b(0x05070a,0,2,-1.97,4,4,.04,'bas');if(top>3.6)add(g,G.box,wallM,0,(top+3.5)/2,1.9,4,top-3.5,.3);}
+    if(inset){b(0x4c5a64,0,3.42,1.9,4,.26,.34);b(0x05070a,0,3.6,0,4,.1,3.9);b(0x05070a,0,2,-1.97,4,4,.04,'bas');wallOver(g,x,z,side,3.5,1.9,.3);}
     const s=glow(0xffdca0,3,.5);s.position.set(0,3,inset?-1:-1.5);g.add(s);
     if(art==='gate'){const gz=inset?1.72:1.4;for(let i=0;i<9;i++)y(0x2a3138,-1.6+i*.4,1.5,gz,.045,3);for(const h of[.25,1.55,2.95])b(0x2a3138,0,h,gz,3.6,.09,.09);for(let i=0;i<5;i++){const o=add(g,G.oct,pm(0x98a2aa),-.28+i*.14,1.5-.05*(2-Math.abs(i-2)),gz+.09,.08,.05,.05);o.rotation.z=i;}b(0xc89a3c,0,1.3,gz+.12,.24,.22,.1);}
   },

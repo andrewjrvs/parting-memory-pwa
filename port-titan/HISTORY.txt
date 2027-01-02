@@ -1168,3 +1168,7 @@ Change on 2027-01-01: every ship the crew can fly has a floor plan of her own.
   tools/longway/places.py makes a story floor with the same rooms. One round trip: the stern, a way past the engine on either side, the cabin, and a narrow wheelhouse.
 - "notes" on a deck is what furniture says there instead of the usual (bunks only, so far).
 - A new ship in CRAFT needs a deck of her own. test_floors.mjs --only aboard fails if she has none or shares one, and goes through all of them.
+
+Change on 2027-01-01: the wall over a door is cut off, not squeezed.
+- The picture of a wall is stretched over its whole height, and the piece over a door or a staircase in the wall had all of it once more. wallOver() in game/world.js gives that piece the part that the
+  wall beside it has at that height, and makes it as high as that wall. buildWorld() notes in wallParts what each wall tile is built from.

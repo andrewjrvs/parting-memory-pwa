@@ -917,10 +917,10 @@ function buildWorld(){
   const TOP=clamp(+((map.data||{}).height)||3.5,3.5,10),slim=windowHoles(TOP);
   if(shore)coastline(W,H,open,wall);else if(deep)harbor(W,H,open,deep);else if(airy)openEdges(W,H,open,slim);outside();
   // beside a part with a higher ceiling, the wall has a second storey on top
-  const tall=Array.isArray((map.data||{}).tall)&&!!map.data.tall.length,blocks=[];
+  const tall=Array.isArray((map.data||{}).tall)&&!!map.data.tall.length,blocks=[];wallParts=new Map();
   if(!shore)for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(wall(x,z)){let up=TOP;if(tall)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)up=Math.max(up,topAt(x+i,z+j));
-    const thin=slim.get(z*W+x);if(thin!=null){const e=CELL/2-.2;blocks.push([x*CELL-DX[thin]*e,TOP/2,z*CELL-DZ[thin]*e,DX[thin]?.4:CELL,TOP,DX[thin]?CELL:.4]);continue;}
-    const edge=x===0||z===0||x===W-1||z===H-1,h=up>TOP?TOP:edge?Math.max(5,TOP+.3):TOP;blocks.push([x*CELL,h/2,z*CELL,CELL,h,CELL]);if(up>TOP)blocks.push([x*CELL,(TOP+up+.3)/2,z*CELL,CELL,up+.3-TOP,CELL]);}
+    const thin=slim.get(z*W+x);if(thin!=null){wallParts.set(z*W+x,[[0,TOP]]);const e=CELL/2-.2;blocks.push([x*CELL-DX[thin]*e,TOP/2,z*CELL-DZ[thin]*e,DX[thin]?.4:CELL,TOP,DX[thin]?CELL:.4]);continue;}
+    const edge=x===0||z===0||x===W-1||z===H-1,h=up>TOP?TOP:edge?Math.max(5,TOP+.3):TOP;blocks.push([x*CELL,h/2,z*CELL,CELL,h,CELL]);if(up>TOP)blocks.push([x*CELL,(TOP+up+.3)/2,z*CELL,CELL,up+.3-TOP,CELL]);wallParts.set(z*W+x,up>TOP?[[0,h],[TOP,up+.3]]:[[0,h]]);}
   if(tall)for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=topAt(x,z);if(t<=TOP||wall(x,z))continue;for(let i=0;i<4;i++){const u=x+DX[i],v=z+DZ[i];if(u<0||v<0||u>=W||v>=H||wall(u,v))continue;const o=topAt(u,v);if(o<t)blocks.push([(x+DX[i]*.54)*CELL,(o+t+.3)/2,(z+DZ[i]*.54)*CELL,DX[i]?.32:CELL,t+.3-o,DX[i]?CELL:.32]);}}
   const im=new THREE.InstancedMesh(G.box,wallM,blocks.length),d=new THREE.Object3D();
   blocks.forEach((b,i)=>{d.position.set(b[0],b[1],b[2]);d.scale.set(b[3],b[4],b[5]);d.updateMatrix();im.setMatrixAt(i,d.matrix);});
@@ -952,9 +952,18 @@ function buildWorld(){
   settle(floorG);if(isRoam()&&fp.map===map)roamHang(true);freeProps();freeModels();
 }
 function doorAcrossX(k){const W=map.W,x=k%W,z=k/W|0,wall=(a,b)=>a<0||b<0||a>=W||b>=map.H||map.g[b][a]===1;return wall(x-1,z)&&wall(x+1,z)||!(wall(x,z-1)&&wall(x,z+1));}
+/* The wall over a door or a staircase that is set into the wall, from y0 up. It is as high as the wall beside it (side: 0 to 3, as in DX and DZ), and
+   the picture on it is the same piece that the wall beside it has there: cut off, not squeezed. buildWorld notes in wallParts what each wall tile is built from. */
+let wallParts=new Map();const OVERS={};
+function wallOver(g,x,z,side,y0,at,deep){
+  const top=topAt(x,z);if(top<=3.6)return;const beside=s=>wallParts.get((z+DZ[s])*map.W+x+DX[s]);
+  for(const[a,b]of beside(side)||beside((side+2)%4)||[[0,top]]){if(a&&a>=top)continue;const from=Math.max(a,y0),key=[from,a,b].join();let q=OVERS[key];
+    if(!q){q=OVERS[key]=new THREE.BoxGeometry(1,1,1);const u=q.attributes.uv,p=q.attributes.position;for(let i=0;i<u.count;i++)u.setY(i,(from+(p.getY(i)+.5)*(b-from)-a)/(b-a));}
+    add(g,q,wallM,0,(from+b)/2,at,4,b-from,deep);}
+}
 function doorFrames(){
   if(!map.data||!map.marks)return;const lg=map.data.legend||{};
-  for(const c in map.marks)if(lg[c]&&lg[c].kind==='door')for(const k of map.marks[c]){const f=new THREE.Group();add(f,G.box,steelM,-1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,0,3.3,0,4,.25,.5);bake(f,'frame');const top=+(map.data.height)||0;if(top>3.6)add(f,G.box,wallM,0,(top+3.4)/2,0,4,top-3.4,.5);
+  for(const c in map.marks)if(lg[c]&&lg[c].kind==='door')for(const k of map.marks[c]){const f=new THREE.Group();add(f,G.box,steelM,-1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,1.9,1.7,0,.2,3.4,.5);add(f,G.box,steelM,0,3.3,0,4,.25,.5);bake(f,'frame');wallOver(f,k%map.W,k/map.W|0,doorAcrossX(k)?1:0,3.4,0,.5);
     f.position.set((k%map.W)*CELL,0,(k/map.W|0)*CELL);if(!doorAcrossX(k))f.rotation.y=Math.PI/2;floorG.add(f);}
 }
 async function openDoor(k){const p=map.props.get(k);if(!p)return;const m=p.mesh,cell=doorLook(p)==='cell';map.props.delete(k);if(isRoam())fp.stale=true;
