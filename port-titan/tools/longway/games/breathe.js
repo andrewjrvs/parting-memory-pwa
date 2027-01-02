@@ -6,13 +6,8 @@
 (()=>{
 const SEEN={wide:.44,high:.88},RING=.115,AIR={back:6,shoulder:7,wide:.05,belly:.14,hand:.024};
 function chest(kit){
-  const{THREE:T,clamp}=kit,S=kit.settings,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),sc=new T.Scene(),C=kit.camera,seat=new T.Group(),DEG=Math.PI/180,mid=V();
-  const B={},BONE={low:/spine$/i,bel:/spine.?0?1$/i,hp:/hips$/i,rf:/right.?fore.?arm$/i,rh:/right.?hand$/i,lf:/left.?fore.?arm$/i,lh:/left.?hand$/i,rib:/spine.?0?2$/i,nk:/neck$/i,hd:/head$/i,ra:/right.?arm$/i,la:/left.?arm$/i,rs:/right.?shoulder$/i,ls:/left.?shoulder$/i};let air=0,fear=0,time=0,rest=[],lamp=null,halo=null,skin=[0,0],own=null,rig=null,open=[],spot=V(),top=0;
-  const at=o=>o.getWorldPosition(V()),turn=(o,ax,a)=>{const p=o.parent.getWorldQuaternion(Q());o.quaternion.premultiply(p.clone().invert().multiply(Q().setFromAxisAngle(ax,a)).multiply(p));o.updateWorldMatrix(false,true);},X=V(1,0,0),Z=V(0,0,1);
-  const aim=(o,kid,d)=>{const q=Q().setFromUnitVectors(at(kid).sub(at(o)).normalize(),d.clone().normalize()),p=o.parent.getWorldQuaternion(Q());o.quaternion.premultiply(p.clone().invert().multiply(q).multiply(p));o.updateWorldMatrix(false,true);};
-  const frame=(a,b)=>{const c=V().crossVectors(a,b).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(a,V().crossVectors(c,a),c));};
-  // the right hand in its own axes: along the fingers, and out of the palm
-  function palm(){const l=o=>B.rh.worldToLocal(at(o)),d=V(),F=rig.fingers;for(const k of['index','middle','ring','pinky'])if(F[k])d.add(l(F[k][0]));d.normalize();const a=l(F.index[0]).sub(l(F.pinky[0]));a.addScaledVector(d,-a.dot(d)).normalize();return frame(d,V().crossVectors(a,d)).invert();}
+  const{THREE:T,clamp}=kit,S=kit.settings,sc=new T.Scene(),C=kit.camera,seat=new T.Group(),{V,Q,at,tilt,aim,hand,lay,reach}=limbs(kit,seat),DEG=Math.PI/180,mid=V(),X=V(1,0,0),Z=V(0,0,1),B={};
+  let air=0,fear=0,time=0,rest=[],lamp=null,halo=null,skin=[0,0],own=null,rig=null,open=[],spot=V(),top=0;
   // where every point of the skin is, as the body is now: the models have no measures of their own. tell(place) gets those that belong for the most part to the bones that part() is true for
   function points(g,part,share,tell){
     const v=V(),w=V(),sum=V(),M=new T.Matrix4();g.updateWorldMatrix(true,true);
@@ -31,18 +26,14 @@ function chest(kit){
   // the right arm: the palm lies flat on the stomach, with the elbow out to the side
   function rest_(){
     const d=V(.93,-.2,.1).normalize(),p=V(0,.04,-1),flat=p.clone().addScaledVector(d,-p.dot(d)).normalize(),to=V(spot.x,spot.y+AIR.hand*air,skin[0]+(skin[1]-skin[0])*air).addScaledVector(d,-rig.palm.kd*.9).addScaledVector(flat,-.03);
-    const s=at(B.ra),l1=s.distanceTo(at(B.rf)),l2=at(B.rf).distanceTo(at(B.rh)),v=to.clone().sub(s),D=Math.min(v.length(),(l1+l2)*.985);v.normalize();const k=clamp((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),o=V(-1,-.35,-.25);o.addScaledVector(v,-o.dot(v)).normalize();
-    aim(B.ra,B.rf,v.clone().multiplyScalar(k).addScaledVector(o,Math.sqrt(1-k*k)));aim(B.rf,B.rh,s.addScaledVector(v,D).sub(at(B.rf)));
-    // half of the twist of the hand goes to the forearm
-    const want=frame(d,flat).multiply(own),line=at(B.rh).sub(at(B.rf)).normalize(),q=want.clone().multiply(B.rh.getWorldQuaternion(Q()).invert()),t=2*Math.atan2(V(q.x,q.y,q.z).dot(line),q.w);turn(B.rf,line,Math.atan2(Math.sin(t),Math.cos(t))*.5);
-    B.rh.quaternion.copy(B.rh.parent.getWorldQuaternion(Q()).invert().multiply(want));B.rh.updateWorldMatrix(false,true);for(const[b,q]of open)b.quaternion.copy(q);rig.apply('cradle',.2);
+    reach(B.ra,B.rf,B.rh,to,V(-1,-.35,-.25));lay(B.rf,B.rh,own,d,p);for(const[b,q]of open)b.quaternion.copy(q);rig.apply('cradle',.2);
     if(S.bed){aim(B.la,B.lf,V(.3,-1,-.05));aim(B.lf,B.lh,V(.06,-1,.1));}}
   // the ribs go up and back and get a little wider, the shoulders rise, and the head stays level
   function breathe(){
     for(const[b,q,k]of rest){b.quaternion.copy(q);b.scale.copy(k);}const shiver=Math.sin(time*41)*fear*.25+Math.sin(time*67)*fear*.15,k=1+AIR.wide*air,tip=(AIR.back*air+shiver)*DEG;
-    if(B.bel&&B.bel!==B.rib){const w=1+AIR.belly*air;B.bel.scale.multiplyScalar(w);for(const c of B.bel.children)if(c.isBone)c.scale.divideScalar(w);B.bel.updateWorldMatrix(false,true);}
-    turn(B.rib,X,-tip);B.rib.scale.multiplyScalar(k);for(const n of['nk','rs','ls'])if(B[n]&&B[n].parent===B.rib)B[n].scale.divideScalar(k);B.rib.updateWorldMatrix(false,true);
-    turn(B.nk,X,tip+(1-air)*2.5*DEG);if(B.rs)turn(B.rs,Z,-AIR.shoulder*air*DEG);if(B.ls)turn(B.ls,Z,AIR.shoulder*air*DEG);if(own)rest_();}
+    if(B.s1&&B.s1!==B.s2){const w=1+AIR.belly*air;B.s1.scale.multiplyScalar(w);for(const c of B.s1.children)if(c.isBone)c.scale.divideScalar(w);B.s1.updateWorldMatrix(false,true);}
+    tilt(B.s2,X,-tip);B.s2.scale.multiplyScalar(k);for(const n of['nk','rs','ls'])if(B[n]&&B[n].parent===B.s2)B[n].scale.divideScalar(k);B.s2.updateWorldMatrix(false,true);
+    tilt(B.nk,X,tip+(1-air)*2.5*DEG);if(B.rs)tilt(B.rs,Z,-AIR.shoulder*air*DEG);if(B.ls)tilt(B.ls,Z,AIR.shoulder*air*DEG);if(own)rest_();}
   function room(top){
     const box=(c,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:c}));o.position.set(x,y,z);sc.add(o);return o;};
     // in bed you look down on them: the mattress stands up behind them, as they do
@@ -51,15 +42,15 @@ function chest(kit){
   return{
     async load(){
       await kit.ready([kit.me]);const f=kit.buildHero(Object.assign({},kit.me,{unarmed:true,calm:true}));sc.add(seat);f.g.scale.setScalar(1.15);seat.add(f.g);f.pose('wait');seat.updateWorldMatrix(true,true);
-      for(const k in BONE)B[k]=kit.findBone(f.g,BONE[k]);B.rib=B.rib||B.low;for(const k of['rib','nk','hd','hp','ra','rf','rh','la','lf','lh'])if(!B[k])throw new Error('no '+k);
+      for(const[k,re]of Object.entries({...BONE,...LEGS}))B[k]=kit.findBone(f.g,re);B.s2=B.s2||B.sp;for(const k of['s2','nk','hd','hp','ra','rf','rh','la','lf','lh'])if(!B[k])throw new Error('no '+k);
       kit.holdPose(f,S.bed?'sleep':'sit',seat,.5);// the blanket comes up to the waist, and is thick enough for the other hand under it
       for(const o of seat.children)if(o.isMesh){o.scale.z=1.75;o.geometry.computeBoundingBox();o.position.y=at(B.hp).y+.05-o.geometry.boundingBox.max.y;}const m=kit.mixers.find(x=>x.g===f.g);m.mixer.update(.02);m.mixer.timeScale=0;seat.updateWorldMatrix(true,true);
       rig=kit.handRig(f.g,B.rh,'right');if(!rig)throw new Error('no fingers');open=straight(f.g);
-      rest=[...new Set([...Object.values(rig.fingers).flat(),B.rib,B.bel,...(B.bel?B.bel.children.filter(c=>c.isBone):[]),B.nk,B.rs,B.ls,B.ra,B.rf,B.rh,B.la,B.lf].filter(Boolean))].map(b=>[b,b.quaternion.clone(),b.scale.clone()]);const was=m.after;m.after=dt=>{breathe();if(was)was(dt);breathe();};
+      rest=[...new Set([...Object.values(rig.fingers).flat(),B.s2,B.s1,...(B.s1?B.s1.children.filter(c=>c.isBone):[]),B.nk,B.rs,B.ls,B.ra,B.rf,B.rh,B.la,B.lf].filter(Boolean))].map(b=>[b,b.quaternion.clone(),b.scale.clone()]);const was=m.after;m.after=dt=>{breathe();if(was)was(dt);breathe();};
       const r=at(B.ra),l=at(B.la),h=at(B.hd);mid.copy(r).add(l).multiplyScalar(.5);spot.set(.015,at(B.hp).y+(mid.y-at(B.hp).y)*.3,0);mid.y-=.095;mid.z+=.13;top=at(B.nk).y+.02;
       // the picture ends below the chin, or below a helmet that hangs lower
       points(f.g,b=>b===B.hd,.7,p=>{if(p.z>mid.z-.13&&p.y<top+.005)top=p.y-.005;});top=Math.max(top,mid.y+RING+.02);
-      for(const a of[0,1]){air=a;breathe();skin[a]=front(f.g);}air=0;own=palm();room(h.y+.1);
+      for(const a of[0,1]){air=a;breathe();skin[a]=front(f.g);}air=0;own=hand(B.rh,rig.fingers,1);room(h.y+.1);
       lamp=new T.PointLight(S.warm||!S.bed?0xffc07a:0xffd6a0,1,7,1);lamp.position.set(.8,mid.y+.6,1.5);sc.add(lamp);const side=new T.PointLight(0x6fa4d8,.55,6,1.4);side.position.set(-1.3,mid.y+.3,.7);sc.add(side,new T.HemisphereLight(0xb4c4d8,0x4a382c,S.bed?.72:.62));
       halo=new T.PointLight(0xffc478,0,1.1,1.6);halo.position.copy(mid).add(V(0,0,.34));sc.add(halo);sc.background=new T.Color(0x07090d);for(let i=0;i<30;i++)m.after(.03);},
     close(){sc.remove(seat);},
