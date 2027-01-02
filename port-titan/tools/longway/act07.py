@@ -46,7 +46,7 @@ You lit it, this morning. He let you. It took you nine matches.
 @ bump kitchen.hob goal=bowls once
 # Hob Tarn
 "It goes: wash, rinse, rack," says Hob. "Then it goes: wash." He gives you a dish towel. It's the one that he wears on his shoulder. He's got another, but you hadn't known that. "There's a rush at seven. Don't try and be good at it. They've only got the one thing each that they want. You've just to look and see what it is."
-! game('soup','The long table','','n=14, shake=12, lines=That is the one whose boy was in the school|She says thank you. You drop the ladle|Nobody has thrown anything|He has been back three times. He has nowhere to be')
+! game('soup','The long table','','n=14, shake=12, lines=That is the one whose boy was in the school|She says thank you. You drop the ladle|Nobody has thrown anything|He has been back three times. He has nowhere to be',at='table')
 # Hob Tarn
 "You've soup in your eyebrows," says Hob.
 
