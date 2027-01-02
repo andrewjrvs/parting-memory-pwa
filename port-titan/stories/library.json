@@ -329,8 +329,8 @@
    "title": "The Long Way Up",
    "blurb": "One night in a town under the ice, with four crates to deliver. A long story, in twelve acts. It is about addiction, and about the people who hold the rope.",
    "folder": "long-way-up",
-   "version": "25f4fad2b736dcf957e84ea3766019db1be3ad5b",
-   "bytes": 1255494,
+   "version": "6391de00dd7075091cce2dde2369da6094b6e736",
+   "bytes": 1255536,
    "models": [
     {
      "file": "pictures/whales.jpg",
@@ -584,8 +584,8 @@
     },
     {
      "file": "minigames/arm.js",
-     "key": "299e4fd27ddd90baa9029625e441b1549ca9ff41",
-     "bytes": 29999
+     "key": "c45cd916f2d32e887c432a8400845165bffeeb00",
+     "bytes": 51359
     },
     {
      "file": "minigames/watch.js",
