@@ -1192,3 +1192,12 @@ Change on 2027-01-02: the hatch in Act 2 and the wheel in Act 10 of The Long Way
 - limbs() in the same script has what arm-wrestling and these two share: turning bones by hand, laying a hand on something, and reaching with two bones.
 - Without at, or where the people cannot be drawn, the flat drawings are still there.
 - The kit of a mini-game also has thing, which is what the step names as it stands on the floor, and away(id), which takes one of the story's characters off it. Both are only in the game's second copy.
+
+Change on 2027-01-02: the rope in The Long Way Up is a 3D diver between shelves of ice.
+- water() in tools/longway/games/dive.js draws it, in a scene of its own. dress() puts the diving suit on: the body is the engineer of the same people (OVERALLS), painted as canvas, so that a ball gown or a
+  coat never shows. The head is the player's own, taken out of their model as a thing that does not move, with hair that would stick out pushed back into the helmet. Helmet, collar and boots are measured on the
+  pose that the model was made in (plan()), so they fit every origin. pose() then holds the rope with both hands. Without 3D, flat() draws plain shapes, and qa_games.mjs plays that one.
+- Played by leaning: tilt the phone, press anywhere and pull, or the arrow keys. Left and right swings round the ice (lay()), forward sinks faster, back climbs faster. Too fast fills the bar. A shake, the round
+  button or the space bar clears the ears on the way down, and is three pulls on the rope on the way up, which nobody answers where "who" is empty. At a mark the time only counts near the middle of the ring.
+  It can't be lost: ice and sore ears cost time. Somebody who does nothing gets there too, only much later.
+- kit.tilt also has roll (how far the right edge of the screen is down, in degrees), and the kit has whale and glow.

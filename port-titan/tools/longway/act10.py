@@ -282,7 +282,7 @@ He's got his feet braced. He's got it round his back, and over his shoulder, and
 Brass hat. Lead boots. Dag does up the bolts, and bangs on the helmet, and apologizes.
 
 There's a little round window. There's Hob's face in it. His lips are moving. He's counting already, and you haven't left.
-! game('dive','Down','Hold to go down. Let go when your ears hurt.','mode=down, deep=260, white=1, lines=Dag sang you the first hundred fathoms. Then the line went quiet|The rope is as tight as a wire. He has not given you an inch too much|There is no gold light down here. There is only the one, and it is white')
+! game('dive','Down','Swing round the ice. If you sink too fast, it hurts your ears.','tilt=1, mode=down, deep=260, white=1, lines=Dag sang you the first hundred fathoms. Then the line went quiet|The rope is as tight as a wire. He has not given you an inch too much|There is no gold light down here. There is only the one, and it is white')
 ! goto('ledge','rope'), goal('ledge10')
 # The Deep Ledge
 Your boots come down on something, without a sound. You've got a lamp. It's no use. There's no need of it. There's light coming from everywhere, as soft as milk.
@@ -366,7 +366,7 @@ Four. It's got the fourth one lit. It's so surprised that it puts out the other 
 @ bump ledge.rope goal=back10 once
 # The rope
 One pull. And you haven't got to the second, and he's got you. He's got you so hard that your boots leave the ground.
-! game('dive','Up','Slowly. Stop where the rope is marked.','mode=up, deep=260, white=1, stops=170/7|80/8, who=Hob|Hob, lines=He is not hurrying. You can feel him not hurrying|He is singing. It comes down the rope. He is flat|Nobody has let go')
+! game('dive','Up','Not too fast. Hold still where the rope is marked.','tilt=1, mode=up, deep=260, white=1, stops=170/7|80/8, who=Hob|Hob, lines=He is not hurrying. You can feel him not hurrying|He is singing. It comes down the rope. He is flat|Nobody has let go')
 ! goto('ship3','rope'), goal('stop10')
 # Hob Tarn
 They get the hat off you. And there's Hob, on his knees, with the rope wound round him from his neck to his boots. His hands are in ribbons. He's looking at you as if you were something that he'd baked.
