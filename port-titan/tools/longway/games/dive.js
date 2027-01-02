@@ -192,7 +192,7 @@ PT_MINIGAME(kit=>{
       for(const o of ice){const to=(up?d-o.d:o.d-d);if(to>0&&to<30*pace&&(!next||to<next.to))next={o,to};if(o.hit||Math.abs(o.d-d)*FATHOM>.62)continue;if(x*o.s+HALF>o.e){o.hit=true;hits++;v*=.2;vx=-o.s*6.5;hurt=Math.min(.98,hurt+.18);buzz(90);kit.noise(.22,.4,500);kit.tone('triangle',520,300,.5,.16);if(W)W.hit(1);if(hits<4)B.say('Clang! Lean away from the ice',1.8);}}
       if(still){const calm=Math.abs(x)<.8;if(calm)held+=dt;tell('mark','Hold still on the mark. Lean against the water',3);if(held>=st[1]){if(W)W.passed(i);i++;held=0;still=false;kit.tone('sine',392,523,.4,.18);buzz(50);const w=(who[Math.min(i,who.length-1)]||'').trim();B.say(w?w+(/^(the|every)/i.test(w)&&/s$/.test(w)?' have the rope':' has the rope'):'Nobody has the rope',2.6);}}
       const far=up?deep-d:d,quiet=B.words[1]<=0||!B.words[0];
-      if(all>1.6)tell('how',tilted()?(up?'Lean the phone back to climb':'Lean the phone forward to sink faster'):up?'Press anywhere and pull up to climb':'Press anywhere and pull down to sink faster',3);
+      if(all>1.6)tell('how',tilted()?(up?'Tip the phone toward you to climb':'Tip the phone away from you to sink faster'):up?'Press anywhere and pull up to climb':'Press anywhere and pull down to sink faster',3);
       if(quiet&&next&&next.to<26*pace)tell('ice',tilted()?'Ice! Lean left or right to swing round it':'Ice! Pull left or right to swing round it',3);
       if(quiet&&left.length&&far>step_*(L.length-left.length+.5))B.say(left.shift(),4.6);
       if(quiet&&up&&fill>=1&&all>12&&someone()&&!still)tell('burst',tilted()?'Shake the phone: three pulls for up':'Tap Pull: three pulls for up',2.8);
