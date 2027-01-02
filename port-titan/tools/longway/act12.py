@@ -134,7 +134,7 @@ You look round, through the little window. You want to have it to take with you.
 It's a hundred and twenty days since you knocked on a door. And you think that you'd never in your life been so frightened, and you hadn't ever had so much to be frightened *for*.
 # The helmet
 "Say if it talks to you," says Hob, in the trumpet. He's trying to keep his teeth still. "You tell us what it says. We'll tell it to shove off."
-! part(quiet=True), flag('gone_down'), game('dive','Down','Hold to go down. Let go when your ears hurt.','mode=down, deep=900, dark=1, white=1, lines=One bead. Two|She is coming down with you. She is keeping just out of the lamp|That is where the cage was|That is the shelf that he went down by|The telephone has gone quiet|Nobody has ever been this far|You can hear your own blood|It is singing')
+! part(quiet=True), flag('gone_down'), game('dive','Down','Swing round the ice. If you sink too fast, it hurts your ears.','tilt=1, mode=down, deep=900, dark=1, white=1, lines=One bead. Two|She is coming down with you. She is keeping just out of the lamp|That is where the cage was|That is the shelf that he went down by|The telephone has gone quiet|Nobody has ever been this far|You can hear your own blood|It is singing')
 ! card('There is a kind of dark that has never been anything else.',button='Put your foot down'), goto('bottom','rope'), goal('light12')
 
 // ------------------------------------------------------------ the bottom
@@ -506,8 +506,8 @@ There's a diver, and there's a man on a rock, in his undershirt. HOW ARE YOU DOI
 Oh, Teo, you think. Oh, you poor funny man. You'd been holding it up to us the whole time.
 # Forty {if=c_crew}
 "*Hold on,*" says {next}. "*We've got you. Don't try and help. You're terrible at it. Just hold on.*"
-! game('dive','Up','Slowly. Stop where the rope is marked.','mode=up, deep=240, white=1, stops=170/6|100/7|40/8, who=The whalers|The school|Everybody, lines=A green bead|There is light up there|It hurts. You can feel all of it|There are so many hands',ifFlag='end_many')
-! game('dive','Up','Slowly. Stop where the rope is marked.','mode=up, deep=240, white=1, stops=170/7|100/8|40/9, who=Hob||Hob, lines=A green bead|It has gone slack|You will have to do this bit by yourself|It is a short rope. It is a rope',ifFlag='end_short')
+! game('dive','Up','Not too fast. Hold still where the rope is marked.','tilt=1, mode=up, deep=240, white=1, stops=170/6|100/7|40/8, who=The whalers|The school|Everybody, lines=A green bead|There is light up there|It hurts. You can feel all of it|There are so many hands',ifFlag='end_many')
+! game('dive','Up','Not too fast. Hold still where the rope is marked.','tilt=1, mode=up, deep=240, white=1, stops=170/7|100/8|40/9, who=Hob||Hob, lines=A green bead|It has gone slack|You will have to do this bit by yourself|It is a short rope. It is a rope',ifFlag='end_short')
 # The top {if=end_many}
 There's ice, and there's light behind it.
 
