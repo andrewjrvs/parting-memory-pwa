@@ -329,10 +329,11 @@ async function runMinigame(s){
   // The frame is told about whoever plays and how far this story is, and draws only the few people nearest to the place, to save memory on a phone.
   const h=party[i],W=map.W,k0=at?at[0]:kk(pos.x,pos.z),far=k=>Math.hypot(k%W-k0%W,(k/W|0)-(k0/W|0)),near=[];let n=0;for(const[k,o]of[...map.props].filter(([k,o])=>o.type==='person'&&k!==k0).sort((a,b)=>far(a[0])-far(b[0]))){if(n>=4)break;near.push(k);n+=1+(o.with||[]).length;}
   const save=snapshot('minigame','');Object.assign(save,{party:[pack(h)],stash:[],credits:0,bank:0,potions:0,grenades:0,holo:''});Object.assign(save.run,{inbox:[],away:[]});const own=h.custom?await OWN.give(h.custom).catch(()=>null):null;
+  const set=PT_MINIGAMES.settings(s.settings);let tilt=!!set.tilt;if(tilt&&PT_MINIGAMES.mustAsk()&&!await PT_MINIGAMES.feels()){const ask=await say(title,['You can play this by tilting and shaking the phone, or with a finger.'],['Tilt the phone','Use a finger']);tilt=ask===0;if(tilt&&!await PT_MINIGAMES.askMotion())toast(title,'The phone did not allow tilting. A finger works too',3200);}
   const box=$('mini'),paid='minigame-paid-'+run.loc.id+'-'+g.id;let G=null,o=null,end=null;busy=true;initAudio();await fade(true);$('miniWait').textContent='Getting '+title+' ready…';box.classList.add('wait');miniOut=false;box.hidden=false;state='minigame';document.body.classList.add('minigame');
   $('miniLeave').onclick=()=>{if(G)G.leave();else if(o&&o.quit)o.quit();else return;miniOut=true;};
   try{
-    o={code,box,file:minigameFile,data:{save,near,at:at?k0:null,settings:PT_MINIGAMES.settings(s.settings),own:own?{id:h.custom,name:own.name,data:own.data}:null}};G=await PT_MINIGAMES.host(o);
+    o={code,box,tilt,file:minigameFile,data:{save,near,at:at?k0:null,settings:set,own:own?{id:h.custom,name:own.name,data:own.data}:null}};G=await PT_MINIGAMES.host(o);
     for(;;){
       const going=G.play();box.classList.remove('wait');await fade(false);end=await going;if(end.left)break;if(end.broken)throw new Error(end.broken);
       if(end.won&&s.flag)run.flags[s.flag]=true;const pay=end.won&&s.reward>0&&!run.flags[paid]?s.reward|0:0;if(pay){run.flags[paid]=true;credits+=pay;}if(s.single){await fade(true);break;}
